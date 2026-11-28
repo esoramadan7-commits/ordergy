@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أوردرجي | ORDERGY — أمان في التوصيل، وسرعة في التحصيل</title>
+<meta name="description" content="أوردرجي: توصيل في نفس اليوم في القاهرة والجيزة، تحصيل فلوس التاجر في نفس اليوم، تتبع لايف بالـ GPS وتأكيد استلام بكود OTP.">
+<link rel="icon" href="https://raw.githubusercontent.com/esoramadan7-commits/ordergy-assets/main/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#F5B92E;--black:#111;--bg:#F5F7F6;--sage:#DDE5DF;--red:#E0292B;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--black);overflow-x:hidden;}
+.wrap{max-width:1240px;margin:0 auto;padding:0 40px;}
+section{scroll-margin-top:90px;}
+header{position:sticky;top:0;z-index:50;background:rgba(245,247,246,.92);backdrop-filter:blur(10px);border-bottom:1px solid #e6eae7;}
+.nav{display:flex;align-items:center;justify-content:space-between;height:76px;}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--black);}
+.brand img{width:44px;height:44px;border-radius:12px;}
+.brand .en{font-weight:900;font-size:23px;letter-spacing:1px;}
+.brand .en span{color:var(--gold);}
+nav.links{display:flex;gap:28px;font-weight:700;font-size:15.5px;}
+nav.links a{color:#2c332f;text-decoration:none;}
+.btn{display:inline-block;text-decoration:none;font-weight:800;border-radius:16px;transition:.15s;cursor:pointer;}
+.btn-black{background:var(--black);color:#fff;padding:13px 30px;font-size:16px;}
+.btn-black:hover{transform:translateY(-1px);}
+.btn-gold{background:var(--gold);color:var(--black);padding:17px 40px;font-size:19px;box-shadow:0 8px 24px rgba(245,185,46,.45);}
+.btn-gold:hover{transform:translateY(-2px);}
+.btn-outline{border:2px solid var(--black);color:var(--black);padding:15px 34px;font-size:18px;background:transparent;}
+.hero{padding:80px 0 40px;}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:30px;}
+.kicker{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--sage);border-radius:999px;padding:8px 20px;font-weight:800;font-size:15px;color:#3d453f;}
+.kicker .dot{width:10px;height:10px;border-radius:50%;background:var(--gold);}
+h1{font-size:74px;font-weight:900;line-height:1.22;margin:26px 0 10px;}
+h1 .gold{color:var(--gold);}
+.hero p.sub{font-size:21px;font-weight:600;color:#48514b;line-height:1.9;max-width:560px;margin:18px 0 36px;}
+.hero-cta{display:flex;gap:16px;align-items:center;flex-wrap:wrap;}
+.hero-mini{display:flex;gap:30px;margin-top:44px;flex-wrap:wrap;}
+.hero-mini div{font-weight:800;font-size:15px;color:#39423c;}
+.hero-mini b{display:block;font-size:26px;font-weight:900;color:var(--black);}
+.phone-zone{position:relative;display:flex;justify-content:center;}
+.blob{position:absolute;width:470px;height:470px;border-radius:50%;background:var(--gold);top:44px;right:50%;transform:translateX(50%);}
+.blob2{position:absolute;width:140px;height:140px;border-radius:38px;background:var(--sage);bottom:10px;left:20px;transform:rotate(18deg);}
+.phone{position:relative;width:296px;height:606px;background:#0d0d0d;border-radius:46px;padding:12px;box-shadow:0 40px 80px rgba(17,17,17,.28);transform:rotate(-4deg);}
+.screen{background:#fff;width:100%;height:100%;border-radius:36px;overflow:hidden;display:flex;flex-direction:column;}
+.scr-head{background:var(--black);padding:16px;display:flex;align-items:center;justify-content:space-between;}
+.scr-head .lg{display:flex;align-items:center;gap:8px;}
+.scr-head img{width:30px;height:30px;border-radius:8px;}
+.scr-head .w{color:#fff;font-weight:900;font-size:15px;}
+.scr-head .w span{color:var(--gold);}
+.scr-head .bell{width:30px;height:30px;border-radius:50%;background:#222;display:flex;align-items:center;justify-content:center;}
+.scr-body{flex:1;padding:18px 15px;display:flex;flex-direction:column;gap:13px;background:var(--bg);}
+.hello{font-weight:900;font-size:19px;}
+.hello small{display:block;font-weight:600;color:#6a736d;font-size:12.5px;margin-top:2px;}
+.stat-row{display:flex;gap:9px;}
+.stat{flex:1;background:var(--black);border-radius:16px;padding:11px;color:#fff;}
+.stat .t{font-size:10.5px;font-weight:600;color:#cfd6d1;}
+.stat .n{font-size:19px;font-weight:900;margin-top:5px;}
+.stat .n em{font-style:normal;color:var(--gold);font-size:11px;}
+.track-card{background:#fff;border:1.5px solid #e4e9e5;border-radius:18px;padding:13px;box-shadow:0 6px 16px rgba(17,17,17,.05);}
+.track-card .tt{font-weight:800;font-size:13px;margin-bottom:10px;}
+.dots{display:flex;align-items:center;}
+.dots .d{width:13px;height:13px;border-radius:50%;background:var(--gold);border:3px solid #fff;box-shadow:0 0 0 1.5px var(--gold);flex:none;}
+.dots .d.off{background:#fff;box-shadow:0 0 0 1.5px #c9d1cb;}
+.dots .line{flex:1;height:3px;background:var(--gold);}
+.dots .line.off{background:#dde3de;}
+.dots-labels{display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;color:#6a736d;margin-top:7px;}
+.scr-cta{margin-top:auto;background:var(--gold);color:var(--black);text-align:center;font-weight:900;font-size:15px;border-radius:16px;padding:12px;}
+.strip{background:var(--black);margin-top:60px;border-radius:36px 36px 0 0;}
+.strip .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:46px 40px;}
+.feat{color:#fff;}
+.feat .ic{width:52px;height:52px;border-radius:16px;background:rgba(245,185,46,.15);display:flex;align-items:center;justify-content:center;margin-bottom:14px;}
+.feat h3{font-size:19px;font-weight:900;margin-bottom:6px;}
+.feat p{font-size:14.5px;font-weight:600;color:#aeb7b1;line-height:1.8;}
+.how{background:var(--black);padding:70px 0 90px;}
+.sec-title{color:#fff;font-size:44px;font-weight:900;text-align:center;margin-bottom:14px;}
+.sec-sub{color:#aeb7b1;font-size:19px;font-weight:600;text-align:center;max-width:640px;margin:0 auto 54px;line-height:1.9;}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+.step{background:#181818;border:1.5px solid #2a2a2a;border-radius:26px;padding:36px 30px;color:#fff;}
+.step .num{width:52px;height:52px;border-radius:16px;background:var(--gold);color:var(--black);font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-bottom:20px;}
+.step h3{font-size:22px;font-weight:900;margin-bottom:10px;}
+.step p{color:#aeb7b1;font-weight:600;font-size:16px;line-height:1.9;}
+.merchant{background:var(--black);padding:0 0 100px;}
+.m-card{background:linear-gradient(135deg,#1c1a10,#101010);border:1.5px solid #33301c;border-radius:32px;padding:56px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;}
+.tag{display:inline-block;background:var(--gold);color:var(--black);font-weight:900;font-size:14px;border-radius:999px;padding:7px 20px;margin-bottom:20px;}
+.m-card h2{color:#fff;font-size:44px;font-weight:900;line-height:1.4;margin-bottom:24px;}
+.m-card h2 span{color:var(--gold);}
+.check li{list-style:none;color:#e7ebe8;font-size:17.5px;font-weight:700;margin-bottom:15px;display:flex;gap:12px;align-items:flex-start;line-height:1.75;}
+.check li .c{flex:none;width:26px;height:26px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;margin-top:3px;}
+.m-visual{display:flex;justify-content:center;}
+.settle-card{background:#fff;border-radius:26px;padding:28px;width:340px;max-width:100%;box-shadow:0 30px 60px rgba(0,0,0,.4);transform:rotate(3deg);}
+.settle-card .lbl{font-weight:700;font-size:14px;color:#6a736d;}
+.settle-card .amt{font-size:44px;font-weight:900;margin:6px 0 2px;}
+.settle-card .amt small{font-size:20px;color:var(--gold);}
+.settle-card .ok{display:inline-block;background:#e9f7ee;color:#178a3f;font-weight:800;font-size:13px;border-radius:999px;padding:5px 16px;margin-top:8px;}
+.settle-card hr{border:none;border-top:1.5px dashed #e0e5e1;margin:18px 0;}
+.settle-row{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:#3d453f;margin-bottom:10px;}
+.personal{background:var(--bg);padding:100px 0;}
+.p-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:50px;align-items:center;}
+.p-visual{display:flex;justify-content:center;position:relative;}
+.p-blob{position:absolute;width:380px;height:380px;border-radius:50%;background:var(--sage);top:30px;}
+.pack-card{position:relative;background:#fff;border-radius:26px;padding:30px;width:360px;max-width:100%;box-shadow:0 26px 54px rgba(17,17,17,.10);transform:rotate(-3deg);}
+.pack-top{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+.pack-ic{width:54px;height:54px;border-radius:16px;background:var(--gold);display:flex;align-items:center;justify-content:center;flex:none;}
+.pack-top b{font-size:18px;font-weight:900;display:block;}
+.pack-top span{font-size:13.5px;font-weight:600;color:#6a736d;}
+.pack-row{display:flex;justify-content:space-between;font-weight:700;font-size:14.5px;color:#3d453f;padding:11px 0;border-top:1.5px dashed #e6eae7;}
+.pack-row .g{color:#178a3f;}
+.p-grid h2{font-size:44px;font-weight:900;line-height:1.4;}
+.p-grid h2 span{color:var(--gold);}
+.p-grid p.lead{font-size:19px;font-weight:600;color:#48514b;line-height:1.95;margin:20px 0 30px;}
+.captains{background:var(--gold);padding:100px 0;}
+.cap-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:50px;align-items:center;}
+.cap-grid h2{font-size:44px;font-weight:900;line-height:1.4;color:var(--black);}
+.cap-grid p.lead{font-size:19px;font-weight:700;color:#4d3f10;margin:18px 0 30px;line-height:1.9;}
+.perks{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.perk{background:#fff;border-radius:22px;padding:26px;box-shadow:0 10px 24px rgba(120,90,10,.12);}
+.perk b{display:block;font-size:27px;font-weight:900;}
+.perk span{font-size:15px;font-weight:700;color:#4a534d;}
+.safety{background:var(--black);padding:100px 0;}
+.safe-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:54px;}
+.safe{background:#181818;border:1.5px solid #2a2a2a;border-radius:26px;padding:34px 28px;color:#fff;}
+.safe .ic{width:56px;height:56px;border-radius:18px;background:rgba(245,185,46,.15);display:flex;align-items:center;justify-content:center;margin-bottom:18px;}
+.safe h3{font-size:21px;font-weight:900;margin-bottom:10px;}
+.safe p{color:#aeb7b1;font-weight:600;font-size:15.5px;line-height:1.9;}
+.pricing{background:var(--bg);padding:100px 0;}
+.pricing .sec-title,.pricing .sec-sub{color:var(--black);}
+.pricing .sec-sub{color:#6a736d;}
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:54px;}
+.price{background:#fff;border:1.5px solid #e4e9e5;border-radius:26px;padding:36px 30px;text-align:center;box-shadow:0 14px 30px rgba(17,17,17,.05);}
+.price.gold{background:var(--black);border-color:var(--black);color:#fff;transform:translateY(-10px);}
+.price .pt{font-weight:900;font-size:19px;margin-bottom:12px;}
+.price .pv{font-size:52px;font-weight:900;}
+.price .pv small{font-size:20px;color:var(--gold);}
+.price .pd{font-weight:600;font-size:15px;color:#6a736d;margin-top:10px;line-height:1.9;}
+.price.gold .pd{color:#aeb7b1;}
+.price-note{text-align:center;font-weight:700;font-size:15px;color:#6a736d;margin-top:30px;}
+.refer{background:linear-gradient(135deg,#171205,#241c05);padding:100px 0;color:#fff;}
+.ref-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:50px;align-items:center;}
+.ref-grid h2{font-size:44px;font-weight:900;line-height:1.4;}
+.ref-grid h2 span{color:var(--gold);}
+.ref-grid p.lead{font-size:19px;font-weight:600;color:#cfc9b8;line-height:1.95;margin:20px 0 28px;}
+.ref-math{background:#fff;color:var(--black);border-radius:26px;padding:34px;box-shadow:0 26px 54px rgba(0,0,0,.35);}
+.ref-math h4{font-size:18px;font-weight:900;margin-bottom:18px;}
+.ref-line{display:flex;justify-content:space-between;font-weight:800;font-size:16px;padding:12px 0;border-top:1.5px dashed #e6eae7;color:#3d453f;}
+.ref-line.total{font-size:19px;color:var(--black);}
+.ref-line.total b{color:#178a3f;font-size:24px;}
+.faq{background:var(--bg);padding:100px 0;}
+.faq .sec-title{color:var(--black);}
+.faq-list{max-width:820px;margin:44px auto 0;}
+.faq-item{background:#fff;border:1.5px solid #e4e9e5;border-radius:20px;padding:26px 30px;margin-bottom:16px;}
+.faq-item h4{font-size:19px;font-weight:900;margin-bottom:8px;}
+.faq-item p{font-size:16px;font-weight:600;color:#48514b;line-height:1.9;}
+.cta{background:var(--bg);padding:60px 0 110px;text-align:center;}
+.cta h2{font-size:54px;font-weight:900;line-height:1.35;}
+.cta h2 span{color:var(--gold);}
+.cta p{font-size:20px;font-weight:600;color:#48514b;margin:20px 0 40px;}
+.cta .row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+footer{background:var(--black);color:#fff;padding:60px 0 34px;}
+.f-grid{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:30px;}
+.f-brand{display:flex;align-items:center;gap:12px;}
+.f-brand img{width:46px;height:46px;border-radius:12px;}
+.f-brand .t{font-weight:900;font-size:22px;}
+.f-brand .t span{color:var(--gold);}
+.f-brand small{display:block;color:#8d9690;font-weight:600;font-size:13px;margin-top:2px;}
+.f-col h4{font-size:16px;font-weight:900;margin-bottom:14px;color:var(--gold);}
+.f-col a{display:block;color:#c6cdc8;text-decoration:none;font-weight:600;font-size:15px;margin-bottom:9px;}
+.copy{border-top:1px solid #262626;margin-top:44px;padding-top:22px;text-align:center;color:#7c857f;font-weight:600;font-size:14px;}
+@media (max-width:900px){
+.wrap{padding:0 20px;}
+nav.links{display:none;}
+h1{font-size:44px;}
+.hero{padding:50px 0 20px;}
+.hero-grid{grid-template-columns:1fr;gap:60px;}
+.phone{margin:0 auto;transform:rotate(0);}
+.blob{width:330px;height:330px;}
+.strip .wrap{grid-template-columns:1fr 1fr;padding:36px 20px;gap:26px;}
+.steps{grid-template-columns:1fr;}
+.m-card{grid-template-columns:1fr;padding:36px 24px;}
+.m-card h2,.p-grid h2,.cap-grid h2,.ref-grid h2,.sec-title{font-size:32px;}
+.p-grid,.cap-grid,.ref-grid{grid-template-columns:1fr;gap:36px;}
+.p-visual{order:2;}
+.perks{grid-template-columns:1fr;}
+.safe-grid{grid-template-columns:1fr;}
+.price-grid{grid-template-columns:1fr;}
+.price.gold{transform:none;}
+.cta h2{font-size:36px;}
+.hero-mini{gap:20px;}
+.sec-sub{font-size:17px;}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top">
+      <img src="https://raw.githubusercontent.com/esoramadan7-commits/ordergy-assets/main/icon.png" alt="أوردرجي">
+      <div class="en">ORDER<span>GY</span></div>
+    </a>
+    <nav class="links">
+      <a href="#how">إزاي بنشتغل</a>
+      <a href="#merchants">للتجار</a>
+      <a href="#personal">للأفراد</a>
+      <a href="#captains">للكباتن</a>
+      <a href="#pricing">الأسعار</a>
+      <a href="#faq">أسئلة شائعة</a>
+    </nav>
+    <a class="btn btn-black" href="#download">حمّل التطبيق</a>
+  </div>
+</header>
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker"><span class="dot"></span> الشحن في مصر بقى له صاحب</span>
+      <h1>أمان في التوصيل،<br><span class="gold">وسرعة في التحصيل.</span></h1>
+      <p class="sub">أوردرجي بتوصّل شحناتك في نفس اليوم، وبتسوّي فلوس التاجر في نفس اليوم كمان. تتبع لايف بالـ GPS، وتأكيد استلام بكود OTP لكل أوردر.</p>
+      <div class="hero-cta" id="download">
+        <a class="btn btn-gold" href="https://raw.githubusercontent.com/esoramadan7-commits/ordergy-assets/main/ORDERGY.apk">حمّل تطبيق أندرويد</a>
+        <a class="btn btn-outline" href="https://script.google.com/macros/s/AKfycbx9kmmqqFTGaGXFjXY1XXjjDfLvAcCH6c9ctxHkA4DE7qku6je4f2jts4a4Z7eYQra_dQ/exec">افتح نسخة الويب</a>
+      </div>
+      <div class="hero-mini">
+        <div><b>100 ج</b>توصيل القاهرة والجيزة</div>
+        <div><b>نفس اليوم</b>تسليم وتحصيل</div>
+        <div><b>OTP</b>تأكيد استلام لكل أوردر</div>
+      </div>
+    </div>
+    <div class="phone-zone">
+      <div class="blob"></div>
+      <div class="blob2"></div>
+      <div class="phone">
+        <div class="screen">
+          <div class="scr-head">
+            <div class="lg"><img src="https://raw.githubusercontent.com/esoramadan7-commits/ordergy-assets/main/icon.png"><div class="w">ORDER<span>GY</span></div></div>
+            <div class="bell"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F5B92E" stroke-width="2.4"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
+          </div>
+          <div class="scr-body">
+            <div class="hello">أهلًا يا محمود<small>شحناتك النهارده</small></div>
+            <div class="stat-row">
+              <div class="stat"><div class="t">في السكة</div><div class="n">4</div></div>
+              <div class="stat"><div class="t">اتسلمت</div><div class="n">9</div></div>
+              <div class="stat"><div class="t">المتحصل</div><div class="n">1,250 <em>ج</em></div></div>
+            </div>
+            <div class="track-card">
+              <div class="tt">أوردر #2841 — في السكة للعميل</div>
+              <div class="dots">
+                <div class="d"></div><div class="line"></div><div class="d"></div><div class="line"></div><div class="d"></div><div class="line off"></div><div class="d off"></div>
+              </div>
+              <div class="dots-labels"><span>اتحجز</span><span>اتاستلم</span><span>في السكة</span><span>اتسلّم</span></div>
+            </div>
+            <div class="track-card" style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="tt" style="margin:0;">كابتن الرحلة: أحمد س.</div>
+              <div style="font-weight:900;color:#178a3f;font-size:13px;">4.9 ★</div>
+            </div>
+            <div class="scr-cta">أضف أوردر جديد</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="strip">
+  <div class="wrap">
+    <div class="feat">
+      <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F5B92E" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+      <h3>توصيل في نفس اليوم</h3>
+      <p>الأوردر بيتحجز ويوصل لعميلك في نفس اليوم، من 8 الصبح لـ 11 بالليل.</p>
+    </div>
+    <div class="feat">
+      <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F5B92E" stroke-width="2.2"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M16 12h5M3 10V6a2 2 0 0 1 2-2h12"/></svg></div>
+      <h3>تحصيل في نفس اليوم</h3>
+      <p>فلوس شحناتك بتتسوّى معاك في نفس اليوم، مش بعد أسبوع ولا أسبوعين.</p>
+    </div>
+    <div class="feat">
+      <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F5B92E" stroke-width="2.2"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
+      <h3>تتبع لايف بالـ GPS</h3>
+      <p>إنت وعميلك شايفين الكابتن على الخريطة لحظة بلحظة، زي أوبر بالظبط.</p>
+    </div>
+    <div class="feat">
+      <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F5B92E" stroke-width="2.2"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+      <h3>تأكيد استلام بـ OTP</h3>
+      <p>مفيش أوردر بيتقفل غير بكود من عميلك. مفيش حد يقدر يقول "اتسلّم" من عنده.</p>
+    </div>
+  </div>
+</section>
+<section class="how" id="how">
+  <div class="wrap">
+    <h2 class="sec-title">إزاي بنشتغل؟</h2>
+    <p class="sec-sub">3 خطوات وشحنتك في السكة — من غير مكالمات ولا انتظار ولا "المندوب مش بيرد".</p>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h3>سجّل حسابك</h3>
+        <p>تاجر أو شخصي أو كابتن — التسجيل بياخد دقيقتين، وبيدخلّك على حسابك على طول.</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h3>أضف أوردرك</h3>
+        <p>اكتب عنوانك وعنوان العميل على الخريطة، وسعر الشحن بيظهر قبل ما تأكد. أقرب كابتن بيستلم الرحلة.</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h3>تابع واستلم فلوسك</h3>
+        <p>تتبع لايف لحد باب العميل، تأكيد استلام بكود OTP، والتحصيل بيتسوّى معاك في نفس اليوم.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="merchant" id="merchants">
+  <div class="wrap">
+    <div class="m-card">
+      <div>
+        <span class="tag">للتجار وأصحاب البيزنس</span>
+        <h2>فلوسك في إيدك<br><span>في نفس اليوم.</span></h2>
+        <ul class="check">
+          <li><span class="c"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3.4"><path d="M4 12.5l5 5L20 6.5"/></svg></span> تحصيل وتسوية فلوسك في نفس يوم التسليم</li>
+          <li><span class="c"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3.4"><path d="M4 12.5l5 5L20 6.5"/></svg></span> إثبات وصول بالـ GPS وكود OTP لكل تسليم</li>
+          <li><span class="c"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3.4"><path d="M4 12.5l5 5L20 6.5"/></svg></span> مرتجع في نفس اليوم بـ 50 ج بس</li>
+          <li><span class="c"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3.4"><path d="M4 12.5l5 5L20 6.5"/></svg></span> لينك تتبع تبعته لعميلك، ودعم واتساب على طول</li>
+          <li><span class="c"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3.4"><path d="M4 12.5l5 5L20 6.5"/></svg></span> عميلك يعاين الأوردر عند الاستلام</li>
+        </ul>
+      </div>
+      <div class="m-visual">
+        <div class="settle-card">
+          <div class="lbl">تسوية اليوم — متجرك</div>
+          <div class="amt">4,850 <small>ج</small></div>
+          <span class="ok">اتحصّلت النهارده ✓</span>
+          <hr>
+          <div class="settle-row"><span>أوردرات اتسلمت</span><span>12</span></div>
+          <div class="settle-row"><span>تحت التسليم</span><span>3</span></div>
+          <div class="settle-row"><span>مرتجعات في السكة</span><span>1</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="personal" id="personal">
+  <div class="wrap p-grid">
+    <div class="p-visual">
+      <div class="p-blob"></div>
+      <div class="pack-card">
+        <div class="pack-top">
+          <div class="pack-ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></div>
+          <div><b>أوردر شخصي</b><span>من بابك لباب اللي تحبه</span></div>
+        </div>
+        <div class="pack-row"><span>مدينة نصر ← فيصل</span><span class="g">100 ج</span></div>
+        <div class="pack-row"><span>الوزن</span><span>حتى 2 كيلو</span></div>
+        <div class="pack-row"><span>الاستلام</span><span>من عندك لحد بابك</span></div>
+        <div class="pack-row"><span>الحالة</span><span class="g">في السكة — تتبع لايف</span></div>
+      </div>
+    </div>
+    <div>
+      <span class="tag">للأفراد</span>
+      <h2>ابعت أي حاجة<br><span>لأي حد، في نفس اليوم.</span></h2>
+      <p class="lead">هدية، ورق مهم، أو حاجة نسيتها — كابتن أوردرجي يستلم من بابك ويوصّل لحد باب اللي رايحله. تابع الأوردر لايف على الخريطة، واستلم تأكيد بكود OTP أول ما يتسلّم. ومستعجل؟ أوردر VIP يوصلك في دقايق.</p>
+      <a class="btn btn-black" href="https://script.google.com/macros/s/AKfycbx9kmmqqFTGaGXFjXY1XXjjDfLvAcCH6c9ctxHkA4DE7qku6je4f2jts4a4Z7eYQra_dQ/exec">ابعت أول أوردر</a>
+    </div>
+  </div>
+</section>
+<section class="captains" id="captains">
+  <div class="wrap cap-grid">
+    <div>
+      <span class="tag" style="background:#111;color:var(--gold);">للكباتن</span>
+      <h2>اشتغل على مزاجك،<br>واكسب أكتر.</h2>
+      <p class="lead">موتوسيكل أو عربية، سجّل بياناتك ورخصك وابدأ استلم رحلات جنبك على طول. عمولة 20% بس، وأول 5 أوردرات من غير أي عمولة.</p>
+      <a class="btn btn-black" href="https://script.google.com/macros/s/AKfycbx9kmmqqFTGaGXFjXY1XXjjDfLvAcCH6c9ctxHkA4DE7qku6je4f2jts4a4Z7eYQra_dQ/exec">سجّل ككابتن</a>
+    </div>
+    <div class="perks">
+      <div class="perk"><b>80%</b><span>من قيمة الشحن ليك إنت</span></div>
+      <div class="perk"><b>5</b><span>أول أوردرات من غير عمولة</span></div>
+      <div class="perk"><b>15</b><span>أوردر في اليوم = بونص يومي</span></div>
+      <div class="perk"><b>يومي وأسبوعي</b><span>مسابقات وجوايز للكباتن</span></div>
+    </div>
+  </div>
+</section>
+<section class="safety">
+  <div class="wrap">
+    <h2 class="sec-title">فلوسك وشحناتك في أمان</h2>
+    <p class="sec-sub">بنينا أوردرجي عشان نحل مشاكل الشحن اللي كلنا عارفينها: تأخير التحصيل، المرتجعات، والأوردرات اللي "اتسلمت" وهي ما اتسلمتش.</p>
+    <div class="safe-grid">
+      <div class="safe">
+        <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F5B92E" stroke-width="2.2"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+        <h3>كود OTP لكل تسليم</h3>
+        <p>العميل بيستلم كود على موبايله، والأوردر مبيتقفلش غير لما الكابتن يكتب الكود الصح. إثبات استلام حقيقي، مش كلام.</p>
+      </div>
+      <div class="safe">
+        <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F5B92E" stroke-width="2.2"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
+        <h3>إثبات وصول بالـ GPS</h3>
+        <p>موقع الكابتن بيتسجل لحظة التسليم. تعرف الأوردر وصل فين وامتى بالظبط، وعميلك يتابع نفس اللينك لحد ما يستلم.</p>
+      </div>
+      <div class="safe">
+        <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F5B92E" stroke-width="2.2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div>
+        <h3>كباتن بأوراق رسمية</h3>
+        <p>كل كابتن مسجل ببطاقته ورخصه وصورته الشخصية، وبيعدي مراجعة قبل ما يشتغل. وتقييمك بعد كل أوردر بيحاسب.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="pricing" id="pricing">
+  <div class="wrap">
+    <h2 class="sec-title">أسعار واضحة، من غير مفاجآت</h2>
+    <p class="sec-sub">السعر بيظهر لك قبل ما تأكد الأوردر، وسعر الأوردر شامل الشحن.</p>
+    <div class="price-grid">
+      <div class="price">
+        <div class="pt">توصيل عادي</div>
+        <div class="pv">100 <small>ج</small></div>
+        <div class="pd">القاهرة والجيزة، حتى 2 كيلو<br>استلام وتسليم في نفس اليوم</div>
+      </div>
+      <div class="price gold">
+        <div class="pt">أوردر VIP</div>
+        <div class="pv">200 <small>ج</small></div>
+        <div class="pd">شحنة مستعجلة توصل في دقايق<br>بيظهر فورًا لكل الكباتن اللي حواليك</div>
+      </div>
+      <div class="price">
+        <div class="pt">مرتجع</div>
+        <div class="pv">50 <small>ج</small></div>
+        <div class="pd">المرتجع بيرجعلك في نفس اليوم<br>لحد بابك، متعقّع زي الأوردر</div>
+      </div>
+    </div>
+    <p class="price-note">مواعيد الشغل يوميًا من 8 الصبح لـ 11 بالليل.</p>
+  </div>
+</section>
+<section class="refer">
+  <div class="wrap ref-grid">
+    <div>
+      <span class="tag">رشّح واكسب</span>
+      <h2>رشّح واكسب مع أوردرجي<br><span>من غير مجهود.</span></h2>
+      <p class="lead">شارك كود الترشيح بتاعك مع التجار اللي تعرفهم. كل تاجر يسجل بكودك ويشتغل، ليك نسبة من أوردراته كل شهر — من غير ما تعمل أي حاجة تانية.</p>
+      <a class="btn btn-gold" href="https://script.google.com/macros/s/AKfycbx9kmmqqFTGaGXFjXY1XXjjDfLvAcCH6c9ctxHkA4DE7qku6je4f2jts4a4Z7eYQra_dQ/exec">سجّل وخد كودك</a>
+    </div>
+    <div class="ref-math">
+      <h4>مثال بأرقام بسيطة</h4>
+      <div class="ref-line"><span>رشّحت 10 تجار</span><span>10</span></div>
+      <div class="ref-line"><span>كل تاجر بيشحن في اليوم</span><span>10 أوردرات</span></div>
+      <div class="ref-line"><span>ربحك من الأوردر</span><span>1 ج</span></div>
+      <div class="ref-line total"><span>ربحك في الشهر</span><b>≈ 3,000 ج</b></div>
+    </div>
+  </div>
+</section>
+<section class="faq" id="faq">
+  <div class="wrap">
+    <h2 class="sec-title">أسئلة شائعة</h2>
+    <div class="faq-list">
+      <div class="faq-item">
+        <h4>التوصيل بياخد قد إيه؟</h4>
+        <p>كل الأوردرات بتتسلم في نفس اليوم جوه القاهرة والجيزة، من 8 الصبح لـ 11 بالليل. ولو مستعجل جدًا، أوردر الـ VIP بيوصل في دقايق.</p>
+      </div>
+      <div class="faq-item">
+        <h4>فلوسي كتاجر بستلمها امتى؟</h4>
+        <p>في نفس يوم التسليم. أول ما الأوردر يتسلّم بكود الـ OTP، التحصيل بيتسوّى معاك في نفس اليوم — مش بعد أسبوع.</p>
+      </div>
+      <div class="faq-item">
+        <h4>إزاي أعرف إن عميلي استلم فعلًا؟</h4>
+        <p>العميل بيستلم كود OTP، والأوردر مبيتقفلش غير لما الكابتن يدخل الكود الصح. وكمان موقع التسليم بيتسجل بالـ GPS.</p>
+      </div>
+      <div class="faq-item">
+        <h4>لو الأوردر اترجع؟</h4>
+        <p>المرتجع بيرجعلك في نفس اليوم بـ 50 ج بس، وبنفس المتابعة لايف لحد ما يوصل لإيدك.</p>
+      </div>
+      <div class="faq-item">
+        <h4>عايز أشتغل كابتن، محتاج إيه؟</h4>
+        <p>موتوسيكل أو عربية، بطاقة رقم قومي، رخصة سارية، وصورة شخصية. سجّل من التطبيق، وبعد المراجعة تبدأ تستلم رحلات. أول 5 أوردرات من غير عمولة خالص.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="cta">
+  <div class="wrap">
+    <h2>جاهز تشحن <span>صح؟</span></h2>
+    <p>حمّل التطبيق وسجّل في دقيقتين — تاجر، شخصي، أو كابتن.</p>
+    <div class="row">
+      <a class="btn btn-black" style="padding:17px 44px;font-size:19px;" href="https://raw.githubusercontent.com/esoramadan7-commits/ordergy-assets/main/ORDERGY.apk">حمّل تطبيق أوردرجي</a>
+      <a class="btn btn-outline" href="https://script.google.com/macros/s/AKfycbx9kmmqqFTGaGXFjXY1XXjjDfLvAcCH6c9ctxHkA4DE7qku6je4f2jts4a4Z7eYQra_dQ/exec">افتح نسخة الويب</a>
+    </div>
+  </div>
+</section>
+<footer>
+  <div class="wrap">
+    <div class="f-grid">
+      <div class="f-brand">
+        <img src="https://raw.githubusercontent.com/esoramadan7-commits/ordergy-assets/main/icon.png">
+        <div>
+          <div class="t">ORDER<span>GY</span> | أوردرجي</div>
+          <small>أمان في التوصيل، وسرعة في التحصيل</small>
+        </div>
+      </div>
+      <div class="f-col">
+        <h4>الخدمة</h4>
+        <a href="#merchants">للتجار</a>
+        <a href="#personal">للأفراد</a>
+        <a href="#captains">للكباتن</a>
+        <a href="#pricing">الأسعار</a>
+      </div>
+      <div class="f-col">
+        <h4>تواصل معانا</h4>
+        <a href="https://wa.me/201555080006">واتساب: 01555080006</a>
+        <a href="#">فيسبوك: ORDERGY | أوردرجي</a>
+        <a href="#">تيك توك: @ordergy</a>
+      </div>
+    </div>
+    <div class="copy">© 2026 أوردرجي — كل الحقوق محفوظة</div>
+  </div>
+</footer>
+</body>
+</html>
