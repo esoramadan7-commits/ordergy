@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أوردرجي</title>
+<style>html,body{margin:0;padding:0;height:100%}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style>
+</head>
+<body>
+<iframe id="app" title="أوردرجي"
+  allow="geolocation; camera; microphone; clipboard-write; clipboard-read; fullscreen"
+  allowfullscreen
+  referrerpolicy="no-referrer"></iframe>
+<script>
+  // نفس الرابط التجريبي لنسخة أوردرجي على Google Apps Script، داخل إطار يخفي شريط جوجل
+  var APP = 'https://script.google.com/macros/s/AKfycby1jpUepWfjbvk-KGvHNU67X6bpYxhk0ydyc_eIQmVdn8egngnDcmS5vPe-eVJHA3k/exec';
+  document.getElementById('app').src = APP + location.search + location.hash;
+</script>
+</body>
+</html>
