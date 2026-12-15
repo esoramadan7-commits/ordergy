@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تتبع الأوردر | ORDERGY</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<style>:root{--bg:#F5F7F6;--card:#fff;--ink:#111;--mut:#777;--line:#DDE5DF;--soft:#f2f2f2;--notice:#fff4d8;--notice2:#fff0c8;--redsoft:#fbe9e9;--redline:#f0b4b4;--greensoft:#e4f5e8;--shade:#DDE5DF;--err:#b00020;--link:#7b5a00;color-scheme:light}
+<style>:root{--bg:#F5F7F6;--card:#fff;--ink:#111;--mut:#777;--line:#DDE5DF;--soft:#f2f2f2;--notice:#F3F4F5;--notice2:#F3F4F5;--redsoft:#fbe9e9;--redline:#f0b4b4;--greensoft:#e4f5e8;--shade:#DDE5DF;--err:#b00020;--link:#7b5a00;color-scheme:light}
 button{color:var(--ink)}.btn{color:#111}input,textarea,select{background:var(--card);color:var(--ink)}::placeholder{color:var(--mut);opacity:.8}
 
 *{box-sizing:border-box}
@@ -93,7 +93,7 @@ function ogSwapBanner(r){
   if(!(r&&((r.returnSwap&&r.courierName)||(ch&&ch.toName)))){if(el)el.style.display='none';return}
   if(!el){
     el=document.createElement('div');el.id=id;
-    el.setAttribute('style','direction:rtl;margin:6px 0 8px;padding:9px 12px;border-radius:12px;background:#FFF7E0;border:1px solid #F3F4F5;color:#16191c;font:700 12.5px Cairo,Arial,sans-serif;line-height:1.5;display:none');
+    el.setAttribute('style','direction:rtl;margin:6px 0 8px;padding:9px 12px;border-radius:12px;background:#F3F4F5;border:1px solid #F3F4F5;color:#16191c;font:700 12.5px Cairo,Arial,sans-serif;line-height:1.5;display:none');
     var sub=document.getElementById('sub');
     if(sub&&sub.parentNode)sub.parentNode.insertBefore(el,sub);else document.body.insertBefore(el,document.body.firstChild);
   }
@@ -252,7 +252,7 @@ document.getElementById('ogcIn').onkeydown=function(e){if(e.key==='Enter'){e.pre
 <style id="og25cCss">#og25card{
   --bg:#F5F7F6; --card:#FFFFFF; --sub:#F5F7F6; --line:#E0E4E1;
   --text:#000000; --muted:#666666; --inactive:#999999;
-  --gold:#111; --gold-soft:#FAEFD4;
+  --gold:#111; --gold-soft:#F3F4F5;
   --ok:#23834B; --ok-soft:#E1F1E8;
   box-sizing:border-box;font-family:Cairo,"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;color:var(--text);direction:rtl}
 #og25card *{box-sizing:border-box;font-family:inherit}
@@ -474,7 +474,7 @@ function render(r){try{
  var _wh=_st==='Returned'?'في الطريق إليك بالمرتجع':(pk?'في الطريق للعميل':(_st==='Assigned'?'في الطريق للاستلام':''));
  el('og7wh').textContent=_wh+(r.storeName?' \u00b7 من: '+r.storeName:'');
  try{var _cc=r.courierChange||null,_ccn=document.getElementById('og7cc');
-  if(_cc&&_cc.toName){if(!_ccn){_ccn=document.createElement('div');_ccn.id='og7cc';_ccn.setAttribute('style','margin:8px 0 2px;padding:9px 12px;border-radius:12px;background:#FFF7E0;border:1px solid #F3F4F5;color:#16191c;font:700 12px Cairo,Arial,sans-serif;line-height:1.5');var _wh2=el('og7wh');if(_wh2&&_wh2.parentNode)_wh2.parentNode.insertBefore(_ccn,_wh2.nextSibling);else document.body.insertBefore(_ccn,document.body.firstChild)}
+  if(_cc&&_cc.toName){if(!_ccn){_ccn=document.createElement('div');_ccn.id='og7cc';_ccn.setAttribute('style','margin:8px 0 2px;padding:9px 12px;border-radius:12px;background:#F3F4F5;border:1px solid #F3F4F5;color:#16191c;font:700 12px Cairo,Arial,sans-serif;line-height:1.5');var _wh2=el('og7wh');if(_wh2&&_wh2.parentNode)_wh2.parentNode.insertBefore(_ccn,_wh2.nextSibling);else document.body.insertBefore(_ccn,document.body.firstChild)}
    _ccn.innerHTML='تم تغيير المندوب المسؤول عن أوردرك<span style="display:block;font-weight:800;margin-top:2px">المندوب '+E(String(_cc.toName))+'</span>';_ccn.style.display='block'}else if(_ccn){_ccn.style.display='none'}
  }catch(e){}
  var tn=String(r.tripName||'');var tm=/^رحلة رقم (\d+)$/.exec(tn);el('og7trip').textContent=tm?tm[1]:(tn||'\u2014');el('og7tbar').style.display='';
