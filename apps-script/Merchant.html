@@ -1368,3 +1368,29 @@ function inst(){var o=window.og31;if(!o||typeof o.back!=="function"||o.back.__og
 inst();setInterval(inst,2000);
 }();
 </script>
+<style id="ogPro26jcss">
+html body #merchantPage .og-ac-ic.ogp-si{background:var(--ogp-bg,#F0F1F2)!important;color:var(--ogp-fg,#717171)!important;border-radius:13px!important}
+html body #merchantPage .og-ac-ic.ogp-si svg{stroke:currentColor!important;width:21px!important;height:21px!important;fill:none}
+html body #merchantPage .og-ac-ic.ogp-si.star svg{fill:currentColor!important;stroke:none!important}
+html body #merchantPage .og-ac-id{display:inline-flex!important;align-items:center;gap:6px}
+html body #merchantPage .og-ac-cp{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:#F2F3F3;color:#16191c;cursor:pointer;vertical-align:middle}
+html body #merchantPage .og-ac-cp svg{width:13px;height:13px}
+</style>
+<script id="ogPro26jjs">
+/* Home "مطلوب منك" 2026-12: new name, the same status icons as My orders (a star for ratings), and a copy icon next to the order number */
+!function(){
+var TITLE="حاجات مستنياك",STAR='<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>',
+CP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+function ord(id){var L=(window.merchantState||{}).orders||[];id=String(id||"").replace(/^#/,"");for(var i=0;i<L.length;i++)if(String(L[i].id)===id)return L[i];return null}
+function lab(row){var k=row.getAttribute("data-k")||"",b=row.querySelector(".og-ac-tx b"),tt=b?b.textContent:"",n=row.querySelector(".og-ac-num"),id=n?n.textContent:"";
+ if(k==="ratings"||k==="rate"||k==="rate2")return"*";if(k==="fine")return"ملغي بغرامة";if(k==="settle")return"تم التسليم";if(k==="ret")return/جزئي/.test(tt)?"مرتجع جزئي":"مرتجع كلي";
+ var o=ord(id);if(o&&window.ogStatusLabel)try{return window.ogStatusLabel(o)}catch(e){}return"جديد"}
+function fix(){var h=document.querySelector("#merchantPage .og-ac-h h2");if(h&&h.textContent!==TITLE)h.textContent=TITLE;
+ document.querySelectorAll("#merchantPage .og-ac-row:not([data-ogp])").forEach(function(row){row.setAttribute("data-ogp","1");
+  var ic=row.querySelector(".og-ac-ic");if(ic){var l=lab(row);if(l==="*"){ic.innerHTML=STAR;ic.className="og-ac-ic ogp-si star";ic.style.setProperty("--ogp-bg","#FFF5D9");ic.style.setProperty("--ogp-fg","#E0A100")}
+   else if(typeof ogStatusCfg==="function"&&typeof ogStatusIconSvg==="function"){var c=ogStatusCfg(l);ic.innerHTML=ogStatusIconSvg(l);ic.className="og-ac-ic ogp-si";ic.style.setProperty("--ogp-bg",c.bg);ic.style.setProperty("--ogp-fg",c.color)}}
+  var idb=row.querySelector(".og-ac-id"),num=row.querySelector(".og-ac-num");if(idb&&num&&!idb.querySelector(".og-ac-cp")){var id=num.textContent.replace(/^#/,"").trim(),s=document.createElement("span");s.className="og-ac-cp";s.setAttribute("role","button");s.setAttribute("aria-label","نسخ رقم الأوردر");s.setAttribute("data-id",id);s.innerHTML=CP;
+   s.addEventListener("click",function(e){e.stopPropagation();e.preventDefault();if(window.ogTlCopy)window.ogTlCopy(e,s)},true);idb.appendChild(s)}})}
+var t=null;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;fix()},50)}).observe(document.body,{childList:true,subtree:true});fix();
+}();
+</script>
