@@ -1066,6 +1066,9 @@ window.merchantBellToggle=function(e){try{e&&e.stopPropagation&&e.stopPropagatio
 #o31 .ogp-ed{flex:none;width:auto;margin:0;border:0;background:#F3F4F5;border-radius:999px;padding:4px 12px;font:800 12px Cairo,system-ui,sans-serif;color:#111;cursor:pointer}
 html body #o31 .r2{flex-direction:row!important;gap:8px!important}html body #o31 .r2 .in{flex:1 1 0!important;width:auto!important;min-width:0}html body #o31 .r2 .in:last-child{order:-1}
 html body #o31 .ad{direction:rtl!important}
+#o31 .ogp-ab{margin:8px 0 4px}#o31 .ogp-ab>small{display:block;font:800 12px Cairo,system-ui,sans-serif;color:#5F656B;margin:0 2px 6px}
+#o31 .ogp-abr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#o31 .ogp-abr .in{margin:0!important;min-width:0;padding:4px 8px!important}#o31 .ogp-abr .in small{font-size:10.5px;white-space:nowrap}#o31 .ogp-abr input{width:100%;min-width:0;font-size:13px}
+#o31 .ogp-abr input.ogp-bad{outline:0}#o31 .ogp-abr .in:has(.ogp-bad){border-color:#C62828!important;background:#FFF5F5!important}
 #o31 .ogp-edw{display:flex;align-items:center;gap:6px}#o31 .rvst .ogp-ed{margin-inline-start:auto}
 #o31 .ogp-rc{margin:4px 0 10px}#o31 .ogp-rc>small{display:block;font:800 12px Cairo,system-ui,sans-serif;color:#8A9095;margin:0 2px 8px}
 #o31 .ogp-rcl{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}#o31 .ogp-rcl::-webkit-scrollbar{display:none}
@@ -1096,12 +1099,29 @@ function enhance(el){
  if(go&&!go.dataset.ogp&&/متابعة|تأكيد|حفظ|إرسال/.test(go.textContent)){go.dataset.ogp=1;go.classList.add("ogp-go");
   if(/متابعة/.test(go.textContent))go.textContent=T("متابعة")}
  try{review(el);recent(el)}catch(e){}
+ try{addrBoxes(el)}catch(e){}
  draftSave()}
 function review(el){var h=el.querySelector(".rvh h1");if(!h||!/راجع/.test(h.textContent)||el.querySelector(".ogp-ed"))return;
  function btn(step){var b=document.createElement("button");b.type="button";b.className="ogp-ed";b.textContent=T("تعديل");b.onclick=function(){var s=merchantState.o31;s.step=step;s.sheet="";og31.paint();window.scrollTo(0,0)};return b}
  var sec=el.querySelectorAll("section.rv");if(!sec.length||sec[0].querySelector("button"))return;
  var row=sec[0].querySelector(".rvr"),bg=row&&row.querySelector(".rvbg");if(bg){var w=document.createElement("span");w.className="ogp-edw";bg.before(w);w.appendChild(bg);w.appendChild(btn(2))}
  var st=sec[1]&&sec[1].querySelector(".rvst");if(st)st.appendChild(btn(1))}
+/* Address details: four small required boxes in one row (governorate, area, street, building) instead of one free text box. They still write the same addr text the order uses. */
+var AF=[["gov","المحافظة"],["area","المنطقة"],["st","الشارع"],["bld","رقم العمارة"]];
+function govIn(t){var G=["القاهرة","الجيزة","الإسكندرية","القليوبية","الشرقية","الدقهلية","البحيرة","المنوفية","الغربية","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","شمال سيناء","جنوب سيناء","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح"];for(var i=0;i<G.length;i++)if(String(t||"").indexOf(G[i])>=0)return G[i];return""}
+function partsOf(p){if(p.parts&&p.partsFor===p.addr)return p.parts;var a=String(p.addr||"").split(/\s*[،,]\s*/).filter(Boolean),g=p.gov||govIn(p.addr),o={gov:g,area:"",st:"",bld:""};
+ a=a.filter(function(x){return x!==g});var b=a.filter(function(x){return/^(عمارة|عماره|برج|رقم)\s*\S+/.test(x)})[0];if(b){o.bld=b.replace(/^(عمارة|عماره|برج|رقم)\s*/,"");a.splice(a.indexOf(b),1)}
+ var sIdx=a.findIndex(function(x){return/^(ش\.?|شارع)\s/.test(x)});if(sIdx>=0){o.st=a[sIdx].replace(/^(ش\.?|شارع)\s*/,"");a.splice(sIdx,1)}
+ o.area=a.join("، ");return o}
+function compose(o){return[o.gov,o.area,o.st&&("شارع "+o.st),o.bld&&("عمارة "+o.bld)].filter(Boolean).join("، ")}
+function addrBoxes(el){var s=merchantState.o31;if(!s||s.step!==2)return;
+ [].slice.call(el.querySelectorAll('textarea[oninput*="\'addr\'"]')).forEach(function(ta){if(ta.dataset.ogp)return;ta.dataset.ogp=1;var m=(ta.getAttribute("oninput")||"").match(/'([sr])','addr'/);if(!m)return;var k=m[1],p=s[k],o=partsOf(p),lab=ta.closest("label");
+  var g=el.querySelector('input[oninput*="\''+k+'\',\'gov\'"]');if(g){var gl=g.closest("label");if(gl)gl.style.display="none"}
+  var box=document.createElement("div");box.className="ogp-ab";box.innerHTML='<small>'+T("تفاصيل العنوان")+'</small><div class="ogp-abr">'+AF.map(function(f){return'<label class="in"><small>'+T(f[1])+' <span style="color:#D00000">*</span></small><input data-f="'+f[0]+'"'+(f[0]==="gov"?' list="ogGovL31"':"")+(f[0]==="bld"?' inputmode="numeric"':"")+' value="'+String(o[f[0]]||"").replace(/[<>&"]/g,"")+'" autocomplete="off"></label>'}).join("")+"</div>";
+  box.addEventListener("input",function(e){var i=e.target.closest("input[data-f]");if(!i)return;o[i.dataset.f]=i.value;i.classList.remove("ogp-bad");var a=compose(o);p.parts=o;p.partsFor=a;og31.set(k,"addr",a);if(i.dataset.f==="gov")og31.set(k,"gov",i.value);ta.value=a});
+  (lab||ta).style.display="none";(lab||ta).after(box)});
+ if(og31.next2&&!og31.next2.__ogp){var n2=og31.next2;og31.next2=function(){var st=merchantState.o31,bad=null;if(st&&st.step===2)document.querySelectorAll("#o31 .ogp-ab input[data-f]").forEach(function(i){if(!String(i.value).trim()){i.classList.add("ogp-bad");bad=bad||i}});
+  if(bad){bad.focus();try{merchantToastMessage(T("كمّل تفاصيل العنوان: المحافظة والمنطقة والشارع ورقم العمارة."))}catch(e){}return}return n2.apply(this,arguments)};og31.next2.__ogp=1}}
 function recent(el){var s=merchantState.o31;if(!s||s.step!==2||s.mode!=="send"||s.editID||el.querySelector(".ogp-rc"))return;
  var box=[].slice.call(el.querySelectorAll(".card")).filter(function(c){return/المستلم/.test((c.querySelector("b")||{}).textContent||"")})[0];if(!box)return;
  var seen={},list=[];(merchantState.orders||[]).forEach(function(o){var p=String(o.phone||o.CustomerPhone||"");if(!/^01\d{9}$/.test(p)||seen[p])return;seen[p]=1;list.push(o)});list=list.slice(0,10);if(!list.length)return;
