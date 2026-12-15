@@ -1316,3 +1316,26 @@ function inst(){if(window.merchantTrackLive!==open)window.merchantTrackLive=open
 inst();setTimeout(inst,1500);setTimeout(inst,6000);
 }();
 </script>
+<style id="ogPro26gcss">
+/* Assistant chat 2026-12: cleaner bubbles in the app colors */
+html body #ogHelpMBox .mrow{display:flex!important;align-items:flex-end!important;gap:8px!important;margin:0 0 10px!important}
+html body #ogHelpMBox .mrow.user{flex-direction:row-reverse!important}
+html body #ogHelpMBox .mava{flex:none!important;width:34px!important;height:34px!important;border-radius:50%!important;background:#FDEBC4!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}
+html body #ogHelpMBox .mava img{width:26px!important;height:26px!important;object-fit:contain!important}
+html body #ogHelpMBox .msg{max-width:78%!important;padding:10px 14px!important;border-radius:18px 18px 18px 6px!important;background:#fff!important;color:#16191c!important;border:1px solid #ECEAE4!important;box-shadow:0 1px 2px rgba(0,0,0,.06)!important;font:600 14px/1.75 Cairo,Arial,sans-serif!important;white-space:pre-line!important;word-break:break-word!important}
+html body #ogHelpMBox .msg.user{background:#16191c!important;color:#fff!important;border-color:#16191c!important;border-radius:18px 18px 6px 18px!important}
+html body #ogHelpMBox .msg.hp-typing{color:#8a8f94!important;font-style:normal!important}
+html body #ogHelpMBox .sg{display:flex!important;flex-wrap:wrap!important;gap:6px!important;margin:2px 42px 12px 0!important}
+html body #ogHelpMBox .sg button{border:1.5px solid #F5B92E!important;background:#FFF8E6!important;color:#16191c!important;border-radius:999px!important;padding:6px 12px!important;font:700 12.5px Cairo,Arial,sans-serif!important;cursor:pointer!important}
+</style>
+<script id="ogPro26gjs">
+/* Assistant 2026-12: the picture in the chat is the same as the assistant icon on the home screen */
+!function(){
+function homeIcon(){try{var b=[].slice.call(document.querySelectorAll(".mh6-tile")).filter(function(x){return(x.getAttribute("onclick")||"").indexOf("ogHelpMBtn")>=0})[0],im=b&&b.querySelector("img");if(im&&im.src){window.__ogBotIcon=im.src;try{localStorage.setItem("ogBotIc",im.src)}catch(e){}}}catch(e){}
+ if(!window.__ogBotIcon)try{window.__ogBotIcon=localStorage.getItem("ogBotIc")||""}catch(e){}return window.__ogBotIcon||""}
+function fix(){var box=document.getElementById("ogHelpMBox");if(!box)return;var src=homeIcon();if(!src)return;var rb=window.OG_IMG_ROBOT||"";
+ box.querySelectorAll(".mava img"+(rb?',img[src="'+rb.replace(/"/g,'\\"')+'"]':"")).forEach(function(im){if(im.src!==src)im.src=src})}
+homeIcon();try{if(window.OG_IMG_ROBOT===undefined||window.__ogBotIcon)window.OG_IMG_ROBOT=window.__ogBotIcon||window.OG_IMG_ROBOT}catch(e){}
+var t=null;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;fix()},60)}).observe(document.body,{childList:true,subtree:true});
+}();
+</script>
