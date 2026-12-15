@@ -47,7 +47,7 @@ jobs:
           git config user.name "ordergy-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ -f /tmp/err.txt ]; then
-            { echo "deploy failed $(date -u) $(git rev-parse --short HEAD)"; cat /tmp/err.txt; } | grep -viE 'token|secret' > .github/apps-script-status.txt
+            { echo "deploy failed $(date -u) $(git rev-parse --short HEAD)"; cat /tmp/err.txt; } | sed -E 's#(ya29[.]|1//)[A-Za-z0-9._-]+#[hidden]#g' > .github/apps-script-status.txt
           else
             echo "deploy ok $(date -u) $(git rev-parse --short HEAD)" > .github/apps-script-status.txt
           fi
