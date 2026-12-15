@@ -27,6 +27,20 @@ jobs:
         run: |
           # من غير appsscript.json الرفع ممكن يمسح المشروع، فبنوقف
           test -f apps-script/appsscript.json || { echo "apps-script/appsscript.json missing" > /tmp/err.txt; exit 1; }
+      - name: Update part hashes (Build.js)
+        run: |
+          # نفس اللي كان بيعمله ordergy-deploy.ps1: بصمة sha1 لكل جزء، عشان الأجهزة تنزّل الجزء الجديد بس لما يتغيّر
+          python3 - <<'PY'
+          import hashlib, re, json
+          p = 'apps-script/Build.js'
+          s = open(p, encoding='utf-8').read()
+          d = json.loads(re.search(r'var OG_BUILD = (\{.*?\});', s).group(1))
+          for n in d:
+              d[n] = hashlib.sha1(open('apps-script/' + n + '.html', 'rb').read()).hexdigest()[:16]
+          s = re.sub(r'var OG_BUILD = \{.*?\};', lambda m: 'var OG_BUILD = ' + json.dumps(d, separators=(',', ':')) + ';', s)
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+          git diff --stat apps-script/Build.js
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -51,5 +65,5 @@ jobs:
           else
             echo "deploy ok $(date -u) $(git rev-parse --short HEAD)" > .github/apps-script-status.txt
           fi
-          git add .github/apps-script-status.txt
+          git add .github/apps-script-status.txt apps-script/Build.js
           git commit -m "Apps Script deploy status" && git pull --rebase && git push || true
