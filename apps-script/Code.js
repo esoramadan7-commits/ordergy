@@ -8921,10 +8921,58 @@ function merchantHeavyList(data) {
   return {success: true, orders: orders.map(o => {
     const v = heavyOrderView_(o);
     v.offers = heavyOffers_(o.OrderID).filter(f => f.status === "Pending").sort((a, b) => a.price - b.price).map(f => heavyOfferView_(f, users, rep));
+    try { const pp = coordsFromUrl_(o.PickupMapURL); v.edit = {name: String(o.CustomerName || ""), phone: String(o.CustomerPhone || ""), sName: String(o.SenderName || ""), sPhone: String(o.SenderPhone || ""), pkNote: String(o.PickupNote || ""), dlNote: String(o.DeliveryNote || ""), pkPin: pp ? {lat: Number(pp.lat), lng: Number(pp.lng)} : null, dlPin: isFinite(Number(o.DeliveryLat)) && o.DeliveryLat !== "" ? {lat: Number(o.DeliveryLat), lng: Number(o.DeliveryLng)} : null}; } catch (e) {}
     return v;
   })};
 }
 
+// 2026-12: the merchant can edit a heavy-load request (the pencil) as long as no courier was accepted yet.
+// If the price, weight or vehicle changes, the pending offers are cleared, because couriers offered on the old details.
+function merchantHeavyUpdate(data) {
+  data = data || {};
+  const user = authRequireSession_(data.token, "merchant");
+  const name = cleanText_(data.customerName, 80);
+  if (!name) throw new Error("اسم المستلم مطلوب.");
+  const phone = phoneNorm_(data.customerPhone);
+  if (!/^01[0125][0-9]{8}$/.test(phone)) throw new Error("رقم موبايل المستلم غير صحيح.");
+  const pickup = cleanText_(data.pickup, 300), delivery = cleanText_(data.delivery, 300);
+  if (!pickup) throw new Error("عنوان الاستلام مطلوب.");
+  if (!delivery) throw new Error("عنوان التسليم مطلوب.");
+  const pLat = Number(data.pickupLat), pLng = Number(data.pickupLng), dLat = Number(data.deliveryLat), dLng = Number(data.deliveryLng);
+  if (data.pickupLat === undefined || data.pickupLat === "" || !pickupInEgypt_(pLat, pLng)) throw new Error("حدد مكان الاستلام على الخريطة (داخل مصر).");
+  if (data.deliveryLat === undefined || data.deliveryLat === "" || !pickupInEgypt_(dLat, dLng)) throw new Error("حدد مكان التسليم على الخريطة (داخل مصر).");
+  const kg = Number(data.weightKg);
+  if (!isFinite(kg) || Math.floor(kg) !== kg || kg < HEAVY_.MIN_KG) throw new Error("وزن الحمولة لازم يكون رقم صحيح " + HEAVY_.MIN_KG + " كجم أو أكتر.");
+  const vehList = String(data.vehicle || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean);
+  if (!vehList.length || vehList.some(function (x) { return HEAVY_.VEHICLES.indexOf(x) < 0; })) throw new Error("اختار عربية نقل أو تروسيكل.");
+  const vehicle = HEAVY_.VEHICLES.filter(function (x) { return vehList.indexOf(x) >= 0; }).join(",");
+  const price = round2_(Number(data.price));
+  if (!isFinite(price) || price <= 0 || price > HEAVY_.MAX_PRICE) throw new Error("اكتب سعرك المعروض.");
+  const sender = phoneNorm_(data.senderPhone) || String(user.Phone || "").trim();
+  if (!/^01[0125][0-9]{8}$/.test(String(sender))) throw new Error("رقم موبايل المرسل غير صحيح.");
+  if (!cleanText_(data.senderName, 80)) throw new Error("اسم المرسل مطلوب.");
+  return withLock_(() => {
+    const o = getOrder_(data.orderID);
+    if (!o || String(o.MerchantID) !== String(user.UserID) || !bool_(o.IsHeavy)) throw new Error("الطلب غير متاح.");
+    if (String(o.Status) !== "Offering") throw new Error("مينفعش تعدّل الطلب بعد ما مندوب اتقبل.");
+    const changedDeal = Number(o.DeliveryFee) !== price || Number(o.HeavyKg) !== kg || String(o.HeavyVehicle || "") !== vehicle;
+    const comm = heavyCommission_(price);
+    updateOrder_(o.OrderID, {
+      CustomerName: name, CustomerPhone: phone,
+      PickupArea: cleanText_(data.pickupArea, 80) || pickup.slice(0, 80), DeliveryArea: cleanText_(data.deliveryArea, 80) || delivery.slice(0, 80),
+      PickupAddress: pickup, PickupMapURL: pickupUrl_(pLat, pLng), DeliveryAddress: delivery, DeliveryLat: dLat, DeliveryLng: dLng,
+      DeliveryFee: price, CourierEarning: round2_(price - comm), PlatformFee: comm,
+      SenderPhone: sender, SenderName: cleanText_(data.senderName, 80), PickupNote: cleanText_(data.pickupNote, 200), DeliveryNote: cleanText_(data.deliveryNote, 200),
+      HeavyKg: kg, HeavyVehicle: vehicle
+    });
+    if (changedDeal) {
+      const arr = heavyOffers_(o.OrderID);
+      arr.forEach(function (f) { if (f.status === "Pending") { f.status = "Expired"; f.at = authNow_(); } });
+      heavySaveOffers_(o.OrderID, arr);
+    }
+    return {success: true, orderID: o.OrderID, offersCleared: changedDeal};
+  });
+}
 function merchantHeavyPhoto(data) {
   data = data || {};
   const user = authRequireSession_(data.token, "merchant");
