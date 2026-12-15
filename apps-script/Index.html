@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head><style id="ogBigBlackCss">.og-blk{background:#111!important;background-image:none!important;color:#fff!important;border-color:#111!important;box-shadow:0 6px 18px rgba(17,17,17,.18)!important}.og-blk *{color:#fff!important}.og-blk svg{stroke:#fff}</style>
+<script id="ogDigitsEn">
+/* All digits typed anywhere become English digits, before the field's own handlers read them. Number fields become text fields with a number keyboard, because a number field drops Arabic digits. */
+(function(){var A=/[\u0660-\u0669\u06F0-\u06F9\u066B\u066C]/g;function en(v){return v.replace(A,function(c){var k=c.charCodeAt(0);return k===0x66B?".":k===0x66C?"":String((k>=0x6F0?k-0x6F0:k-0x660))})}
+function fix(e){var el=e.target;if(!el||!/^(INPUT|TEXTAREA)$/.test(el.tagName)||el.type==="checkbox"||el.type==="radio")return;var v=el.value;if(!A.test(v))return;A.lastIndex=0;var p=el.selectionStart;el.value=en(v);try{if(p!=null)el.setSelectionRange(p,p)}catch(x){}}
+document.addEventListener("input",fix,true);
+function num(root){(root.querySelectorAll?root:document).querySelectorAll("input[type=number]").forEach(function(i){var m=i.getAttribute("inputmode");i.type="text";if(!m)i.setAttribute("inputmode",i.step&&i.step!=="1"?"decimal":"numeric")})}
+new MutationObserver(function(r){for(var i=0;i<r.length;i++)for(var j=0;j<r[i].addedNodes.length;j++){var n=r[i].addedNodes[j];if(n.nodeType===1&&(n.tagName==="INPUT"||n.querySelector))num(n.tagName==="INPUT"?n.parentNode:n)}}).observe(document.documentElement,{childList:true,subtree:true})})();
+</script>
 <script id="ogBigBlack">
 /* Big yellow buttons (wide CTA buttons) become black with white text. Every other yellow stays as it is. */
 (function(){var t=0,mo=null;function yellow(c){var m=c&&c.match(/\d+/g);if(!m||(m.length>3&&+m[3]===0))return false;var r=+m[0],g=+m[1],b=+m[2];return r>200&&g>140&&g<215&&b<120}
