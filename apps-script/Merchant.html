@@ -1027,7 +1027,9 @@ function ntPaint(){var ov=document.getElementById("ogNtSheet");if(!ov)return;var
   var d=c.previousElementSibling;while(d&&!d.classList.contains("ogn9-day")&&!d.classList.contains("ogn9-c"))d=d.previousElementSibling;
   var dy=d&&d.classList.contains("ogn9-day")?d.textContent.trim():day;if(dy&&dy!==day){day=dy;h+='<div class="ogp-day">'+esc(dy)+'</div>'}
   var g=function(s){var e=c.querySelector(s);return e?e.textContent.trim():""},t=g(".ogn9-t"),k=ntKind(t+" "+g(".ogn9-s"));
-  h+='<button type="button" class="ogp-row'+(u?" un":"")+'" data-k="'+esc(c.getAttribute("data-k")||"")+'"><span class="ogp-av k-'+k+'">'+ico(I[k])+'</span><span class="ogp-bd"><span class="ogp-l1"><span class="ogp-nm">'+esc(t)+'</span><span class="ogp-tm">'+esc(g(".ogn9-tm"))+'</span></span><span class="ogp-l2"><span class="ogp-pv">'+esc(g(".ogn9-s"))+'</span><span class="ogp-ref">'+esc(g(".ogn9-id bdi"))+'</span>'+(u?'<span class="ogp-u"></span>':"")+'</span></span></button>'});
+  var im=c.querySelector(".ogn9-ph img"),src=im&&im.getAttribute("src")||"";
+  if(!src&&/مندوب|المندوب/.test(t+" "+g(".ogn9-s"))){try{var oid=c.getAttribute("data-id")||"",oo=(merchantState.orders||[]).filter(function(x){return x.id===oid})[0];src=oo&&oo.courierPhoto||""}catch(x){}}
+  h+='<button type="button" class="ogp-row'+(u?" un":"")+'" data-k="'+esc(c.getAttribute("data-k")||"")+'"><span class="ogp-av k-'+k+'">'+(src?'<img alt="" loading="lazy" src="'+esc(src)+'">':ico(I[k]))+'</span><span class="ogp-bd"><span class="ogp-l1"><span class="ogp-nm">'+esc(t)+'</span><span class="ogp-tm">'+esc(g(".ogn9-tm"))+'</span></span><span class="ogp-l2"><span class="ogp-pv">'+esc(g(".ogn9-s"))+'</span><span class="ogp-ref">'+esc(g(".ogn9-id bdi"))+'</span>'+(u?'<span class="ogp-u"></span>':"")+'</span></span></button>'});
  ov.querySelector(".ogp-list").innerHTML=h||empty(I.bell,N.tab==="un"?T("مفيش إشعارات جديدة"):T("مفيش إشعارات"));
  var t=ov.querySelector('[data-t="un"]');if(t)t.innerHTML=T("غير مقروءة")+(un?"<i>"+un+"</i>":"")}
 var _bell=window.merchantBellToggle;
@@ -1042,7 +1044,7 @@ window.merchantBellToggle=function(e){try{e&&e.stopPropagation&&e.stopPropagatio
  new MutationObserver(function(m,o){if(!document.getElementById("ogNtSheet")){o.disconnect();done()}}).observe(document.body,{childList:true});
  ov.querySelectorAll(".ogp-tab").forEach(function(b){b.onclick=function(){N.tab=b.getAttribute("data-t");ov.querySelectorAll(".ogp-tab").forEach(function(x){x.classList.toggle("on",x===b)});ntPaint()}});
  ov.querySelector(".ogp-all").onclick=function(ev){try{ogNt960ReadAll(ev)}catch(x){}setTimeout(ntPaint,50)};
- ov.querySelector(".ogp-list").addEventListener("click",function(ev){var b=ev.target.closest(".ogp-row");if(!b)return;var k=b.getAttribute("data-k"),c=ntCards().filter(function(x){return x.getAttribute("data-k")===k})[0];close("ogNtSheet");if(c)setTimeout(function(){c.click()},0)});
+ ov.querySelector(".ogp-list").addEventListener("click",function(ev){var b=ev.target.closest(".ogp-row");if(!b)return;var k=b.getAttribute("data-k"),c=ntCards().filter(function(x){return x.getAttribute("data-k")===k})[0];close("ogNtSheet");window.__ogNtTap=Date.now();if(c)setTimeout(function(){c.click()},0)});
  ntPaint()};
 }();
 </script>
@@ -1227,5 +1229,26 @@ function enh(r){
 }
 function scan(){var r=document.querySelector(".og-pc");r&&enh(r)}
 new MutationObserver(scan).observe(document.documentElement,{childList:!0,subtree:!0});scan();
+}();
+</script>
+
+<style id="ogPro26dcss">
+/* ===== Notification tap 2026-12: black frame with a gold light running around the card, phrase bubble on the right ===== */
+@property --ogNtA{syntax:"<angle>";inherits:false;initial-value:0deg}
+html body .og-bellflash,html body #merchantPage .og33hl{outline:0!important;animation:none!important;position:relative!important;box-shadow:0 0 0 2px #111!important;border-radius:16px!important}
+html body #merchantPage .og33hl>.order-card,html body #merchantPage .og33hl .order-card{animation:none!important}
+html body .og-bellflash::before,html body #merchantPage .og33hl::before{content:""!important;position:absolute!important;inset:-5px!important;border-radius:20px!important;padding:3px!important;background:conic-gradient(from var(--ogNtA),transparent 0 62%,#B8860B 72%,#F5B92E 80%,#FFE7A0 84%,#F5B92E 88%,transparent 98%)!important;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0)!important;-webkit-mask-composite:xor!important;mask-composite:exclude!important;animation:ogNtRun 1.5s linear infinite!important;pointer-events:none!important;z-index:5!important;display:block!important}
+@keyframes ogNtRun{to{--ogNtA:360deg}}
+html body .og-bellflash::after,html body #merchantPage .og33hl::after,html body #merchantPage .ogx-c.og33hl::after{left:auto!important;right:14px!important;inset-inline-start:auto!important;transform:none!important;top:-13px!important;background:#111!important;color:#F5B92E!important;font:800 11px Cairo,Arial,sans-serif!important;padding:4px 12px!important;border-radius:999px!important;z-index:7!important}
+</style>
+<script id="ogPro26djs">
+/* ===== Notification tap 2026-12: go straight to the order card in My Orders, without opening its details ===== */
+!function(){
+var PH="الأوردر اللي جالك عنه الإشعار";
+function wrap(){var o=window.ogOdOpen;if(typeof o==="function"&&!o.__ogNt){window.ogOdOpen=function(){if(Date.now()-(window.__ogNtTap||0)<4000)return;return o.apply(this,arguments)};window.ogOdOpen.__ogNt=1}
+ var h=window.ogHl;if(typeof h==="function"&&!h.__ogNt){window.ogHl=function(el,ph){if(Date.now()-(window.__ogNtTap||0)<4000)ph=PH;return h.call(this,el,ph)};window.ogHl.__ogNt=1}}
+wrap();setTimeout(wrap,1500);setTimeout(wrap,5000);
+document.addEventListener("click",function(e){var t=e.target;if(t&&t.closest&&t.closest(".ogn9-c"))window.__ogNtTap=Date.now()},true);
+new MutationObserver(function(){if(Date.now()-(window.__ogNtTap||0)>5000)return;document.querySelectorAll("[data-og33chip]").forEach(function(x){var v=x.getAttribute("data-og33chip");if(v!==PH&&/محتاج إجراء|جاي من الإشعار/.test(v))x.setAttribute("data-og33chip",PH)})}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:["data-og33chip"]});
 }();
 </script>
