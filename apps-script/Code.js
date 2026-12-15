@@ -7261,13 +7261,24 @@ function chatEnsureSheet_() {
   return sh;
 }
 
+// The cached copy carries a version. A read that started before a send cannot put back an older copy,
+// which used to hide a just-sent message for up to two minutes.
+function chatVer_(orderID) { try { return String(CacheService.getScriptCache().get("og58cv:" + orderID) || "0"); } catch (e) { return "0"; } }
+function chatVerBump_(orderID) { try { CacheService.getScriptCache().put("og58cv:" + orderID, String(Date.now()), 21600); } catch (e) {} }
 function chatRows_(orderID) {
-  const k58 = "og58c:" + orderID, c58 = og58Get_(k58);
-  if (c58 && c58.rows) return c58.rows;
+  const k58 = "og58c:" + orderID, c58 = og58Get_(k58), ver = chatVer_(orderID);
+  if (c58 && c58.rows && String(c58.v || "0") === ver) return c58.rows;
   const rows58 = chatRowsRaw_(orderID);
-  og58Put_(k58, {rows: rows58}, 120);
+  if (chatVer_(orderID) === ver) og58Put_(k58, {rows: rows58, v: ver}, 300);
   return rows58;
 }
+function chatRowsSet_(orderID, rows) {
+  chatVerBump_(orderID);
+  og58Put_("og58c:" + orderID, {rows: rows, v: chatVer_(orderID)}, 300);
+}
+// Last seen: kept in the cache only, so it costs no sheet write.
+function ogSeen_(userID) { try { if (userID) CacheService.getScriptCache().put("ogSeen:" + userID, new Date().toISOString(), 21600); } catch (e) {} }
+function ogSeenAt_(userID) { try { return userID ? String(CacheService.getScriptCache().get("ogSeen:" + userID) || "") : ""; } catch (e) { return ""; } }
 function chatRowsRaw_(orderID) {
   const sh = getDB_().getSheetByName(CHAT_SHEET_);
   if (!sh) return [];
@@ -7291,6 +7302,13 @@ function chatPeerReadAtRaw_(peerID, orderID) {
   return "";
 }
 function chatPeerReceivedAt_(peerID, orderID) {
+  const k = "og58v:" + peerID + ":" + orderID, c = og58Get_(k);
+  if (c) return c.v;
+  const v = chatPeerReceivedAtRaw_(peerID, orderID);
+  og58Put_(k, {v: v}, 10);
+  return v;
+}
+function chatPeerReceivedAtRaw_(peerID, orderID) {
   try {
     const sh = getDB_().getSheetByName(CHAT_READS_SHEET_);
     if (!sh || sh.getLastRow() < 2 || sh.getLastColumn() < 4) return "";
@@ -7318,20 +7336,25 @@ function chatPeerInfo(data) {
 }
 function chatView_(rows, user, order) {
   const peer = chatSide_(user, order) === "merchant" ? "المندوب" : "صاحب الأوردر";
-  let peerName = "", peerStore = "", peerRole = "", peerReadAt = "", peerReceivedAt = "";
+  let peerName = "", peerStore = "", peerRole = "", peerReadAt = "", peerReceivedAt = "", peerSeenAt = "";
   try {
-    const pu = chatPeerUser_(user, order);
+    const pid = chatSide_(user, order) === "merchant" ? order.CourierID : order.MerchantID;
+    const pu = pid ? (og58User_(String(pid)) || authFindUserByID_(String(pid))) : null;
     if (pu) {
       peerName = String(pu.Name || ""); peerRole = String(pu.Role || "");
       if (peerRole !== "courier") peerStore = String(pu.StoreName || "");
       peerReadAt = chatPeerReadAt_(pu.UserID, order.OrderID); peerReceivedAt = chatPeerReceivedAt_(pu.UserID, order.OrderID);
+      peerSeenAt = ogSeenAt_(pu.UserID);
+      // A message the peer has read was received too; a peer seen after a message got it.
+      if (peerReadAt && (!peerReceivedAt || peerReadAt > peerReceivedAt)) peerReceivedAt = peerReadAt;
+      if (peerSeenAt && (!peerReceivedAt || peerSeenAt > peerReceivedAt)) peerReceivedAt = peerSeenAt;
     }
   } catch (e) {}
   return {
     success: true,
     open: chatIsOpen_(order),
     peer: peer,
-    peerName: peerName, peerStore: peerStore, peerRole: peerRole, peerReadAt: peerReadAt, peerReceivedAt: peerReceivedAt,
+    peerName: peerName, peerStore: peerStore, peerRole: peerRole, peerReadAt: peerReadAt, peerReceivedAt: peerReceivedAt, peerSeenAt: peerSeenAt,
     messages: rows.filter(r => ["customer", "courier-cust", "merchant-cust"].indexOf(String(r.SenderRole || "")) < 0).slice(-100).map(r => ({
       id: String(r.MessageID), mine: String(r.SenderID) === String(user.UserID), role: String(r.SenderRole || ""),
       text: String(r.Body || "").trim(), at: String(r.CreatedAt || "")
@@ -7383,8 +7406,10 @@ function chatList(data) {
     ogReadScope211_[APP.SHEETS.USERS] = x.peers;
     try {
       chatSide_(x.user, x.order);
-      if (!data.peek) { try { chatReadSet_(x.user.UserID, x.order.OrderID); } catch (e) {} }
-      return chatView_(chatRows_(x.order.OrderID), x.user, x.order);
+      ogSeen_(x.user.UserID);
+      const rows = chatRows_(x.order.OrderID);
+      chatStampIfNew_(x.user.UserID, x.order.OrderID, rows, !data.peek);
+      return chatView_(rows, x.user, x.order);
     } finally { ogReadScope211_ = prev; }
   }
   return courierReadScope211_(chatListRaw_)(data);
@@ -7394,8 +7419,24 @@ function chatListRaw_(data) {
   const user = authRequireSession_(data.token);
   const order = getOrder_(data.orderID);
   chatSide_(user, order);
-  if (!data.peek) { try { chatReadSet_(user.UserID, order.OrderID); } catch (e) {} }
-  return chatView_(chatRows_(order.OrderID), user, order);
+  ogSeen_(user.UserID);
+  const rows = chatRows_(order.OrderID);
+  chatStampIfNew_(user.UserID, order.OrderID, rows, !data.peek);
+  return chatView_(rows, user, order);
+}
+// Writes the read (or received) stamp only when the other side sent something newer than the last stamp,
+// instead of a sheet write on every 4-second poll.
+function chatStampIfNew_(userID, orderID, rows, read) {
+  try {
+    let last = "";
+    for (let i = rows.length - 1; i >= 0; i--) { if (String(rows[i].SenderID) !== String(userID)) { last = String(rows[i].CreatedAt || ""); break; } }
+    if (!last) return;
+    const k = "og58w:" + (read ? "r:" : "v:") + userID + ":" + orderID, c = og58Get_(k);
+    if (c && String(c.v) >= last) return;
+    if (read) chatReadSet_(userID, orderID); else chatReceivedSet_(userID, orderID);
+    og58Put_(k, {v: last}, 21600);
+    try { CacheService.getScriptCache().removeAll(["og58r:" + userID + ":" + orderID, "og58v:" + userID + ":" + orderID]); } catch (e) {}
+  } catch (e) {}
 }
 
 function chatSend(data) {
@@ -7418,6 +7459,8 @@ function chatSend(data) {
       MessageID: newID_("MSG"), OrderID: order.OrderID, SenderID: user.UserID,
       SenderRole: user.Role, Body: safe, CreatedAt: authNow_()
     }));
+    chatRowsSet_(order.OrderID, rows);
+    ogSeen_(user.UserID);
     pushOrder = order; pushText = text;
     return chatView_(rows, user, order);
   });
@@ -9123,9 +9166,25 @@ function chatStampSet_(userID, orderID, readToo) {
 }
 function chatReadSet_(userID, orderID) { chatStampSet_(userID, orderID, true); }
 function chatReceivedSet_(userID, orderID) { chatStampSet_(userID, orderID, false); }
+// Peer photo as a small thumbnail, kept in the cache for 6 hours. It used to read the full photo
+// from Drive (up to 900 KB) for every chat row on every open, which made the messages slow to open.
 function chatPeerPhoto_(peer) {
   peer = demoCourierPhotoSeed_(peer);
   if (!peer || !peer.PhotoURL || String(peer.AccountStatus || "") !== "Active") return "";
+  const k = "ogPh:" + String(peer.PhotoURL), c = og58Get_(k);
+  if (c && typeof c.v === "string") return c.v;
+  let v = "";
+  try {
+    const f = DriveApp.getFileById(String(peer.PhotoURL));
+    let blob = null;
+    try { blob = f.getThumbnail(); } catch (e) {}
+    if (blob && blob.getBytes().length > 0 && blob.getBytes().length < 60000) v = "data:" + (blob.getContentType() || "image/png") + ";base64," + Utilities.base64Encode(blob.getBytes());
+  } catch (e) {}
+  if (!v) v = chatPeerPhotoFull_(peer);
+  og58Put_(k, {v: v}, 21600);
+  return v;
+}
+function chatPeerPhotoFull_(peer) {
   try {
     const blob = DriveApp.getFileById(String(peer.PhotoURL)).getBlob();
     const type = blob.getContentType();
@@ -9138,6 +9197,7 @@ function chatPeerPhoto_(peer) {
 function chatSummary(data) {
   data = data || {};
   const user = authRequireSession_(data.token);
+  ogSeen_(user.UserID);
   const dead = {Delivered: 1, Cancelled: 1, Canceled: 1, Returned: 1, Failed: 1, Expired: 1, Rejected: 1};
   const isCourier = String(user.Role) === "courier";
   const mine = readTable_(APP.SHEETS.ORDERS).filter(o => {
@@ -9911,6 +9971,7 @@ function ogLiveDelta_(data) {
   try {
     var user = authRequireSession_(data.token);
     var role = String(user.Role || ''), uid = String(user.UserID || '');
+    ogSeen_(uid);
     var since = ogLiveSince234_(data.since);
     var snap = ogLiveSnap234_(role);
     var out = {ok: 1, now: new Date().toISOString(), since: new Date(snap.at).toISOString(),

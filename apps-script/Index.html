@@ -23,7 +23,7 @@ window.addEventListener('resize',soon)})();
 /* Groups read-only google.script.run calls sent within a few ms into one ogBatch server call (Batch.js). */
 (function(){
 var ALLOW={getGroupLinks:1,getSupportWa:1,profileGetInfo:1,profileGetPhoto:1,merchantCourierPhotos:1,merchantHeavyList:1,merchantGetSecondary:1,merchantFinanceLog:1,merchantGetCourierLocation:1,merchantTopupInfo:1,merchantGetCourierStats:1,chatSummary:1,chatList:1,chatPeerInfo:1,callIncoming:1,courierRechargeInfo:1,courierOpenData:1,courierLaunchOffer:1,senderNotificationsList:1,ogLiveDelta:1};
-var WAIT=40,MAX=12,KEEP=4000,q=[],timer=0,real=null,RECENT={},NOCACHE={ogLiveDelta:1,callIncoming:1};
+var WAIT=40,MAX=12,KEEP=4000,q=[],timer=0,real=null,RECENT={},NOCACHE={ogLiveDelta:1,callIncoming:1,chatList:1};
 function direct(c){var r=real;if(c.ok)r=r.withSuccessHandler(c.ok);if(c.bad)r=r.withFailureHandler(c.bad);if(c.hasU)r=r.withUserObject(c.u);r[c.n].apply(r,c.a)}
 function fail(c,msg){if(c.bad)try{c.bad(new Error(msg),c.u)}catch(e){}}
 function flush(){timer=0;var b=q.splice(0,MAX);if(q.length)timer=setTimeout(flush,0);if(!b.length)return;
