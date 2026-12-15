@@ -1408,3 +1408,33 @@ function fix(){var p=document.getElementById("merchantPage");if(!p)return;
 var t=null;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;fix()},80)}).observe(document.body,{childList:true,subtree:true});fix();
 }();
 </script>
+<style id="ogPro26lcss">
+#ogLocGate{position:fixed;inset:0;z-index:100070;background:rgba(12,14,16,.5);display:flex;align-items:flex-end;justify-content:center;direction:rtl}
+#ogLocGate .sh{width:100%;max-width:420px;background:#fff;border-radius:24px 24px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));text-align:center;font-family:Cairo,sans-serif}
+#ogLocGate .pin{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:#FFF5D9;display:flex;align-items:center;justify-content:center}
+#ogLocGate .pin svg{width:32px;height:32px}
+#ogLocGate h3{margin:0 0 6px;font:900 19px Cairo,sans-serif;color:#16191c}
+#ogLocGate p{margin:0 0 16px;font:600 13.5px/1.8 Cairo,sans-serif;color:#6b7075}
+#ogLocGate .go{width:100%;height:50px;border:0;border-radius:14px;background:#16191c;color:#F5B92E;font:900 16px Cairo,sans-serif;cursor:pointer}
+#ogLocGate .go:disabled{opacity:.6}
+#ogLocGate .x{width:100%;height:44px;margin-top:8px;border:0;border-radius:14px;background:#F2F3F3;color:#16191c;font:800 14px Cairo,sans-serif;cursor:pointer}
+#ogLocGate .er{color:#C62828;font:700 12.5px Cairo,sans-serif;margin:-6px 0 10px;display:none}
+</style>
+<script id="ogPro26ljs">
+/* New order 2026-12: making an order needs the location on first (also for "order from a message") */
+!function(){
+function on(){return document.body.classList.contains("og14on")}
+function gate(go){var old=document.getElementById("ogLocGate");old&&old.remove();var d=document.createElement("div");d.id="ogLocGate";
+ d.innerHTML='<div class="sh"><div class="pin"><svg viewBox="0 0 24 24" fill="none" stroke="#B48713" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></div><h3>شغّل موقعك الأول</h3><p>عشان نعمل الأوردر لازم نعرف مكانك، فالمناديب القريبين منك يقدروا يوصلولك بسرعة.</p><div class="er"></div><button type="button" class="go">شغّل الموقع</button><button type="button" class="x">مش دلوقتي</button></div>';
+ document.body.appendChild(d);
+ d.onclick=function(e){if(e.target===d||e.target.classList.contains("x"))d.remove()};
+ d.querySelector(".go").onclick=function(){var b=this,er=d.querySelector(".er");if(!navigator.geolocation){er.textContent="الجهاز ده مش بيدعم تحديد الموقع.";er.style.display="block";return}
+  b.disabled=true;b.textContent="بنحدد موقعك…";
+  navigator.geolocation.getCurrentPosition(function(p){document.body.classList.add("og14on");try{localStorage.setItem("og14on","1");localStorage.removeItem("og14off");merchantState.ogLoc={lat:p.coords.latitude,lng:p.coords.longitude}}catch(_){}d.remove();go()},
+   function(){b.disabled=false;b.textContent="جرّب تاني";er.textContent="الموقع لسه مقفول. افتحه من إعدادات الموبايل وبعدها دوس جرّب تاني.";er.style.display="block"},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}}
+function inst(){var mt=window.merchantTab;if(typeof mt==="function"&&!mt.__ogLocGate){window.merchantTab=function(tab){var a=arguments,self=this,s=window.merchantState||{};
+  if(tab==="add"&&!on()&&!(s.o31&&s.o31.editID)){gate(function(){mt.apply(self,a)});return}return mt.apply(this,a)};window.merchantTab.__ogLocGate=1}
+ var mo=window.ogmOpen;if(typeof mo==="function"&&!mo.__ogLocGate){window.ogmOpen=function(kind){var a=arguments,self=this;if(kind==="paste"&&!on()){gate(function(){mo.apply(self,a)});return}return mo.apply(this,a)};window.ogmOpen.__ogLocGate=1}}
+inst();setTimeout(inst,1500);setTimeout(inst,6000);
+}();
+</script>
