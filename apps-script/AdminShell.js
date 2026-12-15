@@ -1,0 +1,352 @@
+/**
+ * ORDERGY admin shell: read-only data functions for the side-menu sections.
+ * Nothing here writes to any sheet. Every function needs an admin session token.
+ * Demo accounts (IsDemo) and their orders are left out of every number.
+ * Depends on helpers already in Code.gs: readTable_, authRequireSession_, usersById_, cairoDay_, num_, bool_, round2_,
+ * contestCfg_, contestRange_, contestCounts_, contestRank_, and rchPounds_ from Recharge.gs.
+ */
+
+function shellDays_(n) {
+  var out = [];
+  for (var i = n - 1; i >= 0; i--) out.push(cairoDay_(new Date(Date.now() - i * 86400000).toISOString()));
+  return out;
+}
+function shellRealOrder_(o, users) {
+  if (bool_(o.IsDemo)) return false;
+  var m = users[String(o.MerchantID)];
+  if (m && bool_(m.IsDemo)) return false;
+  return true;
+}
+function shellName_(u) { return u ? String(u.StoreName || u.Name || "") : ""; }
+
+/** Counters for the menu badges. */
+function adminPanelGetNav(data) {
+  authRequireSession_((data || {}).token, "admin");
+  var complaints = 0, recharge = 0;
+  readTable_(APP.SHEETS.COMPLAINTS).forEach(function (c) {
+    if (["Open", "Pending", "New", ""].indexOf(String(c.Status || "")) >= 0) complaints++;
+  });
+  try { readTable_(RCH.SHEETS.REQ).forEach(function (r) { if (String(r.Status) === "ManualReview") recharge++; }); } catch (e) { recharge = 0; }
+  var joiners = 0; try { joiners = joinersList_().length; } catch (e) { joiners = 0; }
+  var docs = 0; try { docs = docReviewList_().length; } catch (e) { docs = 0; }
+  return {success: true, complaints: complaints, recharge: recharge, joiners: joiners, docs: docs};
+}
+
+/** Reports. data.days: 7, 30 or 90 (default 7). */
+function adminPanelGetReports(data) {
+  data = data || {};
+  authRequireSession_(data.token, "admin");
+  var n = [7, 30, 90].indexOf(Number(data.days)) >= 0 ? Number(data.days) : 7;
+  var days = shellDays_(n), first = days[0];
+  var prevDays = {};
+  for (var i = 1; i <= n; i++) prevDays[cairoDay_(new Date(Date.now() - (n - 1 + i) * 86400000).toISOString())] = 1;
+  var users = usersById_();
+  var perDay = {};
+  days.forEach(function (d) { perDay[d] = {created: 0, delivered: 0}; });
+  var st = {Delivered: 0, Returned: 0, Cancelled: 0, Active: 0}, prevCreated = 0, created = 0;
+  var collected = 0, settled = 0, delivFees = 0;
+  var merch = {}, cour = {};
+  readTable_(APP.SHEETS.ORDERS).forEach(function (o) {
+    if (!shellRealOrder_(o, users)) return;
+    var cd = cairoDay_(o.CreatedAt);
+    if (cd && prevDays[cd]) prevCreated++;
+    if (cd && perDay[cd]) {
+      perDay[cd].created++; created++;
+      var s = String(o.Status);
+      if (s === "Delivered") st.Delivered++; else if (s === "Returned") st.Returned++; else if (s === "Cancelled") st.Cancelled++; else st.Active++;
+    }
+    var dd = String(o.Status) === "Delivered" ? cairoDay_(o.DeliveredAt) : "";
+    if (dd && perDay[dd]) {
+      perDay[dd].delivered++;
+      var amt = num_(o.TotalAmount);
+      collected += amt;
+      if (String(o.SettlementStatus) === "Settled" || bool_(o.MerchantSettlementConfirmed)) settled += amt;
+      var mid = String(o.MerchantID), m = merch[mid] = merch[mid] || {name: shellName_(users[mid]), orders: 0, value: 0};
+      m.orders++; m.value += amt;
+      if (o.CourierID) { var cid = String(o.CourierID), c = cour[cid] = cour[cid] || {name: shellName_(users[cid]), delivered: 0, returned: 0}; c.delivered++; }
+    }
+    if (String(o.Status) === "Returned" && o.CourierID) {
+      var rd = cairoDay_(o.ReturnedAt || o.CreatedAt);
+      if (rd && perDay[rd]) { var cid2 = String(o.CourierID), c2 = cour[cid2] = cour[cid2] || {name: shellName_(users[cid2]), delivered: 0, returned: 0}; c2.returned++; }
+    }
+  });
+  // courier top-ups: the old manual flow plus the automatic flow
+  var topCount = 0, topSum = 0, topReview = 0;
+  try {
+    readTable_(APP.SHEETS.TOPUPS).forEach(function (t) {
+      var d = cairoDay_(t.ReviewedAt || t.CreatedAt);
+      if (!d || !perDay[d]) return;
+      if (["Credited", "Approved", "Completed"].indexOf(String(t.Status)) >= 0) { topCount++; topSum += num_(t.CreditedAmount) || num_(t.Amount); }
+    });
+  } catch (e) {}
+  try {
+    readTable_(RCH.SHEETS.REQ).forEach(function (r) {
+      var d = cairoDay_(r.CompletedAt || r.CreatedAt);
+      if (!d || !perDay[d]) return;
+      if (String(r.Status) === "Completed") { topCount++; topSum += rchPounds_(r.AmountPiasters); }
+      else if (String(r.Status) === "ManualReview") topReview++;
+    });
+  } catch (e) {}
+  var deliveredN = st.Delivered, closed = st.Delivered + st.Returned;
+  return {
+    success: true, days: n, from: first, to: days[days.length - 1],
+    orders: {created: created, previous: prevCreated, delivered: st.Delivered, returned: st.Returned, cancelled: st.Cancelled, active: st.Active,
+      deliveredRate: closed ? Math.round(st.Delivered * 100 / closed) : null},
+    perDay: days.map(function (d) { return {day: d, created: perDay[d].created, delivered: perDay[d].delivered}; }),
+    cash: {collected: round2_(collected), settled: round2_(settled), remaining: round2_(collected - settled)},
+    topups: {count: topCount, amount: round2_(topSum), review: topReview},
+    topMerchants: Object.keys(merch).map(function (k) { return merch[k]; }).sort(function (a, b) { return b.orders - a.orders || b.value - a.value; }).slice(0, 5)
+      .map(function (m) { return {name: m.name, orders: m.orders, value: round2_(m.value)}; }),
+    topCouriers: Object.keys(cour).map(function (k) { return cour[k]; }).sort(function (a, b) { return b.delivered - a.delivered; }).slice(0, 5)
+      .map(function (c) { return {name: c.name, delivered: c.delivered, rate: (c.delivered + c.returned) ? Math.round(c.delivered * 100 / (c.delivered + c.returned)) : null}; })
+  };
+}
+
+function shellOrderStats_(users) {
+  var since = Date.now() - 30 * 86400000, all = {}, recent = {};
+  readTable_(APP.SHEETS.ORDERS).forEach(function (o) {
+    if (!shellRealOrder_(o, users)) return;
+    [["MerchantID"], ["CourierID"]].forEach(function (k) {
+      var id = String(o[k[0]] || ""); if (!id) return;
+      var a = all[id] = all[id] || {total: 0, delivered: 0, last30: 0};
+      a.total++;
+      if (String(o.Status) === "Delivered") { a.delivered++; var t = Date.parse(String(o.DeliveredAt || "")); if (!isNaN(t) && t >= since) a.last30++; }
+    });
+  });
+  return all;
+}
+function shellRatings_() {
+  var r = {};
+  try { readTable_(APP.SHEETS.RATINGS).forEach(function (x) { var id = String(x.TargetID), s = num_(x.Stars); if (!id || !s) return; var a = r[id] = r[id] || {sum: 0, n: 0}; a.sum += s; a.n++; }); } catch (e) {}
+  return r;
+}
+
+function adminPanelGetCouriers(data) {
+  authRequireSession_((data || {}).token, "admin");
+  var users = usersById_(), stats = shellOrderStats_(users), rt = shellRatings_();
+  var list = Object.keys(users).map(function (k) { return users[k]; }).filter(function (u) { return String(u.Role) === "courier" && !bool_(u.IsDemo); })
+    .map(function (u) {
+      var id = String(u.UserID), s = stats[id] || {total: 0, delivered: 0, last30: 0}, r = rt[id];
+      return {userID: id, name: String(u.Name || ""), phone: String(u.Phone || ""), governorate: String(u.Governorate || ""), gender: String((courierDossierRead_(id) || {}).gender || ""), status: String(u.AccountStatus || ""),
+        available: bool_(u.Available), balance: round2_(num_(u.Balance)), held: round2_(num_(u.HeldBalance)), delivered: s.delivered, last30: s.last30,
+        rating: r ? Math.round(r.sum / r.n * 10) / 10 : null, ratings: r ? r.n : 0, createdAt: String(u.CreatedAt || "")};
+    }).sort(function (a, b) { return b.last30 - a.last30 || b.delivered - a.delivered; });
+  return {success: true, total: list.length, couriers: list.slice(0, 300)};
+}
+
+function adminPanelGetMerchants(data) {
+  authRequireSession_((data || {}).token, "admin");
+  var users = usersById_(), stats = shellOrderStats_(users), rt = shellRatings_();
+  var list = Object.keys(users).map(function (k) { return users[k]; }).filter(function (u) { return String(u.Role) === "merchant" && !bool_(u.IsDemo); })
+    .map(function (u) {
+      var id = String(u.UserID), s = stats[id] || {total: 0, delivered: 0, last30: 0}, r = rt[id];
+      return {store: String(u.StoreName || ""), name: String(u.Name || ""), phone: String(u.Phone || ""), type: String(u.BusinessType || ""), status: String(u.AccountStatus || ""),
+        orders: s.total, delivered: s.delivered, last30: s.last30, rating: r ? Math.round(r.sum / r.n * 10) / 10 : null, createdAt: String(u.CreatedAt || "")};
+    }).sort(function (a, b) { return b.last30 - a.last30 || b.orders - a.orders; });
+  return {success: true, total: list.length, merchants: list.slice(0, 300)};
+}
+
+function adminPanelGetComplaints(data) {
+  authRequireSession_((data || {}).token, "admin");
+  var users = usersById_();
+  var rows = readTable_(APP.SHEETS.COMPLAINTS).map(function (c) {
+    var u = users[String(c.UserID)] || {};
+    return {id: String(c.ComplaintID), who: shellName_(u) || String(u.Name || ""), role: String(u.Role || ""), category: String(c.Category || ""), reason: String(c.Reason || ""),
+      orderID: String(c.OrderID || ""), targetName: String(c.TargetName || ""), attachments: String(c.AttachmentURLs || "").split(/[\n,]+/).map(function (u) { var m = String(u).match(/\/d\/([A-Za-z0-9_-]{10,})/); return m ? m[1] : ""; }).filter(function (x) { return !!x; }), description: String(c.Description || "").slice(0, 400), status: String(c.Status || ""), reply: String(c.AdminReply || "").slice(0, 300),
+      decision: String(c.Decision || ""), createdAt: String(c.CreatedAt || "")};
+  }).sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); });
+  var open = rows.filter(function (r) { return ["Open", "Pending", "New", ""].indexOf(r.status) >= 0; }).length;
+  return {success: true, total: rows.length, open: open, complaints: rows.slice(0, 100)};
+}
+
+function adminPanelGetContests(data) {
+  authRequireSession_((data || {}).token, "admin");
+  var orders = readTable_(APP.SHEETS.ORDERS), users = usersById_(), out = [];
+  ["weekly", "monthly"].forEach(function (kind) {
+    var cfg = contestCfg_(kind), rg = contestRange_(kind, new Date().toISOString());
+    var rows = contestRank_(contestCounts_(orders, users, rg.start, rg.end, ""), users);
+    out.push({kind: kind, goal: cfg.goal, prize: cfg.prize, start: rg.start, end: rg.end,
+      board: rows.slice(0, 10).map(function (r) { return {rank: r.rank, name: r.name, delivered: r.delivered, reached: r.delivered >= cfg.goal}; })});
+  });
+  return {success: true, contests: out};
+}
+
+/** Recharge requests and incoming transfers (read-only list). Amounts in pounds. */
+function adminPanelGetRecharges(data) {
+  authRequireSession_((data || {}).token, "admin");
+  var users = usersById_(), reqs = [], trfs = [], devs = [];
+  try {
+    reqs = readTable_(RCH.SHEETS.REQ).sort(function (a, b) { return String(b.CreatedAt).localeCompare(String(a.CreatedAt)); }).slice(0, 40).map(function (r) {
+      return {rechargeID: String(r.RechargeID), displayNo: String(r.DisplayNo || ""), courier: String((users[String(r.CourierID)] || {}).Name || ""), amount: rchPounds_(r.AmountPiasters),
+        provider: String(r.Provider || ""), status: String(r.Status || ""), at: String(r.CreatedAt || ""), mode: String(r.Mode || "")};
+    });
+    trfs = readTable_(RCH.SHEETS.TRF).sort(function (a, b) { return String(b.ReceivedAt).localeCompare(String(a.ReceivedAt)); }).slice(0, 40).map(function (t) {
+      return {transferID: String(t.TransferID), amount: rchPounds_(t.AmountPiasters), provider: String(t.Provider || ""), sender: String(t.Sender || ""), status: String(t.VerifyStatus || ""),
+        used: String(t.Used) === "Y", at: String(t.ReceivedAt || ""), mode: String(t.Mode || "")};
+    });
+    devs = readTable_(RCH.SHEETS.DEV).map(function (d) { return {label: String(d.Label || ""), lastSeenAt: String(d.LastSeenAt || ""), battery: String(d.BatteryPct || "")}; });
+  } catch (e) {}
+  var act = null;
+  try { act = rchActivationStatus_(); } catch (e) {}
+  return {success: true, mode: rchMode_(), activation: act, requests: reqs, transfers: trfs, devices: devs};
+}
+
+/* ---------- "منضمين جدد": new merchant/courier signups waiting for the WhatsApp group invite ----------
+   Only accounts created after JOIN_LIST_SINCE_ show. "اتبعت" stores a per-user script property (JS_<userID>) and the row disappears. */
+var JOIN_LIST_SINCE_ = "2026-11-27T22:24:34Z";
+function joinPhoneWa_(p) {
+  var d = String(p || "").replace(/[^0-9]/g, "");
+  if (d.indexOf("00") === 0) d = d.slice(2);
+  if (d.indexOf("0") === 0) d = "20" + d.slice(1);
+  else if (d.length === 10 && d.charAt(0) === "1") d = "20" + d;
+  return d;
+}
+function joinInviteText_(role, name, link) {
+  var first = String(name || "").trim().split(/\s+/)[0] || "";
+  if (role === "courier") {
+    return "أهلاً بيك يا كابتن " + first + " نورت عيلة أوردرجي 👋🤎\nإن شاء الله تكون بداية خير ليك معانا وتحقق مكاسب كويسة، وربنا يحفظ طريقك واحنا في ضهرك دايماً 🤎💪🏻\nده جروب خاص بمناديب أوردرجي في القاهرة والجيزة، انضم للجروب عشان تعرف كل الجديد والمسابقات والمكافآت اليومية 😍\n" + link;
+  }
+  return "أهلاً بيك يا " + first + " نورت عيلة أوردرجي 👋🤎\nإن شاء الله ربنا يكرمك في المشروع ويتم تحقيق مكاسب كبيرة ليك واحنا في ضهرك دايماً 🤎💪🏻\nده جروب خاص بتجار أوردرجي في القاهرة والجيزة، انضم للجروب عشان تعرف كل الجديد والمسابقات والمكافآت اليومية 😍\n" + link;
+}
+function joinersList_() {
+  var P = PropertiesService.getScriptProperties(), props = P.getProperties(), g = getGroupLinks();
+  var since = Date.parse(JOIN_LIST_SINCE_), users = usersById_(), out = [];
+  Object.keys(users).forEach(function (k) {
+    var u = users[k], role = String(u.Role || "");
+    if ((role !== "courier" && role !== "merchant") || bool_(u.IsDemo)) return;
+    var t = Date.parse(String(u.CreatedAt || ""));
+    if (!(t >= since) || props["JS_" + String(u.UserID)]) return;
+    var link = role === "courier" ? g.courier : g.merchant, name = String(u.Name || u.StoreName || "");
+    out.push({userID: String(u.UserID), role: role, name: name, store: String(u.StoreName || ""), phone: String(u.Phone || ""), createdAt: String(u.CreatedAt || ""),
+      hasLink: !!link, wa: link ? "https://wa.me/" + joinPhoneWa_(u.Phone) + "?text=" + encodeURIComponent(joinInviteText_(role, name, link)) : ""});
+  });
+  out.sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); });
+  return out;
+}
+function adminPanelGetJoiners(data) {
+  authRequireSession_((data || {}).token, "admin");
+  var l = joinersList_();
+  return {success: true, total: l.length, joiners: l.slice(0, 200)};
+}
+function adminPanelMarkJoinerSent(data) {
+  data = data || {};
+  authRequireSession_(data.token, "admin");
+  var id = String(data.userID || "").trim();
+  if (!id || !usersById_()[id]) throw new Error("الحساب مش موجود");
+  PropertiesService.getScriptProperties().setProperty("JS_" + id, new Date().toISOString());
+  return {success: true};
+}
+
+/* ---- courier documents review (admin panel) ---- */
+function docReviewList_() {
+  var p = PropertiesService.getScriptProperties().getProperties(), users = usersById_(), out = [];
+  Object.keys(p).forEach(function (k) {
+    if (k.indexOf("COURIER_DOSSIER_") !== 0) return;
+    var id = k.slice("COURIER_DOSSIER_".length), u = users[id];
+    if (!u || String(u.Role) !== "courier" || bool_(u.IsDemo)) return;
+    var d; try { d = JSON.parse(p[k]); } catch (e) { return; }
+    var L; try { L = courierDocList_(u); } catch (e) { return; }
+    if (!L.some(function (x) { return x.state === "review"; })) return;
+    out.push({u: u, d: d, L: L});
+  });
+  out.sort(function (a, b) { return String(a.d.docsSubmittedAt || "") < String(b.d.docsSubmittedAt || "") ? -1 : 1; });
+  return out;
+}
+function docFileId_(u, d, key) {
+  var m = {photo: u.PhotoURL, idFront: u.IDFrontURL, idBack: u.IDBackURL, video: u.SelfieVideoURL};
+  if (m[key] !== undefined) return String(m[key] || "");
+  return String((((d || {}).vehicle || {}).docs || {})[key] || "");
+}
+function adminPanelGetDocReviews(data) {
+  authRequireSession_((data || {}).token, "admin");
+  var list = docReviewList_().map(function (x) {
+    return {userID: String(x.u.UserID), name: String(x.u.Name || ""), phone: String(x.u.Phone || ""),
+      vehicle: String(((x.d || {}).vehicle || {}).type || ""), submittedAt: String(x.d.docsSubmittedAt || ""),
+      docs: x.L.map(function (y) { return {key: y.key, label: y.label, group: y.group, state: y.state, video: y.key === "video"}; })};
+  });
+  return {success: true, couriers: list};
+}
+function adminPanelGetCourierProfile(data) {
+  authRequireSession_((data || {}).token, "admin");
+  var u = authFindUserByID_(String((data || {}).userID || ""));
+  if (!u || String(u.Role) !== "courier") throw new Error("المندوب غير موجود.");
+  var d = courierDossierRead_(u.UserID) || {}, v = d.vehicle || {}, dd = v.docs || {};
+  var L = courierDocList_(u).map(function (y) { return {key: y.key, label: y.label, group: y.group, state: y.state}; });
+  [["vehicleFront", "صورة المركبة من قدام (من التطبيق)"], ["vehicleBack", "صورة المركبة من ورا (من التطبيق)"]].forEach(function (p) {
+    if (dd[p[0]]) L.push({key: p[0], label: p[1], group: "veh", state: "done"});
+  });
+  return {success: true, userID: String(u.UserID), name: String(u.Name || ""), phone: String(u.Phone || ""), email: String(u.Email || ""),
+    nationalID: String(u.NationalID || ""), gender: String(d.gender || ""), governorate: String(u.Governorate || ""), status: String(u.AccountStatus || ""),
+    createdAt: String(u.CreatedAt || ""), payoutMethod: String(u.PayoutMethod || ""), payoutAccount: String(u.PayoutAccount || ""), payoutName: String(u.PayoutName || ""),
+    vehicle: {type: String(v.type || ""), brand: String(v.brand || ""), model: String(v.model || ""), year: String(v.year || ""), color: String(v.color || ""), plate: String(v.plate || "")},
+    docs: L};
+}
+function adminPanelGetDocImage(data) {
+  authRequireSession_((data || {}).token, "admin");
+  var u = authFindUserByID_(String((data || {}).userID || ""));
+  if (!u || String(u.Role) !== "courier") throw new Error("المندوب غير موجود.");
+  var d = courierDossierRead_(u.UserID), key = String((data || {}).key || ""), id = docFileId_(u, d, key);
+  if (!id) throw new Error("المستند ده لسه ماترفعش.");
+  if (key === "video") return {success: true, link: "https://drive.google.com/file/d/" + id + "/view"};
+  var b = DriveApp.getFileById(id).getBlob();
+  return {success: true, data: "data:" + b.getContentType() + ";base64," + Utilities.base64Encode(b.getBytes())};
+}
+function adminPanelReviewDoc(data) {
+  authRequireSession_((data || {}).token, "admin");
+  data = data || {};
+  var key = String(data.key || ""), act = String(data.action || "");
+  if (act !== "approve" && act !== "reject") throw new Error("إجراء غير معروف.");
+  return withLock_(function () {
+    var u = authFindUserByID_(String(data.userID || ""));
+    if (!u || String(u.Role) !== "courier") throw new Error("المندوب غير موجود.");
+    var d = courierDossierRead_(u.UserID);
+    if (!d) throw new Error("لا يوجد ملف مستندات.");
+    var L = courierDocList_(u), it = L.filter(function (x) { return x.key === key; })[0];
+    if (!it || it.state === "missing") throw new Error("المستند ده مش موجود للمراجعة.");
+    d.docsOk = d.docsOk || {}; d.docsRejected = d.docsRejected || {}; d.docsRejectNote = d.docsRejectNote || {};
+    if (act === "approve") { d.docsOk[key] = true; d.docsRejected[key] = false; }
+    else { d.docsOk[key] = false; d.docsRejected[key] = true; d.docsRejectNote[key] = String(data.note || "").slice(0, 200); }
+    var L2 = courierDocList_(u);
+    if (act === "approve" && L2.every(function (x) { return x.state === "done"; })) d.docsApprovedAt = authNow_();
+    PropertiesService.getScriptProperties().setProperty(courierDossierKey_(u.UserID), JSON.stringify(d));
+    return {success: true};
+  });
+}
+
+
+/* ---- waitlist by governorate (admin panel, read-only) ---- */
+var WL_GOVS_ = ['القاهرة','الجيزة','الإسكندرية','القليوبية','البحيرة','الغربية','الشرقية','الدقهلية','كفر الشيخ','المنوفية','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح'];
+function wlNorm_(t) {
+  return String(t || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+    .replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/^\s*محافظه\s+/, "").replace(/\s+/g, " ").trim().toLowerCase();
+}
+function wlCanon_(raw) {
+  var n = wlNorm_(raw);
+  if (!n) return "";
+  for (var i = 0; i < WL_GOVS_.length; i++) if (wlNorm_(WL_GOVS_[i]) === n) return WL_GOVS_[i];
+  return "";
+}
+function adminPanelGetWaitlist(data) {
+  authRequireSession_((data || {}).token, "admin");
+  var rows = readTable_(APP.SHEETS.WAITLIST).map(function (w) {
+    var raw = String(w.Area || "").trim(), g = wlCanon_(raw);
+    return {name: String(w.Name || ""), phone: String(w.Phone || ""), role: String(w.Role || ""), area: g || raw, gov: g || "", at: String(w.CreatedAt || ""), id: String(w.WaitlistID || "")};
+  });
+  rows.sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; });
+  var groups = {}, other = [];
+  rows.forEach(function (r) { if (r.gov) (groups[r.gov] = groups[r.gov] || []).push(r); else other.push(r); });
+  var list = Object.keys(groups).map(function (k) { return {gov: k, count: groups[k].length, rows: groups[k]}; });
+  list.sort(function (a, b) { return b.count - a.count || (a.gov < b.gov ? -1 : 1); });
+  if (other.length) list.push({gov: "", count: other.length, rows: other});
+  var weekAgo = new Date(Date.now() - 7 * 86400000).toISOString();
+  return {success: true, total: rows.length, govCount: Object.keys(groups).length, recent: rows.filter(function (r) { return r.at >= weekAgo; }).length, groups: list.slice(0, 60)};
+}
+
+function adminComplaintFile(data) {
+  authRequireSession_((data || {}).token, "admin");
+  var id = String((data || {}).fileId || "");
+  if (!/^[A-Za-z0-9_-]{10,}$/.test(id)) throw new Error("\u0645\u0644\u0641 \u063a\u064a\u0631 \u0635\u062d\u064a\u062d.");
+  var blob = DriveApp.getFileById(id).getBlob();
+  if (String(blob.getContentType()).indexOf("image/") !== 0) throw new Error("\u0645\u0644\u0641 \u063a\u064a\u0631 \u0645\u062f\u0639\u0648\u0645.");
+  return {success: true, dataUrl: "data:" + blob.getContentType() + ";base64," + Utilities.base64Encode(blob.getBytes())};
+}
