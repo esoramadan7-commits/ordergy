@@ -161,7 +161,7 @@ function render(r){window.ogLastR=r;
         rating:(r.courierReputation&&r.courierReputation.hasRatings)?Number(r.courierReputation.stars).toFixed(1):'',
         plate:v.plate||'—',vehicleColor:v.color||'',vehicleText:vehText||'—',vehicleBrand:v.brand||'',vehicleModel:v.model||'',vehicleModelKey:v.modelKey||'',vehicleColorKey:v.colorKey||'',
         vehicleHasPhoto:!!v.hasPhoto,fetchVehPhoto:function(cb){google.script.run.withSuccessHandler(function(x){if(x&&x.image)cb(x.image)}).withFailureHandler(function(){}).publicTrackVehiclePhoto({token:TOKEN})},
-        onChat:ogCustChatOpen,
+        onChat:ogCustChatOpen, onCall:function(){try{ogCallCourier26()}catch(e){}},
         onOffRoute:function(){ogOffRoute=1;load()},
         center:r.location?[r.location.lng,r.location.lat]:(r.destination?[r.destination.lng,r.destination.lat]:[31.2357,30.0444])});
     }
@@ -218,7 +218,12 @@ document.getElementById('ogcClose').onclick=function(){document.getElementById('
 document.getElementById('ogcSend').onclick=ogcSend;document.getElementById('ogcOptC').onclick=function(){ogcChoose('courier')};document.getElementById('ogcOptO').onclick=function(){ogcChoose('owner')};document.getElementById('ogcSwap').onclick=function(){ogcTo='';ogcShow(true)};
 document.getElementById('ogcIn').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();ogcSend();}};
 </script>
-<div style="text-align:center;margin:14px 0 22px;font:700 13px Cairo,sans-serif"><a href="https://www.facebook.com/profile.php?id=61596889226497" target="_blank" rel="noopener" style="color:#444;text-decoration:none"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="vertical-align:-3px"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg> تابعنا على فيسبوك</a></div></body>
+<div style="text-align:center;margin:14px 0 22px;font:700 13px Cairo,sans-serif"><a href="https://www.facebook.com/profile.php?id=61596889226497" target="_blank" rel="noopener" style="color:#444;text-decoration:none"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="vertical-align:-3px"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg> تابعنا على فيسبوك</a></div>
+<script id="ogCall26">
+/* 2026-12: the call icon dials the courier directly (it used to open the chat) */
+function ogCallCourier26(){function dial(p){var a=document.createElement("a");a.href="tel:"+String(p).replace(/[^0-9+]/g,"");a.target="_top";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}var c=window.ogcPeers&&ogcPeers.courier;if(c&&c.phone)return dial(c.phone);try{google.script.run.withSuccessHandler(function(r){var p=r&&r.peers||{};try{ogcPeers=p}catch(e){}if(p.courier&&p.courier.phone)dial(p.courier.phone);else{try{ogCustChatOpen()}catch(e){}}}).withFailureHandler(function(){try{ogCustChatOpen()}catch(e){}}).publicTrackChatList({token:TOKEN,to:""})}catch(e){try{ogCustChatOpen()}catch(_){}}}
+</script>
+</body>
 <script id="og43warmT">(function(){if(window.__og43)return;window.__og43=1;try{["https:\/\/tiles.versatiles.org","https:\/\/unpkg.com"].forEach(function(h){var l=document.createElement("link");l.rel="preconnect";l.href=h;l.crossOrigin="anonymous";document.head.appendChild(l)});var go=function(){try{if(window.ogMapGl601)ogMapGl601(function(){});var u="https:\/\/tiles.versatiles.org/assets/styles/colorful-dark/style.json";fetch(u,{mode:"cors"}).then(function(r){return r.json()}).then(function(st){var src=st.sources||{};Object.keys(src).forEach(function(k){if(src[k].url)fetch(src[k].url,{mode:"cors"}).catch(function(){})});if(st.sprite){["",'@2x'].forEach(function(x){fetch(st.sprite+x+".json",{mode:"cors"}).catch(function(){})})}}).catch(function(){})}catch(e){}};if(window.requestIdleCallback)requestIdleCallback(go,{timeout:2500});else setTimeout(go,1200)}catch(e){}})();</script>
 <style id="og45css">#og25card .bars{display:flex!important;gap:8px}
 #og25card .bars .bar:nth-child(1){flex:.75 1 0!important}
@@ -448,7 +453,7 @@ function build(sh){if(el('og25card'))return true;sh.classList.add('og1007');
  +'<div class="foot"><span class="dot"></span><span id="og7ago"></span></div>';
  sh.appendChild(c);
  el('og7msg').onclick=function(){try{ogCustChatOpen()}catch(e){}};
- el('og7tel').onclick=function(){try{ogCustChatOpen();setTimeout(function(){try{if(typeof ogcChoose==='function')ogcChoose('courier')}catch(e){}},500)}catch(e){}};
+ el('og7tel').onclick=function(){try{ogCallCourier26()}catch(e){}};
  el('og7cpo').onclick=function(){copy(el('og7ord').textContent);flash(this)};
  el('og7cpt').onclick=function(){copy(el('og7trip').textContent);flash(this)};
 

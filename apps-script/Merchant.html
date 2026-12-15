@@ -1269,3 +1269,50 @@ wrap();setTimeout(wrap,1500);setTimeout(wrap,5000);
 new MutationObserver(function(){if(last&&document.getElementById("ogChatSheet")&&!document.querySelector("#ogChatSheet .ogct-seen"))show(last)}).observe(document.body,{childList:true,subtree:false});
 }();
 </script>
+<style id="ogPro26fcss">
+#og66ov .og-tlt{display:flex;gap:6px;margin:0 0 12px;background:#F2F3F3;border-radius:14px;padding:4px}
+#og66ov .og-tlt button{flex:1;height:36px;border:0;border-radius:11px;background:transparent;font:800 13px Cairo,sans-serif;color:#6b7075;cursor:pointer}
+#og66ov .og-tlt button.on{background:#16191c;color:#F5B92E}
+#og66ov .og-tlt button i{font-style:normal;font-size:11px;opacity:.75;margin-inline-start:4px}
+#og66ov .row{align-items:stretch!important}
+#og66ov .row .ic.og-tlav{width:48px!important;height:48px!important;align-self:center}
+#og66ov .row .tx{display:flex;flex-direction:column;justify-content:center;gap:2px}
+#og66ov .row .og-tlnm{font:800 14px Cairo,sans-serif;color:#16191c;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#og66ov .row .og-tlst{font:800 12px Cairo,sans-serif;color:#B07A00;direction:ltr;display:inline-flex;align-items:center;gap:2px}
+#og66ov .row .og-tlcu{font:600 12px Cairo,sans-serif;color:#6b7075;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#og66ov .row .og-tlside{flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:6px}
+#og66ov .row .og-tlc{font:800 12.5px Cairo,sans-serif;color:#16191c;background:#F2F3F3;border-radius:9px;padding:3px 8px}
+#og66ov .row .og-tlc svg{width:14px;height:14px}
+#og66ov .og-tle{text-align:center;color:#8a8f94;font:700 13px Cairo,sans-serif;padding:22px 0}
+</style>
+<script id="ogPro26fjs">
+/* ===== Live tracking picker 2026-12: tabs (all / on the way / returns), courier photo + rating, order number with copy at top-left above the status ===== */
+!function(){
+var T=function(x){return(window.ogT||String)(x)},E=function(x){return(window.merchantEsc||function(s){return String(s).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})})(null==x?"":x)};
+var CP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+function isRet(o){return String(o.status||"")==="Returned"&&!o.returned}
+function inTransit(o){var st=String(o.status||"");return st==="Assigned"||st==="PickedUp"||isRet(o)}
+function row(o){var pt=window.ogStatusPaint?window.ogStatusPaint(o):{bg:"#EFEFEA",fg:"#7A5B12"},tx=window.ogStatusLabel?window.ogStatusLabel(o):String(o.status||""),
+ ph=String(o.courierPhoto||o.CourierPhoto||"").trim();ph&&!/^(https?:|data:)/i.test(ph)&&(ph="https://lh3.googleusercontent.com/d/"+encodeURIComponent(ph)+"=w200");
+ var nm=String(o.courier||"").replace(/[^\p{L}\p{N}]+/gu," ").trim(),ini=nm?E(nm.charAt(0)):"؟",
+ av=ph?'<img src="'+E(ph)+'" alt="" data-ini="'+ini+'" onerror="window.__ogAvFb&&window.__ogAvFb(this)">':"<b>"+ini+"</b>",
+ rp=o.courierReputation||{},st=Number(rp.stars||0),stars=rp.hasRatings&&st>0?'<span class="og-tlst">★ '+st.toFixed(1)+"</span>":"",
+ cust=o.customerName||o.recipientName||o.name||"";
+ return'<button type="button" class="row" data-id="'+E(o.id)+'"><span class="ic og-tlav">'+av+'</span><span class="tx"><span class="og-tlnm">'+E(nm||T("المندوب"))+stars+'</span>'+(cust?'<span class="og-tlcu">'+E(T("العميل"))+": "+E(cust)+"</span>":"")+'</span><span class="og-tlside"><span class="og-tlc" data-id="'+E(o.id)+'" role="button" tabindex="0" aria-label="نسخ رقم الأوردر" onclick="window.ogTlCopy&&window.ogTlCopy(event,this)" style="display:inline-flex;align-items:center;gap:5px;direction:ltr;cursor:pointer"><span dir="ltr">'+E(o.id)+"</span>"+CP+'</span><span class="tag" style="color:'+pt.fg+";background:"+pt.bg+'">'+E(tx)+"</span></span></button>"}
+function open(){try{var all=((window.merchantState||{}).orders||[]).filter(inTransit);
+ if(!all.length)return void(typeof window.merchantFilter==="function"&&window.merchantFilter("activeDelivery"));
+ var old=document.getElementById("og66ov");old&&old.remove();var d=document.createElement("div");d.id="og66ov";
+ var go=all.filter(function(o){return!isRet(o)}),rt=all.filter(isRet),cur="all";
+ function paint(){var a=cur==="go"?go:cur==="rt"?rt:all;
+  d.innerHTML='<div class="sh"><h3>'+E(T("اختار الأوردر اللي عايز تتابعه"))+'</h3><div class="sub">'+all.length+" "+E(T("أوردر مع المناديب دلوقتي"))+'</div><div class="og-tlt">'
+  +[["all","الكل",all.length],["go","قيد التوصيل",go.length],["rt","مرتجعات",rt.length]].map(function(x){return'<button type="button" data-tab="'+x[0]+'" class="'+(x[0]===cur?"on":"")+'">'+E(T(x[1]))+"<i>"+x[2]+"</i></button>"}).join("")
+  +"</div>"+(a.length?a.map(row).join(""):'<div class="og-tle">'+E(T("مفيش أوردرات هنا دلوقتي"))+"</div>")+'<button type="button" class="x">'+E(T("إغلاق"))+"</button></div>"}
+ paint();document.body.appendChild(d);
+ d.onclick=function(e){var t=e.target;if(t===d||t.classList&&t.classList.contains("x"))return void d.remove();
+  var tb=t.closest&&t.closest("[data-tab]");if(tb){cur=tb.getAttribute("data-tab");var sc=d.querySelector(".sh").scrollTop;paint();try{d.querySelector(".sh").scrollTop=sc}catch(_){}return}
+  var b=t.closest&&t.closest(".row");if(b){var id=b.getAttribute("data-id");d.remove();typeof window.merchantTrack==="function"&&window.merchantTrack(id)}}
+}catch(err){try{typeof window.merchantFilter==="function"&&window.merchantFilter("activeDelivery")}catch(_){}}}
+function inst(){if(window.merchantTrackLive!==open)window.merchantTrackLive=open}
+inst();setTimeout(inst,1500);setTimeout(inst,6000);
+}();
+</script>
