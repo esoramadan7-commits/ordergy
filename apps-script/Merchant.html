@@ -1107,3 +1107,80 @@ var _call=window.merchantCall;if(_call&&!_call.__ogp26b){window.merchantCall=fun
 draftLoad();
 }();
 </script>
+<style id="ogPro26ccss">
+#merchantPage .og-pc.ogx{gap:12px;padding:2px 0 24px}
+#merchantPage .og-pc.ogx .og-pc-logo,#merchantPage .og-pc.ogx .og-pc-word{animation:none!important}
+#merchantPage .og-pc.ogx.ogx-set .og-pc-hero,#merchantPage .og-pc.ogx.ogx-set .og-pc-intro{display:none}
+#merchantPage .og-pc.ogx .og-pc-h{font:800 19px Cairo,"Noto Sans Arabic",system-ui,sans-serif;color:#111;text-align:start;margin:4px 4px 0}
+#merchantPage .og-pc.ogx:not(.ogx-set) .og-pc-h{text-align:center}
+#merchantPage .ogx-card{background:#fff;border:1px solid #ECEEEC;border-radius:18px;padding:16px;box-shadow:0 1px 3px rgba(17,17,17,.04)}
+#merchantPage .ogx-prof{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+#merchantPage .og-pc.ogx .og-pc-avatar{width:68px;height:68px;margin:0;flex:none;border:1px solid #E6E8E6;background:#F4F5F4;overflow:visible}
+#merchantPage .og-pc.ogx .og-pc-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+#merchantPage .og-pc.ogx .og-pc-cam{width:24px;height:24px;bottom:-1px;left:-1px;border-color:#fff}
+#merchantPage .ogx-pi{min-width:0;flex:1}
+#merchantPage .ogx-nm{font:800 16px Cairo,"Noto Sans Arabic",system-ui,sans-serif;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#merchantPage .og-pc.ogx .og-pc-alabel{text-align:start;font-size:11.5px;font-weight:600;color:#8A8F8A;margin:2px 0 0}
+#merchantPage .og-pc.ogx.ogx-hasph .og-pc-alabel{display:none}
+#merchantPage .og-pc.ogx .og-pc-chphoto{display:inline-block;margin-top:6px;padding:5px 12px;border-radius:999px;background:#F2F3F2;color:#111;font-size:12px;font-weight:700}
+#merchantPage .og-pc.ogx .og-pc-rogrid{gap:10px;margin-bottom:14px}
+#merchantPage .og-pc.ogx .og-pc-ro{position:relative;display:block;padding:9px 12px 10px;border-radius:12px;background:#F6F7F6;border-color:#EEF0EE}
+#merchantPage .og-pc.ogx .og-pc-ro>span{display:block;font-size:11px;font-weight:600;color:#8A8F8A;margin-bottom:1px}
+#merchantPage .og-pc.ogx .og-pc-fill{font-size:14px;font-weight:800;color:#111}
+#merchantPage .og-pc.ogx .og-pc-ro .og-pc-lock{position:absolute;top:11px;left:11px}
+#merchantPage .og-pc.ogx .og-pc-fld{margin-bottom:14px}
+#merchantPage .og-pc.ogx .ogx-card>.og-pc-fld:last-child,#merchantPage .og-pc.ogx .ogx-card>:last-child{margin-bottom:0}
+#merchantPage .og-pc.ogx .og-pc-fld>label{display:block;font-size:12.5px;font-weight:700;color:#3A3F3A;margin:0 2px 6px}
+#merchantPage .og-pc.ogx .og-pc-inp{height:48px;font-size:14px;border-radius:12px;border:1px solid #E3E6E3;padding:0 14px;transition:border-color .15s,box-shadow .15s}
+#merchantPage .og-pc.ogx input.og-pc-inp:focus{outline:0;border-color:#111;box-shadow:0 0 0 3px rgba(17,17,17,.07)}
+#merchantPage .og-pc.ogx .og-pc-mapfield.on{border-color:#1E9E5A;background:#F3FBF6}
+#merchantPage .og-pc.ogx .og-pc-mapfield.on .og-pc-pin{stroke:#1E9E5A}
+#merchantPage .og-pc.ogx .og-pc-sech{margin:0 2px 12px;font-size:15px}
+#merchantPage .og-pc.ogx .og-pc-subnote{font-size:11.5px;margin:6px 2px 0}
+#merchantPage .og-pc.ogx .ogBizChip{height:58px;border-radius:12px}
+#merchantPage .og-pc.ogx #merchantPickupForm .notice{margin:0 0 14px;border-radius:12px;font-size:12px}
+#merchantPage .og-pc.ogx .og-pc-save{height:52px;border-radius:14px;font-size:15px;margin-top:14px}
+#merchantPage .og-pc.ogx .og-pc-secure{margin-top:10px;font-size:11.5px}
+</style>
+<script id="ogPro26cjs">
+!function(){
+var LS=window.localStorage;
+function uid(){return ((window.merchantState||{}).user||{}).userID||""}
+function g(k){try{return LS.getItem(k+uid())}catch(e){return null}}
+function p(k,v){try{v==null?LS.removeItem(k+uid()):LS.setItem(k+uid(),v)}catch(e){}}
+function photo(src){var img=document.getElementById("ogPcAvatarImg"),ic=document.getElementById("ogPcAvatarIcon"),r=document.querySelector(".og-pc");if(!src||!img)return;img.src=src;img.hidden=!1;ic&&(ic.style.display="none");r&&r.classList.add("ogx-hasph")}
+/* cached-first: photo + business type paint instantly, server refreshes quietly */
+window.ogPcInit_=function(){
+ var b=g("ogPcBiz_");b&&window.ogPcBizMark&&ogPcBizMark(b);photo(g("ogPcPh_"));
+ var t=window.currentToken,u=uid();
+ document.getElementById("ogPcBiz")&&merchantCall("profileGetInfo",{token:t},function(r){var v=r&&r.businessType;if(v){p("ogPcBiz_",v);window.ogPcBizMark&&ogPcBizMark(v)}},function(){});
+ u&&merchantCall("profileGetPhoto",{token:t,userID:u},function(r){if(r&&r.photo){photo(r.photo);r.photo.length<400000&&p("ogPcPh_",r.photo)}},function(){});
+};
+var _pick=window.ogPcBizPick;if(_pick&&!_pick.__x){window.ogPcBizPick=function(b){p("ogPcBiz_",b.getAttribute("data-v"));return _pick.apply(this,arguments)};window.ogPcBizPick.__x=1}
+function enh(r){
+ if(r.__ogx)return;r.__ogx=1;r.classList.add("ogx");
+ var gate=!(r.parentNode&&r.parentNode.querySelector(".og-back-icon"));
+ if(!gate){r.classList.add("ogx-set");var h=r.querySelector(".og-pc-h");h&&(h.textContent="بيانات الحساب")}
+ var av=r.querySelector(".og-pc-avatar");
+ if(av){var c=document.createElement("div");c.className="ogx-card";var pr=document.createElement("div");pr.className="ogx-prof";var pi=document.createElement("div");pi.className="ogx-pi";
+  var u=(window.merchantState||{}).user||{},nm=document.createElement("div");nm.className="ogx-nm";nm.textContent=u.storeName||u.name||"";
+  av.parentNode.insertBefore(c,av);pr.appendChild(av);pi.appendChild(nm);
+  [".og-pc-alabel",".og-pc-chphoto"].forEach(function(s){var e=r.querySelector(s);e&&pi.appendChild(e)});
+  pr.appendChild(pi);c.appendChild(pr);
+  var fi=r.querySelector("#ogPcPhotoInput");fi&&c.appendChild(fi);
+  var rg=r.querySelector(".og-pc-rogrid");rg&&c.appendChild(rg);
+  var bz=r.querySelector("#ogPcBiz");bz&&c.appendChild(bz.closest(".og-pc-fld"));
+  if(!rg&&!bz){var ro=r.querySelector(".og-pc-fld .og-pc-ro");ro&&c.appendChild(ro.parentNode)}}
+ var f=r.querySelector("#merchantPickupForm");
+ if(f){var c2=document.createElement("div");c2.className="ogx-card";var sv=f.querySelector(".og-pc-save");
+  [].slice.call(f.children).forEach(function(e){if(e!==sv&&!e.classList.contains("og-pc-secure"))c2.appendChild(e)});f.insertBefore(c2,sv)}
+ var sn=r.querySelector(".og-pc-subnote");sn&&(sn.textContent="من الخريطة، وتقدر تعدّله");
+ /* saved address = "address - details": split it back so details aren't retyped */
+ var a=document.getElementById("ogPcAddr"),d=document.getElementById("ogPcDet");
+ if(a&&d&&!d.value){var v=a.value,i=v.lastIndexOf(" - ");if(i>0){a.value=v.slice(0,i);d.value=v.slice(i+3)}}
+ var ms=window.merchantState||{};if(ms.pk&&ms.user&&ms.user.pickupReady){var mf=document.getElementById("ogPcMapField"),mt=document.getElementById("ogPcMapFieldText");mf&&mf.classList.add("on");mt&&(mt.textContent="الموقع محدد على الخريطة ✓")}
+}
+function scan(){var r=document.querySelector(".og-pc");r&&enh(r)}
+new MutationObserver(scan).observe(document.documentElement,{childList:!0,subtree:!0});scan();
+}();
+</script>
