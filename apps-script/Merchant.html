@@ -884,3 +884,165 @@ html body #merchantPage .og-ac-b svg{width:13px!important;height:13px!important;
 html body #merchantPage .og-ac-empty{display:flex!important;align-items:center!important;gap:10px!important;background:#F3FAF5!important;border:1px solid #DCEFE2!important;color:#1E6B3D!important;border-radius:16px!important;padding:12px 14px!important;font:700 13px/1.6 Cairo,Arial,sans-serif!important;margin:0 0 8px!important}
 html body #merchantPage .og-ac-empty::before{content:"✓";flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:#1E6B3D;color:#fff;display:grid;place-items:center;font-weight:900}
 </style>
+<style id="ogPro26css">
+/* ===== ORDERGY header 2026-12: location switch, messages, notifications ===== */
+html body #merchantPage .mh6-loc .dot{background:#B5BAC0!important;width:8px!important;height:8px!important;border-radius:50%;box-shadow:0 0 0 3px rgba(181,186,192,.18)}
+html body.og14on #merchantPage .mh6-loc .dot{background:#22C55E!important;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+#merchantPage .mh6-inbox .bdg{display:none!important}
+.ogp-ov{position:fixed;inset:0;z-index:100060;background:rgba(17,17,17,.38);display:flex;align-items:flex-end;justify-content:center;animation:ogpF .16s ease-out;direction:rtl;font-family:inherit}
+.ogp-sh{background:#fff;width:100%;max-width:560px;height:92dvh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:ogpU .22s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.18)}
+@keyframes ogpF{from{opacity:0}}@keyframes ogpU{from{transform:translateY(24px);opacity:.6}}
+.ogp-gr{width:36px;height:4px;border-radius:4px;background:#E2E4E6;margin:8px auto 0;flex:none}
+.ogp-hd{display:flex;align-items:center;gap:8px;padding:10px 16px 8px;flex:none}
+.ogp-hd h3{margin:0;flex:1;font-size:20px;font-weight:900;color:#111;letter-spacing:-.2px}
+.ogp-ic{width:38px;height:38px;border-radius:50%;border:0;background:#F3F4F5;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#111;padding:0}
+.ogp-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ogp-ic:active{transform:scale(.94)}
+.ogp-txt{border:0;background:none;color:#111;font:800 13px Cairo,"Noto Sans Arabic",system-ui,sans-serif;padding:8px 6px;cursor:pointer}
+.ogp-srch{margin:2px 16px 10px;display:flex;align-items:center;gap:8px;background:#F3F4F5;border-radius:12px;padding:0 12px;height:42px;flex:none}
+.ogp-srch svg{width:17px;height:17px;fill:none;stroke:#8A9095;stroke-width:2;stroke-linecap:round;flex:none}
+.ogp-srch input{flex:1;border:0;background:none;outline:none;font:600 14.5px Cairo,"Noto Sans Arabic",system-ui,sans-serif;color:#111;min-width:0;height:100%}
+.ogp-tabs{display:flex;gap:6px;padding:0 16px 10px;flex:none;border-bottom:1px solid #F0F1F2}
+.ogp-tab{border:0;border-radius:999px;padding:7px 14px;background:#F3F4F5;color:#3A3F44;font:800 13px Cairo,"Noto Sans Arabic",system-ui,sans-serif;cursor:pointer}
+.ogp-tab.on{background:#111;color:#fff}
+.ogp-tab i{font-style:normal;margin-inline-start:6px;background:#F5B92E;color:#111;border-radius:999px;padding:0 6px;font-size:11px}
+.ogp-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom)}
+.ogp-day{padding:14px 16px 6px;font:800 12px Cairo,"Noto Sans Arabic",system-ui,sans-serif;color:#8A9095}
+.ogp-row{display:flex;align-items:center;gap:12px;width:100%;padding:11px 16px;border:0;background:none;text-align:right;cursor:pointer;font-family:inherit;position:relative}
+.ogp-row:active{background:#F7F7F8}
+.ogp-row+.ogp-row::before{content:"";position:absolute;top:0;right:76px;left:16px;height:1px;background:#F0F1F2}
+.ogp-av{width:48px;height:48px;border-radius:50%;background:#F1F2F3;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;font:900 17px/1 Cairo,"Noto Sans Arabic",system-ui,sans-serif;color:#111}
+.ogp-av img{width:100%;height:100%;object-fit:cover}
+.ogp-av svg{width:22px;height:22px;fill:none;stroke:#111;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ogp-av.k-ok{background:#E8F8EE}.ogp-av.k-ok svg{stroke:#16A34A}
+.ogp-av.k-act{background:#FFF4D6}.ogp-av.k-act svg{stroke:#B7791F}
+.ogp-av.k-bad{background:#FDECEC}.ogp-av.k-bad svg{stroke:#DC2626}
+.ogp-bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ogp-l1,.ogp-l2{display:flex;align-items:center;gap:8px;min-width:0}
+.ogp-nm{flex:1;min-width:0;font:800 15px/1.35 Cairo,"Noto Sans Arabic",system-ui,sans-serif;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ogp-tm{flex:none;font:600 12px Cairo,"Noto Sans Arabic",system-ui,sans-serif;color:#8A9095}
+.ogp-pv{flex:1;min-width:0;font:500 13.5px/1.4 Cairo,"Noto Sans Arabic",system-ui,sans-serif;color:#6B7176;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ogp-row.un .ogp-nm{font-weight:900}.ogp-row.un .ogp-pv{color:#111;font-weight:700}.ogp-row.un .ogp-tm{color:#111;font-weight:800}
+.ogp-n{flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#F5B92E;color:#111;font:900 11.5px/20px Cairo,"Noto Sans Arabic",system-ui,sans-serif;text-align:center}
+.ogp-u{flex:none;width:9px;height:9px;border-radius:50%;background:#F5B92E}
+.ogp-ref{font:700 12px Cairo,"Noto Sans Arabic",system-ui,sans-serif;color:#8A9095;direction:ltr}
+.ogp-empty{padding:70px 24px;text-align:center;color:#8A9095;font:700 14px Cairo,"Noto Sans Arabic",system-ui,sans-serif}
+.ogp-empty svg{display:block;margin:0 auto 12px;width:42px;height:42px;fill:none;stroke:#C8CCD0;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ogp-sk{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.ogp-sk b,.ogp-sk i{display:block;background:linear-gradient(90deg,#F1F2F3 25%,#E7E9EB 50%,#F1F2F3 75%);background-size:200% 100%;animation:ogpS 1.1s linear infinite;border-radius:8px}
+.ogp-sk b{width:48px;height:48px;border-radius:50%;flex:none}.ogp-sk span{flex:1;display:flex;flex-direction:column;gap:8px}.ogp-sk i{height:12px}.ogp-sk i+i{width:60%}
+@keyframes ogpS{to{background-position:-200% 0}}
+#ogLocPop{position:fixed;z-index:100061;top:70px;right:12px;left:12px;max-width:380px;margin:0 auto;background:#fff;border-radius:18px;box-shadow:0 16px 44px rgba(0,0,0,.18);padding:14px 16px;direction:rtl;animation:ogpU .18s ease-out;font-family:inherit}
+#ogLocPop .r1{display:flex;align-items:center;gap:12px}
+#ogLocPop .pin{width:40px;height:40px;border-radius:12px;background:#F3F4F5;display:flex;align-items:center;justify-content:center;flex:none}
+#ogLocPop .pin svg{width:20px;height:20px;fill:none;stroke:#111;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ogLocPop .tx{flex:1;min-width:0}
+#ogLocPop .t{font:900 15px Cairo,"Noto Sans Arabic",system-ui,sans-serif;color:#111}
+#ogLocPop .a{font:600 13px/1.5 Cairo,"Noto Sans Arabic",system-ui,sans-serif;color:#6B7176;margin-top:2px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ogp-sw{position:relative;width:50px;height:30px;border-radius:999px;background:#C9CDD1;border:0;cursor:pointer;flex:none;transition:background .18s;padding:0}
+.ogp-sw::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform .18s}
+.ogp-sw.on{background:#22C55E}.ogp-sw.on::after{transform:translateX(-20px)}
+#ogLocBg{position:fixed;inset:0;z-index:100060}
+</style>
+<script id="ogPro26js">
+/* ===== ORDERGY header 2026-12: replaces the older location / messages / notifications handlers ===== */
+!function(){
+var T=function(s){try{return(window.ogT||String)(s)}catch(e){return String(s)}};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function call(n,d,ok,bad){var f=window.merchantCall;if(f)f(n,d,ok,bad||function(){})}
+function ico(p){return'<svg viewBox="0 0 24 24">'+p+'</svg>'}
+var I={x:'<path d="M18 6 6 18M6 6l12 12"/>',srch:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+ chat:'<path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3 21l1.4-5.4A8.5 8.5 0 1 1 21 12z"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+ help:'<path d="M3 13a9 9 0 0 1 18 0v4a2 2 0 0 1-2 2h-1v-6h3M3 13v4a2 2 0 0 0 2 2h1v-6H3"/>',box:'<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+ ok:'<path d="M20 6 9 17l-5-5"/>',act:'<path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/>',bad:'<path d="M18 6 6 18M6 6l12 12"/>'};
+function when(at){if(!at)return"";var d=new Date(String(at).replace(" ","T"));if(isNaN(d))return"";var now=new Date,diff=(now-d)/6e4;
+ if(diff<1)return T("الآن");if(diff<60)return Math.floor(diff)+" "+T("د");
+ if(d.toDateString()===now.toDateString())try{return d.toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"})}catch(e){return""}
+ var y=new Date(now-864e5);if(d.toDateString()===y.toDateString())return T("أمس");
+ try{return d.toLocaleDateString("ar-EG",{day:"numeric",month:"short"})}catch(e){return""}}
+function skel(n){var h="";for(var i=0;i<n;i++)h+='<div class="ogp-sk"><b></b><span><i></i><i></i></span></div>';return h}
+function empty(icon,msg){return'<div class="ogp-empty">'+ico(icon)+esc(msg)+'</div>'}
+function sheet(id,inner){close(id);var ov=document.createElement("div");ov.className="ogp-ov";ov.id=id;ov.innerHTML='<div class="ogp-sh" role="dialog" aria-modal="true"><div class="ogp-gr"></div>'+inner+'</div>';
+ ov.addEventListener("click",function(e){if(e.target===ov||e.target.closest(".ogp-close"))close(id)});document.body.appendChild(ov);
+ var sh=ov.firstChild,y0=null;sh.addEventListener("touchstart",function(e){y0=sh.querySelector(".ogp-list").scrollTop>0?null:e.touches[0].clientY},{passive:true});
+ sh.addEventListener("touchend",function(e){if(y0!=null&&e.changedTouches[0].clientY-y0>90)close(id);y0=null},{passive:true});return ov}
+function close(id){var d=document.getElementById(id);if(d)d.remove()}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function load(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
+
+/* ---------- 1) Location: popover with on/off switch; header dot = state ---------- */
+function locOn(){return document.body.classList.contains("og14on")}
+function setLoc(on,quiet){var b=document.body;
+ if(!on){b.classList.remove("og14on");try{localStorage.setItem("og14off","1");localStorage.removeItem("og14on")}catch(e){}paintLoc();return}
+ if(!navigator.geolocation){try{merchantToastMessage(T("الجهاز مش بيدعم تحديد الموقع."))}catch(e){}return}
+ navigator.geolocation.getCurrentPosition(function(p){b.classList.add("og14on");try{localStorage.setItem("og14on","1");localStorage.removeItem("og14off");merchantState.ogLoc={lat:p.coords.latitude,lng:p.coords.longitude}}catch(e){}addr(p.coords.latitude,p.coords.longitude);paintLoc()},
+  function(){b.classList.remove("og14on");paintLoc();if(!quiet)try{merchantToastMessage(T("فعّل الموقع من إعدادات الجهاز"))}catch(e){}},{enableHighAccuracy:true,timeout:15e3,maximumAge:6e4})}
+var ADDR=load("ogLocAddr")||"";
+function addr(lat,lng){call("geoReverse",{token:window.currentToken,lat:lat,lng:lng},function(r){if(r&&r.label){ADDR=String(r.label);store("ogLocAddr",ADDR);paintLoc()}})}
+function paintLoc(){var p=document.getElementById("ogLocPop");if(!p)return;var on=locOn();
+ p.querySelector(".a").textContent=on?(ADDR||T("بنحدد مكانك…")):T("الموقع متوقف");
+ var s=p.querySelector(".ogp-sw");s.classList.toggle("on",on);s.setAttribute("aria-checked",on?"true":"false")}
+window.ogLoc14=function(){if(document.getElementById("ogLocPop")){close("ogLocPop");close("ogLocBg");return}
+ var bg=document.createElement("div");bg.id="ogLocBg";bg.onclick=function(){close("ogLocPop");close("ogLocBg")};document.body.appendChild(bg);
+ var p=document.createElement("div");p.id="ogLocPop";p.innerHTML='<div class="r1"><span class="pin">'+ico(I.pin)+'</span><div class="tx"><div class="t">'+T("الموقع")+'</div><div class="a"></div></div><button type="button" class="ogp-sw" role="switch" aria-label="'+T("تشغيل الموقع")+'"></button></div>';
+ p.querySelector(".ogp-sw").onclick=function(){setLoc(!locOn())};document.body.appendChild(p);paintLoc();
+ try{var l=merchantState.ogLoc;if(locOn()&&l&&!ADDR)addr(l.lat,l.lng)}catch(e){}};
+try{if(localStorage.getItem("og14off")==="1")document.body.classList.remove("og14on");
+ navigator.permissions&&navigator.permissions.query({name:"geolocation"}).then(function(r){var f=function(){var off=localStorage.getItem("og14off")==="1";document.body.classList.toggle("og14on",r.state==="granted"&&!off)};f();r.onchange=f}).catch(function(){})}catch(e){}
+
+/* ---------- 2) Messages: opens instantly from the last copy, refreshes in the background ---------- */
+var M={rows:load("ogMsgRows")||null,tab:"all",q:"",busy:false};
+function msgFetch(){if(M.busy)return;M.busy=true;call("chatSummary",{token:window.currentToken},function(r){M.busy=false;M.rows=(r&&r.rows)||[];store("ogMsgRows",M.rows.slice(0,60));window.ogChatUnreadTotal_=r&&typeof r.total=="number"?r.total:0;try{window.ogMsgsBadge_()}catch(e){}msgPaint()},function(){M.busy=false;if(!M.rows)M.rows=[];msgPaint()})}
+function msgRow(r){var nm=r.peerName||(T("أوردر")+" "+(r.orderID||"")),lt=(String(r.peerName||"").match(/\p{L}/u)||[""])[0],un=Number(r.unread)||0;
+ var av='<span class="ogp-av">'+(r.photo?'<img src="'+esc(r.photo)+'" alt="" loading="lazy">':lt?esc(lt):ico(I.box))+'</span>';
+ var pv=(r.lastMine?T("أنت: "):"")+(r.lastBody||(function(){try{return window.ogMsgsStatus_("m",r.status)}catch(e){return r.status||""}})());
+ return'<button type="button" class="ogp-row'+(un?" un":"")+'" data-id="'+esc(r.orderID)+'">'+av+'<span class="ogp-bd"><span class="ogp-l1"><span class="ogp-nm">'+esc(nm)+'</span><span class="ogp-tm">'+esc(when(r.lastAt))+'</span></span><span class="ogp-l2"><span class="ogp-pv">'+esc(pv)+'</span>'+(un?'<span class="ogp-n">'+(un>99?"99+":un)+'</span>':"")+'</span></span></button>'}
+function msgList(){if(!M.rows)return skel(6);var q=M.q.trim().toLowerCase(),rs=M.rows.filter(function(r){
+  if(String(r.kind||"order")==="order"&&!String(r.peerName||"").trim())return false;
+  if(M.tab==="un"&&!(Number(r.unread)>0))return false;
+  return!q||(String(r.peerName||"")+" "+(r.orderID||"")+" "+(r.lastBody||"")).toLowerCase().indexOf(q)>=0});
+ return rs.length?rs.map(msgRow).join(""):empty(I.chat,q?T("مفيش نتايج"):M.tab==="un"?T("مفيش رسايل جديدة"):T("مفيش محادثات"))}
+function msgPaint(){var ov=document.getElementById("ogMsgsSheet");if(!ov)return;ov.querySelector(".ogp-list").innerHTML=msgList();
+ var n=(M.rows||[]).filter(function(r){return Number(r.unread)>0}).length,t=ov.querySelector('[data-t="un"]');if(t)t.innerHTML=T("غير مقروءة")+(n?"<i>"+n+"</i>":"")}
+window.ogMsgsOpen=function(role){if(String(role||"m")==="c"&&window.__ogMsgsOpenCourier)return window.__ogMsgsOpenCourier(role);
+ if(document.getElementById("ogMsgsSheet"))return close("ogMsgsSheet");M.tab="all";M.q="";
+ var ov=sheet("ogMsgsSheet",'<div class="ogp-hd"><h3>'+T("الرسائل")+'</h3><button type="button" class="ogp-ic ogp-sup" aria-label="'+T("الدعم")+'">'+ico(I.help)+'</button><button type="button" class="ogp-ic ogp-close" aria-label="'+T("إغلاق")+'">'+ico(I.x)+'</button></div>'+
+  '<label class="ogp-srch">'+ico(I.srch)+'<input type="search" placeholder="'+T("بحث")+'" aria-label="'+T("بحث")+'"></label>'+
+  '<div class="ogp-tabs"><button type="button" class="ogp-tab on" data-t="all">'+T("الكل")+'</button><button type="button" class="ogp-tab" data-t="un">'+T("غير مقروءة")+'</button></div><div class="ogp-list"></div>');
+ ov.querySelector("input").addEventListener("input",function(){M.q=this.value;ov.querySelector(".ogp-list").innerHTML=msgList()});
+ ov.querySelectorAll(".ogp-tab").forEach(function(b){b.onclick=function(){M.tab=b.getAttribute("data-t");ov.querySelectorAll(".ogp-tab").forEach(function(x){x.classList.toggle("on",x===b)});ov.querySelector(".ogp-list").innerHTML=msgList()}});
+ ov.querySelector(".ogp-sup").onclick=function(){close("ogMsgsSheet");try{merchantSupportWA()}catch(e){}};
+ ov.querySelector(".ogp-list").addEventListener("click",function(e){var b=e.target.closest(".ogp-row");if(!b)return;var im=b.querySelector(".ogp-av img");window.__ogChatPhoto_=im?String(im.src||""):"";close("ogMsgsSheet");try{merchantChatOpen(b.getAttribute("data-id"))}catch(err){}});
+ msgPaint();msgFetch()};
+/* warm the copy once the screen is idle, so the first open is instant too */
+setTimeout(function(){if(window.currentToken&&!M.rows)msgFetch()},4000);
+
+/* ---------- 3) Notifications: same sheet design, built from the existing notification data ---------- */
+var N={tab:"all"};
+function ntKind(t){t=String(t||"");if(/إجراء|محتاج|يحتاج/.test(t))return"act";if(/تم التسليم|اتسلم|نجاح|تم الدفع|اتقبل|قبل/.test(t))return"ok";if(/رفض|إلغاء|اتلغى|فشل|مرتجع|غرامة|شكوى/.test(t))return"bad";return"act"}
+function ntCards(){var p=document.getElementById("merchantBellPanel");if(!p)return[];return[].slice.call(p.querySelectorAll(".ogn9-c"))}
+function ntPaint(){var ov=document.getElementById("ogNtSheet");if(!ov)return;var cards=ntCards(),day="",h="",un=0;
+ cards.forEach(function(c){if(c.classList.contains("is-unread"))un++});
+ cards.forEach(function(c){var u=c.classList.contains("is-unread");if(N.tab==="un"&&!u)return;
+  var d=c.previousElementSibling;while(d&&!d.classList.contains("ogn9-day")&&!d.classList.contains("ogn9-c"))d=d.previousElementSibling;
+  var dy=d&&d.classList.contains("ogn9-day")?d.textContent.trim():day;if(dy&&dy!==day){day=dy;h+='<div class="ogp-day">'+esc(dy)+'</div>'}
+  var g=function(s){var e=c.querySelector(s);return e?e.textContent.trim():""},t=g(".ogn9-t"),k=ntKind(t+" "+g(".ogn9-s"));
+  h+='<button type="button" class="ogp-row'+(u?" un":"")+'" data-k="'+esc(c.getAttribute("data-k")||"")+'"><span class="ogp-av k-'+k+'">'+ico(I[k])+'</span><span class="ogp-bd"><span class="ogp-l1"><span class="ogp-nm">'+esc(t)+'</span><span class="ogp-tm">'+esc(g(".ogn9-tm"))+'</span></span><span class="ogp-l2"><span class="ogp-pv">'+esc(g(".ogn9-s"))+'</span><span class="ogp-ref">'+esc(g(".ogn9-id bdi"))+'</span>'+(u?'<span class="ogp-u"></span>':"")+'</span></span></button>'});
+ ov.querySelector(".ogp-list").innerHTML=h||empty(I.bell,N.tab==="un"?T("مفيش إشعارات جديدة"):T("مفيش إشعارات"));
+ var t=ov.querySelector('[data-t="un"]');if(t)t.innerHTML=T("غير مقروءة")+(un?"<i>"+un+"</i>":"")}
+var _bell=window.merchantBellToggle;
+window.merchantBellToggle=function(e){try{e&&e.stopPropagation&&e.stopPropagation()}catch(x){}
+ if(document.getElementById("ogNtSheet"))return close("ogNtSheet");
+ var p=document.getElementById("merchantBellPanel");if(!p||p.hidden){try{_bell&&_bell.apply(this,arguments)}catch(x){}p=document.getElementById("merchantBellPanel")}
+ if(p){p.style.visibility="hidden";p.style.pointerEvents="none"}N.tab="all";
+ var ov=sheet("ogNtSheet",'<div class="ogp-hd"><h3>'+T("الإشعارات")+'</h3><button type="button" class="ogp-txt ogp-all">'+T("قراءة الكل")+'</button><button type="button" class="ogp-ic ogp-close" aria-label="'+T("إغلاق")+'">'+ico(I.x)+'</button></div>'+
+  '<div class="ogp-tabs"><button type="button" class="ogp-tab on" data-t="all">'+T("الكل")+'</button><button type="button" class="ogp-tab" data-t="un">'+T("غير مقروءة")+'</button></div><div class="ogp-list"></div>');
+ var mo=new MutationObserver(function(){ntPaint()});if(p)mo.observe(p,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+ var done=function(){mo.disconnect();var q=document.getElementById("merchantBellPanel");if(q){q.style.visibility="";q.style.pointerEvents="";try{window.ogNt960Close&&ogNt960Close({stopPropagation:function(){},preventDefault:function(){}})}catch(x){}q.hidden=true}};
+ new MutationObserver(function(m,o){if(!document.getElementById("ogNtSheet")){o.disconnect();done()}}).observe(document.body,{childList:true});
+ ov.querySelectorAll(".ogp-tab").forEach(function(b){b.onclick=function(){N.tab=b.getAttribute("data-t");ov.querySelectorAll(".ogp-tab").forEach(function(x){x.classList.toggle("on",x===b)});ntPaint()}});
+ ov.querySelector(".ogp-all").onclick=function(ev){try{ogNt960ReadAll(ev)}catch(x){}setTimeout(ntPaint,50)};
+ ov.querySelector(".ogp-list").addEventListener("click",function(ev){var b=ev.target.closest(".ogp-row");if(!b)return;var k=b.getAttribute("data-k"),c=ntCards().filter(function(x){return x.getAttribute("data-k")===k})[0];close("ogNtSheet");if(c)setTimeout(function(){c.click()},0)});
+ ntPaint()};
+}();
+</script>
