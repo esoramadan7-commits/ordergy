@@ -252,7 +252,7 @@ function ogSplitEnabled_() {
 
 var OG_SPLIT_PARTS_ = {
   Assets: 1,
-  Merchant: 1, MerchantCss: 1, MerchantJs: 1, MerchantMarkup: 1,
+  Merchant: 1,
   Courier: 1, CourierCss: 1, CourierJs: 1,
   Register: 1, TrackAnim: 1
 };
