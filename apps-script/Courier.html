@@ -1,5 +1,35 @@
 
 <template id="ogCourierSlot"></template>
+<script id="ogCourierGov26">
+/* ===== Courier screen governor 2026-12 =====
+   The courier screen grew 47 repeating timers and 14 whole-page watchers, one per old fix, and the phone kept them all busy.
+   This runs before the rest of the courier code:
+   - Timers faster than 1 s (screen touch-ups) run at most every 300 ms, and not at all while the app is in the background.
+     Slower timers (location sending, refresh, reminders, countdowns) are left exactly as they are.
+   - Page watchers are grouped: all changes in one frame give each watcher one call instead of one call per change.
+     While the app is in the background they wait (at most 1 s).
+   Rollback: delete this block. */
+!function(){
+if(window.__ogCourierGov)return;window.__ogCourierGov=1;
+var SI=window.setInterval;
+window.setInterval=function(fn,ms){
+ var d=Number(ms)||0;
+ if(typeof fn!=="function"||d>=1000)return SI.apply(window,arguments);
+ var rest=[].slice.call(arguments,2);
+ return SI.call(window,function(){if(document.hidden)return;return fn.apply(this,rest)},Math.max(300,d));
+};
+var MO=window.MutationObserver;if(!MO)return;
+var raf=window.requestAnimationFrame||function(f){return setTimeout(f,16)};
+function G(cb){var o=new MO(function(recs){q=q.concat(recs);if(armed)return;armed=true;
+  var fire=function(){if(!armed)return;armed=false;clearTimeout(tm);var r=q;q=[];if(r.length)try{cb.call(self,r,self)}catch(e){setTimeout(function(){throw e})}};
+  raf(fire);var tm=setTimeout(fire,document.hidden?1000:120)}),q=[],armed=false,self=this;
+ this.observe=function(t,opt){return o.observe(t,opt)};
+ this.disconnect=function(){q=[];armed=false;return o.disconnect()};
+ this.takeRecords=function(){var r=q.concat(o.takeRecords());q=[];armed=false;return r}}
+G.prototype=MO.prototype;
+window.MutationObserver=G;
+}();
+</script>
 <!-- Courier.html | ORDERGY | Connected courier app -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
