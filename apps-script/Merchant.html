@@ -1050,3 +1050,49 @@ window.merchantBellToggle=function(e){try{e&&e.stopPropagation&&e.stopPropagatio
  ntPaint()};
 }();
 </script>
+<style id="ogPro26bcss">
+/* ===== New order screen 2026-12: named steps, compact note, extra options, sticky continue ===== */
+#o31 .top .stp{display:none!important}
+#o31 .ogp-stl{display:flex;justify-content:space-between;margin:6px 2px 14px;font:700 12px Cairo,"Noto Sans Arabic",system-ui,sans-serif;color:#9AA0A6}
+#o31 .ogp-stl span{flex:1;text-align:center}#o31 .ogp-stl span:first-child{text-align:right}#o31 .ogp-stl span:last-child{text-align:left}
+#o31 .ogp-stl span.on{color:#111;font-weight:900}
+#o31 button.note{display:inline-flex!important;align-items:center;gap:6px;width:auto!important;padding:6px 12px!important;border-radius:999px!important;border:1px solid #ECEDEF!important;background:#fff!important;font:700 12px Cairo,"Noto Sans Arabic",system-ui,sans-serif!important;color:#5F656B!important;margin:0 0 12px!important}
+#o31 button.note em{display:none}
+#o31 details.ogp-more{border-top:1px solid #F0F1F2;margin-top:6px}
+#o31 details.ogp-more>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:12px 2px;cursor:pointer;font:800 14px Cairo,"Noto Sans Arabic",system-ui,sans-serif;color:#111}
+#o31 details.ogp-more>summary::-webkit-details-marker{display:none}
+#o31 details.ogp-more>summary small{font-weight:700;color:#9AA0A6;margin-inline-start:6px}
+#o31 details.ogp-more>summary svg{width:18px;height:18px;fill:none;stroke:#111;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+#o31 details.ogp-more[open]>summary svg{transform:rotate(180deg)}
+#o31 .btn.ogp-go{position:sticky;bottom:calc(86px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 10px 28px rgba(17,17,17,.22);display:flex!important;align-items:center;justify-content:center;gap:10px}
+#o31 .btn.ogp-go .ogp-fee{font-weight:700;opacity:.75;font-size:13px}
+</style>
+<script id="ogPro26bjs">
+/* ===== New order screen 2026-12: enhances what ogAdd31 paints; the order logic stays as it is ===== */
+!function(){
+var T=function(s){try{return(window.ogT||String)(s)}catch(e){return String(s)}};
+var KEY="ogOrderDraft1",MORE=false,busy=false;
+var NAMES=["الطرد","البيانات","التأكيد"];
+function draftSave(){try{var s=window.merchantState&&merchantState.o31;if(!s||s.editID||s.done)return;var c=JSON.parse(JSON.stringify(s));c.busy=false;c.sheet="";
+ var has=c.kgSet||c.amount||(c.r&&(c.r.name||c.r.phone||c.r.addr));if(!has)return localStorage.removeItem(KEY);localStorage.setItem(KEY,JSON.stringify({at:Date.now(),s:c}))}catch(e){}}
+function draftLoad(){try{var d=JSON.parse(localStorage.getItem(KEY)||"null");if(!d||Date.now()-d.at>864e5)return;if(window.merchantState&&!merchantState.o31)merchantState.o31=d.s}catch(e){}}
+function enhance(el){
+ var bars=el.querySelectorAll(".steps i"),cur=el.querySelectorAll(".steps i.on").length;
+ var st=el.querySelector(".steps");if(st&&bars.length===3&&!el.querySelector(".ogp-stl")){var d=document.createElement("div");d.className="ogp-stl";
+  d.innerHTML=NAMES.map(function(n,i){return'<span class="'+(i<cur?"on":"")+'">'+T(n)+"</span>"}).join("");st.after(d)}
+ var note=el.querySelector("button.note");if(note&&!note.dataset.ogp){note.dataset.ogp=1;var em=note.querySelector("em");note.lastChild&&note.childNodes.forEach(function(n){if(n.nodeType===3&&n.textContent.trim())n.textContent=T("مواعيد التوصيل")})}
+ var trs=el.querySelector(".ogb-trs");if(trs&&!trs.closest("details")){var on=trs.querySelectorAll(".ogb-tk.on").length,dt=document.createElement("details");dt.className="ogp-more";if(MORE||on)dt.open=true;
+  dt.innerHTML='<summary><span>'+T("خيارات إضافية")+(on?"<small>"+on+" "+T("مفعّل")+"</small>":"")+'</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>';
+  trs.parentNode.insertBefore(dt,trs);dt.appendChild(trs);dt.addEventListener("toggle",function(){MORE=dt.open})}
+ var btns=[].slice.call(el.querySelectorAll(":scope > .btn, :scope > button.btn")),go=btns[btns.length-1];
+ if(go&&!go.dataset.ogp&&/متابعة|تأكيد|حفظ|إرسال/.test(go.textContent)){go.dataset.ogp=1;go.classList.add("ogp-go");
+  var fee="";try{var o=merchantState.o31,kg=Number(o.kg)||0,v=o.vip&&o.when!=="later"?200+20*Math.max(0,kg-3):merchantWeightFee(kg);fee=v+" ج.م"}catch(e){}
+ if(fee&&!go.querySelector(".ogp-fee")){var f=document.createElement("span");f.className="ogp-fee";f.textContent="· "+T("الشحن")+" "+fee;go.appendChild(f)}}
+ draftSave()}
+function watch(){var el=document.getElementById("o31");if(!el||el.__ogp)return;el.__ogp=1;
+ var mo=new MutationObserver(function(){if(busy)return;busy=true;try{enhance(el)}catch(e){}busy=false});mo.observe(el,{childList:true});try{busy=true;enhance(el)}catch(e){}busy=false}
+new MutationObserver(function(){watch()}).observe(document.documentElement,{childList:true,subtree:true});
+var _call=window.merchantCall;if(_call&&!_call.__ogp26b){window.merchantCall=function(n,d,ok,bad){if(n==="merchantCreateOrder"){var ok0=ok;ok=function(r){try{if(r&&r.orderID)localStorage.removeItem(KEY)}catch(e){}return ok0&&ok0.apply(this,arguments)}}return _call.call(this,n,d,ok,bad)};window.merchantCall.__ogp26b=1}
+draftLoad();
+}();
+</script>
