@@ -1359,3 +1359,12 @@ function wrap(){var mc=window.merchantCall;if(typeof mc!=="function"||mc.__ogHvE
 wrap();setTimeout(wrap,1500);setTimeout(wrap,6000);
 }();
 </script>
+<script id="ogPro26ijs">
+/* New order 2026-12: Back from the first step goes to the home screen (not My orders); the draft stays saved for 24 hours */
+!function(){
+function inst(){var o=window.og31;if(!o||typeof o.back!=="function"||o.back.__ogHome)return;var b=o.back;
+ o.back=function(){var s=window.merchantState&&merchantState.o31;if(s&&(s.step||1)<=1){try{if(!s.editID&&!s.done){var c=JSON.parse(JSON.stringify(s));c.busy=false;c.sheet="";var has=c.kgSet||c.amount||(c.r&&(c.r.name||c.r.phone||c.r.addr))||(c.s&&(c.s.name||c.s.phone));if(has)localStorage.setItem("ogOrderDraft1",JSON.stringify({at:Date.now(),s:c}))}}catch(e){}
+  merchantState.addMode=null;merchantState.o31=null;try{merchantTab("home")}catch(e){b.apply(this,arguments)}return}return b.apply(this,arguments)};o.back.__ogHome=1}
+inst();setInterval(inst,2000);
+}();
+</script>
