@@ -1864,7 +1864,12 @@ function authLogin(data) {
   return result;
 }
 
+// Opening the app: one read scope, so Users, Fines and the other sheets are read once each instead of twice.
 function authGetCurrentUser(data) {
+  const prevScope26_ = ogReadScope211_; ogReadScope211_ = {};
+  try { return authGetCurrentUserRaw_(data); } finally { ogReadScope211_ = prevScope26_; }
+}
+function authGetCurrentUserRaw_(data) {
   data = data || {};
   const t0_ = Date.now();
   const user = authRequireSession_(data.token);
