@@ -253,3 +253,17 @@ function ogTripIdx318_(ref){
   }catch(e){return -1}
 }
 </script>
+<script id="ogSeen26c">
+/* ===== Courier chat 2026-12: last seen of the order owner under the title ===== */
+!function(){
+function lbl(at){if(!at)return"";var d=new Date(at);if(isNaN(d))return"";if((Date.now()-d.getTime())/1000<90)return"متصل دلوقتي";
+ var t=d.toLocaleTimeString("ar-EG-u-nu-latn",{hour:"numeric",minute:"2-digit"}),n=new Date(),y=new Date(Date.now()-864e5),same=function(a,b){return a.toDateString()===b.toDateString()};
+ return "آخر ظهور "+(same(d,n)?"النهارده "+t:same(d,y)?"امبارح "+t:d.toLocaleDateString("ar-EG-u-nu-latn",{day:"numeric",month:"long"}))}
+var last=null;
+function show(){try{var h=document.getElementById("ogChatTitle");if(!h||!last)return;var tx=lbl(last.peerSeenAt||""),el=document.getElementById("ogSeen26");
+ if(!tx){if(el)el.remove();return}if(!el){el=document.createElement("div");el.id="ogSeen26";el.style.cssText="font:700 11.5px Cairo,system-ui,sans-serif;margin:-2px 0 6px";h.after(el)}
+ el.textContent=tx;el.style.color=tx==="متصل دلوقتي"?"#22b14c":"#8A9095"}catch(e){}}
+function wrap(){var cc=window.courierCall;if(typeof cc!=="function"||cc.__ogSeen)return;window.courierCall=function(n,d,ok,bad){if(n==="chatList"||n==="chatSend"){var o=ok;ok=function(r){if(r&&!r.cust&&("peerSeenAt" in r))last=r;try{return o&&o.apply(this,arguments)}finally{setTimeout(show,0)}}}return cc.apply(this,arguments.length>2?[n,d,ok,bad]:arguments)};window.courierCall.__ogSeen=1}
+wrap();setTimeout(wrap,1500);setTimeout(wrap,5000);
+}();
+</script>
