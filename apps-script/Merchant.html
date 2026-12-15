@@ -1067,6 +1067,9 @@ window.merchantBellToggle=function(e){try{e&&e.stopPropagation&&e.stopPropagatio
 #o31 .ogp-rcl{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}#o31 .ogp-rcl::-webkit-scrollbar{display:none}
 #o31 .ogp-rcl button{flex:none;display:flex;align-items:center;gap:8px;border:1px solid #ECEDEF;background:#fff;border-radius:999px;padding:5px 12px 5px 5px;cursor:pointer;font:700 13px Cairo,system-ui,sans-serif;color:#111}
 #o31 .ogp-rcl b{width:28px;height:28px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+
+html body #merchantMain .og40 .og-currency-value,html body #merchantMain .og40 .og-currency-value *{color:inherit!important}
+.ogp-ed.in{position:static;margin-inline-start:auto;padding:3px 12px}
 </style>
 <script id="ogPro26bjs">
 /* ===== New order screen 2026-12: enhances what ogAdd31 paints; the order logic stays as it is ===== */
@@ -1091,14 +1094,14 @@ function enhance(el){
  if(fee&&!go.querySelector(".ogp-fee")){var f=document.createElement("span");f.className="ogp-fee";f.textContent="· "+T("الشحن")+" "+fee;go.appendChild(f)}}
  try{review(el);recent(el)}catch(e){}
  draftSave()}
-function review(el){var h=el.querySelector(".top b");if(!h||!/راجع/.test(h.textContent)||el.querySelector(".ogp-ed"))return;
+function review(el){var h=el.querySelector(".rvh h1");if(!h||el.querySelector(".ogp-ed"))return;
  function add(box,step){if(!box)return;var b=document.createElement("button");b.type="button";b.className="ogp-ed";b.textContent=T("تعديل");b.onclick=function(){merchantState.o31.step=step;og31.paint();window.scrollTo(0,0)};box.style.position="relative";box.appendChild(b)}
- var cards=[].slice.call(el.querySelectorAll(".card"));add(cards[0],2);add(cards[1],1)}
+ var sec=el.querySelectorAll("section.rv");add(sec[0]&&sec[0].querySelector(".rvrt"),2);var st=sec[1]&&sec[1].querySelector(".rvst");if(st){add(st,1);var e=st.lastChild;e.classList.add("in");st.style.position=""}}
 function recent(el){var s=merchantState.o31;if(!s||s.step!==2||s.mode!=="send"||s.editID||el.querySelector(".ogp-rc"))return;
  var box=[].slice.call(el.querySelectorAll(".card")).filter(function(c){return/المستلم/.test((c.querySelector("b")||{}).textContent||"")})[0];if(!box)return;
  var seen={},list=[];(merchantState.orders||[]).forEach(function(o){var p=String(o.phone||o.CustomerPhone||"");if(!/^01\d{9}$/.test(p)||seen[p])return;seen[p]=1;list.push(o)});list=list.slice(0,10);if(!list.length)return;
  var d=document.createElement("div");d.className="ogp-rc";d.innerHTML='<small>'+T("عملاء سابقين")+'</small><div class="ogp-rcl">'+list.map(function(o,i){var n=String(o.customer||o.CustomerName||o.phone||"");return'<button type="button" data-i="'+i+'"><b>'+String(n.match(/\p{L}/u)||"؟").replace(/[<>&"]/g,"")+'</b><span>'+n.replace(/[<>&"]/g,"")+'</span></button>'}).join("")+'</div>';
- d.addEventListener("click",function(e){var b=e.target.closest("button[data-i]");if(!b)return;var o=list[+b.getAttribute("data-i")],r=s.r;r.name=String(o.customer||o.CustomerName||"");r.phone=String(o.phone||o.CustomerPhone||"");r.addr=String(o.delivery||o.DeliveryAddress||"");var la=Number(o.dLat||o.DeliveryLat),ln=Number(o.dLng||o.DeliveryLng);if(la&&ln){r.pin={lat:la,lng:ln};r.src="prev"}og31.paint()});
+ d.addEventListener("click",function(e){var b=e.target.closest("button[data-i]");if(!b)return;var o=list[+b.getAttribute("data-i")],r=s.r;r.name=String(o.customer||o.CustomerName||"");r.phone=String(o.phone||o.CustomerPhone||"");r.addr=String(o.delivery||o.DeliveryAddress||"");var la=Number(o.dLat||o.DeliveryLat),ln=Number(o.dLng||o.DeliveryLng);if(la&&ln){r.pin={lat:la,lng:ln};r.src="prev"}var gs=["القاهرة","الجيزة","الإسكندرية","القليوبية","الشرقية","الغربية","الدقهلية","المنوفية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","مطروح","شمال سيناء","جنوب سيناء","الوادي الجديد","المنصورة","طنطا","الزقازيق","بنها","دمنهور","شبين الكوم","العاشر من رمضان","مدينة السادات","برج العرب"],hay=String(o.dlArea||o.DeliveryArea||"")+" "+r.addr;r.gov=gs.filter(function(g){return hay.indexOf(g)>=0})[0]||r.gov||"";og31.paint()});
  var t=box.querySelector(".ct")||box.firstChild;t.after(d)}
 function watch(){var el=document.getElementById("o31");if(!el||el.__ogp)return;el.__ogp=1;
  var mo=new MutationObserver(function(){if(busy)return;busy=true;try{enhance(el)}catch(e){}busy=false});mo.observe(el,{childList:true});try{busy=true;enhance(el)}catch(e){}busy=false}
