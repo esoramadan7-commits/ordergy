@@ -1111,7 +1111,7 @@ var AF=[["gov","المحافظة"],["area","المنطقة"],["st","الشارع
 function govIn(t){var G=["القاهرة","الجيزة","الإسكندرية","القليوبية","الشرقية","الدقهلية","البحيرة","المنوفية","الغربية","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","شمال سيناء","جنوب سيناء","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح"];for(var i=0;i<G.length;i++)if(String(t||"").indexOf(G[i])>=0)return G[i];return""}
 function partsOf(p){if(p.parts&&p.partsFor===p.addr)return p.parts;var a=String(p.addr||"").split(/\s*[،,]\s*/).filter(Boolean),g=p.gov||govIn(p.addr),o={gov:g,area:"",st:"",bld:""};
  a=a.filter(function(x){return x!==g});var b=a.filter(function(x){return/^(عمارة|عماره|برج|رقم)\s*\S+/.test(x)})[0];if(b){o.bld=b.replace(/^(عمارة|عماره|برج|رقم)\s*/,"");a.splice(a.indexOf(b),1)}
- var sIdx=a.findIndex(function(x){return/^(ش\.?|شارع)\s/.test(x)});if(sIdx>=0){o.st=a[sIdx].replace(/^(ش\.?|شارع)\s*/,"");a.splice(sIdx,1)}
+ var sIdx=a.findIndex(function(x){return/^(ش\.?|شارع)\s/.test(x)});if(sIdx>=0){o.st=a[sIdx].replace(/^(شارع|ش\.?)\s*/,"");a.splice(sIdx,1)}
  o.area=a.join("، ");return o}
 function compose(o){return[o.gov,o.area,o.st&&("شارع "+o.st),o.bld&&("عمارة "+o.bld)].filter(Boolean).join("، ")}
 function addrBoxes(el){var s=merchantState.o31;if(!s||s.step!==2)return;
