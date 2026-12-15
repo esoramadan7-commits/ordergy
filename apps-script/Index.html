@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script id="ogBatchRun">
+<head><style id="ogBigBlackCss">.og-blk{background:#111!important;background-image:none!important;color:#fff!important;border-color:#111!important;box-shadow:0 6px 18px rgba(17,17,17,.18)!important}.og-blk *{color:#fff!important}.og-blk svg{stroke:#fff}</style>
+<script id="ogBigBlack">
+/* Big yellow buttons (wide CTA buttons) become black with white text. Every other yellow stays as it is. */
+(function(){var t=0,mo=null;function yellow(c){var m=c&&c.match(/\d+/g);if(!m||(m.length>3&&+m[3]===0))return false;var r=+m[0],g=+m[1],b=+m[2];return r>200&&g>140&&g<215&&b<120}
+function run(){t=0;if(mo)mo.disconnect();try{var W=Math.min(window.innerWidth||390,560)*0.6;document.querySelectorAll('button,a.btn,.btn,[role=button]').forEach(function(e){
+ var had=e.classList.contains('og-blk');if(had)e.classList.remove('og-blk');var r=e.getBoundingClientRect();
+ if(r.width>=W&&r.height>=38&&r.height<=80&&yellow(getComputedStyle(e).backgroundColor))e.classList.add('og-blk')})}catch(x){}
+ if(mo)mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}
+function soon(){if(!t)t=setTimeout(run,250)}
+document.addEventListener('DOMContentLoaded',function(){mo=new MutationObserver(soon);run()});
+window.addEventListener('resize',soon)})();
+</script><script id="ogBatchRun">
 /* Groups read-only google.script.run calls sent within a few ms into one ogBatch server call (Batch.js). */
 (function(){
 var ALLOW={getGroupLinks:1,getSupportWa:1,profileGetInfo:1,profileGetPhoto:1,merchantCourierPhotos:1,merchantHeavyList:1,merchantGetSecondary:1,merchantFinanceLog:1,merchantGetCourierLocation:1,merchantTopupInfo:1,merchantGetCourierStats:1,chatSummary:1,chatList:1,chatPeerInfo:1,callIncoming:1,courierRechargeInfo:1,courierOpenData:1,courierLaunchOffer:1,senderNotificationsList:1,ogLiveDelta:1};
