@@ -1,0 +1,51 @@
+# يسحب كود Apps Script من جوجل ويحفظه في فولدر apps-script/
+name: Apps Script - pull
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/apps-script-pull']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apps-script
+  cancel-in-progress: false
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install -g @google/clasp@3
+      - name: Write clasp credentials
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+        run: |
+          if [ -z "$CLASPRC_JSON" ]; then echo "CLASPRC_JSON secret is missing" > /tmp/err.txt; exit 1; fi
+          printf '%s' "$CLASPRC_JSON" > ~/.clasprc.json
+      - name: Pull
+        run: |
+          mkdir -p apps-script
+          clasp pull > /tmp/out.txt 2>&1 || { cp /tmp/out.txt /tmp/err.txt; cat /tmp/out.txt; exit 1; }
+          cat /tmp/out.txt
+      - name: Commit
+        run: |
+          rm -f .github/apps-script-status.txt
+          git config user.name "ordergy-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A apps-script .github/apps-script-status.txt
+          git diff --cached --quiet || { git commit -m "Pull Apps Script code"; git push; }
+      - name: Report failure
+        if: failure()
+        run: |
+          git config user.name "ordergy-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          { echo "pull failed $(date -u)"; cat /tmp/err.txt 2>/dev/null; } | grep -viE 'token|secret' > .github/apps-script-status.txt
+          git add .github/apps-script-status.txt
+          git commit -m "Apps Script pull failed" && git push

@@ -1,0 +1,55 @@
+# أي تعديل في فولدر apps-script/ على main يترفع على Apps Script ويتحدّث على نفس رابط الأبلكيشن
+name: Apps Script - deploy
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['apps-script/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apps-script
+  cancel-in-progress: false
+
+env:
+  # رابط الأبلكيشن: https://script.google.com/macros/s/<DEPLOYMENT_ID>/exec
+  DEPLOYMENT_ID: AKfycbx9kmmqqFTGaGXFjXY1XXjjDfLvAcCH6c9ctxHkA4DE7qku6je4f2jts4a4Z7eYQra_dQ
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Safety check
+        run: |
+          # من غير appsscript.json الرفع ممكن يمسح المشروع، فبنوقف
+          test -f apps-script/appsscript.json || { echo "apps-script/appsscript.json missing" > /tmp/err.txt; exit 1; }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install -g @google/clasp@3
+      - name: Write clasp credentials
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+        run: |
+          if [ -z "$CLASPRC_JSON" ]; then echo "CLASPRC_JSON secret is missing" > /tmp/err.txt; exit 1; fi
+          printf '%s' "$CLASPRC_JSON" > ~/.clasprc.json
+      - name: Push and update deployment
+        run: |
+          set -o pipefail
+          { clasp push -f && clasp update-deployment "$DEPLOYMENT_ID" -d "$(git log -1 --format=%s | cut -c1-90)"; } 2>&1 | tee /tmp/out.txt || { cp /tmp/out.txt /tmp/err.txt; exit 1; }
+      - name: Report result
+        if: always()
+        run: |
+          git config user.name "ordergy-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f /tmp/err.txt ]; then
+            { echo "deploy failed $(date -u) $(git rev-parse --short HEAD)"; cat /tmp/err.txt; } | grep -viE 'token|secret' > .github/apps-script-status.txt
+          else
+            echo "deploy ok $(date -u) $(git rev-parse --short HEAD)" > .github/apps-script-status.txt
+          fi
+          git add .github/apps-script-status.txt
+          git commit -m "Apps Script deploy status" && git pull --rebase && git push || true
