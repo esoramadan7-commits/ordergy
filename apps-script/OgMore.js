@@ -230,11 +230,15 @@ function referralPayoutRequest(data) {
     if (!info) {
       var n = rchNormPhone_(data.wallet);
       if (!n) throw new Error("اكتب رقم محفظة موبايل مصري صحيح.");
+      var hn = String(data.walletName || "").replace(/\s+/g, " ").trim().slice(0, 60);
+      if (hn.length < 3) throw new Error("اكتب اسم صاحب المحفظة.");
       info = {method: "wallet", account: "0" + n.slice(2)};
       PropertiesService.getScriptProperties().setProperty("REFWALLET_" + uid, info.account);
+      PropertiesService.getScriptProperties().setProperty("REFWNAME_" + uid, hn);
     }
     var req = {id: newID_("RFP"), uid: uid, name: String(user.StoreName || user.Name || ""), role: String(user.Role || ""), code: String(user.ReferralCode || ""),
-      amount: amt, orders: rows.length, method: info.method, account: info.account, at: new Date().toISOString()};
+      amount: amt, orders: rows.length, method: info.method, account: info.account,
+      holder: PropertiesService.getScriptProperties().getProperty("REFWNAME_" + uid) || String(user.Name || ""), at: new Date().toISOString()};
     PropertiesService.getScriptProperties().setProperty("REFREQ_" + uid, JSON.stringify(req));
     return {success: true, amount: amt, payTail: ogRefMask_(info)};
   });
@@ -246,7 +250,7 @@ function ogRefActionItems_() {
     var r; try { r = JSON.parse(P[k]); } catch (e) { return; }
     out.push({id: r.id, source: "referral", severity: "med",
       title: "طلب صرف مستحقات إحالة: " + r.name + " (" + (r.role === "courier" ? "مندوب" : "تاجر") + ")",
-      detail: r.amount + " ج · " + r.orders + " أوردر · " + (r.method === "instapay" ? "InstaPay " : "محفظة ") + r.account + " · كود " + r.code,
+      detail: r.amount + " ج · " + r.orders + " أوردر · " + (r.method === "instapay" ? "InstaPay " : "محفظة ") + r.account + (r.holder ? " · باسم " + r.holder : "") + " · كود " + r.code + " · لازم يتحول خلال 72 ساعة من الطلب",
       ageMin: Math.max(0, Math.round((now - Date.parse(r.at)) / 60000)),
       copy: r.account, action: {label: "تم الدفع", fn: "refpaid", args: [r.id, r.account, r.amount]}});
   });
