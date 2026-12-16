@@ -1477,6 +1477,13 @@ function go(id){lock=Date.now()+6e3;var n=0,t=setInterval(function(){n++;var e=S
 var w=window.ogNtStart_;if("function"==typeof w&&!w.__ogNt){var f=function(id){try{go(id)}catch(e){}return w.apply(this,arguments)};f.__ogNt=1;window.ogNtStart_=f}
 document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest('[onclick*="merchantHistory225Open_"]');if(!b)return;var m=/merchantHistory225Open_\(['"]?([^'")]+)/.exec(b.getAttribute("onclick")||"");try{var ev=null;(merchantState.history225||[]).forEach(function(x){if(m&&String(x.eventId)===m[1])ev=x});ev&&ev.orderId&&go(ev.orderId)}catch(_){}},true)})();
 </script>
+<script id="ogGeoBest26">
+/* Location 2026-12: a tap on "locate me" used to take the first (often rough or up-to-a-minute-old) fix. Now it listens for up to 8 s and returns the most accurate one, stopping early at 25 m or better. */
+(function(){var g=navigator.geolocation;if(!g||g.__ogBest)return;var gcp=g.getCurrentPosition.bind(g),wp=g.watchPosition.bind(g),cw=g.clearWatch.bind(g);
+function best(ok,err,o){o=o||{};var b=null,done=0,id=null,t=null;function fin(){if(done)return;done=1;clearTimeout(t);try{id!=null&&cw(id)}catch(e){}b?ok(b):gcp(ok,err,{enableHighAccuracy:!0,timeout:o.timeout||15e3,maximumAge:0})}
+try{id=wp(function(p){if(done)return;if(!b||p.coords.accuracy<b.coords.accuracy)b=p;if(p.coords.accuracy<=25)fin()},function(e){if(done)return;if(b)fin();else{done=1;clearTimeout(t);try{id!=null&&cw(id)}catch(_){}err&&err(e)}},{enableHighAccuracy:!0,maximumAge:0,timeout:Math.min(o.timeout||15e3,15e3)});t=setTimeout(fin,8e3)}catch(e){gcp(ok,err,o)}}
+try{Object.defineProperty(g,"getCurrentPosition",{value:function(ok,err,o){best(ok,err,o)},configurable:!0});g.__ogBest=1}catch(e){try{g.getCurrentPosition=function(ok,err,o){best(ok,err,o)};g.__ogBest=1}catch(_){}}})();
+</script>
 <style id="ogFerr26css">
 /* New order 2026-12: a field's mistake is written under its box, not squeezed next to it. */
 #o31 label.ogp-hasErr{position:relative!important;margin-bottom:30px!important}
