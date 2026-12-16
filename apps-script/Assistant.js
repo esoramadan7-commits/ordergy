@@ -1,3 +1,4 @@
+// Deploy retry after clearing old versions (2026-12-16).
 // =====================================================
 // ORDERGY smart assistant (2026-12): real AI replies through Google's Gemini API (free tier).
 // The key lives only in Script Properties as GEMINI_API_KEY (Project Settings > Script properties),
