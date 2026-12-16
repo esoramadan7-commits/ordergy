@@ -1189,6 +1189,7 @@ function put(k,v){var o=get(k);if(ts(v)>ts(o))try{localStorage.setItem(K+k,v)}ca
 function lbl(at){var t=ts(at);if(!t)return"";if(Date.now()+skew-t<12e4)return"متصل الآن";var d=new Date(t),n=new Date(),y=new Date(Date.now()-864e5),
  h=d.toLocaleTimeString("ar-EG-u-nu-latn",{hour:"numeric",minute:"2-digit"}),same=function(a,b){return a.toDateString()===b.toDateString()};
  return"آخر ظهور "+(same(d,n)?"النهارده "+h:same(d,y)?"امبارح "+h:d.toLocaleDateString("ar-EG-u-nu-latn",{day:"numeric",month:"long"}))}
+window.ogSeenTxt_=function(k,at){try{return lbl(put(String(k),at||""))}catch(e){return""}};
 function show(){var w=document.querySelector("#ogChatSheet .ogct-who");if(!w||!cur)return;var tx=lbl(get(cur)),all=w.querySelectorAll(".ogct-seen"),el=all[0];
  for(var i=1;i<all.length;i++)all[i].remove();if(!tx){el&&el.remove();return}
  if(!el){el=document.createElement("span");el.className="ogct-seen";var nm=w.querySelector(".ogct-nm");nm?nm.after(el):w.prepend(el)}
