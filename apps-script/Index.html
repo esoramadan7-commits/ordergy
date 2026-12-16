@@ -1177,4 +1177,29 @@ window.ogSplitLoad=function(group,cb){ogNeed(group,cb)};
 })();
 </script>
 <? } ?>
-<script id="ogN234cachejs">!function(){if(window.__ogN234c)return;window.__ogN234c=1;var ST={};function key(n,d){var t="";try{t=String((d&&d.token)||window.currentToken||"").slice(-16)}catch(e){}return n+"|"+t}function fresh(fn,name,data,ok,bad,ttl){var k=key(name,data),s=ST[k]||(ST[k]={t:0,r:null,q:[]});s.q.push([ok,bad]);if(s.q.length>1)return;if(ttl&&s.r&&Date.now()-s.t<ttl){var q=s.q;s.q=[];setTimeout(function(){q.forEach(function(p){try{p[0]&&p[0](s.r)}catch(e){}})},0);return}fn.call(window,name,data,function(r){s.t=Date.now();s.r=r;var q=s.q;s.q=[];q.forEach(function(p){try{p[0]&&p[0](r)}catch(e){}})},function(msg){var q=s.q;s.q=[];q.forEach(function(p){try{p[1]&&p[1](msg)}catch(e){}})})}function wrap(fnName){var orig=window[fnName];if(typeof orig!=="function"||orig.__ogN234)return;var w=function(name,data,ok,bad){if(name==="chatSummary")return fresh(orig,"chatSummary",data,ok,bad,20000);if(name==="senderNotificationsList")return fresh(orig,"senderNotificationsList",data,ok,bad,0);return orig.apply(this,arguments)};w.__ogN234=1;window[fnName]=w}wrap("merchantCall");wrap("courierCall");var last=0;function ping(){if(Date.now()-last<20000)return;last=Date.now();try{if(typeof merchantHistory225Load_==="function"&&window.currentToken)merchantHistory225Load_(!1)}catch(e){}}document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")ping()});window.addEventListener("focus",function(){ping()});window.ogNotifyPing234_=function(){last=0;ping()}}();</script>
+<script id="ogN234cachejs">!function(){if(window.__ogN234c)return;window.__ogN234c=1;var ST={};function key(n,d){var t="";try{t=String((d&&d.token)||window.currentToken||"").slice(-16)}catch(e){}return n+"|"+t}function fresh(fn,name,data,ok,bad,ttl){var k=key(name,data),s=ST[k]||(ST[k]={t:0,r:null,q:[]});s.q.push([ok,bad]);if(s.q.length>1)return;if(ttl&&s.r&&Date.now()-s.t<ttl){var q=s.q;s.q=[];setTimeout(function(){q.forEach(function(p){try{p[0]&&p[0](s.r)}catch(e){}})},0);return}fn.call(window,name,data,function(r){s.t=Date.now();s.r=r;var q=s.q;s.q=[];q.forEach(function(p){try{p[0]&&p[0](r)}catch(e){}})},function(msg){var q=s.q;s.q=[];q.forEach(function(p){try{p[1]&&p[1](msg)}catch(e){}})})}function wrap(fnName){var orig=window[fnName];if(typeof orig!=="function"||orig.__ogN234)return;var w=function(name,data,ok,bad){if(name==="chatSummary")return fresh(orig,"chatSummary",data,ok,bad,20000);if(name==="senderNotificationsList")return fresh(orig,"senderNotificationsList",data,ok,bad,0);return orig.apply(this,arguments)};w.__ogN234=1;window[fnName]=w}wrap("merchantCall");wrap("courierCall");var last=0;function ping(){if(Date.now()-last<20000)return;last=Date.now();try{if(typeof merchantHistory225Load_==="function"&&window.currentToken)merchantHistory225Load_(!1)}catch(e){}}document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")ping()});window.addEventListener("focus",function(){ping()});window.ogNotifyPing234_=function(){last=0;ping()}}();</script><script id="ogSeen26s">
+/* ===== Chat last seen 2026-12, merchant + personal + courier: one rule, and it never disappears.
+   Keeps the newest "seen" time per chat (also on the device), so a reply without it or an old cached copy can't remove it.
+   Online = seen in the last 2 minutes -> "متصل الآن" in green. The label refreshes every 15 seconds while the chat is open. ===== */
+!function(){if(window.__ogSeen26s)return;window.__ogSeen26s=1;
+var cur="",K="ogSeenAt:",skew=0;
+function ts(s){var d=new Date(String(s||"").replace(" ","T"));return isNaN(d.getTime())?0:d.getTime()}
+function get(k){try{return localStorage.getItem(K+k)||""}catch(e){return""}}
+function put(k,v){var o=get(k);if(ts(v)>ts(o))try{localStorage.setItem(K+k,v)}catch(e){};return ts(v)>ts(o)?v:o}
+function lbl(at){var t=ts(at);if(!t)return"";if(Date.now()+skew-t<12e4)return"متصل الآن";var d=new Date(t),n=new Date(),y=new Date(Date.now()-864e5),
+ h=d.toLocaleTimeString("ar-EG-u-nu-latn",{hour:"numeric",minute:"2-digit"}),same=function(a,b){return a.toDateString()===b.toDateString()};
+ return"آخر ظهور "+(same(d,n)?"النهارده "+h:same(d,y)?"امبارح "+h:d.toLocaleDateString("ar-EG-u-nu-latn",{day:"numeric",month:"long"}))}
+function show(){var w=document.querySelector("#ogChatSheet .ogct-who");if(!w||!cur)return;var tx=lbl(get(cur)),all=w.querySelectorAll(".ogct-seen"),el=all[0];
+ for(var i=1;i<all.length;i++)all[i].remove();if(!tx){el&&el.remove();return}
+ if(!el){el=document.createElement("span");el.className="ogct-seen";var nm=w.querySelector(".ogct-nm");nm?nm.after(el):w.prepend(el)}
+ if(el.textContent!==tx)el.textContent=tx;var on=tx==="متصل الآن";if(el.classList.contains("on")!==on)el.classList.toggle("on",on);el.style.color=on?"#22b14c":""}
+function wrap(fn){var f=window[fn];if(typeof f!=="function"||f.__ogSeenS)return;var w=function(n,d,ok,bad){if((n==="chatList"||n==="chatCustList"||n==="chatSend")&&d&&d.orderID){
+  var k=(n==="chatCustList"?"c:":"")+d.orderID;if(n!=="chatSend")cur=k;var o=ok;ok=function(r){try{if(r&&typeof r==="object"){var sn=ts(r.serverNow);if(sn)skew=sn-Date.now();var key=n==="chatSend"?cur||k:k;r.peerSeenAt=put(key,r.peerSeenAt||"")}}catch(e){}var x=o&&o.apply(this,arguments);try{show()}catch(e){}return x}}
+ return f.call(this,n,d,ok,bad)};w.__ogSeenS=1;for(var p in f)try{w[p]=f[p]}catch(e){}window[fn]=w}
+function wrapAll(){wrap("merchantCall");wrap("courierCall")}
+wrapAll();setTimeout(wrapAll,1500);setTimeout(wrapAll,5000);setTimeout(wrapAll,12000);
+var mo=null;function sched(){try{show()}catch(e){}}
+new MutationObserver(function(){var s=document.getElementById("ogChatSheet");if(s&&!s.__ogSeenO){s.__ogSeenO=1;mo&&mo.disconnect();mo=new MutationObserver(sched);mo.observe(s,{childList:true,subtree:true});sched()}}).observe(document.body,{childList:true});
+setInterval(function(){document.getElementById("ogChatSheet")&&show()},15e3);
+}();
+</script>

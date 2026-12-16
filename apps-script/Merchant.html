@@ -1257,20 +1257,6 @@ new MutationObserver(function(){if(Date.now()-(window.__ogNtTap||0)>5000)return;
 <style id="ogPro26ecss">
 #ogChatSheet .ogct-seen{display:block;font:700 11.5px Cairo,system-ui,sans-serif;color:#8A9095;margin-top:1px}#ogChatSheet .ogct-seen.on{color:#22b14c}
 </style>
-<script id="ogPro26ejs">
-/* ===== Chat header 2026-12: last seen under the name ===== */
-!function(){
-function lbl(at){if(!at)return"";var d=new Date(at);if(isNaN(d))return"";var s=(Date.now()-d.getTime())/1000;if(s<90)return"متصل دلوقتي";
- var t=d.toLocaleTimeString("ar-EG-u-nu-latn",{hour:"numeric",minute:"2-digit"}),n=new Date(),y=new Date(Date.now()-864e5),same=function(a,b){return a.toDateString()===b.toDateString()};
- return "آخر ظهور "+(same(d,n)?"النهارده "+t:same(d,y)?"امبارح "+t:d.toLocaleDateString("ar-EG-u-nu-latn",{day:"numeric",month:"long"}))}
-function show(r){try{var w=document.querySelector("#ogChatSheet .ogct-who");if(!w||!r)return;var at=r.peerSeenAt||"",tx=lbl(at),el=w.querySelector(".ogct-seen");
- if(!tx){if(el)el.remove();return}if(!el){el=document.createElement("span");el.className="ogct-seen";var nm=w.querySelector(".ogct-nm");if(nm)nm.after(el);else w.prepend(el)}el.textContent=tx;el.classList.toggle("on",tx==="متصل دلوقتي")}catch(e){}}
-var last=null;
-function wrap(){var mc=window.merchantCall;if(typeof mc!=="function"||mc.__ogSeen)return;window.merchantCall=function(n,d,ok,bad){if(n==="chatList"||n==="chatSend"){var o=ok;ok=function(r){last=r;try{return o&&o.apply(this,arguments)}finally{setTimeout(function(){show(last)},0)}}}return mc.call(this,n,d,ok,bad)};window.merchantCall.__ogSeen=1}
-wrap();setTimeout(wrap,1500);setTimeout(wrap,5000);
-new MutationObserver(function(){if(last&&document.getElementById("ogChatSheet")&&!document.querySelector("#ogChatSheet .ogct-seen"))show(last)}).observe(document.body,{childList:true,subtree:false});
-}();
-</script>
 <style id="ogPro26fcss">
 #og66ov .og-tlt{display:flex;gap:6px;margin:0 0 12px;background:#F2F3F3;border-radius:14px;padding:4px}
 #og66ov .og-tlt button{flex:1;height:36px;border:0;border-radius:11px;background:transparent;font:800 13px Cairo,sans-serif;color:#6b7075;cursor:pointer}

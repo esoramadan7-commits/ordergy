@@ -7359,7 +7359,7 @@ function chatView_(rows, user, order) {
     success: true,
     open: chatIsOpen_(order),
     peer: peer,
-    peerName: peerName, peerStore: peerStore, peerRole: peerRole, peerReadAt: peerReadAt, peerReceivedAt: peerReceivedAt, peerSeenAt: peerSeenAt,
+    peerName: peerName, peerStore: peerStore, peerRole: peerRole, peerReadAt: peerReadAt, peerReceivedAt: peerReceivedAt, peerSeenAt: peerSeenAt, serverNow: new Date().toISOString(),
     messages: rows.filter(r => ["customer", "courier-cust", "merchant-cust"].indexOf(String(r.SenderRole || "")) < 0).slice(-100).map(r => ({
       id: String(r.MessageID), mine: String(r.SenderID) === String(user.UserID), role: String(r.SenderRole || ""),
       text: String(r.Body || "").trim(), at: String(r.CreatedAt || "")
