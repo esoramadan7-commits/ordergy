@@ -8,8 +8,9 @@
 // Each person can ask up to OG_AI_.PER_HOUR questions an hour.
 // =====================================================
 var OG_AI_ = {
-  MODELS: ["gemini-3.8-flash", "gemini-3.5-flash-lite"],
-  MAX_TOKENS: 800,
+  // Fastest model first; a smarter one only if the first fails or is busy.
+  MODELS: ["gemini-3.5-flash-lite", "gemini-3.8-flash"],
+  MAX_TOKENS: 500,
   PER_HOUR: 40,
   URL: "https://generativelanguage.googleapis.com/v1beta/models/"
 };
@@ -26,7 +27,10 @@ function ogAiSystem_(role) {
     "- ردودك قصيرة وواضحة: من سطر لـ 4 سطور غالبًا. لو فيه خطوات، اكتبها كنقط قصيرة.",
     "- الأرقام دايمًا إنجليزي (123). العملة «ج.م».",
     "- من غير Markdown تقيل: ممنوع العناوين والجداول والنجوم للتغميق. نقط بسيطة بـ «-» تمام. إيموجي واحد في الرد كفاية لو مناسب.",
-    "- رد على أي حاجة بمرونة: سلام، هزار خفيف، شكوى، سؤال مش واضح. لو السؤال مش واضح اسأل سؤال واحد قصير توضّح بيه.",
+    "- افهم أي طريقة كتابة: عامية، فصحى، فرانكو (زي 3ayez a3mel order)، إنجليزي، غلط إملائي، كلام ناقص أو متلخبط. خمّن قصده الأقرب ورد عليه على طول، ومتقولش «مش فاهم» إلا لو مفيش أي معنى خالص.",
+    "- رد على أي حاجة بمرونة: سلام، هزار، زهق، شكوى، غضب، سؤال عام. اتفاعل مع الإحساس الأول بجملة قصيرة، وبعدين ساعده.",
+    "- لو السؤال ليه أكتر من معنى، رد على الأقرب واسأل في آخر الرد سؤال قصير يتأكد.",
+    "- لما تحب تنادي الشخص باسمه اكتب [[الاسم]] بالظبط كده، والأبلكيشن هيحط اسمه مكانها. استخدمها في الترحيب وأحيانًا في الكلام، مش في كل سطر.",
     "",
     "حدودك:",
     "- إنت بتشرح وبتساعد بس؛ مش بتعمل أي إجراء على الأوردرات أو الفلوس، ومش بتقدر تلغي أو تعدّل حاجة. قول للمستخدم يعملها منين في الأبلكيشن.",
@@ -78,8 +82,8 @@ function ogAssistantAsk(data) {
   cache.put(ck, String(n + 1), 3600);
 
   var prev = ogReadScope211_; ogReadScope211_ = {};
-  var ctx = "";
-  try { ctx = ogAiOrdersText_(user); } catch (e) { ctx = "بيانات الأوردرات مش متاحة دلوقتي."; } finally { ogReadScope211_ = prev; }
+  var ctx = cache.get("ogAiCtx:" + user.UserID) || "";
+  if (!ctx) try { ctx = ogAiOrdersText_(user); cache.put("ogAiCtx:" + user.UserID, ctx.slice(0, 90000), 120); } catch (e) { ctx = "بيانات الأوردرات مش متاحة دلوقتي."; } finally { ogReadScope211_ = prev; }
   console.log("ogAI orders " + (Date.now() - T0) + "ms");
 
   // History from the page: alternating user/assistant text only, last 12 turns, each trimmed.
@@ -100,8 +104,9 @@ function ogAssistantAsk(data) {
   var body = {
     systemInstruction: {parts: [{text: ogAiSystem_(String(user.Role || ""))}]},
     contents: contents,
-    generationConfig: {maxOutputTokens: OG_AI_.MAX_TOKENS, temperature: 0.8}
+    generationConfig: {maxOutputTokens: OG_AI_.MAX_TOKENS, temperature: 0.8, thinkingConfig: {thinkingLevel: "minimal"}}
   };
+  var plainCfg = {maxOutputTokens: OG_AI_.MAX_TOKENS, temperature: 0.8};
   for (var i = 0; i < OG_AI_.MODELS.length; i++) {
     var res;
     try {
@@ -109,6 +114,15 @@ function ogAssistantAsk(data) {
         method: "post", contentType: "application/json", muteHttpExceptions: true,
         headers: {"x-goog-api-key": key}, payload: JSON.stringify(body)
       });
+      // A model that does not take the low-thinking setting answers 400: ask it again without it.
+      if (res.getResponseCode() === 400 && /think/i.test(res.getContentText()) && body.generationConfig.thinkingConfig) {
+        console.warn("ogAI " + OG_AI_.MODELS[i] + " no thinkingLevel, retry plain");
+        body.generationConfig = plainCfg;
+        res = UrlFetchApp.fetch(OG_AI_.URL + OG_AI_.MODELS[i] + ":generateContent", {
+          method: "post", contentType: "application/json", muteHttpExceptions: true,
+          headers: {"x-goog-api-key": key}, payload: JSON.stringify(body)
+        });
+      }
     } catch (e) { console.warn("ogAssistantAsk fetch: " + e); continue; }
     var code = res.getResponseCode(), j = null;
     console.log("ogAI " + OG_AI_.MODELS[i] + " HTTP " + code + " at " + (Date.now() - T0) + "ms");
