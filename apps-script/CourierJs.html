@@ -313,6 +313,32 @@ window.courierSendRating=function(){if(window.ogValidateStars&&!ogValidateStars(
 #ogCrPage .ogcr-top{display:flex;align-items:center;gap:8px;margin:2px 0 6px}
 #ogCrPage .ogcr-back{width:38px;height:38px;border-radius:50%;border:1px solid #E1E1DC;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 #ogCrPage .ogcr-back svg{width:18px;height:18px;fill:none;stroke:#16191c;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ogCrPage .ogrc{padding:14px 14px 12px;border:1px solid #ECECE7;border-radius:20px;background:#fff;margin:0 0 12px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+#ogCrPage .ogrc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+#ogCrPage .ogrc-when{font:800 11.5px Cairo,Arial,sans-serif;color:#2b3033}
+#ogCrPage .ogrc-id{display:inline-flex;align-items:center;gap:6px;background:#F3F4F2;border:0;border-radius:10px;padding:7px 10px;font:800 11px Cairo,Arial,sans-serif;color:#4a4f52;cursor:pointer}
+#ogCrPage .ogrc-id svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+#ogCrPage .ogrc-mid{display:flex;align-items:center;gap:10px}
+#ogCrPage .ogrc-av{width:46px;height:46px;border-radius:50%;background:#FDF1D6;border:1px solid #F1E0B0;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;color:#B58A1B;font:800 16px Cairo,Arial,sans-serif}
+#ogCrPage .ogrc-av img{width:100%;height:100%;object-fit:cover}
+#ogCrPage .ogrc-av svg{width:22px;height:22px;fill:none;stroke:#B58A1B;stroke-width:1.7;stroke-linecap:round}
+#ogCrPage .ogrc-who{display:flex;flex-direction:column;gap:3px;min-width:0}
+#ogCrPage .ogrc-who b{font:800 15.5px Cairo,Arial,sans-serif;color:#111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ogCrPage .ogrc-who em{font:700 11px Cairo,Arial,sans-serif;font-style:normal;color:#12805C}
+#ogCrPage .ogrc-sc{margin-right:auto;direction:ltr;display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex:none}
+#ogCrPage .ogrc-sc div{display:flex;align-items:baseline;gap:2px}
+#ogCrPage .ogrc-sc b{font:800 26px/1 Cairo,Arial,sans-serif;color:#111}
+#ogCrPage .ogrc-sc small{font:600 11px Cairo,Arial,sans-serif;color:#8A8F8C}
+#ogCrPage .ogrc-stars{display:flex;gap:2px;font-size:13px;line-height:1;color:#E3E0D7}
+#ogCrPage .ogrc-stars .on{color:#E8A317}
+#ogCrPage .ogrc-note{margin:12px 0 10px;background:#FBF7EC;border:1px solid #F0E6C8;border-radius:12px;padding:11px 12px;text-align:center;font:700 12.5px Cairo,Arial,sans-serif;color:#33383c}
+#ogCrPage .ogrc-note b{color:#B7860B}
+#ogCrPage .ogrc-note p{margin:6px 0 0;font:600 12px Cairo,Arial,sans-serif;color:#5a5f62}
+#ogCrPage .ogrc-acts{display:flex;gap:8px}
+#ogCrPage .ogrc-det{flex:1;display:flex;align-items:center;justify-content:space-between;height:44px;background:#F3F4F2;border:1px solid #E7E8E4;border-radius:12px;padding:0 14px;font:800 13px Cairo,Arial,sans-serif;color:#16191c;cursor:pointer}
+#ogCrPage .ogrc-det svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ogCrPage .ogrc-cmp{flex:0 0 31%;height:44px;border:1px solid #E7A5A5;border-radius:12px;background:#fff;color:#C0392B;font:800 13px Cairo,Arial,sans-serif;cursor:pointer}
+#ogCrPage .ogrc-flag{flex:0 0 31%;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#FFF1F0;color:#C0392B;font:800 12px Cairo,Arial,sans-serif}
 #courierRateModal{z-index:9600!important}
 .ogcr-entry{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:1px solid #ECECE7;border-radius:16px;padding:12px 14px;margin:0 0 12px;font:800 14px Cairo,Arial,sans-serif;color:#16191c;cursor:pointer;text-align:right}
 .ogcr-entry .st{color:#D4AF37}.ogcr-entry small{display:block;font:600 11.5px Cairo,Arial,sans-serif;color:#8A8F8C;margin-top:1px}
@@ -330,6 +356,9 @@ function dayLbl(iso){try{var d=new Date(String(iso).replace(" ","T"));if(!iso||i
 function merchantName(id){try{var o=window.courierFindOrder_&&courierFindOrder_(id);var n=o&&(o.MerchantName||o.StoreName);if(n)return String(n).replace(/\[[^\]]*\]/g,"").trim()}catch(e){}return T("تاجر أوردرجي")}
 var ANON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#8A8F8C" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c1.2-3.6 4-5.4 7.2-5.4S18 16.4 19.2 20"/></svg>';
 function copyBtn(id){return'<button type="button" class="ogr-cp" aria-label="'+esc(T("نسخ"))+'" onclick="event.stopPropagation();ogCrCopy(\''+esc(id)+'\',this)"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>'}
+function card(r){var anon=!!r.anon,out="out"===r.dir,n=anon?T("عميل"):String(r.name||"").replace(/\[[^\]]*\]/g,"").trim()||merchantName(r.orderID),n5=Math.round(Number(r.stars)||0),s5="",i,cm=String(r.comment||"").trim(),who=anon?T("العميل"):T("التاجر");
+ for(i=1;i<=5;i++)s5+='<span'+(i<=n5?' class="on"':"")+'>★</span>';
+ return'<div class="ogrc"><div class="ogrc-top"><span class="ogrc-when">'+esc(when(r.at))+'</span><button type="button" class="ogrc-id" onclick="event.stopPropagation();ogCrCopy(\''+esc(r.orderID)+'\',this)"><bdi dir="ltr">'+esc(r.orderID)+'</bdi><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button></div><div class="ogrc-mid"><span class="ogrc-av">'+(anon?'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c1.2-3.6 4-5.4 7.2-5.4S18 16.4 19.2 20"/></svg>':esc(n.charAt(0)||"ت"))+'</span><span class="ogrc-who"><b>'+esc(n)+'</b><em>'+T("تم التقييم")+' ✓</em></span><span class="ogrc-sc"><div><b>'+(Number(r.stars)||0).toFixed(1)+'</b><small>/5</small></div><span class="ogrc-stars">'+s5+'</span></span></div><div class="ogrc-note">'+T(out?"إنت قيّمت التاجر بـ":anon?"العميل قيّمك (مجهول) بـ":"التاجر قيّمك بـ")+' <b>'+n5+'</b> '+T("نجوم")+(cm?"<p>"+esc(cm)+"</p>":"")+'</div><div class="ogrc-acts"><button type="button" class="ogrc-det" onclick="event.stopPropagation();window.ogc3Det&&ogc3Det(\''+esc(r.orderID)+'\')"><span>'+T("تفاصيل الأوردر")+'</span><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button></div></div>'}
 function load(){if(S.log!==void 0||S.busy)return;S.busy=1;courierCall("courierRatingsLog",{},function(r){S.busy=0;S.tries=0;S.log=r&&r.rows||[];draw()},function(){S.busy=0;if(++S.tries<3)setTimeout(load,1500);else{S.log=[];draw()}})}
 function html(){var d=dash(),u=d.user||{},rp=d.reputation||{},due=unrated(),rows=S.log||[],recv=rows.filter(function(r){return"out"!==r.dir}),
  nm=String(u.name||"").replace(/\[[^\]]*\]/g,"").trim(),ini=(nm.match(/[\u0600-\u06FFA-Za-z]/)||["م"])[0],img=String(u.photo||u.photoUrl||""),
@@ -342,14 +371,13 @@ function html(){var d=dash(),u=d.user||{},rp=d.reputation||{},due=unrated(),rows
   if(S.log===void 0)h+='<div class="empty og-empty-state"><strong>'+T("جاري التحميل...")+"</strong></div>";
   else if(!rows.length)h+='<div class="empty og-empty-state"><span class="og-empty-symbol">'+STAR+"</span><strong>"+T("السجل فاضي")+"</strong></div>";
   else{var g={},ord=[];rows.forEach(function(r){var k=dayLbl(r.at);g[k]||(g[k]=[],ord.push(k));g[k].push(r)});
-   ord.forEach(function(k){h+='<div class="ogr2-day">'+esc(k)+"</div>"+g[k].map(function(r){var anon=!!r.anon,n=anon?T("عميل"):String(r.name||"").replace(/\[[^\]]*\]/g,"").trim()||merchantName(r.orderID),n5=Math.round(Number(r.stars)||0),s5="",i;for(i=1;i<=5;i++)s5+='<span class="ogr2-st5'+(i<=n5?" on":"")+'">★</span>';
-    return'<div class="ogr2-row ogr2-hrow"><div class="ogr2-top"><span class="ogr2-oid">'+copyBtn(r.orderID)+'<bdi dir="ltr">'+esc(r.orderID)+'</bdi></span><span class="ogr2-time">'+esc(when(r.at))+'</span></div><div class="ogr2-who"><span class="ogr2-av">'+(anon?ANON:esc(n.charAt(0)||"ت"))+'</span><span class="ogr2-nm">'+esc(n)+'</span><span class="ogr3-dir">'+T("out"===r.dir?"قيّمتَه":anon?"قيّمك (مجهول)":"قيّمك")+'</span></div><div class="ogr2-l3"><span class="ogr2-st5w">'+s5+'</span><b class="ogr2-num">'+(Number(r.stars)||0).toFixed(1)+'</b></div><div class="ogr2-cmrow"><span class="ogr2-cm">'+esc(String(r.comment||"").trim()||T("تم التقييم"))+"</span></div></div>"}).join("")})}}
+   ord.forEach(function(k){h+='<div class="ogr2-day">'+esc(k)+"</div>"+g[k].map(card).join("")})}}
  return h}
 function draw(){var p=document.getElementById("ogCrPage");if(!p)return;var y=p.scrollTop;p.innerHTML=html();p.scrollTop=y;if("hist"===S.sub)load()}
 window.ogCrCopy=function(id,b){try{navigator.clipboard.writeText(String(id));b&&(b.style.color="#1E9E5A",setTimeout(function(){b.style.color=""},900))}catch(e){}};
 window.ogCrRateOpen=function(id){try{window.courierOpenRate&&courierOpenRate(id)}catch(e){}};
 window.ogCrRateSub=function(k){S.sub="hist"===k?"hist":"due";if("hist"===S.sub){S.log=void 0;S.tries=0}draw()};
-window.ogCrRateSearch=function(v){var q=String(v||"").trim().toLowerCase(),rs=document.querySelectorAll("#ogCrPage .ogr2-hrow"),i;for(i=0;i<rs.length;i++)rs[i].style.display=!q||rs[i].textContent.toLowerCase().indexOf(q)>=0?"":"none"};
+window.ogCrRateSearch=function(v){var q=String(v||"").trim().toLowerCase(),rs=document.querySelectorAll("#ogCrPage .ogrc"),i;for(i=0;i<rs.length;i++)rs[i].style.display=!q||rs[i].textContent.toLowerCase().indexOf(q)>=0?"":"none"};
 window.ogCrRateClose=function(){var p=document.getElementById("ogCrPage");p&&p.remove();document.body.style.overflow=""};
 window.ogCrRatings=function(){var p=document.getElementById("ogCrPage");p||(p=document.createElement("div"),p.id="ogCrPage",document.body.appendChild(p));document.body.style.overflow="hidden";S.sub="due";S.log=void 0;S.tries=0;draw()};
 /* an entry card at the top of the account tab */
