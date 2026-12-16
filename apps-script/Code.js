@@ -5168,7 +5168,7 @@ function courierGetAvailableOrdersCore_(data) {
   if(!bool_(user.Available))return {success:true,available:false,offers:[]};
   try{const la=Number((data||{}).lat),ln=Number((data||{}).lng);if(la>=22&&la<=32&&ln>=24&&ln<=37){const at=Math.min(Date.now(),Number((data||{}).locAt)||Date.now());CacheService.getScriptCache().put("CL_"+String(user.UserID),JSON.stringify({lat:la,lng:ln,at:new Date(at).toISOString()}),600);}}catch(e){}
   const orders=readTable_(APP.SHEETS.ORDERS),ratings=readTable_(APP.SHEETS.RATINGS),users=usersById_(),summary=courierSummary_(user,orders,ratings),active=courierActiveCount_(orders,user.UserID),credit=creditInfo_(user,orders),launch=launchInfo_(user.UserID,orders),gate=courierGate_(orders,user.UserID),balance=round2_(user.Balance);
-  const operatingClock=hoursClock_();const eligible=operatingClock.open?dispatchEligible_(orders,user):[],grouped=dispatchGroupsCached_(eligible,users),physical=dispatchPhysicalOrders_(orders,user),offers=[];let note=operatingClock.open?'':'طلبات العملاء الجديدة تبدأ8 الصبح، ومستهدف انتهاء التوصيل11 بالليل بتوقيت مصر. الشحنات القائمة والمرتجعات والتسويات مكملة.';
+  const operatingClock=hoursClock_();const eligible=operatingClock.open?dispatchEligible_(orders,user):[],grouped=dispatchGroupsCached_(eligible,users),physical=dispatchPhysicalOrders_(orders,user),offers=[];let note=operatingClock.open?'':'الطلبات والرحلات الجديدة بتبدأ من الساعة 8 الصبح، وبنستهدف إنهاء التوصيل الساعة 11 بالليل بتوقيت مصر. الشحنات اللي خرجت للتوصيل والمرتجعات والتسويات بتفضل شغالة بشكل طبيعي.';
   const add=(list,plan,tripID)=>{
     if(!plan||active+list.length>APP.MAX_ACTIVE_ORDERS)return;
     const goods=round2_(list.reduce((s,o)=>s+num_(o.TotalAmount),0)),methods=dispatchPayoutMethods_(list,users);let blocked='';
@@ -7061,7 +7061,7 @@ function hoursClock_(at){
   const close=Utilities.parseDate(day+' 23:00',OPERATING_HOURS_.zone,'yyyy-MM-dd HH:mm').getTime();
   return {at:d.getTime(),day:day,hour:hour,closeAt:close,open:hour>=8&&d.getTime()<close};
 }
-function hoursAssertOpen_(){const c=hoursClock_();if(!c.open)throw new Error('طلبات ورحلات العملاء الجديدة من8 الصبح، ومستهدف انتهاء التوصيل11 بالليل بتوقيت مصر. الشحنات اللي طلعت والمرتجعات والتسويات تفضل شغالة.');return c;}
+function hoursAssertOpen_(){const c=hoursClock_();if(!c.open)throw new Error('الطلبات والرحلات الجديدة بتبدأ من الساعة 8 الصبح، وبنستهدف إنهاء التوصيل الساعة 11 بالليل بتوقيت مصر. الشحنات اللي خرجت للتوصيل والمرتجعات والتسويات بتفضل شغالة بشكل طبيعي.');return c;}
 function hoursPoint_(data){const p=returnTransferPoint_(data);return {lat:p.lat,lng:p.lng,accuracy:p.accuracy};}
 function hoursCreateCheck_(pickup,delivery,schedule,demoFallback){
   if(!schedule)hoursAssertOpen_();
@@ -7343,7 +7343,7 @@ function chatPeerInfo(data) {
 }
 function chatView_(rows, user, order) {
   const peer = chatSide_(user, order) === "merchant" ? "المندوب" : "صاحب الأوردر";
-  let peerName = "", peerStore = "", peerRole = "", peerReadAt = "", peerReceivedAt = "", peerSeenAt = "";
+  let peerName = "", peerStore = "", peerRole = "", peerReadAt = "", peerReceivedAt = "", peerSeenAt = "", peerPhone = "";
   try {
     const pid = chatSide_(user, order) === "merchant" ? order.CourierID : order.MerchantID;
     const pu = pid ? (og58User_(String(pid)) || authFindUserByID_(String(pid))) : null;
@@ -7352,6 +7352,13 @@ function chatView_(rows, user, order) {
       if (peerRole !== "courier") peerStore = String(pu.StoreName || "");
       peerReadAt = chatPeerReadAt_(pu.UserID, order.OrderID); peerReceivedAt = chatPeerReceivedAt_(pu.UserID, order.OrderID);
       peerSeenAt = ogSeenAt_(pu.UserID);
+      // The cached "seen" time expires after 6 hours: fall back to the peer's last read or last message so "last seen" is not blank.
+      if (!peerSeenAt) {
+        let fb = peerReadAt || "", fbT = Date.parse(String(fb).replace(" ", "T")) || 0;
+        rows.forEach(r => { if (String(r.SenderID) === String(pu.UserID)) { const t = Date.parse(String(r.CreatedAt || "").replace(" ", "T")) || 0; if (t > fbT) { fbT = t; fb = String(r.CreatedAt); } } });
+        peerSeenAt = fb;
+      }
+      if (chatSide_(user, order) === "merchant") peerPhone = String(pu.Phone || "");
       // A message the peer has read was received too; a peer seen after a message got it.
       if (peerReadAt && (!peerReceivedAt || peerReadAt > peerReceivedAt)) peerReceivedAt = peerReadAt;
       if (peerSeenAt && (!peerReceivedAt || peerSeenAt > peerReceivedAt)) peerReceivedAt = peerSeenAt;
@@ -7361,7 +7368,7 @@ function chatView_(rows, user, order) {
     success: true,
     open: chatIsOpen_(order),
     peer: peer,
-    peerName: peerName, peerStore: peerStore, peerRole: peerRole, peerReadAt: peerReadAt, peerReceivedAt: peerReceivedAt, peerSeenAt: peerSeenAt, serverNow: new Date().toISOString(),
+    peerName: peerName, peerStore: peerStore, peerRole: peerRole, peerReadAt: peerReadAt, peerReceivedAt: peerReceivedAt, peerSeenAt: peerSeenAt, peerPhone: peerPhone, serverNow: new Date().toISOString(),
     messages: rows.filter(r => ["customer", "courier-cust", "merchant-cust"].indexOf(String(r.SenderRole || "")) < 0).slice(-100).map(r => ({
       id: String(r.MessageID), mine: String(r.SenderID) === String(user.UserID), role: String(r.SenderRole || ""),
       text: String(r.Body || "").trim(), at: String(r.CreatedAt || "")
