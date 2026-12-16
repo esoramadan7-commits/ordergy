@@ -4560,6 +4560,7 @@ function publicTrackGetStatus(data) {
     success: true, status: st, statusText: labels[st] || st,
     /* Tracking is over once the customer took the order or the merchant closed the return. */
     trackEnded: st === "Delivered" || returnClosed_ === true,
+    doorArrived: st === "PickedUp" && !!String(order.DoorArrivedAt || ""),
     orderID: String(order.OrderID || ""),
     storeName: merchant.StoreName || merchant.Name || "",
     courierName: courier && (st === "Assigned" || st === "PickedUp" || st === "Delivered" || isRet) ? String(courier.Name || "").trim().split(/\s+/)[0] : "",

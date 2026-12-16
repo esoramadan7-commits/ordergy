@@ -74,7 +74,7 @@ function ogTiles(r){
   document.getElementById('ogtS3').className='';
   document.getElementById('ogtStore').textContent=r.storeName?('من: '+r.storeName):'';
   var _st=String(r.status||'');
-  var _hdr=_st==='New'?'الأوردر مستني مندوب':((_st==='Delivered'||_st==='Cancelled')?String(r.statusText||''):'مندوبك في الطريق');
+  var _hdr=_st==='New'?'الأوردر مستني مندوب':((_st==='Delivered'||_st==='Cancelled')?String(r.statusText||''):(r.doorArrived===true?'المندوب وصل عندك':'مندوبك في الطريق'));
   var _wh=_st==='Assigned'?'في الطريق للاستلام':(_st==='PickedUp'?'في الطريق للعميل':(_st==='Returned'?'في الطريق إليك بالمرتجع':''));
   var _stEl=document.getElementById('ogtSt');
   if(_stEl)_stEl.innerHTML='<b style="font:800 15px Cairo,sans-serif">'+_hdr+'</b>'+(_wh?'<span style="font:600 12px Cairo,sans-serif;color:#6b706d;margin-inline-start:8px">'+_wh+'</span>':'');
@@ -467,6 +467,7 @@ function paintEta(){if(!lastR)return;var mins=null;if(lastR.etaMinutes!=null&&!i
  var as=lastR.ageSeconds==null?null:lastR.ageSeconds+Math.round((Date.now()-lastAt)/1000);
  if(lastR.approxLocation){try{e.insertAdjacentHTML('afterbegin','<i style="font-style:normal;opacity:.55">\u2248 </i>')}catch(_){}}
  if(lastR&&lastR.trackEnded===true){el('og7ago').textContent='انتهى التتبع'}
+ else if(lastR&&lastR.doorArrived===true){el('og7ago').textContent='المندوب وصل عند العنوان'}
  else if(as==null){el('og7ago').textContent='جاري تحديد موقع المندوب...'}
  else{el('og7ago').textContent='تحديث مباشر \u00b7 '+(as<5?'الآن':(as<90?'منذ '+as+' ثانية':'منذ '+Math.round(as/60)+' دقيقة'))}}
 function render(r){try{
@@ -474,7 +475,7 @@ function render(r){try{
  lastR=r;lastAt=Date.now();
  var pk=r.status==='PickedUp';
  var _st=String(r.status||'');
- var _hdr=_st==='New'?'الأوردر مستني مندوب':((_st==='Delivered'||_st==='Cancelled')?String(r.statusText||''):'مندوبك في الطريق');
+ var _hdr=_st==='New'?'الأوردر مستني مندوب':((_st==='Delivered'||_st==='Cancelled')?String(r.statusText||''):(r.doorArrived===true?'المندوب وصل عندك':'مندوبك في الطريق'));
  el('og7st').textContent=_hdr;
  try{var _lv=el('og7live');if(_lv){var _end=r.trackEnded===true;_lv.innerHTML='<span class="dot"></span>'+(_end?'تم الانتهاء':'نشط الآن');_lv.style.background=_end?'#ECEEED':'';_lv.style.color=_end?'#5F6A72':''}}catch(_e){}
  var _wh=_st==='Returned'?'في الطريق إليك بالمرتجع':(pk?'في الطريق للعميل':(_st==='Assigned'?'في الطريق للاستلام':''));
