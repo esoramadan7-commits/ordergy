@@ -1640,3 +1640,5 @@ if(lk!==linkCache)merchantCall("profileSetStoreLink",{token:window.currentToken,
 var oldConf=window.ogLpConfirm;window.ogLpConfirm=function(){oldConf&&oldConf.apply(this,arguments);var x=$("ogPcMapFieldText");if(x&&$("ogAccB"))x.textContent=T("تعديل الموقع")};
 }catch(e){}}();
 </script>
+<script id="ogNtFast26">!function(){try{var old=window.merchantHistory225Open_;if(!old)return;window.merchantHistory225Open_=function(id){var ev=(merchantState.history225||[]).find(function(e){return e.eventId===id});if(!ev||!ev.orderId||"heavy_offer"===String(ev.stage||""))return old(id);var owner=merchantHistory225State_(),oid=ev.orderId;ev.readAt||(ev.readAt=new Date().toISOString(),merchantState.history225Unread=Math.max(0,(merchantState.history225Unread||0)-1));try{merchantBellRender()}catch(e){}merchantBellOpen(oid);merchantCall("senderNotificationRead",{token:window.currentToken,eventId:id},function(r){if(owner===merchantHistory225State_()&&r&&!r.available)merchantToastMessage((window.ogT||String)("الطلب لم يعد متاحًا. الإشعار ما زال محفوظًا."))},function(){})}}catch(e){}}();
+</script>
