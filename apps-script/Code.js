@@ -7284,8 +7284,21 @@ function chatRowsSet_(orderID, rows) {
   og58Put_("og58c:" + orderID, {rows: rows, v: chatVer_(orderID)}, 300);
 }
 // Last seen: kept in the cache only, so it costs no sheet write.
-function ogSeen_(userID) { try { if (userID) CacheService.getScriptCache().put("ogSeen:" + userID, new Date().toISOString(), 21600); } catch (e) {} }
-function ogSeenAt_(userID) { try { return userID ? String(CacheService.getScriptCache().get("ogSeen:" + userID) || "") : ""; } catch (e) { return ""; } }
+function ogSeen_(userID) {
+  try {
+    if (!userID) return;
+    const c = CacheService.getScriptCache(), now = new Date().toISOString();
+    c.put("ogSeen:" + userID, now, 21600);
+    // Durable copy, written at most once every 10 minutes per user, so "last seen" still shows after the cache expires.
+    if (!c.get("ogSeenP:" + userID)) { c.put("ogSeenP:" + userID, "1", 600); PropertiesService.getScriptProperties().setProperty("ogSeenAt:" + userID, now); }
+  } catch (e) {}
+}
+function ogSeenAt_(userID) {
+  try {
+    if (!userID) return "";
+    return String(CacheService.getScriptCache().get("ogSeen:" + userID) || PropertiesService.getScriptProperties().getProperty("ogSeenAt:" + userID) || "");
+  } catch (e) { return ""; }
+}
 function chatRowsRaw_(orderID) {
   const sh = getDB_().getSheetByName(CHAT_SHEET_);
   if (!sh) return [];
