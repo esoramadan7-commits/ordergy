@@ -8011,7 +8011,7 @@ function contestRank_(counts, users) {
   rows.forEach((r, i) => { if (r.delivered !== prev) { rank = i + 1; prev = r.delivered; } r.rank = rank; });
   return rows;
 }
-function merchantContestBoard(data) {
+function merchantContestBoardRaw_(data) {
   data = data || {};
   const user = authRequireSession_(data.token, "merchant");
   const kind = String(data.period) === "monthly" ? "monthly" : "weekly";
@@ -8032,7 +8032,7 @@ function merchantContestBoard(data) {
     me: me
   };
 }
-function merchantContestPast(data) {
+function merchantContestPastRaw_(data) {
   data = data || {};
   const user = authRequireSession_(data.token, "merchant");
   const orders = readTable_(APP.SHEETS.ORDERS);
@@ -10097,4 +10097,69 @@ function chatPhoto(data) {
   const out = "data:image/jpeg;base64," + Utilities.base64Encode(file.getBlob().getBytes());
   try { if (out.length < 100000) c.put("ogcp:" + id, out, 21600); } catch (e) {}
   return {success: true, photo: out};
+}
+
+// ===== Contests 2026-12: faster board and past winners =====
+// The ranking of real (non-demo) merchants is shared by everyone and kept in the cache (board 2 minutes, past winners
+// 30 minutes), so opening the contests page or switching weekly / monthly no longer reads the whole Orders sheet each time.
+// A demo account still goes through the old live path (merchantContestBoardRaw_ / merchantContestPastRaw_) so it sees itself.
+function merchantContestBoard(data) {
+  data = data || {};
+  const user = authRequireSession_(data.token, "merchant");
+  if (bool_(user.IsDemo)) return merchantContestBoardRaw_(data);
+  const kind = String(data.period) === "monthly" ? "monthly" : "weekly";
+  const cfg = contestCfg_(kind);
+  const rg = contestRange_(kind, new Date().toISOString());
+  const myId = String(user.UserID);
+  const ck = "ogCtB:" + kind + ":" + rg.start + ":" + rg.end;
+  let rows = og58Get_(ck);
+  if (!Array.isArray(rows)) {
+    const users = usersById_();
+    rows = contestRank_(contestCounts_(readTable_(APP.SHEETS.ORDERS), users, rg.start, rg.end, ""), users);
+    og58Put_(ck, rows, 120);
+  }
+  const mine = rows.find(r => r.id === myId);
+  const me = mine ? {rank: mine.rank, name: mine.name, delivered: mine.delivered}
+    : {rank: rows.length + 1, name: String(user.StoreName || user.Name || "متجر"), delivered: 0};
+  const endsAt = Utilities.parseDate(rg.end + " 23:59:59", APP.TIMEZONE, "yyyy-MM-dd HH:mm:ss").getTime();
+  return {
+    success: true, kind: kind, goal: cfg.goal, prize: cfg.prize, start: rg.start, end: rg.end,
+    weekStart: rg.start, weekEnd: rg.end, endsAt: endsAt, nowMs: Date.now(),
+    board: rows.slice(0, 10).map(r => ({rank: r.rank, name: r.name, delivered: r.delivered, isMe: r.id === myId})),
+    me: me
+  };
+}
+function merchantContestPast(data) {
+  data = data || {};
+  const user = authRequireSession_(data.token, "merchant");
+  if (bool_(user.IsDemo)) return merchantContestPastRaw_(data);
+  const myId = String(user.UserID);
+  const now = new Date(), day = 86400000;
+  const cur = contestRange_("weekly", now.toISOString());
+  const ck = "ogCtP:" + cur.start + ":" + cairoDay_(now.toISOString()).slice(0, 7);
+  let list = og58Get_(ck);
+  if (!Array.isArray(list)) {
+    const orders = readTable_(APP.SHEETS.ORDERS), users = usersById_();
+    list = [];
+    const addOne = (kind, rg) => {
+      const cfg = contestCfg_(kind);
+      const rows = contestRank_(contestCounts_(orders, users, rg.start, rg.end, ""), users);
+      list.push({kind: kind, start: rg.start, end: rg.end, goal: cfg.goal, prize: cfg.prize,
+        winners: rows.filter(r => r.delivered >= cfg.goal).map(r => ({id: r.id, name: r.name, delivered: r.delivered}))});
+    };
+    const curStart = Date.UTC.apply(null, cur.start.split("-").map((n, i) => i === 1 ? Number(n) - 1 : Number(n)));
+    for (let i = 1; i <= 6; i++) {
+      const s = curStart - i * 7 * day;
+      addOne("weekly", {start: Utilities.formatDate(new Date(s), "UTC", "yyyy-MM-dd"), end: Utilities.formatDate(new Date(s + 5 * day), "UTC", "yyyy-MM-dd")});
+    }
+    const cp = cairoDay_(now.toISOString()).split("-").map(Number);
+    for (let i = 1; i <= 3; i++) {
+      const s = Date.UTC(cp[0], cp[1] - 1 - i, 1), e = Date.UTC(cp[0], cp[1] - i, 0);
+      addOne("monthly", {start: Utilities.formatDate(new Date(s), "UTC", "yyyy-MM-dd"), end: Utilities.formatDate(new Date(e), "UTC", "yyyy-MM-dd")});
+    }
+    list.sort((a, b) => a.end < b.end ? 1 : -1);
+    og58Put_(ck, list, 1800);
+  }
+  return {success: true, list: list.map(p => ({kind: p.kind, start: p.start, end: p.end, goal: p.goal, prize: p.prize,
+    winners: p.winners.map(w => ({name: w.name, delivered: w.delivered, isMe: w.id === myId}))}))};
 }

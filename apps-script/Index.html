@@ -1193,7 +1193,7 @@ function show(){var w=document.querySelector("#ogChatSheet .ogct-who");if(!w||!c
  for(var i=1;i<all.length;i++)all[i].remove();if(!tx){el&&el.remove();return}
  if(!el){el=document.createElement("span");el.className="ogct-seen";var nm=w.querySelector(".ogct-nm");nm?nm.after(el):w.prepend(el)}
  if(el.textContent!==tx)el.textContent=tx;var on=tx==="متصل الآن";if(el.classList.contains("on")!==on)el.classList.toggle("on",on);el.style.color=on?"#22b14c":""}
-function wrap(fn){var f=window[fn];if(typeof f!=="function"||f.__ogSeenS)return;var w=function(n,d,ok,bad){if((n==="chatList"||n==="chatCustList"||n==="chatSend")&&d&&d.orderID){
+function wrap(fn){var f=window[fn];if(typeof f!=="function"||f.__ogSeenS)return;var w=function(n,d,ok,bad){if(d&&d.__ogS)return f.apply(this,arguments);if(d&&typeof d==="object")try{Object.defineProperty(d,"__ogS",{value:1,enumerable:false,configurable:true})}catch(_){}if((n==="chatList"||n==="chatCustList"||n==="chatSend")&&d&&d.orderID){
   var k=(n==="chatCustList"?"c:":"")+d.orderID;if(n!=="chatSend")cur=k;var o=ok;ok=function(r){try{if(r&&typeof r==="object"){var sn=ts(r.serverNow);if(sn)skew=sn-Date.now();var key=n==="chatSend"?cur||k:k;r.peerSeenAt=put(key,r.peerSeenAt||"")}}catch(e){}var x=o&&o.apply(this,arguments);try{show()}catch(e){}return x}}
  return f.call(this,n,d,ok,bad)};w.__ogSeenS=1;for(var p in f)try{w[p]=f[p]}catch(e){}window[fn]=w}
 function wrapAll(){wrap("merchantCall");wrap("courierCall")}
@@ -1229,7 +1229,7 @@ function merge(k,r){if(!r||!Array.isArray(r.messages))return;var st=MS[k]||(MS[k
  if(add.length)r.messages=r.messages.concat(add).sort(function(a,b){a=String(a.at||"");b=String(b.at||"");return a<b?-1:a>b?1:0}).slice(-100)}
 function save(k,r){try{if(r&&Array.isArray(r.messages)&&r.messages.length){var c=JSON.parse(JSON.stringify(r));c.messages=c.messages.slice(-60);localStorage.setItem("ogChatC:"+k,JSON.stringify(c))}}catch(e){}}
 function load(k){try{var c=JSON.parse(localStorage.getItem("ogChatC:"+k)||"null");return c&&Array.isArray(c.messages)?c:null}catch(e){return null}}
-function wrap(fn){var f=window[fn];if(typeof f!=="function"||f.__ogX26)return;var w=function(n,d,ok,bad){if(/^chat(Cust)?(List|Send)$/.test(n)&&d&&d.orderID){
+function wrap(fn){var f=window[fn];if(typeof f!=="function"||f.__ogX26)return;var w=function(n,d,ok,bad){if(d&&d.__ogX)return f.apply(this,arguments);if(d&&typeof d==="object")try{Object.defineProperty(d,"__ogX",{value:1,enumerable:false,configurable:true})}catch(_){}if(/^chat(Cust)?(List|Send)$/.test(n)&&d&&d.orderID){
   var k=(/Cust/.test(n)?"c:":"")+d.orderID;if(/List$/.test(n))cur=k;var o=ok;ok=function(r){try{merge(k,r);save(k,r)}catch(e){}var x=o&&o.apply(this,arguments);try{run()}catch(e){}return x}}
  if(/List$/.test(n)){var sh=document.getElementById("ogChatSheet");if(sh&&!sh.__ogC){sh.__ogC=1;var cr=load(k);if(cr){var okC=ok;setTimeout(function(){try{okC(cr)}catch(x){}},0)}}}
  if(/^chat(Cust)?Send$/.test(n)){setTimeout(function(){var sb=document.getElementById("ogctSend");sb&&(sb.disabled=!1)},0);var self=this,q=Q[n]||(Q[n]=[]),o2=ok,b2=bad,go=function(){var tm=setTimeout(next,25e3);next.tm=tm;f.call(self,n,d,function(){var x=o2&&o2.apply(this,arguments);next();return x},function(){var x=b2&&b2.apply(this,arguments);next();return x})},next=function(){if(next.done)return;next.done=1;clearTimeout(next.tm);q.shift();q.length&&q[0]()};q.push(go);q.length===1&&go();return}
@@ -1265,7 +1265,7 @@ function get(url,done){var c=window.AbortController?new AbortController:null,t=s
 function sug(d,done){var q=String(d&&d.text||"").trim();if(q.length<3||/https?:|maps\.|goo\.gl/i.test(q))return done([]);var la=+d.biasLat,lo=+d.biasLng;if(!(la>21&&lo>24)){la=30.03;lo=31.2}
  get("https://photon.komoot.io/api/?q="+encodeURIComponent(q)+"&lat="+la+"&lon="+lo+"&limit=10&lang=default&bbox=24.6,21.9,36.95,31.7",function(b){done(b?items(b,8):[])})}
 function rev(d,done){var la=+d.lat,lo=+d.lng;if(!isFinite(la)||!isFinite(lo))return done("");get("https://photon.komoot.io/reverse?lat="+la.toFixed(6)+"&lon="+lo.toFixed(6)+"&limit=1&lang=default",function(b){var it=b?items(b,1)[0]:null;done(it?it.label:"")})}
-function wrap(fn){var f=window[fn];if(typeof f!=="function"||f.__ogGeo26)return;var w=function(n,d,ok,bad){
+function wrap(fn){var f=window[fn];if(typeof f!=="function"||f.__ogGeo26)return;var w=function(n,d,ok,bad){if(d&&d.__ogG)return f.apply(this,arguments);if(d&&typeof d==="object")try{Object.defineProperty(d,"__ogG",{value:1,enumerable:false,configurable:true})}catch(_){}
   if(n==="geoSuggest"&&typeof ok==="function"){var o=ok,b0=bad;ok=function(r){if(r&&!r.link&&!(r.items&&r.items.length)){var self=this;return sug(d,function(its){if(its.length){r.items=its;r.enabled=true;delete r.limited;delete r.error;r.src="photon-web"}o.call(self,r)})}return o.apply(this,arguments)};
    bad=function(e){sug(d,function(its){its.length?o({success:true,enabled:true,items:its,src:"photon-web"}):b0&&b0(e)})}}
   else if(n==="geoReverse"&&typeof ok==="function"){var o2=ok,b2=bad;ok=function(r){if(r&&!r.label){var self=this;return rev(d,function(l){if(l){r.label=l;r.enabled=true;delete r.limited;delete r.error;r.src="photon-web"}o2.call(self,r)})}return o2.apply(this,arguments)};

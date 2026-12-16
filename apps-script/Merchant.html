@@ -1491,3 +1491,28 @@ install();setInterval(install,1500)})();
  var T=window.ogT||String,d=document.createElement("div");d.className="ogp-stl";d.innerHTML='<span class="ok">'+T("الطرد")+'</span><span class="ok">'+T("البيانات")+'</span><span class="on">'+T("التأكيد")+"</span>";p.after(d)}
  new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix()})();
 </script>
+<style id="ogCt26css">
+/* Contests 2026-12: the countdown reads from the left: days, hours, minutes, seconds. */
+#ogcCd#ogcCd.cd-time,#merchantPage .ogc .hero-time .cd-time.cd-time{direction:ltr!important;unicode-bidi:isolate}
+</style>
+<script id="ogCt26js">
+/* Contests 2026-12: the page and the weekly / monthly / previous tabs open at once from the copy saved on the phone,
+   then refresh in the background; opening the page also fetches the other tabs ahead, so switching never waits. */
+(function(){var N={merchantContestBoard:1,merchantContestPast:1},LIVE={},AT={};
+function uid(){try{return String((merchantState.user||{}).userID||"")}catch(e){return""}}
+function key(n,d){return"ogCt:"+uid()+":"+(n==="merchantContestPast"?"previous":(d&&d.period)||"weekly")}
+function get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
+function put(k,x){try{localStorage.setItem(k,JSON.stringify({x:x,skew:(Number(x&&x.nowMs)||Date.now())-Date.now()}))}catch(e){}}
+function wrap(){var f=window.merchantCall;if(typeof f!=="function"||f.__ogCt26)return;
+ var w=function(n,d,ok,bad){if(d&&d.__ogC)return f.apply(this,arguments);if(d&&typeof d==="object")try{Object.defineProperty(d,"__ogC",{value:1,enumerable:false,configurable:true})}catch(_){}if(!N[n]||typeof ok!=="function")return f.apply(this,arguments);var k=key(n,d),self=this;
+  var c=get(k);if(c&&c.x){var x=JSON.parse(JSON.stringify(c.x));x.nowMs=Date.now()+(c.skew||0);setTimeout(function(){try{ok(x)}catch(e){}},0)}
+  if(LIVE[k]&&Date.now()-(AT[k]||0)<2e4){LIVE[k].push([ok,bad,!!c]);return}LIVE[k]=[[ok,bad,!!c]];AT[k]=Date.now();
+  f.call(self,n,d,function(r){var q=LIVE[k]||[];delete LIVE[k];r&&r.success!==false&&put(k,r);q.forEach(function(p){try{p[0](r)}catch(e){}})},
+   function(e){var q=LIVE[k]||[];delete LIVE[k];q.forEach(function(p){if(!p[2])try{p[1]&&p[1](e)}catch(_){}})});
+  /* fetch the other tabs ahead, once a minute at most */
+  setTimeout(function(){[["merchantContestBoard",{period:"weekly"}],["merchantContestBoard",{period:"monthly"}],["merchantContestPast",{period:"previous"}]].forEach(function(o){var kk=key(o[0],o[1]);if(kk===k||Date.now()-(AT[kk]||0)<6e4)return;AT[kk]=Date.now();LIVE[kk]=[];
+   var pd={token:window.currentToken,period:o[1].period};try{Object.defineProperty(pd,"__ogC",{value:1,enumerable:false})}catch(_){}f.call(self,o[0],pd,function(r){var q=LIVE[kk]||[];delete LIVE[kk];r&&r.success!==false&&put(kk,r);q.forEach(function(p){try{p[0](r)}catch(e){}})},function(e){var q=LIVE[kk]||[];delete LIVE[kk];q.forEach(function(p){if(!p[2])try{p[1]&&p[1](e)}catch(_){}})})})},300);
+  return};
+ for(var p in f)try{w[p]=f[p]}catch(e){}w.__ogCt26=1;window.merchantCall=w}
+wrap();setInterval(wrap,2e3)})();
+</script>
