@@ -2091,11 +2091,17 @@ function ensureColumns_(sheetName, columns) {
   return sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
 }
 
+var ogHdrMemo_ = {};
 function requireColumns_(sheetName, columns) {
-  const sheet = getDB_().getSheetByName(sheetName);
-  if (!sheet) throw new Error("الشيت غير موجود: " + sheetName + ". بلّغ الإدارة.");
-  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
-  const missing = columns.filter(c => !headers.includes(c));
+  // Header row memo for this execution only (globals reset per request): the sheet is read once, then re-read only if a column is missing.
+  var headers = ogHdrMemo_[sheetName], missing = headers ? columns.filter(c => !headers.includes(c)) : [1];
+  if (missing.length) {
+    const sheet = getDB_().getSheetByName(sheetName);
+    if (!sheet) throw new Error("الشيت غير موجود: " + sheetName + ". بلّغ الإدارة.");
+    headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
+    ogHdrMemo_[sheetName] = headers;
+    missing = columns.filter(c => !headers.includes(c));
+  }
   if (missing.length) {
     columnFixHint_(sheetName, missing);
     throw new Error("أعمدة ناقصة في " + sheetName + ": " + missing.join(", ") + ". بلّغ الإدارة.");
