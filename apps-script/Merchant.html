@@ -1099,9 +1099,7 @@ function enhance(el){
  var st=el.querySelector(".steps");if(st&&bars.length===3&&!el.querySelector(".ogp-stl")){var d=document.createElement("div");d.className="ogp-stl";
   d.innerHTML=NAMES.map(function(n,i){return'<span class="'+(i<cur-1?"ok":i<cur?"on":"")+'">'+T(n)+"</span>"}).join("");st.after(d)}
  var note=el.querySelector("button.note");if(note&&!note.dataset.ogp){note.dataset.ogp=1;var em=note.querySelector("em");note.lastChild&&note.childNodes.forEach(function(n){if(n.nodeType===3&&n.textContent.trim())n.textContent=T("مواعيد التوصيل")})}
- var trs=el.querySelector(".ogb-trs");if(trs&&!trs.closest("details")){var on=trs.querySelectorAll(".ogb-tk.on").length,dt=document.createElement("details");dt.className="ogp-more";if(MORE||on)dt.open=true;
-  dt.innerHTML='<summary><span>'+T("خيارات إضافية")+(on?"<small>"+on+" "+T("مفعّل")+"</small>":"")+'</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>';
-  trs.parentNode.insertBefore(dt,trs);dt.appendChild(trs);dt.addEventListener("toggle",function(){MORE=dt.open})}
+ 
  var btns=[].slice.call(el.querySelectorAll(":scope > .btn, :scope > button.btn")),go=btns[btns.length-1];
  if(go&&!go.dataset.ogp&&/متابعة|تأكيد|حفظ|إرسال/.test(go.textContent)){go.dataset.ogp=1;go.classList.add("ogp-go");
   if(/متابعة/.test(go.textContent))go.textContent=T("متابعة")}
