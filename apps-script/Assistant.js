@@ -68,7 +68,9 @@ function ogAssistantAsk(data) {
   var key = "";
   try { key = String(PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY") || "").trim(); } catch (e) {}
   if (!key) return {ok: false, off: true};
+  var T0 = Date.now();
   var user = authRequireSession_(data.token);
+  console.log("ogAI auth " + (Date.now() - T0) + "ms");
   var q = String(data.q || "").replace(/\s+$/, "").slice(0, 1200).trim();
   if (!q) return {ok: false};
   var cache = CacheService.getScriptCache(), ck = "ogAiN:" + user.UserID, n = Number(cache.get(ck) || 0);
@@ -78,6 +80,7 @@ function ogAssistantAsk(data) {
   var prev = ogReadScope211_; ogReadScope211_ = {};
   var ctx = "";
   try { ctx = ogAiOrdersText_(user); } catch (e) { ctx = "بيانات الأوردرات مش متاحة دلوقتي."; } finally { ogReadScope211_ = prev; }
+  console.log("ogAI orders " + (Date.now() - T0) + "ms");
 
   // History from the page: alternating user/assistant text only, last 12 turns, each trimmed.
   var hist = [], h = Array.isArray(data.history) ? data.history.slice(-12) : [];
@@ -108,6 +111,7 @@ function ogAssistantAsk(data) {
       });
     } catch (e) { console.warn("ogAssistantAsk fetch: " + e); continue; }
     var code = res.getResponseCode(), j = null;
+    console.log("ogAI " + OG_AI_.MODELS[i] + " HTTP " + code + " at " + (Date.now() - T0) + "ms");
     try { j = JSON.parse(res.getContentText()); } catch (e) {}
     if (code !== 200 || !j) { console.warn("ogAssistantAsk " + OG_AI_.MODELS[i] + " HTTP " + code + ": " + String(res.getContentText()).slice(0, 300)); continue; }
     var c = j.candidates && j.candidates[0];
