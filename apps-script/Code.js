@@ -8125,7 +8125,7 @@ function publicTrackChatView_(rows, to) {
     const role = String(r.SenderRole || ""), own = /:OWNER$/.test(String(r.SenderID || ""));
     if (role === "customer") return to === "owner" ? own : !own;
     return role === (to === "owner" ? "merchant-cust" : "courier-cust");
-  }).slice(-100).map(r => ({ id: String(r.MessageID), role: String(r.SenderRole || ""), mine: String(r.SenderRole || "") === "customer", text: String(r.Body || "").trim(), at: String(r.CreatedAt || "") }));
+  }).slice(-100).map(r => ({ id: String(r.MessageID), role: String(r.SenderRole || ""), mine: String(r.SenderRole || "") === "customer", text: chatPreview_(r.Body, 1), at: String(r.CreatedAt || "") }));
 }
 function publicTrackPeers_(order) {
   const out = {};
@@ -8437,7 +8437,7 @@ function chatPushNotify_(order, sender, text) {
     const fromCourier = String(sender.Role) === "courier";
     const recipientID = fromCourier ? String(order.MerchantID || "") : String(order.CourierID || "");
     if (!recipientID) return;
-    let bodyText = String(text || "").replace(/\s+/g, " ").trim();
+    let bodyText = chatPreview_(text).replace(/\s+/g, " ").trim();
     if (bodyText.length > 100) bodyText = bodyText.substring(0, 100) + "…";
     sendPush_({
       eventId: "chat-" + String(order.OrderID) + "-" + Date.now(),
@@ -9304,7 +9304,7 @@ function chatSummary(data) {
       peerRole: peer ? String(peer.Role || "") : "",
       photo: chatPeerPhoto_(peer),
       unread: unread,
-      lastBody: lastMsg ? String(lastMsg.Body || "").replace(/\s+/g, " ").slice(0, 60) : "",
+      lastBody: lastMsg ? chatPreview_(lastMsg.Body).replace(/\s+/g, " ").slice(0, 60) : "",
       lastMine: lastMsg ? String(lastMsg.SenderID) === String(user.UserID) : false,
       lastAt: lastMsg ? String(lastMsg.CreatedAt || "") : "",
       kind: "order"
@@ -10002,7 +10002,7 @@ function ogLiveSnap234_(role) {
     var k = String(m.OrderID || '');
     if (!k) return;
     var ts = String(m.CreatedAt || ''), cur = chat[k];
-    if (!cur || ts >= cur[0]) chat[k] = [ts, String(m.Body || '').slice(0, 80), String(m.SenderID || ''), String(m.SenderRole || '')];
+    if (!cur || ts >= cur[0]) chat[k] = [ts, chatPreview_(m.Body).slice(0, 80), String(m.SenderID || ''), String(m.SenderRole || '')];
   });
   var unread = {};
   ogLiveSheet234_(OG_LIVE_234.SENDER_SHEET).forEach(function (r) {
@@ -10052,4 +10052,49 @@ function ogLiveDelta_(data) {
     }
     return out;
   } catch (e) { return {ok: 0, error: String((e && e.message) || e)}; }
+}
+
+
+// ===== Chat attachments 2026-12: a photo or the current location, sent from the clip button in every chat =====
+// A photo is saved in a private Drive folder and the message body is "[[img:FILEID]]"; a location is "[[loc:LAT,LNG]]".
+// chatPreview_ turns them into readable text for push, previews and the public tracking page.
+const CHAT_PHOTO_MAX_ = 300 * 1024;
+function chatPreview_(body, link) {
+  const t = String(body || "").trim();
+  if (/^\[\[img:[\w-]+\]\]$/.test(t)) return "📷 صورة";
+  const m = t.match(/^\[\[loc:(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)\]\]$/);
+  if (m) return link ? "📍 الموقع: https://maps.google.com/?q=" + m[1] + "," + m[2] : "📍 موقع";
+  return t;
+}
+function chatUploadPhoto(data) {
+  data = data || {};
+  const user = authRequireSession_(data.token);
+  const order = getOrder_(data.orderID);
+  chatSide_(user, order);
+  if (!order.CourierID) throw new Error("المحادثة بتفتح لما مندوب يقبل الأوردر.");
+  if (!chatIsOpen_(order)) throw new Error("المحادثة اتقفلت بعد انتهاء الأوردر. تقدر تقراها بس.");
+  const m = String(data.photo || "").match(/^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/);
+  if (!m) throw new Error("صيغة الصورة غير مدعومة.");
+  const bytes = Utilities.base64Decode(m[1]);
+  if (bytes.length < 200 || bytes.length > CHAT_PHOTO_MAX_) throw new Error("حجم الصورة كبير.");
+  const folder = privateFolder_("CHAT_PHOTOS_FOLDER_ID", "ORDERGY - Chat Photos");
+  const file = folder.createFile(Utilities.newBlob(bytes, "image/jpeg", "chat_" + String(order.OrderID) + "_" + String(user.UserID) + "_" + Date.now() + ".jpg"));
+  file.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE);
+  try { CacheService.getScriptCache().put("ogcp:" + file.getId(), String(data.photo), 21600); } catch (e) {}
+  return {success: true, id: file.getId()};
+}
+function chatPhoto(data) {
+  data = data || {};
+  const user = authRequireSession_(data.token);
+  const order = getOrder_(data.orderID);
+  chatSide_(user, order);
+  const id = String(data.id || "");
+  if (!/^[\w-]{10,}$/.test(id)) throw new Error("صورة غير موجودة.");
+  const c = CacheService.getScriptCache(), hit = c.get("ogcp:" + id);
+  if (hit) return {success: true, photo: hit};
+  const file = DriveApp.getFileById(id);
+  if (String(file.getName()).indexOf("chat_" + String(order.OrderID) + "_") !== 0) throw new Error("صورة غير موجودة.");
+  const out = "data:image/jpeg;base64," + Utilities.base64Encode(file.getBlob().getBytes());
+  try { if (out.length < 100000) c.put("ogcp:" + id, out, 21600); } catch (e) {}
+  return {success: true, photo: out};
 }
