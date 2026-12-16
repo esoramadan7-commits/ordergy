@@ -2151,6 +2151,34 @@ function appendStrict_(sheetName, record) {
 function updateRowWhere_(sheetName, predicate, changes) {
   const sheet = getDB_().getSheetByName(sheetName);
   if (!sheet) throw new Error("الشيت غير موجود: " + sheetName);
+  // Fast path: find the row in the cached copy, then read just that one row from the sheet and check it again, so a stale copy can
+  // never write the wrong row. Anything unexpected falls through to the full scan below (the old behaviour).
+  try {
+    if (typeof dbcValues_ === "function") {
+      const cv = dbcValues_(sheet, sheetName);
+      if (cv && cv.length > 1) {
+        const hs = cv[0].map(String);
+        if (Object.keys(changes).every(k => hs.includes(k))) {
+          let at = -1;
+          for (let i = 1; i < cv.length; i++) {
+            const o = {};
+            hs.forEach((h, c) => { o[h] = cv[i][c]; });
+            if (predicate(o)) { at = i; break; }
+          }
+          if (at > 0) {
+            const real = sheet.getRange(at + 1, 1, 1, hs.length).getValues()[0], ro = {};
+            hs.forEach((h, c) => { ro[h] = real[c]; });
+            if (predicate(ro)) {
+              const out = real.slice();
+              Object.keys(changes).forEach(k => { out[hs.indexOf(k)] = changes[k]; });
+              sheet.getRange(at + 1, 1, 1, hs.length).setValues([out]);
+              return;
+            }
+          }
+        }
+      }
+    }
+  } catch (e) {}
   const values = sheet.getDataRange().getValues();
   const headers = values[0].map(String);
   Object.keys(changes).forEach(k => {
@@ -7965,21 +7993,25 @@ function pushBody_(token, d){
 function sendPush_(ev){
   if(!pushEnabled_()) return {skipped:'disabled'};
   if(!PUSH.STAGES.hasOwnProperty(ev.stage)) return {skipped:'unknown_stage'};
-  var sh=pushSheet_(), vals=sh.getDataRange().getValues(), out={sent:0,failed:0,deactivated:0};
+  var sh=pushSheet_(), vals=(typeof dbcValues_==='function')?dbcValues_(sh, sh.getName()):sh.getDataRange().getValues(), out={sent:0,failed:0,deactivated:0};
   var data={eventId:String(ev.eventId), orderRef:String(ev.orderRef||''), orderId:String(ev.orderId||ev.orderRef||''), open:String(ev.open||'order_details'), stage:ev.stage,
             occurredAt:String(ev.occurredAt), expiry:String(Number(ev.occurredAt)+PUSH.STAGES[ev.stage])};
   if(ev.stage==='general'||ev.stage==='courier_10min'){ if(!ev.title||!ev.body) return {skipped:'no_text'}; data.title=String(ev.title).slice(0,120); data.body=String(ev.body).slice(0,600); }
   if(ev.soundGroupId) data.soundGroupId=String(ev.soundGroupId);   data.sound=({accepted:'accept',pickup_arrived:'pickup',door_arrived:'door'})[ev.stage]||'beep';
   if(Number(data.expiry)<=Date.now()) return {skipped:'expired'};
+  var reqs=[], rows=[];
   for(var i=1;i<vals.length;i++){
     if(String(vals[i][1])!==String(ev.userID) || vals[i][6]!==true) continue;
-    var r=UrlFetchApp.fetch('https://fcm.googleapis.com/v1/projects/'+PUSH.PROJECT+'/messages:send',{
-      method:'post', contentType:'application/json', muteHttpExceptions:true,
-      headers:{Authorization:'Bearer '+ScriptApp.getOAuthToken()},
-      payload:JSON.stringify(pushBody_(String(vals[i][3]), data))});
-    var c=r.getResponseCode();
+    reqs.push({url:'https://fcm.googleapis.com/v1/projects/'+PUSH.PROJECT+'/messages:send', method:'post', contentType:'application/json', muteHttpExceptions:true,
+      headers:{Authorization:'Bearer '+ScriptApp.getOAuthToken()}, payload:JSON.stringify(pushBody_(String(vals[i][3]), data))});
+    rows.push(i);
+  }
+  // all of the recipient's devices in parallel instead of one after the other
+  var resps=reqs.length?UrlFetchApp.fetchAll(reqs):[];
+  for(var q=0;q<resps.length;q++){
+    var r=resps[q], c=r.getResponseCode();
     if(c===200) out.sent++;
-    else if(c===404 || (c===400 && /UNREGISTERED|INVALID_ARGUMENT/.test(r.getContentText()) && c!==403)){ sh.getRange(i+1,7).setValue(false); out.deactivated++; }
+    else if(c===404 || (c===400 && /UNREGISTERED|INVALID_ARGUMENT/.test(r.getContentText()) && c!==403)){ sh.getRange(rows[q]+1,7).setValue(false); out.deactivated++; }
     else out.failed++;
   }
   return out;
