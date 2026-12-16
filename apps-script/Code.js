@@ -4474,6 +4474,17 @@ function merchantGetCourierLocation(data) {
   const loc = JSON.parse(raw);
   result.location = {lat: loc.lat, lng: loc.lng, at: loc.at};
   result.ageSeconds = Math.max(0, Math.round((Date.now() - new Date(loc.at).getTime()) / 1000));
+  if (isRet && pickup) {
+    /* Returned / failed delivery: the merchant also gets the original delivery road (pickup to customer); the return road is the courier's eta line. */
+    try {
+      const rp = {lat: Number(order.DeliveryLat), lng: Number(order.DeliveryLng)};
+      if (order.DeliveryLat !== "" && order.DeliveryLat !== undefined && isFinite(rp.lat) && isFinite(rp.lng) && !(rp.lat === 0 && rp.lng === 0)) {
+        const dl_ = trackRouteCached_("DL" + String(order.OrderID), pickup, rp);
+        if (dl_ && dl_.line && dl_.line.length > 1) result.deliveryLine = dl_.line;
+        result.dest = pickup;
+      }
+    } catch (e) { /* the extra line is optional */ }
+  }
   if (st === "PickedUp") {
     const dp = {lat: Number(order.DeliveryLat), lng: Number(order.DeliveryLng)};
     if (order.DeliveryLat !== "" && order.DeliveryLat !== undefined && isFinite(dp.lat) && isFinite(dp.lng) && !(dp.lat === 0 && dp.lng === 0)) {
