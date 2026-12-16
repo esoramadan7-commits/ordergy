@@ -214,7 +214,8 @@ function ogRefMask_(info) {
 }
 function ogRefPayoutView_(user) {
   var p = ogRefReqGet_(String(user.UserID));
-  return {min: OG_REF_MIN_PAYOUT_, pending: p ? Number(p.amount) : 0, payTail: ogRefMask_(p ? {method: p.method, account: p.account} : ogRefPayoutInfo_(user))};
+  var hold = p ? String(p.holder || "") : (PropertiesService.getScriptProperties().getProperty("REFWNAME_" + user.UserID) || String(user.Name || ""));
+  return {min: OG_REF_MIN_PAYOUT_, pending: p ? Number(p.amount) : 0, holder: hold, payTail: ogRefMask_(p ? {method: p.method, account: p.account} : ogRefPayoutInfo_(user))};
 }
 function referralPayoutRequest(data) {
   data = data || {};
