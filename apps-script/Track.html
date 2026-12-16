@@ -414,7 +414,7 @@ function ogCallCourier26(){function dial(p){var a=document.createElement("a");a.
 #og25card .bars .bar.full .bv{font-size:15px;letter-spacing:2px;direction:ltr;text-align:start}
 #og25card .act2 a.mini,#og25card .act2 button.mini{text-decoration:none}
 </style>
-<style id="ogBarFit">#og25card .bars{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}#og25card .bars .bar{height:38px!important;min-height:0!important;padding:0 8px!important;gap:6px!important;box-sizing:border-box;overflow:hidden}#og25card .bars .bar .bl{font:700 11px Cairo,Arial,sans-serif!important;flex:none}#og25card .bars .bar:not(.full) .bv{font:800 12px Cairo,Arial,sans-serif!important;letter-spacing:0!important;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:end}#og25card .bars .bar .mini{width:24px!important;height:24px!important;flex:none}</style>
+<style id="ogCodeBoxes">#og25card .bars .bar.full{height:auto!important;padding:10px 12px!important;justify-content:space-between}#og25card .bars .bar.full .bl{font:800 12px Cairo,Arial,sans-serif!important;color:#111}#og25card #og7code{display:flex!important;flex:none!important;gap:8px;direction:ltr;overflow:visible!important}#og25card #og7code i{font-style:normal;width:40px;height:46px;border-radius:12px;background:#fff;border:1.5px solid #111;display:flex;align-items:center;justify-content:center;font:900 22px Cairo,Arial,sans-serif;color:#111;box-shadow:0 2px 0 #111}</style><style id="ogBarFit">#og25card .bars{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}#og25card .bars .bar{height:38px!important;min-height:0!important;padding:0 8px!important;gap:6px!important;box-sizing:border-box;overflow:hidden}#og25card .bars .bar .bl{font:700 11px Cairo,Arial,sans-serif!important;flex:none}#og25card .bars .bar:not(.full) .bv{font:800 12px Cairo,Arial,sans-serif!important;letter-spacing:0!important;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:end}#og25card .bars .bar .mini{width:24px!important;height:24px!important;flex:none}</style>
 <script id="og25cJs">
 (function(){
 if(window.__og25c)return;window.__og25c=1;
@@ -488,7 +488,7 @@ function render(r){try{
  var _ofull=String(r.orderID||r.id||'');el('og7ord').setAttribute('data-full',_ofull);el('og7ord').textContent=_ofull?_ofull.replace(/^ORD-/i,''):'\u2014';var _lk=el('og7lk');if(_lk)_lk.style.display='';try{var _ob=el('og7ord').closest('.bar');if(_ob)_ob.style.display=''}catch(e){}
  var km=remainKm(r);el('og7km').innerHTML=km==null?'--':(km<1?Math.max(50,Math.round(km*1000/10)*10)+'<span>م</span>':km.toFixed(1)+'<span>كم</span>');
  el('og7sp').innerHTML=steps(r.trackEnded===true?4:(pk?2:1));
- var cb=el('og7cbar');if(r.deliveryCode){cb.style.display='';el('og7code').textContent=r.deliveryCode}else cb.style.display='none';
+ var cb=el('og7cbar');if(r.deliveryCode){cb.style.display='';el('og7code').innerHTML=String(r.deliveryCode).split('').map(function(d){return '<i>'+E(d)+'</i>'}).join('')}else cb.style.display='none';
  var nm=String(r.courierName||'').trim();el('og7nm').textContent=nm;
  var av=el('og7av'),ap=String(r.courierPhoto||'');if(av)av.innerHTML=ap?'<img src="'+E(ap)+'" alt="">':PERSONICON;
  var rp=r.courierReputation||null,mt=[];
