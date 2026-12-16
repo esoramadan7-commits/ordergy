@@ -2570,22 +2570,38 @@ function ratingInfo_(ratings, targetID) {
 /** Her own rating summary only: average and count. Never returns who rated or what they wrote. */
 /** The merchant's own given ratings: what they wrote about each courier, newest first. */
 
-function merchantRatingsLog(data) {
-  data = data || {};
-  const user = authRequireSession_(data.token);
-  const rows = readTable_(APP.SHEETS.RATINGS).filter(r => String(r.TargetID) === String(user.UserID));
+/** Ratings log for an account: ratings it received (dir "in") and ratings it gave (dir "out"), newest first.
+ *  A customer's rating of a courier is anonymous: no name, flagged anon. */
+function ratingsLogFor_(user, wantRole) {
+  const uid = String(user.UserID);
   const names = {};
   try { readTable_(APP.SHEETS.USERS).forEach(u => { names[String(u.UserID)] = String(u.StoreName || u.Name || '').trim(); }); } catch (e) {}
-  const out = rows.map(r => ({
-    orderID: String(r.OrderID || ""),
-    stars: Number(r.Stars) || 0,
-    comment: String(r.Comment || ""),
-    at: String(r.CreatedAt || ""),
-    by: String(r.RaterID || ""), ratingID: String(r.RatingID || ""),
-    name: names[String(r.RaterID || "")] || ""
-  }));
+  const out = [];
+  readTable_(APP.SHEETS.RATINGS).forEach(r => {
+    const inn = String(r.TargetID) === uid, given = String(r.RaterID) === uid;
+    if (!inn && !given) return;
+    const cust = String(r.RaterRole) === "customer";
+    out.push({
+      dir: given ? "out" : "in",
+      orderID: String(r.OrderID || ""),
+      stars: Number(r.Stars) || 0,
+      comment: String(r.Comment || ""),
+      at: String(r.CreatedAt || ""),
+      by: given ? "" : (cust ? "" : String(r.RaterID || "")), ratingID: String(r.RatingID || ""),
+      anon: !!(inn && cust),
+      name: inn ? (cust ? "" : (names[String(r.RaterID || "")] || "")) : (names[String(r.TargetID || "")] || "")
+    });
+  });
   out.sort((a, b) => String(b.at).localeCompare(String(a.at)));
   return { success: true, rows: out.slice(0, 200) };
+}
+function merchantRatingsLog(data) {
+  data = data || {};
+  return ratingsLogFor_(authRequireSession_(data.token));
+}
+function courierRatingsLog(data) {
+  data = data || {};
+  return ratingsLogFor_(authRequireSession_(data.token, "courier"));
 }
 
 function levelFor_(delivered, rating) {
