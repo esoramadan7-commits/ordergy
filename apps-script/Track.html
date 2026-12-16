@@ -414,6 +414,7 @@ function ogCallCourier26(){function dial(p){var a=document.createElement("a");a.
 #og25card .bars .bar.full .bv{font-size:15px;letter-spacing:2px;direction:ltr;text-align:start}
 #og25card .act2 a.mini,#og25card .act2 button.mini{text-decoration:none}
 </style>
+<style id="ogBarFit">#og25card .bars{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}#og25card .bars .bar{height:38px!important;min-height:0!important;padding:0 8px!important;gap:6px!important;box-sizing:border-box;overflow:hidden}#og25card .bars .bar .bl{font:700 11px Cairo,Arial,sans-serif!important;flex:none}#og25card .bars .bar:not(.full) .bv{font:800 12px Cairo,Arial,sans-serif!important;letter-spacing:0!important;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:end}#og25card .bars .bar .mini{width:24px!important;height:24px!important;flex:none}</style>
 <script id="og25cJs">
 (function(){
 if(window.__og25c)return;window.__og25c=1;
@@ -454,7 +455,7 @@ function build(sh){if(el('og25card'))return true;sh.classList.add('og1007');
  sh.appendChild(c);
  el('og7msg').onclick=function(){try{ogCustChatOpen()}catch(e){}};
  el('og7tel').onclick=function(){try{ogCallCourier26()}catch(e){}};
- el('og7cpo').onclick=function(){copy(el('og7ord').textContent);flash(this)};
+ el('og7cpo').onclick=function(){copy(el('og7ord').getAttribute('data-full')||el('og7ord').textContent);flash(this)};
  el('og7cpt').onclick=function(){copy(el('og7trip').textContent);flash(this)};
 
 
@@ -483,7 +484,7 @@ function render(r){try{
    _ccn.innerHTML='تم تغيير المندوب المسؤول عن أوردرك<span style="display:block;font-weight:800;margin-top:2px">المندوب '+E(String(_cc.toName))+'</span>';_ccn.style.display='block'}else if(_ccn){_ccn.style.display='none'}
  }catch(e){}
  var tn=String(r.tripName||'');var tm=/^رحلة رقم (\d+)$/.exec(tn);el('og7trip').textContent=tm?tm[1]:(tn||'\u2014');el('og7tbar').style.display='';
- el('og7ord').textContent=String(r.orderID||r.id||'\u2014');var _lk=el('og7lk');if(_lk)_lk.style.display='';try{var _ob=el('og7ord').closest('.bar');if(_ob)_ob.style.display=''}catch(e){}
+ var _ofull=String(r.orderID||r.id||'');el('og7ord').setAttribute('data-full',_ofull);el('og7ord').textContent=_ofull?_ofull.replace(/^ORD-/i,''):'\u2014';var _lk=el('og7lk');if(_lk)_lk.style.display='';try{var _ob=el('og7ord').closest('.bar');if(_ob)_ob.style.display=''}catch(e){}
  var km=remainKm(r);el('og7km').innerHTML=km==null?'--':(km<1?Math.max(50,Math.round(km*1000/10)*10)+'<span>م</span>':km.toFixed(1)+'<span>كم</span>');
  el('og7sp').innerHTML=steps(r.trackEnded===true?4:(pk?2:1));
  var cb=el('og7cbar');if(r.deliveryCode){cb.style.display='';el('og7code').textContent=r.deliveryCode}else cb.style.display='none';
@@ -633,3 +634,15 @@ wrap();setInterval(wrap,1500)})();
 })();
 </script>
 
+<style id="ogInstCss">.ogi-pill{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);inset-inline-start:10px;z-index:9000;display:flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 10px;border:0;border-radius:999px;background:#111;color:#fff;font:800 12px Cairo,Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}.ogi-pill svg{width:16px;height:16px;fill:none;stroke:#F5B92E;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.ogi-x{margin-inline-start:2px;opacity:.6;font-size:14px;line-height:1}.ogi-sh{position:fixed;inset:0;z-index:9100;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}.ogi-card{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px);font-family:Cairo,Arial,sans-serif;direction:rtl}.ogi-h{font-size:16px;font-weight:900;color:#111;display:flex;align-items:center;gap:10px}.ogi-lg{width:40px;height:40px;border-radius:12px;background:#111;color:#F5B92E;font:900 20px Cairo;display:flex;align-items:center;justify-content:center}.ogi-p{font-size:12.5px;color:#5B625D;line-height:1.8;margin:10px 0 12px}.ogi-p b{color:#111}.ogi-go{display:block;width:100%;height:46px;border:0;border-radius:14px;background:#111;color:#fff;font:900 14px Cairo,Arial,sans-serif;text-align:center;line-height:46px;text-decoration:none;margin-bottom:8px}.ogi-cl{display:block;width:100%;height:40px;border:0;background:none;color:#8a8f98;font:700 13px Cairo,Arial,sans-serif;cursor:pointer}</style>
+<script id="ogInstJs">!function(){try{if(window.__ogInst)return;window.__ogInst=1;
+var APP_URL="";/* رابط تحميل التطبيق (اختياري): لو اتكتب هنا الزرار يفتحه */
+try{if(window.OrdergyPush||/OrdergyApp|; wv\)/i.test(navigator.userAgent))return}catch(e){}
+try{if(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)return}catch(e){}
+try{if(sessionStorage.getItem("ogInstX"))return}catch(e){}
+var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+function steps(){return ios?'اضغط زر <b>المشاركة</b> في سفاري، وبعدها <b>إضافة إلى الشاشة الرئيسية</b>.':'من قايمة المتصفح <b>⋮</b> اختار <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.'}
+function sheet(){if(document.getElementById("ogiSh"))return;var d=document.createElement("div");d.className="ogi-sh";d.id="ogiSh";d.innerHTML='<div class="ogi-card"><div class="ogi-h"><span class="ogi-lg">O</span><span>حمّل تطبيق أوردرجي</span></div><div class="ogi-p">تابع طلباتك أسرع، وهتوصلك إشعارات لحظة وصول المندوب.<br>'+steps()+'</div>'+(APP_URL?'<a class="ogi-go" href="'+APP_URL+'" target="_blank" rel="noopener">تحميل التطبيق</a>':'')+'<button type="button" class="ogi-cl">تمام</button></div>';d.onclick=function(e){if(e.target===d||e.target.className==="ogi-cl")d.remove()};document.body.appendChild(d)}
+function pill(){if(document.getElementById("ogiPill"))return;var b=document.createElement("button");b.type="button";b.id="ogiPill";b.className="ogi-pill";b.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg><span>حمّل التطبيق</span><span class="ogi-x" aria-label="إخفاء">✕</span>';b.onclick=function(e){if(e.target.className==="ogi-x"){try{sessionStorage.setItem("ogInstX","1")}catch(_){}b.remove();return}sheet()};document.body.appendChild(b)}
+var n=0,t=setInterval(function(){if(document.getElementById("ogtMap")||++n>20){clearInterval(t);pill()}},400)}catch(e){}}();
+</script>
