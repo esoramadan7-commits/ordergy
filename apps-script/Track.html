@@ -595,6 +595,30 @@ var btn=document.getElementById('ogcSend');if(btn)btn.onclick=window.ogcSend;
 })();</script>
 
 
+<style id="ogRate26css">
+#ogRate26{direction:rtl;margin:14px auto;max-width:520px;background:#fff;border:1px solid #ECECEC;border-radius:16px;padding:16px;font-family:Cairo,Arial,sans-serif;text-align:center;box-sizing:border-box}
+#ogRate26 b{display:block;font:900 15px Cairo,Arial,sans-serif;color:#111;margin-bottom:4px}
+#ogRate26 small{display:block;font:600 12px Cairo,Arial,sans-serif;color:#777;margin-bottom:10px}
+#ogRate26 .ogr-s{display:flex;justify-content:center;gap:6px;direction:ltr;margin-bottom:10px}
+#ogRate26 .ogr-s button{background:none;border:0;padding:2px;font-size:34px;line-height:1;color:#D5D5D0;cursor:pointer}
+#ogRate26 .ogr-s button.on{color:#F5B92E}
+#ogRate26 textarea{width:100%;box-sizing:border-box;border:1px solid #E1E1DC;border-radius:12px;padding:10px;font:600 13px Cairo,Arial,sans-serif;resize:none;height:64px;margin-bottom:10px;direction:rtl}
+#ogRate26 .ogr-go{width:100%;height:46px;border:0;border-radius:12px;background:#111;color:#fff;font:800 14px Cairo,Arial,sans-serif;cursor:pointer}
+#ogRate26 .ogr-go:disabled{opacity:.45}
+#ogRate26 .ogr-m{font:700 12px Cairo,Arial,sans-serif;color:#b3261e;margin-top:8px}
+</style>
+<script id="ogRate26js">
+/* Customer rating on the tracking page: after delivery the customer can rate the courier (1-5 stars and an optional note), once, with no app and no login. */
+(function(){var stars=0,done=false;
+function box(){var e=document.getElementById("ogRate26");if(e)return e;e=document.createElement("div");e.id="ogRate26";var host=document.querySelector(".wrap")||document.body;host.appendChild(e);return e}
+function thanks(){done=true;box().innerHTML="<b>شكرًا على تقييمك ✓</b><small>رأيك بيساعدنا نحسّن الخدمة.</small>"}
+function paint(){var e=box(),h='<b>قيّم المندوب</b><small>تجربتك مهمة لينا</small><div class="ogr-s">';for(var i=1;i<=5;i++)h+='<button type="button" data-n="'+i+'" aria-label="'+i+'" class="'+(i<=stars?"on":"")+'">★</button>';
+ h+='</div><textarea maxlength="300" placeholder="تعليق اختياري"></textarea><button type="button" class="ogr-go"'+(stars?"":" disabled")+'>إرسال التقييم</button><div class="ogr-m" style="display:none"></div>';e.innerHTML=h;
+ e.querySelectorAll(".ogr-s button").forEach(function(b){b.onclick=function(){stars=+b.getAttribute("data-n");var t=e.querySelector("textarea").value;paint();e.querySelector("textarea").value=t}});
+ e.querySelector(".ogr-go").onclick=function(){var g=this,m=e.querySelector(".ogr-m");g.disabled=true;try{google.script.run.withSuccessHandler(function(r){thanks()}).withFailureHandler(function(er){g.disabled=false;m.style.display="";m.textContent=(er&&er.message)||"حصل خطأ، جرّب تاني."}).publicTrackRate({token:TOKEN,stars:stars,comment:e.querySelector("textarea").value})}catch(x){g.disabled=false}}}
+function wrap(){var f=window.render;if(typeof f!=="function"||f.__ogR26)return;var w=function(r){var x=f.apply(this,arguments);try{if(r&&r.status==="Delivered"){if(r.customerRated||done)done?0:thanks();else if(!document.querySelector("#ogRate26 .ogr-s"))paint()}}catch(e){}return x};w.__ogR26=1;for(var p in f)try{w[p]=f[p]}catch(e){}window.render=w}
+wrap();setInterval(wrap,1500)})();
+</script>
 <script id="ogBoot1206">window.OG_BOOT=<?!= boot ?>;</script>
 <script id="ogFirstPaint1205">
 /* r1206 item A: paint the server-inlined payload at DOMContentLoaded so the full

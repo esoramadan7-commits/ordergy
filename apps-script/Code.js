@@ -4402,6 +4402,7 @@ function merchantGetCourierLocation(data) {
   }
   demoCourierVehicleSeed_(trackCourierID);
   { try { if (courier) result.courierPhoto = chatPeerPhoto_(courier); } catch (e) {} }
+  try { if (courier) result.courierPhone = String(courier.Phone || ""); } catch (e) {}
   try { const vd_ = courierDossierRead_(trackCourierID) || {}; var vv_ = vd_.vehicle || {}; result.courierVehicle = {type: String(vv_.type || ""), brand: String(vv_.brand || ""), model: String(vv_.model || ""), color: String(vv_.color || ""), plate: String(vv_.plate || ""), modelKey: String(vv_.modelKey || ""), colorKey: String(vv_.colorKey || ""), idTail: (courierVehicleLight_(vv_.type) ? String((courier || {}).NationalID || "").replace(/\D/g, "").slice(-4) : ""), hasPhoto: !!((vv_.docs || {}).vehiclePhotoFront || (vv_.docs || {}).vehicleFront)}; } catch (e) { result.courierVehicle = null; } // og25
   let raw = CacheService.getScriptCache().get(locationKey_(trackTripID));
   const demo = bool_(order.IsDemo);
@@ -4505,6 +4506,7 @@ function publicTrackGetStatus(data) {
     scheduledTime: !!order.ScheduledFor && !isDue_(order) ? schedParts_(order).time : "",
     deliveryCode: (st === "Assigned" || st === "PickedUp") ? String(order.DeliveryCode || "") : "",
     deliveredAt: st === "Delivered" ? String(order.DeliveredAt || "") : "",
+    customerRated: st === "Delivered" ? ogCustRated26_(order.OrderID) : false,
     merchantReputation: reputationFor_(reputations,order.MerchantID),
     courierReputation: courier?reputationFor_(reputations,trackCourierID_):null,
     location: null, ageSeconds: null,
@@ -10162,4 +10164,30 @@ function merchantContestPast(data) {
   }
   return {success: true, list: list.map(p => ({kind: p.kind, start: p.start, end: p.end, goal: p.goal, prize: p.prize,
     winners: p.winners.map(w => ({name: w.name, delivered: w.delivered, isMe: w.id === myId}))}))};
+}
+
+/* Customer rating from the public tracking page: one rating per delivered order, for the courier, no login (the long tracking token is the key). */
+function ogCustRated26_(orderID) {
+  try { return readTable_(APP.SHEETS.RATINGS).some(r => String(r.OrderID) === String(orderID) && String(r.RaterRole) === "customer"); } catch (e) { return false; }
+}
+function publicTrackRate(data) {
+  data = data || {};
+  const token = String(data.token || "").trim();
+  if (!/^[0-9a-f]{64}$/.test(token)) throw new Error("رابط التتبع غير صحيح.");
+  const stars = Math.round(Number(data.stars));
+  if (!(stars >= 1 && stars <= 5)) throw new Error("اختار من 1 لـ 5 نجوم.");
+  const comment = String(data.comment || "").trim().slice(0, 300);
+  return withLock_(() => {
+    const order = publicTrackFindOrder_(token);
+    if (String(order.Status) !== "Delivered") throw new Error("التقييم بيتفتح بعد التسليم.");
+    const target = String(order.CourierID || "");
+    if (!target) throw new Error("مفيش مندوب للأوردر ده.");
+    if (ogCustRated26_(order.OrderID)) return {success: true, alreadyRecorded: true};
+    requireColumns_(APP.SHEETS.RATINGS, ["Comment"]);
+    appendStrict_(APP.SHEETS.RATINGS, {
+      RatingID: newID_("RAT"), OrderID: order.OrderID, RaterID: "CUST:" + order.OrderID,
+      RaterRole: "customer", TargetID: target, Stars: stars, Comment: comment, CreatedAt: authNow_()
+    });
+    return {success: true};
+  });
 }
