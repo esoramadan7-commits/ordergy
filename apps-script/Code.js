@@ -7381,10 +7381,10 @@ function og58Put_(k, o, ttl) { try { const s = JSON.stringify(o); if (s.length <
 function og58Del_(orderID) { try { CacheService.getScriptCache().remove("og58c:" + orderID); } catch (e) {} }
 function og58User_(id) {
   let u = og58Get_("og58u:" + id);
-  if (u) return u;
+  if (u && u.Phone !== undefined) return u;
   const r = authFindUserByID_(id);
   if (!r) return null;
-  u = {UserID: r.UserID, Role: r.Role, Name: r.Name, StoreName: r.StoreName, AccountStatus: r.AccountStatus, Verified: r.Verified};
+  u = {UserID: r.UserID, Role: r.Role, Name: r.Name, StoreName: r.StoreName, AccountStatus: r.AccountStatus, Verified: r.Verified, Phone: r.Phone};
   og58Put_("og58u:" + id, u, 300);
   return u;
 }
