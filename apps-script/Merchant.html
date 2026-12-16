@@ -1659,6 +1659,6 @@ if(!o||"Returned"!==o.status){old&&old.remove();t&&t.remove();return}
 var i=o.returned?3:o.returnHandedOverAt?2:1,L=["بدء الرجوع","في الطريق للتاجر","استلام المرتجع"],E=window.ogT||String,key=i+"|"+o.id;
 if(old&&old.getAttribute("data-k")===key)return;old&&old.remove();t&&t.remove();
 var h='<div class="fill" id="og7fill2" style="width:calc((100% - 28px) * '+(Math.min(i,2)/2).toFixed(3)+')"></div>';for(var k=0;k<3;k++)h+='<div class="'+(k<i?"step done":k===i?"step now":"step")+'"><i>'+(k<i?"✓":"")+"</i>"+E(L[k])+"</div>";
-var tt=document.createElement("div");tt.id="og7spT2";tt.className="ogret-t";tt.textContent=E(o.prState?"مسار المرتجع الجزئي":"مسار المرتجع");var d=document.createElement("div");d.id="og7sp2";d.className="stepper ogret";d.setAttribute("data-k",key);d.innerHTML=h;sp.parentNode.insertBefore(tt,sp.nextSibling);sp.parentNode.insertBefore(d,tt.nextSibling)}catch(e){}}
+var tt=document.createElement("div");tt.id="og7spT2";tt.className="ogret-t";tt.textContent=E(o.prState||o.prOtp||o.prCollected||o.partialState||o.partialCode?"مسار المرتجع الجزئي":/فشل\s*التسليم/.test(String(o.returnReason||o.ReturnReason||""))?"مسار فشل التسليم":"مسار المرتجع الكلي");var d=document.createElement("div");d.id="og7sp2";d.className="stepper ogret";d.setAttribute("data-k",key);d.innerHTML=h;sp.parentNode.insertBefore(tt,sp.nextSibling);sp.parentNode.insertBefore(d,tt.nextSibling)}catch(e){}}
 setInterval(tick,700)}catch(e){}}();
 </script>
