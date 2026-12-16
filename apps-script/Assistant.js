@@ -120,3 +120,29 @@ function ogAssistantAsk(data) {
   }
   return {ok: false};
 }
+
+// Admin panel: the owner pastes the Gemini key here instead of the Script Properties screen.
+// The key is never sent back to the page; only whether one is saved.
+function adminPanelAiKeyStatus(data) {
+  data = data || {};
+  authRequireSession_(data.token, "admin");
+  var k = String(PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY") || "");
+  return {success: true, saved: !!k, tail: k ? k.slice(-4) : ""};
+}
+
+function adminPanelAiKeySave(data) {
+  data = data || {};
+  authRequireSession_(data.token, "admin");
+  var k = String(data.key || "").trim();
+  var props = PropertiesService.getScriptProperties();
+  if (!k) { props.deleteProperty("GEMINI_API_KEY"); return {success: true, saved: false}; }
+  if (!/^[A-Za-z0-9_\-]{20,200}$/.test(k)) throw new Error("المفتاح شكله مش صحيح. انسخيه تاني من Google AI Studio.");
+  var res = UrlFetchApp.fetch(OG_AI_.URL + OG_AI_.MODELS[0] + ":generateContent", {
+    method: "post", contentType: "application/json", muteHttpExceptions: true, headers: {"x-goog-api-key": k},
+    payload: JSON.stringify({contents: [{role: "user", parts: [{text: "قول أهلاً في كلمة واحدة"}]}], generationConfig: {maxOutputTokens: 20}})
+  });
+  var code = res.getResponseCode();
+  if (code === 400 || code === 401 || code === 403) throw new Error("جوجل رفضت المفتاح ده. اتأكدي إنك نسختيه كله.");
+  props.setProperty("GEMINI_API_KEY", k);
+  return {success: true, saved: true, tail: k.slice(-4), tested: code === 200, code: code};
+}

@@ -605,3 +605,14 @@ document.addEventListener('click',function(e){
 setTimeout(function(){if(!DONE){DONE=true;load()}},1500);
 })();
 </script>
+<script id="ogAiKey26">(function(){
+/* Settings card: paste the free Gemini key for the smart assistant. */
+function put(){var sec=document.getElementById('nvs-settings');if(!sec||document.getElementById('ogAiKeyCard')||!TOKEN)return;
+var c=document.createElement('div');c.className='nv-card';c.id='ogAiKeyCard';c.style.marginTop='14px';
+c.innerHTML='<div class="nv-ct"><div class="nv-h">مفتاح المساعد الذكي (Gemini مجاني)</div></div><p style="color:#4b5563;font-size:13.5px;line-height:1.9;margin:0 0 10px">خدي المفتاح من aistudio.google.com ← Get API key، والصقيه هنا. المفتاح بيتحفظ في السيرفر بس ومش بيظهر تاني.</p><div id="ogAiKeySt" style="font-size:13px;margin-bottom:8px;color:#6E7478">بشوف الحالة…</div><input id="ogAiKeyIn" class="ltr" type="password" autocomplete="off" placeholder="الصقي المفتاح هنا" style="width:100%;box-sizing:border-box;margin-bottom:8px"><button type="button" class="nv-btn" id="ogAiKeyBtn">حفظ وتجربة</button>';
+sec.appendChild(c);var st=c.querySelector('#ogAiKeySt'),inp=c.querySelector('#ogAiKeyIn'),b=c.querySelector('#ogAiKeyBtn');
+function show(r){st.textContent=r&&r.saved?('✅ فيه مفتاح محفوظ (آخره ****'+r.tail+')'):'⚪ مفيش مفتاح لسه، المساعد شغال بالأجوبة الثابتة';st.style.color=r&&r.saved?'#15803d':'#6E7478'}
+run('adminPanelAiKeyStatus',{token:TOKEN},show,function(m){st.textContent=m});
+b.onclick=function(){var k=inp.value.trim();if(!k){st.textContent='الصقي المفتاح الأول';return}b.disabled=true;st.textContent='بجرب المفتاح…';
+run('adminPanelAiKeySave',{token:TOKEN,key:k},function(r){b.disabled=false;inp.value='';show(r);if(r&&r.saved&&!r.tested)st.textContent+=' — اتحفظ، بس التجربة رجعت كود '+r.code+' (ممكن ضغط مؤقت)'},function(m){b.disabled=false;st.textContent='❌ '+m;st.style.color='#b91c1c'})}}
+setInterval(put,1500);})();</script>
