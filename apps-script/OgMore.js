@@ -609,6 +609,15 @@ function transferOptions(data){
   if (String(user.Role) === "merchant") {
     var st = ogTrfContestState_(uid);
     out.contests = ogContestWins_(uid).filter(function(w){ return !st[w.key]; });
+    // Where the merchant stands in the running weekly and monthly contests (same count rule as the wins above).
+    try {
+      var days = readTable_(APP.SHEETS.ORDERS).filter(function(o){ return String(o.MerchantID) === uid && String(o.Status) === "Delivered"; }).map(function(o){ return cairoDay_(o.DeliveredAt); });
+      out.progress = ["weekly", "monthly"].map(function(k){
+        var cfg = contestCfg_(k), rg = contestRange_(k, new Date().toISOString()), n = 0;
+        days.forEach(function(d){ if (d && d >= rg.start && d <= rg.end) n++; });
+        return {kind: k, delivered: n, goal: cfg.goal, prize: cfg.prize, end: rg.end};
+      });
+    } catch (e) {}
   }
   return out;
 }

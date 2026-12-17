@@ -829,9 +829,9 @@ function payLine(p){return p?'<div class="trf-conf"><small>'+T("التحويل �
 window.og81x=close;
 window.og81Open=function(){dlg('<h2>'+T("طلب تحويل")+'</h2><div class="empty">'+T("جاري التحميل...")+"</div>");
  merchantCall("transferOptions",{token:window.currentToken},function(o){o=o||{};var r=o.referral,c=o.contests||[],isM=window.merchantState&&merchantState.user&&"merchant"===merchantState.user.role;window.__og81o=o;
-  var rOk=r&&r.max>=100,rSub=r?(rOk?T("المتاح")+" "+mny(r.available):T("المتاح")+" "+mny(r.available)+" — "+T("الحد الأدنى للسحب")+" 100"):T("لا توجد أرباح إحالة");
-  var h='<h2>'+T("طلب تحويل")+'</h2><p class="muted" style="font-size:12px;margin:0 0 10px">'+T("اختاري نوع التحويل:")+'</p><button type="button" class="trf-opt" '+(rOk?'onclick="og81Ref()"':"disabled")+"><b>"+T("سحب أرباح الإحالة")+"</b><small>"+rSub+"</small></button>";
-  if(isM)h+='<button type="button" class="trf-opt" '+(c.length?'onclick="og81Con()"':"disabled")+"><b>"+T("سحب مكافأة مسابقة")+"</b><small>"+(c.length?c.length+" "+T("جايزة مستحقة"):T("لا توجد جوايز مستحقة"))+"</small></button>";
+  var rOk=r&&r.max>=100,rSub=r?(rOk?T("المتاح")+" "+mny(r.available):T("المتاح")+" "+mny(r.available)+" — "+T("الحد الأدنى للسحب")+" 100"):T("لا توجد أرباح إحالة"),bar=function(v,g){return'<div class="trf-bar"><i style="width:'+Math.max(0,Math.min(100,Math.round(v/g*100)))+'%"></i></div>'},rBar=r?bar(Number(r.available)||0,100)+'<small class="trf-pg" dir="auto">'+mny(Math.min(Number(r.available)||0,100)).replace(/\.00/,"")+" / 100 "+T("ج.م")+"</small>":"",pg=(o.progress||[]).map(function(x){return'<div class="trf-pr"><small dir="auto">'+T("weekly"===x.kind?"المسابقة الأسبوعية":"المسابقة الشهرية")+": "+x.delivered+" / "+x.goal+" "+T("أوردر")+"</small>"+bar(x.delivered,x.goal)+"</div>"}).join("");
+  var h='<h2>'+T("طلب تحويل")+'</h2><p class="muted" style="font-size:12px;margin:0 0 10px">'+T("اختاري نوع التحويل:")+'</p><button type="button" class="trf-opt" '+(rOk?'onclick="og81Ref()"':"disabled")+"><b>"+T("سحب أرباح الإحالة")+"</b><small>"+rSub+"</small>"+rBar+"</button>";
+  if(isM)h+='<button type="button" class="trf-opt" '+(c.length?'onclick="og81Con()"':"disabled")+"><b>"+T("سحب مكافأة مسابقة")+"</b><small>"+(c.length?c.length+" "+T("جايزة مستحقة"):T("لا توجد جوايز مستحقة"))+"</small>"+pg+"</button>";
   h+='<button type="button" class="outline full" style="margin-top:10px" onclick="og81x()">'+T("إغلاق")+"</button>";dlg(h)},function(e){dlg('<h2>'+T("طلب تحويل")+'</h2><p style="color:#B3261E">'+Es(String(e&&e.message||e||T("حصل خطأ.")))+'</p><button type="button" class="outline full" onclick="og81x()">'+T("إغلاق")+"</button>")})};
 function send(body,b){b&&(b.disabled=!0);merchantCall("transferRequest",Object.assign({token:window.currentToken},body),function(){close();try{merchantToastMessage(T("تم إرسال طلب التحويل."))}catch(e){}og81Load_()},function(e){b&&(b.disabled=!1);var er=document.getElementById("og81err");er&&(er.textContent=String(e&&e.message||e||T("حصل خطأ.")))})}
 window.og81Ref=function(){var o=window.__og81o||{},r=o.referral||{},n=Math.min(Math.floor(r.max/100),30),op="",k;for(k=1;k<=n;k++)op+='<option value="'+k*100+'">'+mny(k*100)+"</option>";
@@ -1649,6 +1649,11 @@ html body .ogw3 .trf-s.done{background:#DDF3E5;color:#1A8A4A}
 #og81dlg .trf-opt b{display:block;font-size:15px;color:#16191c}
 #og81dlg .trf-opt small{display:block;font-size:12px;color:#6b7176;margin-top:2px}
 #og81dlg .trf-opt[disabled]{border-color:#D5D8D6;background:#F3F4F3;opacity:.75;cursor:not-allowed}
+#og81dlg .trf-bar{height:8px;border-radius:99px;background:#E1E4E2;overflow:hidden;margin:8px 0 3px}
+#og81dlg .trf-bar i{display:block;height:100%;border-radius:99px;background:#1A8A4A}
+#og81dlg .trf-pg{display:block;font-size:11.5px;color:#4a5056;font-weight:700}
+#og81dlg .trf-pr{margin-top:8px}
+#og81dlg .trf-pr small{font-size:11.5px;color:#4a5056;font-weight:700;margin:0}
 #og81dlg .trf-av{background:#E9F7EF;color:#1A8A4A;border-radius:12px;padding:9px 12px;font:700 13px Cairo,sans-serif;margin:0 0 10px}
 #og81dlg .trf-lab{display:block;font:800 12.5px Cairo,sans-serif;margin:0 0 5px}
 #og81dlg .trf-sel{width:100%;box-sizing:border-box;border:1px solid #ccd0ce;border-radius:12px;padding:11px;font:700 15px Cairo,sans-serif;margin:0 0 10px;background:#fff}
