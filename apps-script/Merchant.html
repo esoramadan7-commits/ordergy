@@ -1501,6 +1501,35 @@ html body .ogw3 .tl button span{white-space:nowrap}
 html body .ogw3 .lg-ic>span{box-shadow:0 0 0 3px #F6F7F6}
 html body .ogw3 .w3log .lg-row:last-child{border-bottom:0}
 </style>
+<style id="ogLedger26">
+html body .ogw3 .lg-sum{display:flex;gap:10px;margin:8px 0 12px}
+html body .ogw3 .lg-sum>div{flex:1;border-radius:16px;padding:11px 12px;display:flex;flex-direction:column;gap:2px}
+html body .ogw3 .lg-sum .in{background:#E9F7EF}
+html body .ogw3 .lg-sum .out{background:#FDEEEC}
+html body .ogw3 .lg-sum small{font:700 11.5px Cairo,sans-serif;color:#5b6166}
+html body .ogw3 .lg-sum b{font:900 17px Cairo,sans-serif;direction:ltr;text-align:right}
+html body .ogw3 .lg-sum .in b{color:#1A8A4A}
+html body .ogw3 .lg-sum .out b{color:#D92D20}
+html body .ogw3 .lg-chips{display:flex;gap:8px;margin:0 0 6px;padding:0 0 8px;border-bottom:1px solid #F1F2F1}
+html body .ogw3 .lg-chips button{border:1px solid #E6E8E6;background:#fff;color:#4a5056;border-radius:99px;padding:6px 14px;font:800 12.5px Cairo,sans-serif;cursor:pointer}
+html body .ogw3 .lg-chips button.on{background:#16191c;border-color:#16191c;color:#fff}
+html body .ogw3 .lg-day{font:800 12px Cairo,sans-serif;color:#8a9094;padding:12px 2px 4px;letter-spacing:.2px}
+html body .ogw3 .lg-none{text-align:center;color:#8a9094;font:700 13px Cairo,sans-serif;padding:22px 0}
+</style>
+<script id="ogLedger26">/* Financial log: in/out summary, filter chips (all / in / out) and rows grouped by day. Decorates what paintLog already drew; nothing about the data changes. */
+!function(){var T=function(x){return(window.ogT||String)(x)},F="all";
+function fmt(n){return Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function dayLab(k){var n=new Date,t=n.getFullYear()+"-"+("0"+(n.getMonth()+1)).slice(-2)+"-"+("0"+n.getDate()).slice(-2),y=new Date(n.getTime()-864e5),yy=y.getFullYear()+"-"+("0"+(y.getMonth()+1)).slice(-2)+"-"+("0"+y.getDate()).slice(-2);return k===t?T("اليوم"):k===yy?T("أمس"):k.split("-").reverse().join("/")}
+function apply(){var el=document.getElementById("ogcLog");if(!el||!el.closest(".ogw3"))return;[].forEach.call(el.querySelectorAll(":scope>.lg-day,:scope>.lg-none"),function(n){n.remove()});var rows=[].slice.call(el.querySelectorAll(":scope>.lg-row"));if(!rows.length)return;var S=window.merchantState||{},a=(S.ogcLog||(window.ogC&&ogC.localLog?ogC.localLog():[])).filter(function(x){return"settle"!==x.type}).slice(0,60);if(a.length!==rows.length)return;
+var inn=0,out=0,last="";rows.forEach(function(r,i){var x=a[i],n=Number(x.amount||0),ts=String(x.ts||""),k=ts.slice(0,10);n>0?inn+=n:out+=-n;r.setAttribute("data-d",n>0?"in":"out");var sm=r.querySelector(".lg-t small");sm&&(sm.textContent=(ts.slice(11,16)||"")+(x.sub?" · "+x.sub:""));if(k!==last){last=k;var h=document.createElement("div");h.className="lg-day";h.textContent=dayLab(k);r.parentNode.insertBefore(h,r)}});
+var old=el.parentNode.querySelector(".lg-sum");old&&old.remove();var old2=el.parentNode.querySelector(".lg-chips");old2&&old2.remove();
+var box=document.createElement("div");box.innerHTML='<div class="lg-sum"><div class="in"><small>'+T("داخل")+'</small><b>+'+fmt(inn)+'</b></div><div class="out"><small>'+T("خارج")+'</small><b>\u2212'+fmt(out)+'</b></div></div><div class="lg-chips"><button type="button" data-f="all">'+T("الكل")+'</button><button type="button" data-f="in">'+T("داخل")+'</button><button type="button" data-f="out">'+T("خارج")+'</button></div>';
+while(box.firstChild)el.parentNode.insertBefore(box.firstChild,el);
+function run(){var ch=el.parentNode.querySelectorAll(".lg-chips button");[].forEach.call(ch,function(b){b.classList.toggle("on",b.getAttribute("data-f")===F)});var shown=0,days=[].slice.call(el.querySelectorAll(".lg-day"));rows.forEach(function(r){var ok="all"===F||r.getAttribute("data-d")===F;r.style.display=ok?"":"none";ok&&shown++});days.forEach(function(d){var n=d.nextElementSibling,vis=!1;while(n&&!n.classList.contains("lg-day")){if(n.style.display!=="none")vis=!0;n=n.nextElementSibling}d.style.display=vis?"":"none"});var nn=el.querySelector(".lg-none");nn&&nn.remove();if(!shown){var d=document.createElement("div");d.className="lg-none";d.textContent=T("مفيش حركات في الفلتر ده");el.appendChild(d)}}
+el.parentNode.querySelector(".lg-chips").onclick=function(e){var b=e.target.closest("button[data-f]");b&&(F=b.getAttribute("data-f"),run())};run()}
+function wrap(){var c=window.ogC;if(!c||"function"!=typeof c.paintLog||c.paintLog.__lg)return;var f=c.paintLog;c.paintLog=function(){var r=f.apply(this,arguments);try{apply()}catch(e){}return r};c.paintLog.__lg=1}
+wrap();setInterval(wrap,1200)}();
+</script>
 <script id="ogVipReset26">/* New order always opens the normal form: a VIP draft left behind when you walk away from the screen is dropped, so the next "new order" is never a VIP one by surprise. */
 !function(){function wrap(){var f=window.merchantTab;if("function"!=typeof f||f.__ogVr)return;var w=function(t){try{var S=window.merchantState||{};if(S.tab==="add"&&t!=="add"&&S.o31&&S.o31.vipFlow&&!S.o31.done&&!S.o31.editID){S.o31=null;S.addMode=null}}catch(e){}return f.apply(this,arguments)};w.__ogVr=1;window.merchantTab=w}wrap();setInterval(wrap,1200)}();
 </script>
