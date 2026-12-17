@@ -905,7 +905,7 @@ html body.og14on #merchantPage .mh6-loc .dot{background:#22C55E!important;box-sh
 .ogp-srch{margin:2px 16px 10px;display:flex;align-items:center;gap:8px;background:#F3F4F5;border-radius:12px;padding:0 12px;height:42px;flex:none}
 .ogp-srch svg{width:17px;height:17px;fill:none;stroke:#8A9095;stroke-width:2;stroke-linecap:round;flex:none}
 .ogp-srch input{flex:1;border:0;background:none;outline:none;font:600 14.5px Cairo,"Noto Sans Arabic",system-ui,sans-serif;color:#111;min-width:0;height:100%}
-.ogp-tabs{display:flex;gap:6px;padding:0 16px 10px;flex:none;border-bottom:1px solid #F0F1F2}
+.ogp-tabs{overflow-x:auto;scrollbar-width:none;display:flex;gap:6px;padding:0 16px 10px;flex:none;border-bottom:1px solid #F0F1F2}
 .ogp-tab{border:0;border-radius:999px;padding:7px 14px;background:#F3F4F5;color:#3A3F44;font:800 13px Cairo,"Noto Sans Arabic",system-ui,sans-serif;cursor:pointer}
 .ogp-tab.on{background:#111;color:#fff}
 .ogp-tab i{font-style:normal;margin-inline-start:6px;background:#F5B92E;color:#111;border-radius:999px;padding:0 6px;font-size:11px}
@@ -1003,15 +1003,17 @@ function msgRow(r){var nm=r.peerName||(T("أوردر")+" "+(r.orderID||"")),lt=(
 function msgList(){if(!M.rows)return skel(6);var q=M.q.trim().toLowerCase(),rs=M.rows.filter(function(r){
   if(String(r.kind||"order")==="order"&&!String(r.peerName||"").trim())return false;
   if(M.tab==="un"&&!(Number(r.unread)>0))return false;
+  if(M.tab==="cr"&&String(r.kind||"order")!=="order")return false;
+  if(M.tab==="cu"&&String(r.kind||"order")!=="customer")return false;
   return!q||(String(r.peerName||"")+" "+(r.orderID||"")+" "+(r.lastBody||"")).toLowerCase().indexOf(q)>=0});
- return rs.length?rs.map(msgRow).join(""):empty(I.chat,q?T("مفيش نتايج"):M.tab==="un"?T("مفيش رسايل جديدة"):T("مفيش محادثات"))}
+ return rs.length?rs.map(msgRow).join(""):empty(I.chat,q?T("مفيش نتايج"):M.tab==="un"?T("مفيش رسايل جديدة"):M.tab==="cr"?T("مفيش محادثات مع مناديب"):M.tab==="cu"?T("مفيش محادثات مع عملاء"):T("مفيش محادثات"))}
 function msgPaint(){var ov=document.getElementById("ogMsgsSheet");if(!ov)return;ov.querySelector(".ogp-list").innerHTML=msgList();
  var n=(M.rows||[]).filter(function(r){return Number(r.unread)>0}).length,t=ov.querySelector('[data-t="un"]');if(t)t.innerHTML=T("غير مقروءة")+(n?"<i>"+n+"</i>":"")}
 window.ogMsgsOpen=function(role){if(String(role||"m")==="c"&&window.__ogMsgsOpenCourier)return window.__ogMsgsOpenCourier(role);
  if(document.getElementById("ogMsgsSheet"))return close("ogMsgsSheet");M.tab="all";M.q="";
  var ov=sheet("ogMsgsSheet",'<div class="ogp-hd"><h3>'+T("الرسائل")+'</h3><button type="button" class="ogp-ic ogp-sup" aria-label="'+T("الدعم")+'">'+ico(I.help)+'</button><button type="button" class="ogp-ic ogp-close" aria-label="'+T("إغلاق")+'">'+ico(I.x)+'</button></div>'+
   '<label class="ogp-srch">'+ico(I.srch)+'<input type="search" placeholder="'+T("بحث")+'" aria-label="'+T("بحث")+'"></label>'+
-  '<div class="ogp-tabs"><button type="button" class="ogp-tab on" data-t="all">'+T("الكل")+'</button><button type="button" class="ogp-tab" data-t="un">'+T("غير مقروءة")+'</button></div><div class="ogp-list"></div>');
+  '<div class="ogp-tabs"><button type="button" class="ogp-tab on" data-t="all">'+T("الكل")+'</button><button type="button" class="ogp-tab" data-t="un">'+T("غير مقروءة")+'</button><button type="button" class="ogp-tab" data-t="cr">'+T("مناديب")+'</button><button type="button" class="ogp-tab" data-t="cu">'+T("عملاء")+'</button></div><div class="ogp-list"></div>');
  ov.querySelector("input").addEventListener("input",function(){M.q=this.value;ov.querySelector(".ogp-list").innerHTML=msgList()});
  ov.querySelectorAll(".ogp-tab").forEach(function(b){b.onclick=function(){M.tab=b.getAttribute("data-t");ov.querySelectorAll(".ogp-tab").forEach(function(x){x.classList.toggle("on",x===b)});ov.querySelector(".ogp-list").innerHTML=msgList()}});
  ov.querySelector(".ogp-sup").onclick=function(){close("ogMsgsSheet");try{merchantSupportWA()}catch(e){}};
@@ -1047,7 +1049,7 @@ window.merchantBellToggle=function(e){try{e&&e.stopPropagation&&e.stopPropagatio
  new MutationObserver(function(m,o){if(!document.getElementById("ogNtSheet")){o.disconnect();done()}}).observe(document.body,{childList:true});
  ov.querySelectorAll(".ogp-tab").forEach(function(b){b.onclick=function(){N.tab=b.getAttribute("data-t");ov.querySelectorAll(".ogp-tab").forEach(function(x){x.classList.toggle("on",x===b)});ntPaint()}});
  ov.querySelector(".ogp-all").onclick=function(ev){try{ogNt960ReadAll(ev)}catch(x){}setTimeout(ntPaint,50)};
- ov.querySelector(".ogp-list").addEventListener("click",function(ev){var b=ev.target.closest(".ogp-row");if(!b)return;var k=b.getAttribute("data-k"),c=ntCards().filter(function(x){return x.getAttribute("data-k")===k})[0];close("ogNtSheet");window.__ogNtTap=Date.now();if(c)setTimeout(function(){c.click()},0)});
+ ov.querySelector(".ogp-list").addEventListener("click",function(ev){var b=ev.target.closest(".ogp-row");if(!b)return;var k=b.getAttribute("data-k"),c=ntCards().filter(function(x){return x.getAttribute("data-k")===k})[0];close("ogNtSheet");window.__ogNtTap=Date.now();if(c)try{window.ogNt979Go(c)}catch(x){c.click()}});
  ntPaint()};
 }();
 </script>
@@ -1468,13 +1470,27 @@ install();setInterval(install,1200)})();
 </script>
 <style id="ogNtOneCss26">html body #merchantPage .og-bellflash .og-bellflash::after,html body #merchantPage .og-bellflash .og33hl::after,html body #merchantPage .og33hl .og33hl::after,html body #merchantPage .og33hl .og-bellflash::after{content:none!important;display:none!important}</style>
 <script id="ogNtOne26">
-/* Notification tap 2026-12: no loading cover for the background "read" call; one fixed bubble name for 6 s (older handlers can't swap it); smooth scroll to the order. */
-(function(){var PH="الأوردر اللي جالك عنه الإشعار",lock=0;
+/* Notification tap 2026-12 (final): ONE handler. Marks read quietly, goes to the orders tab only if needed, smooth-scrolls to the order card, then shows the gold ring + the fixed bubble for 5 s. Older handlers can no longer replace it. */
+(function(){var PH="الأوردر اللي جالك عنه الإشعار",lock=0,busy=0;
 try{var B=window.ogBusy;if(B&&!B.__ogNt){var st=B.start;B.start=function(nm){if(/Notification|History|Seen|Read/i.test(String(nm)))return 0;return st.apply(this,arguments)};B.__ogNt=1}}catch(e){}
 var sa0=Element.prototype.setAttribute;try{var sa=Element.prototype.setAttribute;if(!sa.__ogNt){var ns=function(k,v){if("data-og33chip"===k&&Date.now()<lock)v=PH;return sa.call(this,k,v)};ns.__ogNt=1;Element.prototype.setAttribute=ns}}catch(e){}
-function go(id){lock=Date.now()+6e3;var n=0,t=setInterval(function(){n++;var e=String(id).replace(/["\\]/g,""),c=document.querySelector('#merchantMain .ogx-c[data-ogx="'+e+'"],#merchantMain [data-oid="'+e+'"],#merchantMain .ogc3[onclick*="\'"+e+"\'"]');if(c&&c.getBoundingClientRect().height>4){clearInterval(t);try{c.scrollIntoView({behavior:"smooth",block:"center"})}catch(_){c.scrollIntoView()}document.querySelectorAll("#merchantPage [data-og33chip]").forEach(function(x){x.setAttribute("data-og33chip",PH)})}else if(n>40)clearInterval(t)},120)}
-var w=window.ogNtStart_;if("function"==typeof w&&!w.__ogNt){var f=function(id){try{go(id)}catch(e){}return w.apply(this,arguments)};f.__ogNt=1;window.ogNtStart_=f}
-document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest('.ogn9-c,[onclick*="ogNt979Go"],[onclick*="merchantBellOpen"],[onclick*="merchantHistory225Open_"]');if(!b)return;lock=Date.now()+8e3;document.body.classList.add("og-ntq");var id=b.getAttribute("data-id");id&&go(id);setTimeout(function(){document.body.classList.remove("og-ntq")},8200)},true);
+function esc(x){return String(x).replace(/["\\]/g,"")}
+function card(id){var e=esc(id);return document.querySelector('#merchantMain .ogx-c[data-ogx="'+e+'"],#merchantMain [data-oid="'+e+'"],#merchantMain .ogc3[onclick*="\''+e+'\'"]')}
+function idOf(raw){var nz=function(v){return String(v||"").replace(/[^A-Za-z0-9]/g,"").toUpperCase().replace(/^ORD/,"")},L=window.merchantState&&merchantState.orders||[],o=L.filter(function(x){return x.id===raw})[0]||L.filter(function(x){return nz(x.id)&&nz(x.id)===nz(raw)})[0];return o?o.id:raw}
+function ring(c,id){document.querySelectorAll(".og-bellflash,.og33hl").forEach(function(x){if(x!==c){x.classList.remove("og-bellflash","og33hl");x.removeAttribute("data-og33chip")}});c.setAttribute("data-og33chip",PH);c.classList.add("og-bellflash");clearTimeout(c.__ogNtT);c.__ogNtT=setTimeout(function(){c.classList.remove("og-bellflash","og33hl");c.removeAttribute("data-og33chip");document.body.classList.remove("og-ntq")},5200)}
+function go(raw){var id=idOf(raw);if(!id)return;var tk=++busy;lock=Date.now()+8e3;document.body.classList.add("og-ntq");
+ try{var p=document.getElementById("merchantBellPanel");p&&(p.hidden=!0)}catch(e){}
+ var S=window.merchantState||{},o=(S.orders||[]).filter(function(x){return x.id===id})[0];
+ var c=card(id),visible=c&&c.getBoundingClientRect().height>4&&"orders"===S.tab;
+ if(!visible){S.q="";S.search="";try{S.filter=o&&"function"==typeof merchantOrderGroup?merchantOrderGroup(o):"all"}catch(e){S.filter="all"}try{merchantTab("orders")}catch(e){}}
+ var n=0;(function look(){if(tk!==busy)return;var c=card(id);if(c&&c.getBoundingClientRect().height>4){try{c.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){c.scrollIntoView()}ring(c,id);return}if(++n<150)requestAnimationFrame(look)})()}
+window.__ogNtGo=go;
+function mark(el){try{var ev=el.getAttribute("data-ev"),k=el.getAttribute("data-k"),id=el.getAttribute("data-id");if(ev){merchantCall("senderNotificationRead",{token:window.currentToken,eventId:ev},function(r){try{var e=(merchantState.history225||[]).find(function(x){return x.eventId===ev});e&&!e.readAt&&(e.readAt=r&&r.event&&r.event.readAt||(new Date).toISOString(),merchantState.history225Unread=Math.max(0,(merchantState.history225Unread||0)-1));merchantBellRender()}catch(_){}},function(){})}else if(id&&k){merchantState.nt960Seen=merchantState.nt960Seen||{};merchantState.nt960Seen[k]=1;merchantCall("senderNotificationStateRead",{token:window.currentToken,orderId:id,stateKey:k},function(){try{merchantBellRender()}catch(_){}},function(){try{delete merchantState.nt960Seen[k]}catch(_){}})}}catch(e){}}
+function tap(el){var id="";try{id=el&&el.getAttribute?el.getAttribute("data-id")||"":String(el||"")}catch(e){}mark(el&&el.getAttribute?el:{getAttribute:function(){return""}});go(id)}
+tap.__og26=1;tap.__ogFinal=1;
+function lockProp(name,fn){try{Object.defineProperty(window,name,{configurable:!0,get:function(){return fn},set:function(){}})}catch(e){window[name]=fn}}
+lockProp("ogNt979Go",tap);
+var bo=function(raw){go(raw)};bo.__og26=1;lockProp("merchantBellOpen",bo);lockProp("ogGoOrderCard_",go);
 setInterval(function(){if(Date.now()>=lock)return;try{document.querySelectorAll("#merchantPage [data-og33chip],#merchantPage .og-bellflash,#merchantPage .og33hl").forEach(function(el){var p=el.parentElement;if(p&&p.closest("#merchantPage .og-bellflash,#merchantPage .og33hl,#merchantPage [data-og33chip]")){el.removeAttribute("data-og33chip");el.classList.remove("og-bellflash","og33hl")}else if(el.getAttribute("data-og33chip")!==PH)sa0.call(el,"data-og33chip",PH)})}catch(e){}},250);
 document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest('[onclick*="merchantHistory225Open_"]');if(!b)return;var m=/merchantHistory225Open_\(['"]?([^'")]+)/.exec(b.getAttribute("onclick")||"");try{var ev=null;(merchantState.history225||[]).forEach(function(x){if(m&&String(x.eventId)===m[1])ev=x});ev&&ev.orderId&&go(ev.orderId)}catch(_){}},true)})();
 </script>
