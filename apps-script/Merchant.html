@@ -1466,13 +1466,16 @@ function install(){
 }
 install();setInterval(install,1200)})();
 </script>
+<style id="ogNtOneCss26">html body #merchantPage .og-bellflash .og-bellflash::after,html body #merchantPage .og-bellflash .og33hl::after,html body #merchantPage .og33hl .og33hl::after,html body #merchantPage .og33hl .og-bellflash::after{content:none!important;display:none!important}</style>
 <script id="ogNtOne26">
 /* Notification tap 2026-12: no loading cover for the background "read" call; one fixed bubble name for 6 s (older handlers can't swap it); smooth scroll to the order. */
 (function(){var PH="الأوردر اللي جالك عنه الإشعار",lock=0;
 try{var B=window.ogBusy;if(B&&!B.__ogNt){var st=B.start;B.start=function(nm){if(/Notification|History|Seen|Read/i.test(String(nm)))return 0;return st.apply(this,arguments)};B.__ogNt=1}}catch(e){}
-try{var sa=Element.prototype.setAttribute;if(!sa.__ogNt){var ns=function(k,v){if("data-og33chip"===k&&Date.now()<lock)v=PH;return sa.call(this,k,v)};ns.__ogNt=1;Element.prototype.setAttribute=ns}}catch(e){}
+var sa0=Element.prototype.setAttribute;try{var sa=Element.prototype.setAttribute;if(!sa.__ogNt){var ns=function(k,v){if("data-og33chip"===k&&Date.now()<lock)v=PH;return sa.call(this,k,v)};ns.__ogNt=1;Element.prototype.setAttribute=ns}}catch(e){}
 function go(id){lock=Date.now()+6e3;var n=0,t=setInterval(function(){n++;var e=String(id).replace(/["\\]/g,""),c=document.querySelector('#merchantMain .ogx-c[data-ogx="'+e+'"],#merchantMain [data-oid="'+e+'"],#merchantMain .ogc3[onclick*="\'"+e+"\'"]');if(c&&c.getBoundingClientRect().height>4){clearInterval(t);try{c.scrollIntoView({behavior:"smooth",block:"center"})}catch(_){c.scrollIntoView()}document.querySelectorAll("#merchantPage [data-og33chip]").forEach(function(x){x.setAttribute("data-og33chip",PH)})}else if(n>40)clearInterval(t)},120)}
 var w=window.ogNtStart_;if("function"==typeof w&&!w.__ogNt){var f=function(id){try{go(id)}catch(e){}return w.apply(this,arguments)};f.__ogNt=1;window.ogNtStart_=f}
+document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest('.ogn9-c,[onclick*="ogNt979Go"],[onclick*="merchantBellOpen"],[onclick*="merchantHistory225Open_"]');if(!b)return;lock=Date.now()+8e3;document.body.classList.add("og-ntq");var id=b.getAttribute("data-id");id&&go(id);setTimeout(function(){document.body.classList.remove("og-ntq")},8200)},true);
+setInterval(function(){if(Date.now()>=lock)return;try{document.querySelectorAll("#merchantPage [data-og33chip],#merchantPage .og-bellflash,#merchantPage .og33hl").forEach(function(el){var p=el.parentElement;if(p&&p.closest("#merchantPage .og-bellflash,#merchantPage .og33hl,#merchantPage [data-og33chip]")){el.removeAttribute("data-og33chip");el.classList.remove("og-bellflash","og33hl")}else if(el.getAttribute("data-og33chip")!==PH)sa0.call(el,"data-og33chip",PH)})}catch(e){}},250);
 document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest('[onclick*="merchantHistory225Open_"]');if(!b)return;var m=/merchantHistory225Open_\(['"]?([^'")]+)/.exec(b.getAttribute("onclick")||"");try{var ev=null;(merchantState.history225||[]).forEach(function(x){if(m&&String(x.eventId)===m[1])ev=x});ev&&ev.orderId&&go(ev.orderId)}catch(_){}},true)})();
 </script>
 <script id="ogGeoBest26">
