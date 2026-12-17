@@ -7317,6 +7317,7 @@ function chatIsOpen_(order) {
   const st = String(order.Status);
   if (!order.CourierID) return false;
   if (st === "Assigned" || st === "PickedUp") return true;
+  if (st === "Delivered" && ["AwaitingHandoff", "AwaitingMerchantConfirm"].indexOf(String(order.PartialReturnState || "")) >= 0) return true;
   return st === "Returned" && !bool_(order.MerchantReturnConfirmed);
 }
 
