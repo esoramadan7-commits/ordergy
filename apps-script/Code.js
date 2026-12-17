@@ -4870,7 +4870,7 @@ function courierOrderView_(o, users, trip, viewerID) {
     ReturnCourierEarning: returnTransferEarning_(o,viewerID),
     ReturnTransfer: returnTransferView_(o,viewerID,users),
     ReturnTransferredAway: transferred&&!isCarrier,
-    IsReturnCarrier: isCarrier,
+    IsReturnCarrier: transferred&&isCarrier,
     // Same canonical amounts the merchant sees (returnFeeDue_ + returnGoodsRefund_ = OwedToCourier).
     ReturnCollectFromMerchant: String(o.Status) === "Returned"&&isCarrier ? returnOwedToCourier_(o) : 0,
     ReturnFeeDue: String(o.Status) === "Returned" ? returnFeeDue_(o) : 0,
