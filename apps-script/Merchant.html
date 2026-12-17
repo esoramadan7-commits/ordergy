@@ -1700,7 +1700,7 @@ function waSend(o){if(!o)return;if(!o.trackUrl){toast("لينك التتبع ل�
   d.onclick=function(e){if(e.target===d)return d.remove();if(e.target.closest&&e.target.closest(".ogwa-go"))setTimeout(function(){d.remove()},400);if(e.target.closest&&e.target.closest(".ogwa-cp")){try{navigator.clipboard.writeText(msg).then(function(){toast("تم نسخ الرسالة.")})}catch(_){window.prompt("انسخ الرسالة:",msg)}}};
   document.body.appendChild(d);try{merchantLoad(!1,!0)}catch(_){}
  },function(e){toast(e)})}
-function nat(){var o=cur(),u=link();if(!o||!u)return;var msg=T("تتبع الأوردر")+" "+o.id;if(!navigator.share)return sheet();try{navigator.share({title:msg,text:msg+"\n"+u}).then(function(){},function(e){e&&"AbortError"===e.name||sheet()})}catch(e){sheet()}}
+function nat(){var o=cur(),u=link();if(!o||!u)return;var msg=T("تتبع الأوردر")+" "+o.id;try{var B=window.OrdergyPush||window.parent&&window.parent.OrdergyPush;if(B&&"function"==typeof B.shareText)return void B.shareText(msg,msg+"\n"+u)}catch(e){}if(!navigator.share)return sheet();try{navigator.share({title:msg,text:msg+"\n"+u}).then(function(){},function(e){e&&"AbortError"===e.name||sheet()})}catch(e){sheet()}}
 function copy(){var u=link();if(!u)return;(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast("تم نسخ الرابط.")},function(){window.prompt("انسخ الرابط:",u)})}
 function open(u){var a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener noreferrer";document.body.appendChild(a);a.click();a.remove()}
 function sheet(){if(document.getElementById("ogshOv"))return;var o=cur(),u=link();if(!o||!u)return;var msg=T("تتبع الأوردر")+" "+o.id,eu=encodeURIComponent(u),em=encodeURIComponent(msg+"\n"+u);
