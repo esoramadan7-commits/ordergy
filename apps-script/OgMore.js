@@ -547,23 +547,76 @@ function ogTrfEnsure_(){
   return sh;
 }
 function ogTrfRows_(){ var sh=getDB_().getSheetByName(OG_TRF_SHEET_); if(!sh||sh.getLastRow()<2) return []; return readTable_(OG_TRF_SHEET_); }
+/** Transfer requests are only for two things: referral earnings (own flow: referralPayoutRequest) and contest prizes (here).
+ *  A contest prize can be requested once per ended period the merchant actually won (delivered >= goal). The amount is the fixed prize. */
+function ogContestPeriods_(){
+  var day = 86400000, now = new Date(), out = [];
+  var cur = contestRange_("weekly", now.toISOString());
+  var curStart = Date.UTC.apply(null, cur.start.split("-").map(function(n, i){ return i === 1 ? Number(n) - 1 : Number(n); }));
+  for (var i = 1; i <= 6; i++) {
+    var s = curStart - i * 7 * day;
+    out.push({kind: "weekly", start: Utilities.formatDate(new Date(s), "UTC", "yyyy-MM-dd"), end: Utilities.formatDate(new Date(s + 5 * day), "UTC", "yyyy-MM-dd")});
+  }
+  var cp = cairoDay_(now.toISOString()).split("-").map(Number);
+  for (var j = 1; j <= 3; j++) {
+    var ms = Date.UTC(cp[0], cp[1] - 1 - j, 1), me = Date.UTC(cp[0], cp[1] - j, 0);
+    out.push({kind: "monthly", start: Utilities.formatDate(new Date(ms), "UTC", "yyyy-MM-dd"), end: Utilities.formatDate(new Date(me), "UTC", "yyyy-MM-dd")});
+  }
+  out.forEach(function(p){ p.key = p.kind + ":" + p.start; });
+  return out;
+}
+function ogContestWins_(uid){
+  var periods = ogContestPeriods_();
+  var mine = readTable_(APP.SHEETS.ORDERS).filter(function(o){ return String(o.MerchantID) === String(uid) && String(o.Status) === "Delivered"; });
+  var days = mine.map(function(o){ return cairoDay_(o.DeliveredAt); });
+  return periods.map(function(p){
+    var cfg = contestCfg_(p.kind), n = 0;
+    days.forEach(function(d){ if (d && d >= p.start && d <= p.end) n++; });
+    return {key: p.key, kind: p.kind, start: p.start, end: p.end, goal: cfg.goal, prize: cfg.prize, delivered: n, won: n >= cfg.goal};
+  }).filter(function(p){ return p.won; });
+}
+function ogTrfContestState_(uid){
+  var st = {};
+  ogTrfRows_().forEach(function(r){
+    if (String(r.UserID) !== String(uid)) return;
+    var m = /^contest:([a-z]+:[0-9-]+)/.exec(String(r.Note || ""));
+    if (!m) return;
+    st[m[1]] = String(r.Status) === "Done" ? "done" : "requested";
+  });
+  return st;
+}
+function transferOptions(data){
+  data = data || {};
+  var user = authRequireSession_(data.token);
+  if (String(user.Role) === "admin") throw new Error("غير مسموح لك بتنفيذ هذا الإجراء.");
+  var uid = String(user.UserID), out = {success: true, referral: null, contests: [], payout: ""};
+  try { var rs = referralSummaryBase_(user); out.referral = {accrued: rs.accrued, min: OG_REF_MIN_PAYOUT_, pending: ogRefReqGet_(uid) ? Number(ogRefReqGet_(uid).amount) : 0}; } catch (e) {}
+  if (String(user.Role) === "merchant") {
+    var st = ogTrfContestState_(uid);
+    out.contests = ogContestWins_(uid).map(function(w){ w.state = st[w.key] || "open"; return w; });
+  }
+  var m = String(user.PayoutMethod || ""), a = String(user.PayoutAccount || "").trim();
+  out.payout = (m && a) ? (m === "instapay" ? "InstaPay " : "محفظة ") + a : "";
+  return out;
+}
 function transferRequest(data){
   data = data || {};
   var user = authRequireSession_(data.token);
-  if(String(user.Role)==="admin") throw new Error("غير مسموح لك بتنفيذ هذا الإجراء.");
+  if (String(user.Role) !== "merchant") throw new Error("طلبات تحويل الجوائز للتجار فقط.");
   return withLock_(function(){
-    var uid = String(user.UserID);
-    var amount = round2_(num_(data.amount));
-    if(!(amount > 0)) throw new Error("اكتب مبلغ صحيح.");
-    if(amount > 100000) throw new Error("المبلغ أكبر من الحد المسموح.");
-    var note = cleanText_(data.note, 200);
+    var uid = String(user.UserID), key = String(data.key || "");
+    if (String(data.source) !== "contest" || !/^(weekly|monthly):\d{4}-\d{2}-\d{2}$/.test(key)) throw new Error("طلب التحويل متاح لجوائز المسابقات وأرباح الإحالة فقط.");
+    var win = ogContestWins_(uid).filter(function(w){ return w.key === key; })[0];
+    if (!win) throw new Error("مفيش جايزة مستحقة للفترة دي.");
+    var method = String(user.PayoutMethod || ""), account = String(user.PayoutAccount || "").trim();
+    if (!method || !account) throw new Error("سجّل وسيلة استلام (فودافون كاش أو إنستاباي) من حسابك الأول.");
     ogTrfEnsure_();
-    if(ogTrfRows_().some(function(r){ return String(r.UserID)===uid && String(r.Status)==="Requested"; })) throw new Error("عندك طلب تحويل لسه تحت المراجعة.");
+    if (ogTrfContestState_(uid)[key]) throw new Error("الجايزة دي اتطلبت قبل كده.");
     var id = newID_("TRQ");
-    appendStrict_(OG_TRF_SHEET_, {RequestID:id, UserID:uid, Role:String(user.Role||""), Name:String(user.StoreName||user.Name||""),
-      Amount:amount, Method:String(user.PayoutMethod||""), Account:String(user.PayoutAccount||""),
-      Status:"Requested", CreatedAt:authNow_(), SettledAt:"", Note:note});
-    return {success:true, requestID:id, amount:amount};
+    appendStrict_(OG_TRF_SHEET_, {RequestID: id, UserID: uid, Role: "merchant", Name: String(user.StoreName || user.Name || ""),
+      Amount: win.prize, Method: method, Account: account, Status: "Requested", CreatedAt: authNow_(), SettledAt: "",
+      Note: "contest:" + key + " · جايزة مسابقة " + (win.kind === "monthly" ? "شهرية" : "أسبوعية") + " " + win.start + " → " + win.end});
+    return {success: true, requestID: id, amount: win.prize};
   });
 }
 function myTransferRequests(data){
@@ -571,7 +624,7 @@ function myTransferRequests(data){
   var uid = String(user.UserID);
   return ogTrfRows_().filter(function(r){ return String(r.UserID)===uid; }).slice(-20).reverse().map(function(r){
     return {id:String(r.RequestID), amount:Number(r.Amount)||0, status:(String(r.Status)==="Done"?"تم":"مطلوب"),
-      createdAt:String(r.CreatedAt||""), settledAt:String(r.SettledAt||"")};
+      createdAt:String(r.CreatedAt||""), settledAt:String(r.SettledAt||""), note:String(r.Note||"")};
   });
 }
 function ogTrfActionItems_(){
