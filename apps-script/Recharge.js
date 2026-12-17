@@ -481,6 +481,7 @@ function adminActionRequired_() {
 }
 ACTION_PROVIDERS_.push(function ogRefItems_() { return ogRefActionItems_(); });
 ACTION_PROVIDERS_.push(function ogTrfItems_() { return ogTrfActionItems_(); });
+ACTION_PROVIDERS_.push(function ogDispItems_() { return ogDispActionItems_(); });
 ACTION_PROVIDERS_.push(function rchActionItems_() {
   var out = [], now = Date.now();
   var age = function (iso) { return iso ? Math.max(0, Math.round((now - Date.parse(iso)) / 60000)) : 0; };

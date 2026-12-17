@@ -93,7 +93,26 @@ window.rchActLoad=function(){
   if(!TOKEN)return;
   run('adminPanelGetActionRequired',{token:TOKEN},function(r){D.items=(r&&r.items)||[];D.ok=true;draw()},function(m){D.ok=true;D.items=[{severity:'med',title:'تعذر تحميل القائمة',detail:m}];draw()});
 };
-window.rchActGo=function(i){var x=D.items[i];if(!x||!x.action)return;if(x.action.fn==='groups')rchGroups();else if(x.action.fn==='settings')rchSettings();else if(x.action.fn==='review')rchReview(x.action.args[0]);else if(x.action.fn==='refpaid')refPaidAsk(i);else if(x.action.fn==='trfdone')trfPaidAsk(i)};
+window.rchActGo=function(i){var x=D.items[i];if(!x||!x.action)return;if(x.action.fn==='groups')rchGroups();else if(x.action.fn==='settings')rchSettings();else if(x.action.fn==='review')rchReview(x.action.args[0]);else if(x.action.fn==='refpaid')refPaidAsk(i);else if(x.action.fn==='trfdone')trfPaidAsk(i);else if(x.action.fn==='disp')dispOpen(x.action.args[0])};
+
+window.dispOpen=function(id){
+  run('adminPanelGetDispute',{token:TOKEN,orderID:id},function(r){
+    var d=r.dispute,c=d.courier,m=d.merchant;
+    function ln(k,v){return v?'<div class="rad" style="margin-top:6px"><b>'+k+':</b> <span style="unicode-bidi:plaintext">'+E(v)+'</span></div>':''}
+    modal('<h3>اعتراض على تحويل · '+E(d.orderID)+'</h3>'+
+     '<div class="racand"><b style="direction:rtl">المندوب</b>'+ln('الاسم',c.name)+ln('الرقم',c.phone)+'</div>'+
+     '<div class="racand"><b style="direction:rtl">التاجر</b>'+ln('المتجر',m.store)+ln('الاسم',m.name)+ln('الرقم',m.phone)+'</div>'+
+     '<div class="racand"><b style="direction:rtl">الأوردر والرحلة</b>'+ln('الرحلة',d.tripName||d.tripID)+ln('قيمة البضاعة',d.goods+' ج')+ln('رسوم التوصيل',d.deliveryFee+' ج')+ln('العميل',d.customer+(d.customerPhone?' · '+d.customerPhone:''))+ln('من',d.pickup)+ln('إلى',d.delivery)+ln('أُنشئ',d.createdAt)+ln('تم الاستلام',d.pickedUpAt)+ln('تم التسليم',d.deliveredAt)+'</div>'+
+     '<div class="racand"><b style="direction:rtl">التحويل والاعتراض</b>'+ln('الوسيلة',d.method==='instapay'?'إنستاباي':d.method==='wallet'?'محفظة':d.method)+ln('رقم العملية',d.txnRef)+ln('رُفع الإثبات',d.proofAt)+(d.proofUrl?'<div class="rad" style="margin-top:6px"><a href="'+E(d.proofUrl)+'" target="_blank" rel="noopener">فتح صورة الإثبات</a></div>':'')+ln('فُتح الاعتراض',d.openedAt)+ln('من',d.openedBy==='merchant'?'التاجر':'المندوب')+ln('السبب',d.note)+'</div>'+
+     '<label>ملاحظة القرار (بتظهر للتاجر كرد على الشكوى)</label><input id="dpNote" maxlength="300" style="direction:rtl">'+
+     '<div class="raer" id="dpEr"></div><div class="rarow"><button class="rab" type="button" id="dpOk" onclick="dispGo(\''+E(d.orderID)+'\',\'confirm\')">قبول التحويل وتسوية الأوردر</button><button class="rab rag" type="button" id="dpNo" onclick="dispGo(\''+E(d.orderID)+'\',\'reject\')">رفض الإثبات</button><button class="rab rag" type="button" onclick="rchMClose()">إغلاق</button></div>');
+  },function(m){alert(m)});
+};
+window.dispGo=function(id,dec){
+  var a=document.getElementById('dpOk'),b=document.getElementById('dpNo'),e=document.getElementById('dpEr'),n=document.getElementById('dpNote');
+  if(a)a.disabled=true;if(b)b.disabled=true;if(e)e.textContent='';
+  run('adminPanelResolveDispute',{token:TOKEN,orderID:id,decision:dec,note:n?n.value.trim():''},function(){rchMClose()},function(mm){if(a)a.disabled=false;if(b)b.disabled=false;if(e)e.textContent=mm});
+};
 window.trfPaidAsk=function(i){var x=D.items[i];if(!x)return;modal('<h3>تأكيد التحويل</h3><div class="rad">حوّلتي '+E(String(x.action.args[2]))+' ج على '+E(String(x.action.args[1]))+'؟ هيتسجل الطلب كمنتهي.</div><div class="raer" id="tfEr"></div><div class="rarow"><button class="rab" type="button" id="tfOk" onclick="trfPaidGo(\''+E(String(x.action.args[0]))+'\')">تم التحويل</button><button class="rab rag" type="button" onclick="rchMClose()">إلغاء</button></div>')};
 window.trfPaidGo=function(id){var b=document.getElementById('tfOk');if(b)b.disabled=true;run('adminPanelTransferDone',{token:TOKEN,id:id},function(){rchMClose()},function(mm){if(b)b.disabled=false;var e=document.getElementById('tfEr');if(e)e.textContent=mm})};
 window.rchCopy=function(i){var x=D.items[i];if(!x||!x.copy)return;try{navigator.clipboard.writeText(String(x.copy))}catch(e){}};

@@ -682,3 +682,54 @@ function adminPanelTransferDone(data){
     return {success:true, requestID:String(data.id)};
   });
 }
+
+
+/* ---------- Settlement disputes in the admin action list ----------
+ * A merchant (or a courier after 24h) disputes a transfer proof. The merchant's side is also a complaint (category "تسوية مالية"),
+ * which the merchant follows from the complaints history. The courier's trips are NOT locked while it is open. */
+function ogDispDetail_(o, users) {
+  users = users || usersById_();
+  var c = users[String(o.CourierID)] || {}, m = users[String(o.MerchantID)] || {}, tripName = "";
+  try {
+    var t = readTable_(APP.SHEETS.TRIPS).filter(function (x) { return String(x.TripID) === String(o.TripID); })[0];
+    tripName = t ? String(t.TripName || t.TripID || "") : "";
+  } catch (e) {}
+  var url = "";
+  if (o.SettlementProofFileID) { try { url = DriveApp.getFileById(String(o.SettlementProofFileID)).getUrl(); } catch (e) {} }
+  return {
+    orderID: String(o.OrderID), tripID: String(o.TripID || ""), tripName: tripName,
+    goods: num_(o.TotalAmount), deliveryFee: num_(o.DeliveryFee), courierEarning: num_(o.CourierEarning),
+    pickup: String(o.PickupAddress || ""), delivery: String(o.DeliveryAddress || ""), customer: String(o.CustomerName || ""), customerPhone: String(o.CustomerPhone || ""),
+    createdAt: String(o.CreatedAt || ""), assignedAt: String(o.AssignedAt || ""), pickedUpAt: String(o.PickedUpAt || ""), deliveredAt: String(o.DeliveredAt || ""),
+    method: String(o.SettlementMethod || ""), timing: String(o.SettlementTiming || ""), txnRef: String(o.SettlementProofRef || ""), proofUrl: url,
+    proofAt: String(o.SettlementSubmittedAt || ""), openedAt: String(o.DisputeOpenedAt || ""), openedBy: String(o.DisputeBy || "courier"), note: String(o.DisputeNote || ""),
+    complaintID: String(o.DisputeComplaintID || ""),
+    courier: {id: String(o.CourierID || ""), name: String(c.Name || ""), phone: String(c.Phone || "")},
+    merchant: {id: String(o.MerchantID || ""), store: String(m.StoreName || ""), name: String(m.Name || ""), phone: String(m.Phone || "")}
+  };
+}
+function ogDispActionItems_() {
+  var users = usersById_(), now = Date.now();
+  return readTable_(APP.SHEETS.ORDERS).filter(function (o) { return String(o.SettlementStatus) === "Disputed"; }).map(function (o) {
+    var d = ogDispDetail_(o, users), t = Date.parse(d.openedAt);
+    return {id: d.orderID, source: "dispute", severity: "high",
+      title: "اعتراض على تحويل أوردر " + d.orderID + (d.openedBy === "merchant" ? " (من التاجر)" : " (من المندوب)"),
+      detail: "المندوب: " + (d.courier.name || "-") + " " + (d.courier.phone || "") + " · التاجر: " + (d.merchant.store || d.merchant.name || "-") + " " + (d.merchant.phone || "") + " · " + d.goods + " ج" + (d.note ? " · " + d.note : ""),
+      ageMin: isNaN(t) ? 0 : Math.max(0, Math.round((now - t) / 60000)),
+      action: {label: "راجع الاعتراض", fn: "disp", args: [d.orderID]}};
+  });
+}
+function adminPanelGetDispute(data) {
+  data = data || {};
+  authRequireSession_(data.token, "admin");
+  var o = readTable_(APP.SHEETS.ORDERS).filter(function (x) { return String(x.OrderID) === String(data.orderID); })[0];
+  if (!o) throw new Error("الأوردر غير موجود.");
+  if (String(o.SettlementStatus) !== "Disputed") throw new Error("لا يوجد اعتراض مفتوح على هذا الأوردر.");
+  return {success: true, dispute: ogDispDetail_(o)};
+}
+function adminPanelResolveDispute(data) {
+  data = data || {};
+  authRequireSession_(data.token, "admin");
+  adminResolveDispute_(String(data.orderID || ""), String(data.decision || ""), String(data.note || ""));
+  return {success: true};
+}

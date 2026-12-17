@@ -37,7 +37,7 @@ function ogSafeMobile204_(){var o=ogMobileBefore202_(),h=o.getContent();if(/\/de
  *
  * 15) تسوية التاجر (الفلوس بتتحوّل من المندوب للتاجر مباشرة، مقدم قبل الاستلام أو وقت تسليم العميل):
  *    المندوب بيحصّل من العميل البضاعة + 100 شحن، وبيحوّل البضاعة للتاجر ويرفع إثبات التحويل. القفل بيتفتح برفع الإثبات، مش بتأكيد التاجر.
- *    التاجر بيأكد من التطبيق أو يعترض خلال 24 ساعة من رفع الإثبات (الرحلة الجاية للمندوب بتتقفل لحد قرار الإدارة).
+ *    التاجر بيأكد من التطبيق أو يعترض خلال 24 ساعة من رفع الإثبات (الرحلة الجاية للمندوب بتفضل شغالة، والإدارة بتقرر).
  *    لو التاجر ما أكدش بعد 24 ساعة المندوب بيفتح اعتراض: adminListDisputesRun لعرضها، adminSettlementProofUrlRun لصورة الإثبات،
  *    وبعدين adminResolveDisputeRun (رقم الأوردر، confirm لقبول التحويل، أو reject لرفض الإثبات ويطلب من المندوب إثبات صحيح). إثبات مزيف = غرامة أو حظر بقرارك.
  * 17) المرتجع (رفض العميل عند الباب بس): المندوب بيصوّر الطرد عند الاستلام (إجباري) وبيسجل سبب الرفض، والطرد بيفضل معاه لحد ما التاجر يأكد استلامه.
@@ -4159,7 +4159,8 @@ function merchantOpenDamageClaim(data) {
 
 /**
  * The merchant says the transfer did not arrive or the proof is fake. Allowed within DISPUTE_HOURS of the proof upload.
- * The courier's next trip stays locked until the admin decides (adminResolveDispute).
+ * It is filed as a complaint (category "تسوية مالية") so the merchant follows it from the complaints history, and the admin
+ * decides it from the action list (adminResolveDispute_). The courier's next trip is NOT locked.
  */
 function merchantDisputeSettlement(data) {
   data = data || {};
@@ -4175,9 +4176,18 @@ function merchantDisputeSettlement(data) {
     if (isNaN(t) || Date.now() - t > APP.DISPUTE_HOURS * 3600000) {
       throw new Error("مهلة الاعتراض (" + APP.DISPUTE_HOURS + " ساعة من رفع الإثبات) خلصت.");
     }
-    requireColumns_(APP.SHEETS.ORDERS, ["DisputeOpenedAt", "DisputeNote", "DisputeBy"]);
-    updateOrder_(order.OrderID, {SettlementStatus: "Disputed", DisputeOpenedAt: authNow_(), DisputeNote: note, DisputeBy: "merchant"});
-    return {success: true};
+    requireColumns_(APP.SHEETS.ORDERS, ["DisputeOpenedAt", "DisputeNote", "DisputeBy", "DisputeComplaintID"]);
+    const complaintID = newID_("CMP"), now = authNow_();
+    let courierName = "";
+    try { const cu = usersById_()[String(order.CourierID)] || {}; courierName = String(cu.Name || "").trim(); } catch (e) {}
+    ensureColumns_(APP.SHEETS.COMPLAINTS, ["RatingID", "TargetID", "TargetName", "AttachmentURLs"]);
+    appendStrict_(APP.SHEETS.COMPLAINTS, {
+      ComplaintID: complaintID, UserID: user.UserID, Category: "تسوية مالية", Reason: "اعتراض على تحويل المندوب",
+      OrderID: order.OrderID, RatingID: "", TargetID: String(order.CourierID || ""), TargetName: courierName,
+      Description: note, AttachmentURLs: "", Status: "Open", AdminReply: "", CreatedAt: now, UpdatedAt: now
+    });
+    updateOrder_(order.OrderID, {SettlementStatus: "Disputed", DisputeOpenedAt: now, DisputeNote: note, DisputeBy: "merchant", DisputeComplaintID: complaintID});
+    return {success: true, complaintID: complaintID};
   });
 }
 
@@ -4724,9 +4734,9 @@ function courierGate_(orders, courierID) {
   const proof = mine.filter(o => String(o.SettlementStatus) === "AwaitingProof" &&
     ["Assigned", "PickedUp", "Delivered"].includes(String(o.Status)));
   // The lock opens when the courier UPLOADS the proof (the merchant's confirmation is not on the critical path).
-  // It stays shut only while the proof is missing (gate.proof) or the MERCHANT disputed the proof and the admin has not decided yet.
-  const open = mine.filter(o => String(o.Status) === "Delivered" && String(o.SettlementStatus) === "Disputed" &&
-    String(o.DisputeBy) === "merchant");
+  // It stays shut only while the proof is missing (gate.proof).
+  // A merchant dispute never locks the courier's next trip any more: the admin decides, the courier keeps working.
+  const open = [];
   // An order already rated by this courier (rating row exists) is never "unrated", even if its CourierRated flag was not set or a duplicate row has it false.
   const rated = {}; readTable_(APP.SHEETS.RATINGS).forEach(r => { if (String(r.RaterID) === String(courierID)) rated[String(r.OrderID)] = true; });
   const flagged = {}; orders.forEach(o => { if (bool_(o.CourierRated)) flagged[String(o.OrderID)] = true; });
@@ -6460,6 +6470,9 @@ function adminSettlementProofUrl(orderID) {
  */
 function adminResolveDispute(orderID, decision, note) {
   adminGuard_();
+  return adminResolveDispute_(orderID, decision, note);
+}
+function adminResolveDispute_(orderID, decision, note) {
   if (!["confirm", "reject"].includes(decision)) throw new Error("القرار لازم يكون confirm أو reject.");
   return withLock_(() => {
     const o = getOrder_(orderID);
@@ -6472,6 +6485,17 @@ function adminResolveDispute(orderID, decision, note) {
     } else {
       updateOrder_(o.OrderID, {SettlementStatus: "AwaitingProof", SettlementProofRef: "", SettlementProofFileID: "", SettlementSubmittedAt: ""});
     }
+    // The merchant's complaint (if the dispute came from a merchant) gets the decision as the admin reply.
+    try {
+      const cid = String(o.DisputeComplaintID || "");
+      if (cid) {
+        const reply = cleanText_(note, 500) || (decision === "confirm" ? "تم قبول إثبات التحويل وتسوية الأوردر." : "تم رفض الإثبات وطُلب من المندوب رفع إثبات صحيح.");
+        updateRowWhere_(APP.SHEETS.COMPLAINTS, x => String(x.ComplaintID) === cid, {
+          Status: "Closed", AdminReply: reply, Decision: decision === "confirm" ? "MerchantAtFault" : "CourierAtFault",
+          DecisionNote: reply, DecidedAt: authNow_(), UpdatedAt: authNow_()
+        });
+      }
+    } catch (e) {}
     return true;
   });
 }
