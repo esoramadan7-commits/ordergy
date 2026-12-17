@@ -3101,6 +3101,27 @@ function geoResolveMapsLink_(raw){
   }
   return hit;
 }
+// Google results through Apps Script's built-in Maps service: no API key, Arabic, biased to Egypt and the user's area.
+// Any failure (quota, service error) returns null and the caller falls back to the previous providers.
+function geoGoogleSuggest_(text, lat, lon) {
+  try {
+    const g = Maps.newGeocoder().setRegion("eg").setLanguage("ar");
+    const la = Number(lat), lo = Number(lon), d = 0.6;
+    if (isFinite(la) && isFinite(lo)) g.setBounds(la - d, lo - d, la + d, lo + d);
+    const res = g.geocode(String(text || "").slice(0, 120));
+    if (!res || res.status !== "OK" || !res.results || !res.results.length) return null;
+    const out = [];
+    res.results.forEach(function (r) {
+      const loc = r && r.geometry && r.geometry.location;
+      if (!loc || !pickupInEgypt_(Number(loc.lat), Number(loc.lng))) return;
+      const label = String(r.formatted_address || "").replace(/[،,]\s*مصر\s*$/, "").replace(/\s+/g, " ").trim();
+      if (!label) return;
+      if (out.some(function (x) { return x.label === label; })) return;
+      out.push({label: label, lat: Number(Number(loc.lat).toFixed(6)), lon: Number(Number(loc.lng).toFixed(6)), level: "google"});
+    });
+    return out.slice(0, 6);
+  } catch (e) { return null; }
+}
 function geoSuggest(data) {
   data = data || {};
   const user = authRequireSession_(data.token, "merchant");
@@ -3131,6 +3152,13 @@ function geoSuggest(data) {
   } catch (e) { /* cache failure never blocks a lookup */ }
   let failed = false, tried = 0;
   const pb = bias.split(",");
+  for (let i = 0; i < variants.length; i++) {
+    const gg = geoGoogleSuggest_(variants[i], pb[1], pb[0]);
+    if (gg && gg.length) {
+      try { sugCache.put(sugKey, JSON.stringify({sig: sugSig, at: Date.now(), items: gg, query: i === 0 ? "" : variants[i]}), GEO.SUGGEST_CACHE_SECONDS); } catch (e) {}
+      return {success: true, enabled: true, items: gg, query: i === 0 ? "" : variants[i], src: "google"};
+    }
+  }
   for (let i = 0; i < variants.length; i++) {
     const ph = geoPhotonSuggest_(variants[i], pb[1], pb[0]);
     if (ph && ph.length) {
