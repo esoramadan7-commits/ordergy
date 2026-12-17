@@ -817,10 +817,12 @@ function T(x){return(window.ogT||String)(x)}function esc(x){return String(null==
 
 <script id="og81">/* Wallet > transfer requests. One "request a transfer" button -> choose referral earnings or a won contest prize -> confirm wallet number + name. The server re-checks everything. */
 !function(){function T(s){return(window.ogT||String)(s)}function Es(x){return(window.merchantEsc||String)(x)}function mny(n){return Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+T("ج.م")}
-function kindLab(x){var n=String(x.note||"");return"referral"===x.kind?T("أرباح الإحالة"):/^contest:monthly/.test(n)?T("جايزة مسابقة شهرية"):/^contest:/.test(n)?T("جايزة مسابقة أسبوعية"):T("تحويل")}
+function kindLab(x){var n=String(x.note||"");return"referral"===x.kind?T("أرباح الإحالة"):/^contest:monthly/.test(n)?T("مكافأة مسابقة شهرية"):/^contest:/.test(n)?T("مكافأة مسابقة أسبوعية"):T("طلب تحويل")}
+function kindCls(x){return"referral"===x.kind?"ref":"contest"===x.kind||/^contest:/.test(String(x.note||""))?"con":"oth"}
+function kindTag(x){var c=kindCls(x);return"ref"===c?T("إحالة"):"con"===c?T("مسابقة"):""}
 function listHtml(l){if(!l)return'<div class="empty">'+T("جاري التحميل...")+"</div>";if(!l.length)return'<div class="empty">'+T("لا توجد طلبات تحويل لسه")+"</div>";
- return l.map(function(x){var done="تم"===x.status,hold=/ باسم (.+)$/.exec(String(x.note||""));return'<div class="trf-c"><div class="trf-h"><div><b>'+kindLab(x)+"</b><small>"+Es(String(x.createdAt||"").slice(0,10))+(hold?" · "+Es(hold[1]):"")+'</small></div><span class="trf-a" dir="ltr">'+mny(x.amount)+'</span></div><div class="trf-f"><span class="trf-s '+(done?"done":"wait")+'">'+(done?T("تم التحويل"):T("جاري المراجعة"))+"</span></div></div>"}).join("")}
-function html(l){return'<section class="section" id="og81sec"><button type="button" class="trf-new" onclick="og81Open()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg> '+T("طلب تحويل")+'</button><h2 class="w3h">'+T("طلباتك")+"</h2>"+listHtml(l)+"</section>"}
+ return l.map(function(x){var done="تم"===x.status,hold=/ باسم (.+)$/.exec(String(x.note||""));return'<div class="trf-c"><div class="trf-h"><div><b>'+kindLab(x)+"</b><small>"+Es(String(x.createdAt||"").slice(0,10))+(hold?" · "+Es(hold[1]):"")+'</small></div><span class="trf-a" dir="ltr">'+mny(x.amount)+'</span></div><div class="trf-f">'+(kindTag(x)?'<span class="trf-k '+kindCls(x)+'">'+kindTag(x)+"</span>":"")+'<span class="trf-s '+(done?"done":"wait")+'">'+(done?T("تم التحويل"):T("جاري المراجعة"))+"</span></div></div>"}).join("")}
+function html(l){return'<section class="section" id="og81sec"><button type="button" class="trf-new" onclick="og81Open()">+ '+T("طلب تحويل جديد")+'</button><h2 class="w3h">'+T("طلباتك")+"</h2>"+listHtml(l)+"</section>"}
 function dlg(inner){var o=document.getElementById("og81dlg");o||(o=document.createElement("div"),o.className="modal show",o.id="og81dlg",document.getElementById("merchantPage").appendChild(o));o.innerHTML='<div class="dialog trf-d">'+inner+"</div>";return o}
 function close(){var o=document.getElementById("og81dlg");o&&o.remove()}
 function payLine(p){return p?'<div class="trf-conf"><small>'+T("التحويل على")+'</small><b dir="ltr">'+Es(p.label)+" "+Es(p.account)+'</b><span>'+T("باسم")+": "+Es(p.holder||"-")+"</span></div>":'<div class="trf-warn">'+T("لازم تسجّلي وسيلة استلام (فودافون كاش أو إنستاباي) من حسابك الأول.")+' <button type="button" class="trf-l" onclick="og81x();merchantTab(\'account\')">'+T("سجّليها")+"</button></div>"}
@@ -1630,7 +1632,9 @@ html body .ogw3 .ogw3-transfer{display:block!important;width:100%}
 html body .ogw3 #og81sec{display:block!important;width:100%;box-sizing:border-box;flex:0 0 100%}
 html body .ogw3 #og81sec>*{max-width:100%;box-sizing:border-box}
 html body .ogw3 .trf-new{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:16px;padding:14px;background:#16191c;color:#fff;font:800 15.5px Cairo,sans-serif;margin:0 0 16px;cursor:pointer}
-html body .ogw3 .trf-new svg{stroke:#F5B92E}
+html body .ogw3 .trf-k{padding:3px 11px;border-radius:99px;font:800 11.5px Cairo,sans-serif;background:#E4E6E4;color:#16191c}
+html body .ogw3 .trf-k.ref{background:#E3ECFB;color:#1F4E9E}
+html body .ogw3 .trf-k.con{background:#F3E6FA;color:#7A2E9E}
 html body .ogw3 .trf-c{background:#E8EAE9;border:1px solid #D5D8D6;border-radius:16px;padding:13px 14px;margin:0 0 10px}
 html body .ogw3 .trf-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 html body .ogw3 .trf-h b{display:block;font:800 14px Cairo,sans-serif;color:#16191c}
