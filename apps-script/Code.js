@@ -4503,6 +4503,11 @@ function merchantGetCourierLocation(data) {
   const result = {
     success: true, status: st, tripName: trip.TripName || "",
     courierID: String(trackCourierID), courierName: courier ? courier.Name : "",
+    // Shown on the merchant's tracking card above the tracking link: the order receipt code while the order is on its way
+    // to the customer, or the return receipt code while a return is heading back to the merchant.
+    deliveryCode: (st === "Assigned" || st === "PickedUp") ? String(order.DeliveryCode || "") : "",
+    returnCode: (isRet && !bool_(order.MerchantReturnConfirmed) && !order.ReturnHandedOverAt && num_(order.ReturnOTPAttempts) < RETURN_OTP_MAX_ATTEMPTS_) ? String(order.ReturnOTP || "") : "",
+    returnHandedOver: !!(isRet && order.ReturnHandedOverAt && !bool_(order.MerchantReturnConfirmed)),
     location: null, ageSeconds: null,
     pickup: null, eta: null, etaNote: "", arrived: !!(trip.ArrivedAt && !trip.LeftAt)
   };
