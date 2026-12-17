@@ -815,28 +815,31 @@ function T(x){return(window.ogT||String)(x)}function esc(x){return String(null==
 <script id="og115b">!function(){if(!window.__og115b){window.__og115b=1;var fromClick=!1;document.addEventListener("click",function(){fromClick=!0,setTimeout(function(){fromClick=!1},700)},!0),wrap(),setTimeout(wrap,800),setTimeout(wrap,2500)}function key(){return"og_rate_shown_v1_"+(((window.merchantState||{}).user||{}).phone||"")}function shown(){try{if("function"==typeof window.ogRateShown_)return window.ogRateShown_()||[]}catch(e){}try{return JSON.parse(localStorage.getItem(key())||"[]")||[]}catch(e){return[]}}function wrap(){var f=window.merchantAskRate;if("function"==typeof f&&!f.__og115b){var w=function(id){try{var l=shown();if(!fromClick&&l.indexOf(String(id))>-1)return;!function(id){if(id=String(id||"")){try{if("function"==typeof window.ogRateMarkShown_)return void window.ogRateMarkShown_(id)}catch(e){}try{var l=shown();l.indexOf(id)<0&&(l.push(id),l.length>300&&(l=l.slice(-300)),localStorage.setItem(key(),JSON.stringify(l)))}catch(e){}}}(id)}catch(e){}return f.apply(this,arguments)};w.__og115b=1,window.merchantAskRate=w}}}();
 </script>
 
-<script id="og81">/* Wallet > transfer requests tab. Only two cases: referral earnings (own request flow) and contest prizes the merchant won. No free-amount requests. */
+<script id="og81">/* Wallet > transfer requests. One "request a transfer" button -> choose referral earnings or a won contest prize -> confirm wallet number + name. The server re-checks everything. */
 !function(){function T(s){return(window.ogT||String)(s)}function Es(x){return(window.merchantEsc||String)(x)}function mny(n){return Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+T("ج.م")}
-var ST={open:["ok",T("جاهزة للطلب")],requested:["wait",T("تحت المراجعة")],done:["done",T("تم التحويل")]};
-function card(t,sub,amt,st,btn){return'<div class="trf-c"><div class="trf-h"><div><b>'+t+"</b><small>"+sub+'</small></div><span class="trf-a" dir="ltr">'+amt+'</span></div><div class="trf-f">'+(st?'<span class="trf-s '+st[0]+'">'+st[1]+"</span>":"")+(btn||"")+"</div></div>"}
-function html(o,list){var h='<section class="section" id="og81sec"><div class="trf-note"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span>'+T("طلب التحويل متاح لحالتين بس: أرباح الإحالة وجوايز المسابقات اللي كسبتيها. التحويل بيتم يدويًا من الإدارة.")+"</span></div>";
- if(!o)return h+'<div class="empty">'+T("جاري التحميل...")+"</div></section>";
- var r=o.referral;h+='<h2 class="w3h">'+T("أرباح الإحالة")+"</h2>";
- if(r){var can=r.accrued>=r.min&&!r.pending;h+=card(T("أرباح الإحالة"),r.pending?T("طلب صرف لسه تحت المراجعة"):r.accrued>=r.min?T("جاهزة للصرف"):T("الحد الأدنى للصرف")+" "+mny(r.min)+" — "+T("باقي")+" "+mny(r.min-r.accrued),mny(r.pending||r.accrued),r.pending?ST.requested:null,can?'<button type="button" class="trf-b" onclick="og81Ref()">'+T("اطلب الصرف")+"</button>":"")}else h+='<div class="empty">'+T("لا توجد أرباح إحالة")+"</div>";
- if((o.contests||[]).length||window.merchantState&&merchantState.user&&"merchant"===merchantState.user.role){h+='<h2 class="w3h">'+T("جوايز المسابقات")+"</h2>";
-  if(!(o.contests||[]).length)h+='<div class="empty">'+T("لما تكسبي مسابقة، جايزتها هتظهر هنا.")+"</div>";
-  else h+=o.contests.map(function(c){var s=ST[c.state]||ST.open;return card(T(c.kind==="monthly"?"جايزة المسابقة الشهرية":"جايزة المسابقة الأسبوعية"),Es(c.start)+" → "+Es(c.end)+" · "+c.delivered+" "+T("أوردر"),mny(c.prize),s,"open"===c.state?'<button type="button" class="trf-b" onclick="og81Prize(\''+Es(c.key)+'\',this)">'+T("اطلب التحويل")+"</button>":"")}).join("")}
- if(!o.payout)h+='<div class="trf-warn">'+T("لازم تسجّلي وسيلة استلام (فودافون كاش أو إنستاباي) من حسابك قبل ما تطلبي تحويل.")+' <button type="button" class="trf-l" onclick="merchantTab(\'account\')">'+T("سجّليها")+"</button></div>";
- else h+='<div class="trf-pay">'+T("التحويل على")+": <b dir=\"ltr\">"+Es(o.payout)+"</b></div>";
- var L=(list||[]).filter(function(x){return/^contest:/.test(x.note||"")});
- if(L.length)h+='<h2 class="w3h">'+T("طلباتك السابقة")+"</h2>"+L.map(function(x){return card(Es(String(x.note).replace(/^contest:[^ ]+ · /,"")),Es(String(x.createdAt).slice(0,10)),mny(x.amount),"تم"===x.status?ST.done:ST.requested,"")}).join("");
- return h+"</section>"}
-window.og81Prize=function(key,b){b&&(b.disabled=!0);merchantCall("transferRequest",{token:window.currentToken,source:"contest",key:key},function(){try{merchantToastMessage(T("تم إرسال طلب التحويل."))}catch(e){}og81Load_()},function(e){b&&(b.disabled=!1);try{merchantToastMessage(String(e&&e.message||e||T("حصل خطأ.")))}catch(_){}})};
-window.og81Ref=function(){merchantCall("referralPayoutRequest",{token:window.currentToken},function(){try{merchantToastMessage(T("تم إرسال طلب الصرف."))}catch(e){}og81Load_()},function(e){try{merchantToastMessage(String(e&&e.message||e||T("حصل خطأ.")))}catch(_){}})};
-window.og81Load_=function(){var o=null,l=null,n=0,fin=function(){if(++n<2)return;window.__og81=[o,l];var sec=document.getElementById("og81sec");sec&&(sec.outerHTML=html(o,l))};
- merchantCall("transferOptions",{token:window.currentToken},function(r){o=r||{};fin()},function(){o={referral:null,contests:[],payout:""};fin()});
- merchantCall("myTransferRequests",{token:window.currentToken},function(r){l=Array.isArray(r)?r:[];fin()},function(){l=[];fin()})};
-setInterval(function(){try{var m=document.getElementById("merchantMain");if(!m)return;if(document.getElementById("og81sec"))return;var w=m.querySelector(".ogw3-transfer");if(!w)return;var p=window.__og81;w.insertAdjacentHTML("beforeend",html(p&&p[0],p&&p[1])),og81Load_()}catch(e){}},1200)}();
+function kindLab(x){var n=String(x.note||"");return"referral"===x.kind?T("أرباح الإحالة"):/^contest:monthly/.test(n)?T("جايزة مسابقة شهرية"):/^contest:/.test(n)?T("جايزة مسابقة أسبوعية"):T("تحويل")}
+function listHtml(l){if(!l)return'<div class="empty">'+T("جاري التحميل...")+"</div>";if(!l.length)return'<div class="empty">'+T("لا توجد طلبات تحويل لسه")+"</div>";
+ return l.map(function(x){var done="تم"===x.status,hold=/ باسم (.+)$/.exec(String(x.note||""));return'<div class="trf-c"><div class="trf-h"><div><b>'+kindLab(x)+"</b><small>"+Es(String(x.createdAt||"").slice(0,10))+(hold?" · "+Es(hold[1]):"")+'</small></div><span class="trf-a" dir="ltr">'+mny(x.amount)+'</span></div><div class="trf-f"><span class="trf-s '+(done?"done":"wait")+'">'+(done?T("تم التحويل"):T("جاري المراجعة"))+"</span></div></div>"}).join("")}
+function html(l){return'<section class="section" id="og81sec"><button type="button" class="trf-new" onclick="og81Open()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg> '+T("طلب تحويل")+'</button><h2 class="w3h">'+T("طلباتك")+"</h2>"+listHtml(l)+"</section>"}
+function dlg(inner){var o=document.getElementById("og81dlg");o||(o=document.createElement("div"),o.className="modal show",o.id="og81dlg",document.getElementById("merchantPage").appendChild(o));o.innerHTML='<div class="dialog trf-d">'+inner+"</div>";return o}
+function close(){var o=document.getElementById("og81dlg");o&&o.remove()}
+function payLine(p){return p?'<div class="trf-conf"><small>'+T("التحويل على")+'</small><b dir="ltr">'+Es(p.label)+" "+Es(p.account)+'</b><span>'+T("باسم")+": "+Es(p.holder||"-")+"</span></div>":'<div class="trf-warn">'+T("لازم تسجّلي وسيلة استلام (فودافون كاش أو إنستاباي) من حسابك الأول.")+' <button type="button" class="trf-l" onclick="og81x();merchantTab(\'account\')">'+T("سجّليها")+"</button></div>"}
+window.og81x=close;
+window.og81Open=function(){dlg('<h2>'+T("طلب تحويل")+'</h2><div class="empty">'+T("جاري التحميل...")+"</div>");
+ merchantCall("transferOptions",{token:window.currentToken},function(o){o=o||{};var r=o.referral,c=o.contests||[],isM=window.merchantState&&merchantState.user&&"merchant"===merchantState.user.role;window.__og81o=o;
+  var rOk=r&&r.max>=100,rSub=r?(rOk?T("المتاح")+" "+mny(r.available):T("المتاح")+" "+mny(r.available)+" — "+T("الحد الأدنى للسحب")+" 100"):T("لا توجد أرباح إحالة");
+  var h='<h2>'+T("طلب تحويل")+'</h2><p class="muted" style="font-size:12px;margin:0 0 10px">'+T("اختاري نوع التحويل:")+'</p><button type="button" class="trf-opt" '+(rOk?'onclick="og81Ref()"':"disabled")+"><b>"+T("سحب أرباح الإحالة")+"</b><small>"+rSub+"</small></button>";
+  if(isM)h+='<button type="button" class="trf-opt" '+(c.length?'onclick="og81Con()"':"disabled")+"><b>"+T("سحب مكافأة مسابقة")+"</b><small>"+(c.length?c.length+" "+T("جايزة مستحقة"):T("لا توجد جوايز مستحقة"))+"</small></button>";
+  h+='<button type="button" class="outline full" style="margin-top:10px" onclick="og81x()">'+T("إغلاق")+"</button>";dlg(h)},function(e){dlg('<h2>'+T("طلب تحويل")+'</h2><p style="color:#B3261E">'+Es(String(e&&e.message||e||T("حصل خطأ.")))+'</p><button type="button" class="outline full" onclick="og81x()">'+T("إغلاق")+"</button>")})};
+function send(body,b){b&&(b.disabled=!0);merchantCall("transferRequest",Object.assign({token:window.currentToken},body),function(){close();try{merchantToastMessage(T("تم إرسال طلب التحويل."))}catch(e){}og81Load_()},function(e){b&&(b.disabled=!1);var er=document.getElementById("og81err");er&&(er.textContent=String(e&&e.message||e||T("حصل خطأ.")))})}
+window.og81Ref=function(){var o=window.__og81o||{},r=o.referral||{},n=Math.min(Math.floor(r.max/100),30),op="",k;for(k=1;k<=n;k++)op+='<option value="'+k*100+'">'+mny(k*100)+"</option>";
+ dlg('<h2>'+T("سحب أرباح الإحالة")+'</h2><div class="trf-av">'+T("رصيد الإحالة المتاح")+": <b dir=\"ltr\">"+mny(r.available)+"</b></div><label class=\"trf-lab\">"+T("المبلغ (من مضاعفات 100)")+'</label><select id="og81amt" class="trf-sel">'+op+"</select>"+payLine(o.payout)+'<p id="og81err" class="trf-err"></p><button type="button" class="dark full" '+(o.payout?"":"disabled")+' id="og81go">'+T("تأكيد الطلب")+'</button><button type="button" class="outline full" style="margin-top:8px" onclick="og81Open()">'+T("رجوع")+"</button>");
+ var g=document.getElementById("og81go");g&&(g.onclick=function(){send({source:"referral",amount:Number(document.getElementById("og81amt").value)},g)})};
+window.og81Con=function(){var o=window.__og81o||{},c=o.contests||[];
+ dlg('<h2>'+T("سحب مكافأة مسابقة")+'</h2><div class="trf-list">'+c.map(function(w,i){return'<label class="trf-pick"><input type="radio" name="og81c" value="'+Es(w.key)+'"'+(i?"":" checked")+"><span><b>"+T(w.kind==="monthly"?"المسابقة الشهرية":"المسابقة الأسبوعية")+"</b><small>"+Es(w.start)+" → "+Es(w.end)+" · "+w.delivered+" "+T("أوردر")+'</small></span><em dir="ltr">'+mny(w.prize)+"</em></label>"}).join("")+"</div>"+payLine(o.payout)+'<p id="og81err" class="trf-err"></p><button type="button" class="dark full" '+(o.payout?"":"disabled")+' id="og81go">'+T("تأكيد الطلب")+'</button><button type="button" class="outline full" style="margin-top:8px" onclick="og81Open()">'+T("رجوع")+"</button>");
+ var g=document.getElementById("og81go");g&&(g.onclick=function(){var s=document.querySelector('input[name="og81c"]:checked');s&&send({source:"contest",key:s.value},g)})};
+window.og81Load_=function(){merchantCall("myTransferRequests",{token:window.currentToken},function(r){window.__og81=Array.isArray(r)?r:[];var sec=document.getElementById("og81sec");sec&&(sec.outerHTML=html(window.__og81))},function(){window.__og81=window.__og81||[];var sec=document.getElementById("og81sec");sec&&(sec.outerHTML=html(window.__og81))})};
+setInterval(function(){try{var m=document.getElementById("merchantMain");if(!m)return;if(document.getElementById("og81sec"))return;var w=m.querySelector(".ogw3-transfer");if(!w)return;w.insertAdjacentHTML("beforeend",html(window.__og81)),og81Load_()}catch(e){}},1200)}();
 </script>
 <style id="ogRow13">html body #merchantPage #merchantMain .ogx-c.og42>.order-card .order-actions.a13,html body #merchantPage #merchantMain .ogx-c.og42.og42-vip>.order-card .order-actions.a13,html body #merchantPage #merchantMain .ogx-c.og42.og42-hv>.order-card .order-actions.a13{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,2fr)!important;gap:6px!important;margin-top:8px!important}html body #merchantPage #merchantMain .ogx-c.og42>.order-card .order-actions.a13 .action-btn,html body #merchantPage #merchantMain .ogx-c.og42.og42-vip>.order-card .order-actions.a13 .action-btn,html body #merchantPage #merchantMain .ogx-c.og42.og42-hv>.order-card .order-actions.a13 .action-btn{width:100%!important;flex:none!important;min-width:0!important}</style>
 <script id="ogDot14js">window.ogChipStyle_=function(name,active){var m=(window.OG_STATUS_ICONS||{})[name]||{};return active?"--ob-bg:transparent;--ob-fg:"+(m.color||"#111")+";--ob-bd:transparent;--ib-bg:transparent;--ib-fg:#111111;--ib-bd:"+(m.color||"#111111"):"--ob-bg:transparent;--ob-fg:#5B615C;--ob-bd:transparent;--ib-bg:transparent;--ib-fg:#111111;--ib-bd:transparent"},window.ogChipBadge_=function(name,active){if(active)return"";(window.OG_STATUS_ICONS||{})[name];return""};
@@ -1536,11 +1539,15 @@ html body .ogw3 .lg-chips button{border:1px solid #E6E8E6;background:#fff;color:
 html body .ogw3 .lg-chips button.on{background:#16191c;border-color:#16191c;color:#fff}
 html body .ogw3 .lg-on{position:absolute;top:9px;left:12px;font:800 11px Cairo,sans-serif;color:#4a5056;background:#fff;border:1px solid #D5D8D6;border-radius:99px;padding:2px 9px;letter-spacing:.2px}
 html body .ogw3 .w3log:has(#ogcLog) .lg-row{position:relative}
-html body .ogw3 .lg-x{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 0 100%;margin-top:2px;padding-top:9px;border-top:1px dashed #CBCFCD}
+html body .ogw3 .lg-x{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 100%;margin-top:2px;padding-top:9px;border-top:1px dashed #CBCFCD}
 html body .ogw3 .w3log:has(#ogcLog){background:transparent!important;border:0!important;padding:0!important}
 html body .ogw3 .w3log:has(#ogcLog) .lg-row{flex-wrap:wrap;background:#E8EAE9;border:1px solid #D5D8D6!important;border-radius:16px;padding:36px 12px 12px!important;margin:0 0 10px}
 html body .ogw3 .w3log:has(#ogcLog) .lg-row:last-child{margin-bottom:0}
 html body .ogw3 .w3log:has(#ogcLog) .lg-day{padding:8px 4px 8px}
+html body .ogw3 .lg-dt{position:absolute;top:11px;right:12px;font:700 11.5px Cairo,sans-serif;color:#5b6166}
+html body .ogw3 .lg-on{display:inline-flex;align-items:center;gap:6px}
+html body .ogw3 .lg-cp{border:0;background:transparent;color:#4a5056;padding:0;display:inline-flex;cursor:pointer}
+html body .ogw3 .lg-cp.ok{color:#1A8A4A}
 html body .ogw3 .lg-st{padding:3px 10px;border-radius:99px;font:800 11px Cairo,sans-serif}
 html body .ogw3 .lg-st.pd{background:#DDF3E5;color:#1A8A4A}
 html body .ogw3 .lg-st.unp{background:#FBE0DD;color:#D92D20}
@@ -1556,14 +1563,15 @@ html body .ogw3 .lg-none{text-align:center;color:#8a9094;font:700 13px Cairo,san
 !function(){var T=function(x){return(window.ogT||String)(x)},F="all";
 function fmt(n){return Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function dayLab(k){var n=new Date,t=n.getFullYear()+"-"+("0"+(n.getMonth()+1)).slice(-2)+"-"+("0"+n.getDate()).slice(-2),y=new Date(n.getTime()-864e5),yy=y.getFullYear()+"-"+("0"+(y.getMonth()+1)).slice(-2)+"-"+("0"+y.getDate()).slice(-2);return k===t?T("اليوم"):k===yy?T("أمس"):k.split("-").reverse().join("/")}
+function t12(h){var m=/(\d+):(\d+)/.exec(h||"");if(!m)return"";var H=+m[1],p=H>=12?T("م"):T("ص");H=H%12||12;return H+":"+m[2]+" "+p}
 function apply(){var el=document.getElementById("ogcLog");if(!el||!el.closest(".ogw3"))return;[].forEach.call(el.querySelectorAll(":scope>.lg-day,:scope>.lg-none"),function(n){n.remove()});var rows=[].slice.call(el.querySelectorAll(":scope>.lg-row"));if(!rows.length)return;var S=window.merchantState||{},a=(S.ogcLog||(window.ogC&&ogC.localLog?ogC.localLog():[])).filter(function(x){return"settle"!==x.type}).slice(0,60);if(a.length!==rows.length)return;
-var inn=0,out=0,last="";rows.forEach(function(r,i){var x=a[i],n=Number(x.amount||0),ts=String(x.ts||""),k=ts.slice(0,10);n>0?inn+=n:out+=-n;r.setAttribute("data-d",n>0?"in":"out");var sm=r.querySelector(".lg-t small");var om=/ORD[-A-Za-z0-9]+/.exec(String(x.sub||"")),oid=om?om[0]:"",lt=r.querySelector(".lg-t");sm&&(sm.textContent=(ts.slice(11,16)||"")+(x.sub&&!oid?" · "+x.sub:""));if(oid&&!r.querySelector(".lg-on")){var on=document.createElement("span");on.className="lg-on";on.setAttribute("dir","ltr");on.textContent=oid;r.appendChild(on)}if(lt&&oid&&!lt.querySelector(".lg-x")){var fs=null;if("fine"===x.type)(S.fines||[]).forEach(function(f){String(f.OrderID)===oid&&(fs=fs||f)});var stt="fine"===x.type?(fs&&"Active"===String(fs.Status)?["unp",T("غير مدفوعة")]:fs&&"Reversed"===String(fs.Status)?["rv",T("تم إلغاؤها")]:["pd",T("مدفوعة من رصيدك")+" \u2713"]):null,xb=document.createElement("div");xb.className="lg-x";xb.setAttribute("dir","rtl");xb.innerHTML=(stt?'<span class="lg-st '+stt[0]+'">'+stt[1]+"</span>":"")+'<button type="button" class="lg-od" data-o="'+oid+'">'+T("تفاصيل الأوردر")+"</button>";r.appendChild(xb)}if(k!==last){last=k;var h=document.createElement("div");h.className="lg-day";h.textContent=dayLab(k);r.parentNode.insertBefore(h,r)}});
+var inn=0,out=0,last="";rows.forEach(function(r,i){var x=a[i],n=Number(x.amount||0),ts=String(x.ts||""),k=ts.slice(0,10);n>0?inn+=n:out+=-n;r.setAttribute("data-d",n>0?"in":"out");var sm=r.querySelector(".lg-t small");var om=/ORD[-A-Za-z0-9]+/.exec(String(x.sub||"")),oid=om?om[0]:"",lt=r.querySelector(".lg-t");sm&&(sm.textContent=x.sub&&!oid?x.sub:"");if(!r.querySelector(".lg-dt")){var dt=document.createElement("span");dt.className="lg-dt";dt.setAttribute("dir","rtl");dt.textContent=k.split("-").reverse().join("/")+" \u00b7 "+t12(ts.slice(11,16));r.appendChild(dt)}if(oid&&!r.querySelector(".lg-on")){var on=document.createElement("span");on.className="lg-on";on.setAttribute("dir","ltr");on.innerHTML='<span>'+oid+'</span><button type="button" class="lg-cp" data-o="'+oid+'" aria-label="copy"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>';r.appendChild(on)}if(lt&&oid&&!lt.querySelector(".lg-x")){var fs=null;if("fine"===x.type)(S.fines||[]).forEach(function(f){String(f.OrderID)===oid&&(fs=fs||f)});var stt="fine"===x.type?(fs&&"Active"===String(fs.Status)?["unp",T("غير مدفوعة")]:fs&&"Reversed"===String(fs.Status)?["rv",T("تم إلغاؤها")]:["pd",T("مدفوعة من رصيدك")+" \u2713"]):null,xb=document.createElement("div");xb.className="lg-x";xb.setAttribute("dir","rtl");xb.innerHTML='<button type="button" class="lg-od" data-o="'+oid+'">'+T("تفاصيل الأوردر")+"</button>"+(stt?'<span class="lg-st '+stt[0]+'">'+stt[1]+"</span>":"");r.appendChild(xb)}if(k!==last){last=k;var h=document.createElement("div");h.className="lg-day";h.textContent=dayLab(k);r.parentNode.insertBefore(h,r)}});
 var old=el.parentNode.querySelector(".lg-sum");old&&old.remove();var old2=el.parentNode.querySelector(".lg-chips");old2&&old2.remove();
 var box=document.createElement("div");box.innerHTML='<div class="lg-sum"><div class="in"><small>'+T("داخل")+'</small><b>+'+fmt(inn)+'</b></div><div class="out"><small>'+T("خارج")+'</small><b>\u2212'+fmt(out)+'</b></div></div>';
 while(box.firstChild)el.parentNode.insertBefore(box.firstChild,el);
 function run(){var ch=el.parentNode.querySelectorAll(".lg-chips button");[].forEach.call(ch,function(b){b.classList.toggle("on",b.getAttribute("data-f")===F)});var shown=0,days=[].slice.call(el.querySelectorAll(".lg-day"));rows.forEach(function(r){var ok="all"===F||r.getAttribute("data-d")===F;r.style.display=ok?"":"none";ok&&shown++});days.forEach(function(d){var n=d.nextElementSibling,vis=!1;while(n&&!n.classList.contains("lg-day")){if(n.style.display!=="none")vis=!0;n=n.nextElementSibling}d.style.display=vis?"":"none"});var nn=el.querySelector(".lg-none");nn&&nn.remove();if(!shown){var d=document.createElement("div");d.className="lg-none";d.textContent=T("مفيش حركات في الفلتر ده");el.appendChild(d)}}
 }
-document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".lg-od");b&&(e.stopPropagation(),window.ogC&&ogC.eye(b.getAttribute("data-o")))},!0);
+document.addEventListener("click",function(e){var c=e.target.closest&&e.target.closest(".lg-cp");if(c){e.stopPropagation();var v=c.getAttribute("data-o");try{navigator.clipboard.writeText(v)}catch(_){var t=document.createElement("textarea");t.value=v;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(_){}t.remove()}c.classList.add("ok");setTimeout(function(){c.classList.remove("ok")},1200);return}var b=e.target.closest&&e.target.closest(".lg-od");b&&(e.stopPropagation(),window.ogC&&ogC.eye(b.getAttribute("data-o")))},!0);
 function wrap(){var c=window.ogC;if(!c||"function"!=typeof c.paintLog||c.paintLog.__lg)return;var f=c.paintLog;c.paintLog=function(){var r=f.apply(this,arguments);try{apply()}catch(e){}return r};c.paintLog.__lg=1}
 wrap();setInterval(wrap,1200)}();
 </script>
@@ -1613,22 +1621,37 @@ wrap();setInterval(wrap,1200)}();
 html body #merchantPage .ogrc .ogrc-top,html body #merchantPage .ogr2-row .ogrc-top{border-bottom-color:#D5D8D6!important}
 </style>
 <style id="ogTrf26">
-html body .ogw3 .trf-note{display:flex;gap:9px;align-items:flex-start;background:#FFF6E0;border:1px solid #F5E2AE;color:#7A5A00;border-radius:14px;padding:11px 13px;margin:0 0 12px;font:700 12.5px/1.7 Cairo,sans-serif}
-html body .ogw3 .trf-note svg{flex:none;margin-top:3px}
+html body .ogw3 .trf-new{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:16px;padding:14px;background:#16191c;color:#fff;font:800 15.5px Cairo,sans-serif;margin:0 0 16px;cursor:pointer}
+html body .ogw3 .trf-new svg{stroke:#F5B92E}
 html body .ogw3 .trf-c{background:#E8EAE9;border:1px solid #D5D8D6;border-radius:16px;padding:13px 14px;margin:0 0 10px}
 html body .ogw3 .trf-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 html body .ogw3 .trf-h b{display:block;font:800 14px Cairo,sans-serif;color:#16191c}
 html body .ogw3 .trf-h small{display:block;font:600 11.5px Cairo,sans-serif;color:#6b7176;margin-top:2px}
 html body .ogw3 .trf-a{font:900 16px Cairo,sans-serif;color:#1A8A4A;white-space:nowrap}
-html body .ogw3 .trf-f{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:10px;min-height:4px}
-html body .ogw3 .trf-s{padding:3px 11px;border-radius:99px;font:800 11.5px Cairo,sans-serif}
-html body .ogw3 .trf-s.ok{background:#DDF3E5;color:#1A8A4A}
+html body .ogw3 .trf-f{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:10px}
+html body .ogw3 .trf-s,#og81dlg .trf-s{padding:3px 11px;border-radius:99px;font:800 11.5px Cairo,sans-serif}
 html body .ogw3 .trf-s.wait{background:#FFEFC7;color:#8A6200}
-html body .ogw3 .trf-s.done{background:#E4E6E4;color:#4a5056}
-html body .ogw3 .trf-b{border:0;background:#16191c;color:#fff;border-radius:12px;padding:8px 16px;font:800 13px Cairo,sans-serif;cursor:pointer}
-html body .ogw3 .trf-warn{background:#FDECEA;border:1px solid #F6C7C2;color:#8E1B12;border-radius:14px;padding:11px 13px;margin:0 0 10px;font:700 12.5px/1.7 Cairo,sans-serif}
-html body .ogw3 .trf-l{border:0;background:transparent;color:#16191c;font:800 12.5px Cairo,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
-html body .ogw3 .trf-pay{color:#5b6166;font:700 12.5px Cairo,sans-serif;margin:4px 2px 12px}
+html body .ogw3 .trf-s.done{background:#DDF3E5;color:#1A8A4A}
+#og81dlg .trf-d{direction:rtl;font-family:Cairo,sans-serif}
+#og81dlg .trf-opt{display:block;width:100%;text-align:right;border:1.5px solid #16191c;background:#fff;border-radius:16px;padding:13px 14px;margin:0 0 10px;cursor:pointer;font-family:Cairo,sans-serif}
+#og81dlg .trf-opt b{display:block;font-size:15px;color:#16191c}
+#og81dlg .trf-opt small{display:block;font-size:12px;color:#6b7176;margin-top:2px}
+#og81dlg .trf-opt[disabled]{border-color:#D5D8D6;background:#F3F4F3;opacity:.75;cursor:not-allowed}
+#og81dlg .trf-av{background:#E9F7EF;color:#1A8A4A;border-radius:12px;padding:9px 12px;font:700 13px Cairo,sans-serif;margin:0 0 10px}
+#og81dlg .trf-lab{display:block;font:800 12.5px Cairo,sans-serif;margin:0 0 5px}
+#og81dlg .trf-sel{width:100%;box-sizing:border-box;border:1px solid #ccd0ce;border-radius:12px;padding:11px;font:700 15px Cairo,sans-serif;margin:0 0 10px;background:#fff}
+#og81dlg .trf-conf{background:#F3F4F3;border:1px dashed #b9bdbb;border-radius:14px;padding:10px 12px;margin:0 0 10px;display:flex;flex-direction:column;gap:2px}
+#og81dlg .trf-conf small{font:700 11.5px Cairo,sans-serif;color:#6b7176}
+#og81dlg .trf-conf b{font:800 15px Cairo,sans-serif;direction:ltr;text-align:right}
+#og81dlg .trf-conf span{font:700 13px Cairo,sans-serif}
+#og81dlg .trf-warn{background:#FDECEA;border:1px solid #F6C7C2;color:#8E1B12;border-radius:14px;padding:11px 13px;margin:0 0 10px;font:700 12.5px/1.7 Cairo,sans-serif}
+#og81dlg .trf-l{border:0;background:transparent;color:#16191c;font:800 12.5px Cairo,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
+#og81dlg .trf-err{color:#B3261E;font-size:12px;margin:0 0 8px;min-height:4px}
+#og81dlg .trf-pick{display:flex;align-items:center;gap:10px;border:1.5px solid #D5D8D6;border-radius:14px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+#og81dlg .trf-pick span{flex:1}
+#og81dlg .trf-pick b{display:block;font:800 13.5px Cairo,sans-serif}
+#og81dlg .trf-pick small{display:block;font:600 11.5px Cairo,sans-serif;color:#6b7176}
+#og81dlg .trf-pick em{font:900 15px Cairo,sans-serif;color:#1A8A4A;font-style:normal}
 </style>
 <script id="ogVipReset26">/* New order always opens the normal form: a VIP draft left behind when you walk away from the screen is dropped, so the next "new order" is never a VIP one by surprise. */
 !function(){function wrap(){var f=window.merchantTab;if("function"!=typeof f||f.__ogVr)return;var w=function(t){try{var S=window.merchantState||{};if(S.tab==="add"&&t!=="add"&&S.o31&&S.o31.vipFlow&&!S.o31.done&&!S.o31.editID){S.o31=null;S.addMode=null}}catch(e){}return f.apply(this,arguments)};w.__ogVr=1;window.merchantTab=w}wrap();setInterval(wrap,1200)}();
