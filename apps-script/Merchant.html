@@ -819,7 +819,7 @@ function T(x){return(window.ogT||String)(x)}function esc(x){return String(null==
 !function(){function T(s){return(window.ogT||String)(s)}function Es(x){return(window.merchantEsc||String)(x)}function mny(n){return Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+T("ج.م")}
 function kindLab(x){var n=String(x.note||"");return"referral"===x.kind?T("أرباح الإحالة"):/^contest:monthly/.test(n)?T("مكافأة مسابقة شهرية"):/^contest:/.test(n)?T("مكافأة مسابقة أسبوعية"):T("طلب تحويل")}
 function kindCls(x){return"referral"===x.kind?"ref":"contest"===x.kind||/^contest:/.test(String(x.note||""))?"con":"oth"}
-function kindTag(x){var c=kindCls(x);return"ref"===c?T("إحالة"):"con"===c?T("مسابقة"):""}
+function kindTag(x){var c=kindCls(x);return"ref"===c?T("إحالة"):"con"===c?T("مسابقة"):T("طلب قديم")}
 function listHtml(l){if(!l)return'<div class="empty">'+T("جاري التحميل...")+"</div>";if(!l.length)return'<div class="empty">'+T("لا توجد طلبات تحويل لسه")+"</div>";
  return l.map(function(x){var done="تم"===x.status,hold=/ باسم (.+)$/.exec(String(x.note||""));return'<div class="trf-c"><div class="trf-h"><div><b>'+kindLab(x)+"</b><small>"+Es(String(x.createdAt||"").slice(0,10))+(hold?" · "+Es(hold[1]):"")+'</small></div><span class="trf-a" dir="ltr">'+mny(x.amount)+'</span></div><div class="trf-f">'+(kindTag(x)?'<span class="trf-k '+kindCls(x)+'">'+kindTag(x)+"</span>":"")+'<span class="trf-s '+(done?"done":"wait")+'">'+(done?T("تم التحويل"):T("جاري المراجعة"))+"</span></div></div>"}).join("")}
 function html(l){return'<section class="section" id="og81sec"><button type="button" class="trf-new" onclick="og81Open()">+ '+T("طلب تحويل جديد")+'</button><h2 class="w3h">'+T("طلباتك")+"</h2>"+listHtml(l)+"</section>"}
