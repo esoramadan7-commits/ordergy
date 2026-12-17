@@ -1582,7 +1582,7 @@ function build(){var S=window.merchantState||{};if(S.secLoading||S.secError)retu
  if(tot>0)h+='<div class="fn-tot"><span>'+T("إجمالي الغرامات المستحقة")+'</span><b>\u2212'+money(tot)+"</b></div>";
  F.forEach(function(x){var a=String(x.Status),k="Active"===a?"unp":"Paid"===a?"pd":"rv",lab="Active"===a?T("غير مدفوعة"):"Paid"===a?T("مدفوعة")+" \u2713":T("تم إلغاؤها"),oid=String(x.OrderID||"");
   h+='<div class="fn-c"><div class="fn-h"><div><b class="t">'+E(window.merchantFineType?merchantFineType(x.Type):T("غرامة"))+"</b><small>"+(oid?T("أوردر")+" "+E(oid)+" · ":"")+E(String(x.CreatedAt||"").slice(0,10))+'</small></div><span class="fn-amt '+k+'">'+("pd"===k||"rv"===k?"":"\u2212")+money(x.Amount)+'</span></div><span class="fn-st '+k+'">'+lab+'</span><div class="fn-b">'+(oid?'<button type="button" class="d" onclick="window.ogC&&ogC.eye(\''+Q(oid)+'\')">'+T("تفاصيل الأوردر")+"</button>":"")+("unp"===k?'<button type="button" class="p" onclick="merchantFinePay_()">'+T("ادفع الغرامة")+"</button>":"")+"</div></div>"});
- h+='<div class="small">'+T("الإدارة تراجع الغرامات وممكن تلغيها.")+"</div>";
+ 
  if(tot>0)h+='<button type="button" class="btn-confirm" onclick="merchantFinePay_()">'+T("سدّد كل الغرامات")+" "+money(tot)+"</button>";
  return h}
 function wrap(){var f=window.merchantFinesBlock;if("function"!=typeof f||f.__lg26)return;window.__ogFinesOld=f;var n=function(){var S=window.merchantState||{};if(S.secLoading||S.secError)return f();return'<section class="section"><h2>'+T("الغرامات")+"</h2>"+build()+"</section>"};n.__lg26=1;window.merchantFinesBlock=n}
