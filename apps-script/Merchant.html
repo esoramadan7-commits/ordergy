@@ -1675,6 +1675,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 function tick(){try{var sp=document.getElementById("og7sp"),old=document.getElementById("og7sp2"),t=document.getElementById("og7spT2");if(!sp){old&&old.remove();t&&t.remove();return}
 var S=window.merchantState||{},o=(S.orders||[]).filter(function(x){return String(x.id)===String(S.trackId)})[0];
 if(!o||"Returned"!==o.status){old&&old.remove();t&&t.remove();return}
+try{var ps=sp.querySelectorAll(".step");ps.forEach(function(p){p.classList.remove("now");p.classList.add("done");var ic=p.querySelector("i");ic&&ic.textContent!=="✓"&&(ic.textContent="✓")});var pf=sp.querySelector(".fill");pf&&pf.style.width!=="calc(100% - 28px)"&&(pf.style.width="calc(100% - 28px)")}catch(_){}
 var sw=!(!o.transfer||"Committed"!==String(o.transfer.state)),L=sw?["بدء الرجوع","تغيير المندوب","في الطريق للتاجر","استلام المرتجع"]:["بدء الرجوع","في الطريق للتاجر","استلام المرتجع"],n=L.length,i=o.returned?n:o.returnHandedOverAt?n-1:n-2,E=window.ogT||String,key=i+"|"+o.id+"|"+n;
 if(old&&old.getAttribute("data-k")===key)return;old&&old.remove();t&&t.remove();
 var h='<div class="fill" id="og7fill2" style="width:calc((100% - 28px) * '+(Math.min(i,n-1)/(n-1)).toFixed(3)+')"></div>';for(var k=0;k<n;k++)h+='<div class="'+(k<i?"step done":k===i?"step now":"step")+'"><i>'+(k<i?"✓":"")+"</i>"+E(L[k])+"</div>";
@@ -1688,11 +1689,22 @@ var WA='<svg viewBox="0 0 24 24" class="ogsh-wa"><path d="M17.47 14.38c-.3-.15-1
 function cur(){var S=window.merchantState||{};return(S.orders||[]).filter(function(x){return String(x.id)===String(S.trackId)})[0]}
 function link(){var o=cur();return o&&window.ogTrackLink_?ogTrackLink_(o.trackUrl):""}
 function toast(m){try{merchantToastMessage(T(m))}catch(e){}}
+
+function waSend(o){if(!o)return;if(!o.trackUrl){toast("لينك التتبع لسه مجهزش.");return}if(!o.phone){toast("مفيش رقم موبايل للعميل على الأوردر ده.");return}
+ var num="20"+String(o.phone).replace(/^\+?20/,"").replace(/^0/,"").replace(/\D/g,"");
+ merchantCall("merchantMarkLinkSent",{token:window.currentToken,orderID:o.id},function(r){r=r||{};if(r.alreadySent&&!confirm("اللينك اتبعت قبل كده "+("admin"===r.sentBy?"من الإدارة":"منك")+". تبعته تاني؟"))return;
+  var code=r.deliveryCode,msg=["أهلاً بحضرتك 👋","أوردرك خرج وفي الطريق ليك دلوقتي 🛵💛","ده لينك تتبع أوردرك من أوردرجي: "+link(),code?"ولما المندوب يوصلك، سلّمه الكود ده عشان يسلمك الأوردر: "+code:"ولما المندوب يوصلك، هتلاقي كود التسليم في صفحة التتبع وتسلمه للمندوب.","متشاركش الكود مع حد غير المندوب وقت الاستلام.","شكرًا لثقتك فينا 🌟","📘 https://www.facebook.com/profile.php?id=61596889226497"].join("\n"),
+  url="https://wa.me/"+num+"?text="+encodeURIComponent(msg),old=document.getElementById("ogwaOv");old&&old.remove();
+  var d=document.createElement("div");d.id="ogwaOv";d.className="ogsh-ov";var esc=function(x){return String(x).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})};
+  d.innerHTML='<div class="ogsh-c" dir="rtl"><div class="ogsh-h">'+T("رسالة واتساب للعميل")+'</div><pre style="white-space:pre-wrap;word-break:break-word;margin:10px 0;padding:12px;border-radius:14px;background:#F3F7F4;border:1px solid #DDE8E0;font:600 12.5px/1.8 Cairo,Arial,sans-serif;color:#1c2b27;text-align:right;max-height:44vh;overflow:auto">'+esc(msg)+'</pre><a class="ogwa-go" href="'+url+'" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:24px;background:#25D366;color:#fff;font:800 14px Cairo,Arial,sans-serif;text-decoration:none">'+WA.replace('class="ogsh-wa"','style="width:22px;height:22px;fill:#fff"')+T("فتح واتساب وإرسال")+'</a><button type="button" class="ogwa-cp" style="width:100%;height:42px;margin-top:8px;border:0;border-radius:21px;background:#111;color:#fff;font:700 13px Cairo,Arial,sans-serif">'+T("نسخ الرسالة")+'</button></div>';
+  d.onclick=function(e){if(e.target===d)return d.remove();if(e.target.closest&&e.target.closest(".ogwa-go"))setTimeout(function(){d.remove()},400);if(e.target.closest&&e.target.closest(".ogwa-cp")){try{navigator.clipboard.writeText(msg).then(function(){toast("تم نسخ الرسالة.")})}catch(_){window.prompt("انسخ الرسالة:",msg)}}};
+  document.body.appendChild(d);try{merchantLoad(!1,!0)}catch(_){}
+ },function(e){toast(e)})}
 function copy(){var u=link();if(!u)return;(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast("تم نسخ الرابط.")},function(){window.prompt("انسخ الرابط:",u)})}
 function open(u){var a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener noreferrer";document.body.appendChild(a);a.click();a.remove()}
 function sheet(){if(document.getElementById("ogshOv"))return;var o=cur(),u=link();if(!o||!u)return;var msg=T("تتبع الأوردر")+" "+o.id,eu=encodeURIComponent(u),em=encodeURIComponent(msg+"\n"+u);
 var items=[["copy","نسخ الرابط","#111",'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>',copy],
-["wa","واتساب","#25D366",WA.replace('class="ogsh-wa"','style="width:26px;height:26px;fill:#fff"'),function(){merchantWhatsApp(o.id)}],
+["wa","واتساب","#25D366",WA.replace('class="ogsh-wa"','style="width:26px;height:26px;fill:#fff"'),function(){waSend(o)}],
 ["tg","تيليجرام","#2AABEE",'<svg viewBox="0 0 24 24"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/></svg>',function(){open("https://t.me/share/url?url="+eu+"&text="+encodeURIComponent(msg))}],
 ["ms","ماسنجر","#0A7CFF",'<svg viewBox="0 0 24 24"><path d="M12 3C7 3 3 6.7 3 11.3c0 2.6 1.3 4.9 3.4 6.4V21l3.1-1.7c.8.2 1.6.3 2.5.3 5 0 9-3.7 9-8.3S17 3 12 3z"/></svg>',function(){open("fb-messenger://share/?link="+eu)}],
 ["sms","رسالة SMS","#34C759",'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>',function(){open("sms:?&body="+em)}],
@@ -1700,6 +1712,6 @@ var items=[["copy","نسخ الرابط","#111",'<svg viewBox="0 0 24 24"><rect 
 if(navigator.share)items.push(["more","المزيد","#6B7075",'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',function(){try{navigator.share({title:msg,text:msg,url:u})}catch(e){}}]);
 var d=document.createElement("div");d.className="ogsh-ov";d.id="ogshOv";d.innerHTML='<div class="ogsh-c"><div class="ogsh-h">'+T("مشاركة رابط التتبع")+'</div><div class="ogsh-g">'+items.map(function(x){return'<button type="button" class="ogsh-t" data-k="'+x[0]+'"><i style="background:'+x[2]+'">'+x[3]+"</i><span>"+T(x[1])+"</span></button>"}).join("")+"</div></div>";
 d.onclick=function(e){if(e.target===d)return d.remove();var b=e.target.closest&&e.target.closest(".ogsh-t");if(!b)return;var k=b.getAttribute("data-k");items.forEach(function(x){x[0]===k&&(d.remove(),x[4]())})};document.body.appendChild(d)}
-document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#og25card #og7cpl,#og25card #og7sh");if(!b)return;e.preventDefault();e.stopImmediatePropagation();var o=cur();if(!o)return;"og7cpl"===b.id?merchantWhatsApp(o.id):sheet()},!0);
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#og25card #og7cpl,#og25card #og7sh");if(!b)return;e.preventDefault();e.stopImmediatePropagation();var o=cur();if(!o)return;"og7cpl"===b.id?waSend(o):sheet()},!0);
 setInterval(function(){try{var b=document.getElementById("og7cpl");if(b&&!b.classList.contains("ogwa-b")){b.classList.add("ogwa-b");b.innerHTML=WA;b.setAttribute("aria-label",T("واتساب"))}}catch(e){}},500)}catch(e){}}();
 </script>
