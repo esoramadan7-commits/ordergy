@@ -4387,10 +4387,15 @@ function merchantGetProof(data) {
   if (!order || String(order.MerchantID) !== String(user.UserID)) throw new Error("الأوردر غير موجود.");
   const result = {success: true, method: order.SettlementMethod || "", txnRef: order.SettlementProofRef || "", image: ""};
   if (order.SettlementProofFileID) {
-    const blob = DriveApp.getFileById(String(order.SettlementProofFileID)).getBlob();
-    result.image = "data:" + blob.getContentType() + ";base64," + Utilities.base64Encode(blob.getBytes());
+    try {
+      const blob = DriveApp.getFileById(String(order.SettlementProofFileID)).getBlob();
+      result.image = "data:" + blob.getContentType() + ";base64," + Utilities.base64Encode(blob.getBytes());
+    } catch (e) {
+      // The file is missing or unreadable: say so instead of a generic failure, and still return the transaction number.
+      result.imageError = "الصورة مش متاحة دلوقتي (الملف على السيرفر مش اتفتح). ابلّغ الإدارة لو محتاجها.";
+    }
   }
-  if (!result.txnRef && !result.image) {
+  if (!result.txnRef && !result.image && !result.imageError) {
     throw new Error("لا يوجد إثبات لهذا الأوردر.");
   }
   return result;
