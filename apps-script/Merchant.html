@@ -1513,6 +1513,15 @@ html body .ogw3 .lg-sum .out b{color:#D92D20}
 html body .ogw3 .lg-chips{display:flex;gap:8px;margin:0 0 6px;padding:0 0 8px;border-bottom:1px solid #F1F2F1}
 html body .ogw3 .lg-chips button{border:1px solid #E6E8E6;background:#fff;color:#4a5056;border-radius:99px;padding:6px 14px;font:800 12.5px Cairo,sans-serif;cursor:pointer}
 html body .ogw3 .lg-chips button.on{background:#16191c;border-color:#16191c;color:#fff}
+html body .ogw3 .lg-x{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+html body .ogw3 .lg-st{padding:3px 10px;border-radius:99px;font:800 11px Cairo,sans-serif}
+html body .ogw3 .lg-st.pd{background:#DDF3E5;color:#1A8A4A}
+html body .ogw3 .lg-st.unp{background:#FBE0DD;color:#D92D20}
+html body .ogw3 .lg-st.rv{background:#E4E6E4;color:#5b6166}
+html body .ogw3 .lg-od{border:1.5px solid #16191c;background:transparent;color:#16191c;border-radius:99px;padding:3px 11px;font:800 11px Cairo,sans-serif;cursor:pointer}
+html body .ogw3 .w3log,html body .ogw3 .fn-c,html body .ogw3 .w3pay,html body .ogw3 #og81sec .panel{background:#E8EAE9!important;border-color:#D9DCDA!important;box-shadow:none!important}
+html body .ogw3 .lg-row{border-bottom-color:#D9DCDA!important}
+html body .ogw3 .lg-ic>span{box-shadow:0 0 0 3px #E8EAE9!important}
 html body .ogw3 .lg-day{font:800 12px Cairo,sans-serif;color:#8a9094;padding:12px 2px 4px;letter-spacing:.2px}
 html body .ogw3 .lg-none{text-align:center;color:#8a9094;font:700 13px Cairo,sans-serif;padding:22px 0}
 </style>
@@ -1521,12 +1530,13 @@ html body .ogw3 .lg-none{text-align:center;color:#8a9094;font:700 13px Cairo,san
 function fmt(n){return Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function dayLab(k){var n=new Date,t=n.getFullYear()+"-"+("0"+(n.getMonth()+1)).slice(-2)+"-"+("0"+n.getDate()).slice(-2),y=new Date(n.getTime()-864e5),yy=y.getFullYear()+"-"+("0"+(y.getMonth()+1)).slice(-2)+"-"+("0"+y.getDate()).slice(-2);return k===t?T("اليوم"):k===yy?T("أمس"):k.split("-").reverse().join("/")}
 function apply(){var el=document.getElementById("ogcLog");if(!el||!el.closest(".ogw3"))return;[].forEach.call(el.querySelectorAll(":scope>.lg-day,:scope>.lg-none"),function(n){n.remove()});var rows=[].slice.call(el.querySelectorAll(":scope>.lg-row"));if(!rows.length)return;var S=window.merchantState||{},a=(S.ogcLog||(window.ogC&&ogC.localLog?ogC.localLog():[])).filter(function(x){return"settle"!==x.type}).slice(0,60);if(a.length!==rows.length)return;
-var inn=0,out=0,last="";rows.forEach(function(r,i){var x=a[i],n=Number(x.amount||0),ts=String(x.ts||""),k=ts.slice(0,10);n>0?inn+=n:out+=-n;r.setAttribute("data-d",n>0?"in":"out");var sm=r.querySelector(".lg-t small");sm&&(sm.textContent=(ts.slice(11,16)||"")+(x.sub?" · "+x.sub:""));if(k!==last){last=k;var h=document.createElement("div");h.className="lg-day";h.textContent=dayLab(k);r.parentNode.insertBefore(h,r)}});
+var inn=0,out=0,last="";rows.forEach(function(r,i){var x=a[i],n=Number(x.amount||0),ts=String(x.ts||""),k=ts.slice(0,10);n>0?inn+=n:out+=-n;r.setAttribute("data-d",n>0?"in":"out");var sm=r.querySelector(".lg-t small");sm&&(sm.textContent=(ts.slice(11,16)||"")+(x.sub?" · "+x.sub:""));var om=/ORD[-A-Za-z0-9]+/.exec(String(x.sub||"")),oid=om?om[0]:"",lt=r.querySelector(".lg-t");if(lt&&oid&&!lt.querySelector(".lg-x")){var fs=null;if("fine"===x.type)(S.fines||[]).forEach(function(f){String(f.OrderID)===oid&&(fs=fs||f)});var stt="fine"===x.type?(fs&&"Active"===String(fs.Status)?["unp",T("غير مدفوعة")]:fs&&"Reversed"===String(fs.Status)?["rv",T("تم إلغاؤها")]:["pd",T("مدفوعة من رصيدك")+" \u2713"]):null,xb=document.createElement("div");xb.className="lg-x";xb.innerHTML=(stt?'<span class="lg-st '+stt[0]+'">'+stt[1]+"</span>":"")+'<button type="button" class="lg-od" data-o="'+oid+'">'+T("تفاصيل الأوردر")+"</button>";lt.appendChild(xb)}if(k!==last){last=k;var h=document.createElement("div");h.className="lg-day";h.textContent=dayLab(k);r.parentNode.insertBefore(h,r)}});
 var old=el.parentNode.querySelector(".lg-sum");old&&old.remove();var old2=el.parentNode.querySelector(".lg-chips");old2&&old2.remove();
 var box=document.createElement("div");box.innerHTML='<div class="lg-sum"><div class="in"><small>'+T("داخل")+'</small><b>+'+fmt(inn)+'</b></div><div class="out"><small>'+T("خارج")+'</small><b>\u2212'+fmt(out)+'</b></div></div>';
 while(box.firstChild)el.parentNode.insertBefore(box.firstChild,el);
 function run(){var ch=el.parentNode.querySelectorAll(".lg-chips button");[].forEach.call(ch,function(b){b.classList.toggle("on",b.getAttribute("data-f")===F)});var shown=0,days=[].slice.call(el.querySelectorAll(".lg-day"));rows.forEach(function(r){var ok="all"===F||r.getAttribute("data-d")===F;r.style.display=ok?"":"none";ok&&shown++});days.forEach(function(d){var n=d.nextElementSibling,vis=!1;while(n&&!n.classList.contains("lg-day")){if(n.style.display!=="none")vis=!0;n=n.nextElementSibling}d.style.display=vis?"":"none"});var nn=el.querySelector(".lg-none");nn&&nn.remove();if(!shown){var d=document.createElement("div");d.className="lg-none";d.textContent=T("مفيش حركات في الفلتر ده");el.appendChild(d)}}
 }
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".lg-od");b&&(e.stopPropagation(),window.ogC&&ogC.eye(b.getAttribute("data-o")))},!0);
 function wrap(){var c=window.ogC;if(!c||"function"!=typeof c.paintLog||c.paintLog.__lg)return;var f=c.paintLog;c.paintLog=function(){var r=f.apply(this,arguments);try{apply()}catch(e){}return r};c.paintLog.__lg=1}
 wrap();setInterval(wrap,1200)}();
 </script>
