@@ -4248,8 +4248,9 @@ function merchantPrepareReturnCode(data) {
     if (!o || String(o.MerchantID)!==String(user.UserID)) throw new Error("الأوردر غير موجود.");
     const isFull = String(o.Status)==="Returned";
     const isPartial = String(o.Status)==="Delivered" && String(o.PartialReturnState||"")==="AwaitingHandoff";
+    if (bool_(o.MerchantReturnConfirmed)) return {success:true,alreadyConfirmed:true};
     if (!isFull && !isPartial) throw new Error("المرتجع ده مش محتاج رمز جديد.");
-    if (bool_(o.MerchantReturnConfirmed) || o.ReturnHandedOverAt) throw new Error("المرتجع ده مش محتاج رمز جديد.");
+    if (o.ReturnHandedOverAt) return {success:true,handedOver:true};
     returnHandoffColumnsReady_();
     if (!o.ReturnID || !/^\d{4}$/.test(String(o.ReturnOTP || "")) || num_(o.ReturnOTPAttempts)>=RETURN_OTP_MAX_ATTEMPTS_) {
       // Old pending returns get a code only after their merchant requests it. No automatic row backfill.
