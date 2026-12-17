@@ -1491,17 +1491,18 @@ try{Object.defineProperty(g,"getCurrentPosition",{value:function(ok,err,o){best(
 setInterval(go,1500)})();
 </script>
 <script id="ogRlCache26">
-/* Ratings history 2026-12: opens at once from the copy saved on the phone and refreshes behind it; the copy is also warmed shortly after the app opens. */
-(function(){var N="merchantRatingsLog";function uid(){try{return String((merchantState.user||{}).userID||"")}catch(e){return""}}
-function get(){try{return JSON.parse(localStorage.getItem("ogRl:"+uid())||"null")}catch(e){return null}}
-function put(r){try{localStorage.setItem("ogRl:"+uid(),JSON.stringify(r))}catch(e){}}
+/* Ratings pages 2026-12: the history and the courier photos open at once from the copy saved on the phone and refresh behind it; both are also warmed shortly after the app opens. */
+(function(){var N={merchantRatingsLog:1,merchantCourierPhotos:1};function uid(){try{return String((merchantState.user||{}).userID||"")}catch(e){return""}}
+function good(n,r){return!!r&&r.success!==false&&("merchantRatingsLog"===n?r.rows&&r.rows.length:r.byOrder)}
+function get(n){try{return JSON.parse(localStorage.getItem("ogRc:"+n+":"+uid())||"null")}catch(e){return null}}
+function put(n,r){try{localStorage.setItem("ogRc:"+n+":"+uid(),JSON.stringify(r))}catch(e){}}
 function wrap(){var f=window.merchantCall;if("function"!=typeof f||f.__ogRl26)return;
- var w=function(n,d,ok,bad){if(n!==N||"function"!=typeof ok)return f.apply(this,arguments);var c=get(),has=c&&c.rows&&c.rows.length;
+ var w=function(n,d,ok,bad){if(!N[n]||"function"!=typeof ok)return f.apply(this,arguments);var c=get(n),has=good(n,c);
   if(has)setTimeout(function(){try{ok(JSON.parse(JSON.stringify(c)))}catch(e){}},0);
-  return f.call(this,n,d,function(r){r&&r.success!==false&&r.rows&&r.rows.length&&put(r);if(!has||JSON.stringify((r&&r.rows||[]).slice(0,5))!==JSON.stringify(c.rows.slice(0,5)))ok(r)},function(e){has||bad&&bad(e)})};
+  return f.call(this,n,d,function(r){good(n,r)&&put(n,r);if("merchantRatingsLog"===n&&has&&JSON.stringify((r&&r.rows||[]).slice(0,5))===JSON.stringify(c.rows.slice(0,5)))return;ok(r)},function(e){has||bad&&bad(e)})};
  for(var p in f)try{w[p]=f[p]}catch(e){}w.__ogRl26=1;window.merchantCall=w}
 wrap();setInterval(wrap,1500);
-var warm=0;setInterval(function(){if(warm||!window.currentToken||!window.merchantCall||!(window.merchantState&&merchantState.user))return;warm=1;setTimeout(function(){try{merchantCall(N,{token:window.currentToken},function(){},function(){})}catch(e){}},4000)},1500)})();
+var warm=0;setInterval(function(){if(warm||!window.currentToken||!window.merchantCall||!(window.merchantState&&merchantState.user))return;warm=1;setTimeout(function(){try{merchantCall("merchantCourierPhotos",{token:window.currentToken},function(){},function(){});merchantCall("merchantRatingsLog",{token:window.currentToken},function(){},function(){})}catch(e){}},3500)},1500)})();
 </script>
 <style id="ogFerr26css">
 /* New order 2026-12: a field's mistake is written under its box, not squeezed next to it. */
