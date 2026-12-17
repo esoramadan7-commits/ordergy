@@ -1490,6 +1490,19 @@ try{Object.defineProperty(g,"getCurrentPosition",{value:function(ok,err,o){best(
 (function(){var done=0;function go(){if(done||!window.currentToken||!window.merchantCall||!(window.merchantState&&merchantState.user))return;done=1;setTimeout(function(){try{merchantCall("merchantContestBoard",{token:window.currentToken,period:"weekly"},function(){},function(){})}catch(e){}},2500)}
 setInterval(go,1500)})();
 </script>
+<script id="ogRlCache26">
+/* Ratings history 2026-12: opens at once from the copy saved on the phone and refreshes behind it; the copy is also warmed shortly after the app opens. */
+(function(){var N="merchantRatingsLog";function uid(){try{return String((merchantState.user||{}).userID||"")}catch(e){return""}}
+function get(){try{return JSON.parse(localStorage.getItem("ogRl:"+uid())||"null")}catch(e){return null}}
+function put(r){try{localStorage.setItem("ogRl:"+uid(),JSON.stringify(r))}catch(e){}}
+function wrap(){var f=window.merchantCall;if("function"!=typeof f||f.__ogRl26)return;
+ var w=function(n,d,ok,bad){if(n!==N||"function"!=typeof ok)return f.apply(this,arguments);var c=get(),has=c&&c.rows&&c.rows.length;
+  if(has)setTimeout(function(){try{ok(JSON.parse(JSON.stringify(c)))}catch(e){}},0);
+  return f.call(this,n,d,function(r){r&&r.success!==false&&r.rows&&r.rows.length&&put(r);if(!has||JSON.stringify((r&&r.rows||[]).slice(0,5))!==JSON.stringify(c.rows.slice(0,5)))ok(r)},function(e){has||bad&&bad(e)})};
+ for(var p in f)try{w[p]=f[p]}catch(e){}w.__ogRl26=1;window.merchantCall=w}
+wrap();setInterval(wrap,1500);
+var warm=0;setInterval(function(){if(warm||!window.currentToken||!window.merchantCall||!(window.merchantState&&merchantState.user))return;warm=1;setTimeout(function(){try{merchantCall(N,{token:window.currentToken},function(){},function(){})}catch(e){}},4000)},1500)})();
+</script>
 <style id="ogFerr26css">
 /* New order 2026-12: a field's mistake is written under its box, not squeezed next to it. */
 #o31 label.ogp-hasErr{position:relative!important;margin-bottom:30px!important}
