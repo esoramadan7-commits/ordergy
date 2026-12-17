@@ -84,9 +84,20 @@ class Bridge(private val act: MainActivity) {
     }
 }
 
-/** window.OrdergyNative: live trip tracking is not built yet, so the call is accepted and remembered only. */
+/** window.OrdergyNative: starts / stops the background location service for an active trip. */
 class NativeBridge(private val act: Activity) {
     @JavascriptInterface fun startTripTracking(json: String) {
-        act.getSharedPreferences("ordergy", Context.MODE_PRIVATE).edit().putString("trip", json).apply()
+        try {
+            val o = org.json.JSONObject(json)
+            val sid = o.optString("sessionId"); val g = o.optString("grant"); val exp = o.optLong("expiresAtMs")
+            if (sid.isEmpty() || g.isEmpty()) return
+            if (ContextCompat.checkSelfPermission(act, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
+            val i = Intent(act, TripLocationService::class.java).putExtra("sid", sid).putExtra("grant", g).putExtra("exp", exp)
+            ContextCompat.startForegroundService(act, i)
+        } catch (e: Exception) {}
+    }
+
+    @JavascriptInterface fun stopTripTracking() {
+        try { act.startService(Intent(act, TripLocationService::class.java).setAction(TripLocationService.ACTION_STOP)) } catch (e: Exception) {}
     }
 }

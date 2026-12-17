@@ -14,8 +14,8 @@ android {
         applicationId = "com.ordergy.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.9"
         buildConfigField("boolean", "HAS_FCM", hasFcm.toString())
         buildConfigField("String", "APP_URL", "\"https://script.google.com/macros/s/AKfycbx9kmmqqFTGaGXFjXY1XXjjDfLvAcCH6c9ctxHkA4DE7qku6je4f2jts4a4Z7eYQra_dQ/exec\"")
     }
