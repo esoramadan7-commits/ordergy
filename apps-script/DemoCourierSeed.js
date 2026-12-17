@@ -119,3 +119,29 @@ function demoCourierSeed() {
     return {success: true, orders: n, phone: DEMO.COURIER_PHONE};
   });
 }
+
+// DEMO ONLY: removes the OLD test orders and trips of the demo courier (everything flagged IsDemo that is not part of demoCourierSeed).
+// It never touches real accounts, and never touches orders that no courier took. Run it from the editor once.
+function demoCourierCleanOld() {
+  adminGuard_();
+  return withLock_(() => {
+    const courier = readTable_(APP.SHEETS.USERS).find(u => String(u.Phone) === DEMO.COURIER_PHONE && bool_(u.IsDemo));
+    if (!courier) throw new Error("حساب المندوب التجريبي مش موجود.");
+    const old = readTable_(APP.SHEETS.ORDERS).filter(o => bool_(o.IsDemo) && String(o.CourierID) === String(courier.UserID) &&
+      String(o.CustomerName || "").indexOf(DEMO_CS_TAG) !== 0);
+    const ids = {}, trips = {};
+    old.forEach(o => { ids[String(o.OrderID)] = true; if (o.TripID) trips[String(o.TripID)] = true; });
+    const keepTrips = {};
+    readTable_(APP.SHEETS.ORDERS).filter(o => String(o.CustomerName || "").indexOf(DEMO_CS_TAG) === 0 && o.TripID).forEach(o => { keepTrips[String(o.TripID)] = true; });
+    demoDeleteRows_(APP.SHEETS.RATINGS, r => !!ids[String(r.OrderID)]);
+    try { demoDeleteRows_(APP.SHEETS.FINES, r => !!ids[String(r.OrderID)]); } catch (e) {}
+    demoDeleteRows_(APP.SHEETS.TRIP_ORDERS, r => !!ids[String(r.OrderID)]);
+    demoDeleteRows_(APP.SHEETS.ORDERS, o => !!ids[String(o.OrderID)]);
+    // Trips of the demo courier that are now empty (and not ours from demoCourierSeed).
+    const left = {};
+    readTable_(APP.SHEETS.TRIP_ORDERS).forEach(r => { left[String(r.TripID)] = true; });
+    const removedTrips = demoDeleteRows_(APP.SHEETS.TRIPS, t => String(t.CourierID) === String(courier.UserID) && !keepTrips[String(t.TripID)] && !left[String(t.TripID)]);
+    Logger.log("تم تنظيف بيانات المندوب التجريبي القديمة: أوردرات " + old.length + "، رحلات " + removedTrips);
+    return {success: true, orders: old.length, trips: removedTrips};
+  });
+}
