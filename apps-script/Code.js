@@ -10205,7 +10205,7 @@ function merchantContestBoard(data) {
   if (!Array.isArray(rows)) {
     const users = usersById_();
     rows = contestRank_(contestCounts_(readTable_(APP.SHEETS.ORDERS), users, rg.start, rg.end, ""), users);
-    og58Put_(ck, rows, 120);
+    og58Put_(ck, rows, 600);
   }
   const mine = rows.find(r => r.id === myId);
   const me = mine ? {rank: mine.rank, name: mine.name, delivered: mine.delivered}
