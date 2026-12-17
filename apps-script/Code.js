@@ -4232,8 +4232,13 @@ function returnHandoffColumnsReady_() {
   catch(e) { throw new Error("خطوة المرتجع محتاجة تحديث أعمدة قاعدة البيانات. تواصل مع الإدارة."); }
 }
 function newReturnHandoffFields_(order) {
-  const seed = Utilities.getUuid().replace(/-/g, "").slice(0,12);
-  return {ReturnID:String(order.ReturnID || newID_("RET")),ReturnOTP:String(1000+parseInt(seed,16)%9000),ReturnOTPAttempts:0,ReturnOTPCreatedAt:authNow_(),ReturnHandedOverAt:"",ReturnHandedOverBy:""};
+  // The return code must never equal the order's customer delivery code, so one can't be mistaken for the other.
+  let otp = "";
+  for (let i = 0; i < 8; i++) {
+    otp = String(1000 + parseInt(Utilities.getUuid().replace(/-/g, "").slice(0,12), 16) % 9000);
+    if (otp !== String(order.DeliveryCode || "")) break;
+  }
+  return {ReturnID:String(order.ReturnID || newID_("RET")),ReturnOTP:otp,ReturnOTPAttempts:0,ReturnOTPCreatedAt:authNow_(),ReturnHandedOverAt:"",ReturnHandedOverBy:""};
 }
 function merchantPrepareReturnCode(data) {
   data = data || {};
