@@ -3722,6 +3722,20 @@ function merchantCreateOrder(data) {
   // Retry safety: a client request id makes a repeated submit (lost acknowledgement) return the same order instead of a second one.
   const reqId = String(data.clientRequestID || "").trim();
   if (reqId && !/^[A-Za-z0-9_-]{8,64}$/.test(reqId)) throw new Error("طلب غير صالح.");
+  // The customer's pin is optional: when the merchant skipped it, place the pin from the address text (Google geocoder).
+  // The courier can still correct it on arrival (courierSavePinFix). If the address cannot be placed, ask for a pin.
+  if (data.custNoPin === "r" || data.custNoPin === "s") {
+    const isDel = data.custNoPin === "r";
+    const txt = String(isDel ? data.delivery : data.pickup || "").slice(0, 300);
+    const hits = geoGoogleSuggest_(txt, "", "") || [];
+    if (!hits.length) throw new Error("مقدرناش نحدد موقع عنوان العميل من الكتابة. زوّد تفاصيل العنوان أو حط الدبوس.");
+    if (isDel) {
+      data.deliveryLat = hits[0].lat; data.deliveryLng = hits[0].lon;
+      data.pinConfirm = {confirmed: true, src: "suggest", lat: hits[0].lat, lng: hits[0].lon, addr: data.delivery};
+    } else {
+      data.pickupLat = hits[0].lat; data.pickupLng = hits[0].lon;
+    }
+  }
   // The sender phone is saved with every order (snapshot): later profile changes never rewrite an existing order.
   const sentPhone = phoneNorm_(data.senderPhone);
   const receiveSender = String(data.orderMode || "send") === "receive";
