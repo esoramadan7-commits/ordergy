@@ -5924,6 +5924,34 @@ function courierTripRoute(data) {
   return result;
 }
 
+// Shows the courier his current district name ("فيصل، الجيزة") on the available-trips tab. Read-only, uses Apps Script's built-in Maps service.
+// Rounded coordinates are cached for 6 hours so a courier staying in one place costs one lookup. Any failure returns an empty name.
+function courierAreaName(data) {
+  authRequireSession_((data || {}).token, "courier");
+  const la = Number((data || {}).lat), ln = Number((data || {}).lng);
+  if (!isFinite(la) || !isFinite(ln) || !pickupInEgypt_(la, ln)) return {success: true, name: ""};
+  const key = "CAREA_" + la.toFixed(3) + "_" + ln.toFixed(3), cache = CacheService.getScriptCache();
+  try { const hit = cache.get(key); if (hit !== null) return {success: true, name: hit}; } catch (e) {}
+  let name = "";
+  try {
+    const res = Maps.newGeocoder().setLanguage("ar").setRegion("eg").reverseGeocode(la, ln);
+    if (res && res.status === "OK" && res.results && res.results.length) {
+      const pick = function (types) {
+        for (let i = 0; i < res.results.length; i++) {
+          const c = (res.results[i].address_components || []).find(function (a) { return (a.types || []).some(function (t) { return types.indexOf(t) >= 0; }); });
+          if (c && c.long_name) return String(c.long_name);
+        }
+        return "";
+      };
+      const district = pick(["sublocality_level_1", "sublocality", "neighborhood", "locality"]);
+      const gov = pick(["administrative_area_level_1"]).replace(/^\s*محافظة\s+/, "").replace(/\s+Governorate$/i, "");
+      name = [district, gov].filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join("، ");
+    }
+  } catch (e) { name = ""; }
+  try { cache.put(key, name, 21600); } catch (e) {}
+  return {success: true, name: name};
+}
+
 function courierPingLocation(data) {
   data = data || {};
   const user = authRequireSession_(data.token, "courier");
