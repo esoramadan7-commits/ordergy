@@ -114,9 +114,46 @@ function demoCourierSeed() {
     put(mk("جاري (تم الاستلام من التاجر)", 275, Object.assign({Status: "PickedUp"}, base)), t6);
     put(mk("جاري (مقبول ولم يُستلم)", 130, {Status: "Assigned", AssignedAt: ago(1)}), t6);
 
+    out.available = demoCourierSeedAvailable_(merchant);
     out.orders = n;
     Logger.log("تم تجهيز رحلات المندوب التجريبي: " + JSON.stringify(out));
     return {success: true, orders: n, phone: DEMO.COURIER_PHONE};
+  });
+}
+
+// DEMO ONLY: adds demo orders that are AVAILABLE to take (Status New, no courier) so the demo courier's "available trips" list is not empty.
+// Safe to run again: it removes the previous "available" demo orders first. Run demoCourierSeedAvailable from the editor.
+const DEMO_CS_AVAIL_TAG = DEMO_CS_TAG + "متاح ";
+
+function demoCourierSeedAvailable_(merchant) {
+  const old = readTable_(APP.SHEETS.ORDERS).filter(o => String(o.CustomerName || "").indexOf(DEMO_CS_AVAIL_TAG) === 0);
+  const ids = {};
+  old.forEach(o => { ids[String(o.OrderID)] = true; });
+  demoDeleteRows_(APP.SHEETS.ORDERS, o => !!ids[String(o.OrderID)]);
+  const pickup = DEMO.TAG + " مخزن التجربة، مدينة نصر", mapUrl = "https://www.google.com/maps?q=30.0561,31.3301";
+  const list = [["أوردر قريب 1", 220, 30.0626, 31.2497, "الزمالك"], ["أوردر قريب 2", 340, 30.0444, 31.2357, "وسط البلد"], ["أوردر قريب 3", 180, 30.0735, 31.2814, "مصر الجديدة"], ["أوردر قريب 4", 450, 30.0131, 31.2089, "الدقي"]];
+  list.forEach((x, i) => {
+    appendStrict_(APP.SHEETS.ORDERS, {
+      OrderID: uniqueOrderID_(readTable_(APP.SHEETS.ORDERS)), MerchantID: merchant.UserID, CustomerName: DEMO_CS_AVAIL_TAG + x[0],
+      CustomerPhone: "010000002" + (10 + i), PickupAddress: pickup, PickupMapURL: mapUrl,
+      DeliveryAddress: DEMO.TAG + " " + x[4] + "، عنوان تسليم تجريبي", DeliveryLat: x[2], DeliveryLng: x[3],
+      TotalAmount: x[1], Status: "New", CourierID: "", TripID: "", TrackToken: newTrackToken_(), DeliveryCode: newDeliveryCode_(),
+      CodeAttempts: 0, CreatedAt: new Date(Date.now() - 10 * 60e3).toISOString(), MerchantSettlementConfirmed: false, MerchantReturnConfirmed: false,
+      DeliveryFee: APP.SHIPPING_FEE, CourierEarning: APP.COURIER_PROFIT, PlatformFee: APP.PLATFORM_FEE,
+      CommissionStatus: "", SettlementStatus: "", MerchantRated: false, CourierRated: false, IsDemo: true
+    });
+  });
+  return list.length;
+}
+
+function demoCourierSeedAvailable() {
+  adminGuard_();
+  return withLock_(() => {
+    const merchant = readTable_(APP.SHEETS.USERS).find(u => String(u.Phone) === DEMO.MERCHANT_PHONE && bool_(u.IsDemo));
+    if (!merchant) throw new Error("حساب التاجر التجريبي مش موجود. شغّل demoSetup الأول.");
+    const n = demoCourierSeedAvailable_(merchant);
+    Logger.log("تم إضافة أوردرات متاحة للمندوب التجريبي: " + n);
+    return {success: true, available: n};
   });
 }
 
