@@ -157,6 +157,21 @@ function demoCourierSeedAvailable() {
   });
 }
 
+// DEMO ONLY: "available trips" mode. The system never offers new trips to a courier who is already carrying several trips or returns,
+// so with the full demoCourierSeed data the demo courier gets no offers. This clears the demoCourierSeed data and leaves only available orders.
+// Run demoCourierSeed again to get the full set (trips of every kind) back. Offers also need the operating hours (8:00 to 23:00 Cairo).
+function demoCourierModeAvailable() {
+  adminGuard_();
+  return withLock_(() => {
+    const merchant = readTable_(APP.SHEETS.USERS).find(u => String(u.Phone) === DEMO.MERCHANT_PHONE && bool_(u.IsDemo));
+    if (!merchant) throw new Error("حساب التاجر التجريبي مش موجود. شغّل demoSetup الأول.");
+    const removed = demoCourierSeedWipe_();
+    const n = demoCourierSeedAvailable_(merchant);
+    Logger.log("تم مسح بيانات التجربة (" + removed + ") وإضافة أوردرات متاحة: " + n);
+    return {success: true, removed: removed, available: n};
+  });
+}
+
 // DEMO ONLY: removes the OLD test orders and trips of the demo courier (everything flagged IsDemo that is not part of demoCourierSeed).
 // It never touches real accounts, and never touches orders that no courier took. Run it from the editor once.
 function demoCourierCleanOld() {
