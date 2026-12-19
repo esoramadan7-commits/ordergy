@@ -72,6 +72,19 @@ module.exports = [
     ok(r.has && r.after, 'section exists on home (' + JSON.stringify(r.title) + ')');
     ok(/مدينة نصر/.test(r.txt) && /إضافة/.test(r.txt), 'offer card shows route + add wording: ' + r.txt);
   } },
+  { name: 'messages: X in a chat opened from the messages list goes back to the list (one step); X in the list exits', opts: { handlers: { chatSummary: () => ({ success: true, rows: [{ orderID: 'ORD-8B8CF5CB', peerName: 'متجر النور', peerStore: 'متجر النور', lastText: 'مرحبا', lastAt: new Date().toISOString(), unread: 0 }] }) } }, async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t);
+    await t.page.evaluate(() => ogMsgsOpen('c')); await t.page.waitForSelector('#ogMsgsSheet .ogp-row', { timeout: 6000 });
+    await t.page.evaluate(() => document.querySelector('#ogMsgsSheet .ogp-row').click());
+    await t.page.waitForSelector('#ogChatSheet', { timeout: 6000 }); await sleep(t.page, 500);
+    ok(await t.page.evaluate(() => !document.getElementById('ogMsgsSheet')), 'chat open, list closed');
+    await t.page.evaluate(() => document.querySelector('#ogChatSheet [data-ogct=close]').click()); await sleep(t.page, 800);
+    ok(await t.page.evaluate(() => !document.getElementById('ogChatSheet') && !!document.getElementById('ogMsgsSheet')), 'X in chat -> back to messages list');
+    await t.page.evaluate(() => document.querySelector('#ogMsgsSheet .ogp-close').click()); await sleep(t.page, 600);
+    ok(await t.page.evaluate(() => !document.getElementById('ogMsgsSheet') && !document.getElementById('ogChatSheet')), 'X in the list exits completely');
+    await t.page.evaluate(() => courierChatOpen('ORD-8B8CF5CB')); await t.page.waitForSelector('#ogChatSheet [data-ogct=close]'); await t.page.evaluate(() => document.querySelector('#ogChatSheet [data-ogct=close]').click()); await sleep(t.page, 600);
+    ok(await t.page.evaluate(() => !document.getElementById('ogMsgsSheet')), 'chat opened directly (not from list): X just closes');
+  } },
   { name: 'banner carousel: slide set stays the same after home is ready', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t);
     const snap = () => t.page.evaluate(() => [...document.querySelectorAll('.h301-car>*')].map(e => e.className.toString().split(' ')[0]).join(','));
