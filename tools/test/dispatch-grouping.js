@@ -25,3 +25,10 @@ const gA = out.find(x => x.includes('A'));
 ok(gA.includes('B_pickup_near_delivery_near'), 'close pickups + close deliveries are grouped together');
 ok(!gA.includes('C_pickup_near_delivery_FAR'), 'close pickup but FAR delivery is not grouped');
 ok(!gA.includes('D_pickup_FAR_delivery_near'), 'FAR pickup but close delivery is not grouped');
+// --- "on your way" 3 km corridor (dispatchNearRoute_) ---
+vm.runInContext('this.__N={dispatchNearRoute_,DISPATCH_ALONG_KM}', ctx); const N = ctx.__N;
+const here = { lat: 29.9600, lng: 31.2500 }, stops = [{ lat: 29.9600, lng: 31.2800 }, { lat: 29.9300, lng: 31.3000 }];
+const mk = (p, d) => ({ PickupMapURL: `https://maps.google.com/?q=${p[0]},${p[1]}`, DeliveryLat: d[0], DeliveryLng: d[1] });
+ok(N.dispatchNearRoute_(mk([29.9650, 31.2650], [29.9450, 31.2900]), here, stops, N.DISPATCH_ALONG_KM), 'pickup+delivery within 3 km of the route are accepted');
+ok(!N.dispatchNearRoute_(mk([29.9650, 31.2650], [30.0900, 31.2900]), here, stops, N.DISPATCH_ALONG_KM), 'delivery ~14 km off the route is rejected');
+ok(!N.dispatchNearRoute_(mk([30.0500, 31.2650], [29.9450, 31.2900]), here, stops, N.DISPATCH_ALONG_KM), 'pickup ~10 km off the route is rejected');
