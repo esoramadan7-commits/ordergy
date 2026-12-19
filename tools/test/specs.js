@@ -54,6 +54,16 @@ module.exports = [
     await t.page.evaluate(() => document.querySelector('.og-ds-tiles button[data-a=cur]').click()); await sleep(t.page, 1500);
     ok(await t.page.evaluate(() => !!document.querySelector('#ogRtSheet, .ogrt, [id*=ogRt], .og4-go')), 'route screen opened');
   } },
+  { name: 'home: no active trip -> tile opens live tab with "not in a trip" + available-trips button', async run(t, ok) {
+    t.srv.st.fx.open.trips = { ...t.srv.st.fx.open.trips, trips: (t.srv.st.fx.open.trips.trips || []).filter(x => x.status !== 'Active') };
+    await L.loginCourier(t); await L.homeReady(t); await sleep(t.page, 1500);
+    ok(/رحلتك الجارية/.test(await t.page.evaluate(() => (document.querySelector('.og-ds-tiles button') || {}).textContent || '')), 'tile still says رحلتك الجارية');
+    await t.page.evaluate(() => document.querySelector('.og-ds-tiles button[data-a=cur]').click()); await sleep(t.page, 1200);
+    const r = await t.page.evaluate(() => { const e = document.querySelector('.og-tlive0'); return e ? e.textContent : '' });
+    ok(/مفيش رحلات جارية/.test(r) && /شوف الرحلات المتاحة/.test(r), 'empty live page + button (' + r.slice(0, 60) + ')');
+    await t.page.evaluate(() => document.querySelector('.og-tlive0 button').click()); await sleep(t.page, 1000);
+    ok(await t.page.evaluate(() => courierState.tripTop26 === 'avail'), 'button goes to available trips');
+  } },
   { name: 'banner carousel: slide set stays the same after home is ready', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t);
     const snap = () => t.page.evaluate(() => [...document.querySelectorAll('.h301-car>*')].map(e => e.className.toString().split(' ')[0]).join(','));
