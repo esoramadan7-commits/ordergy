@@ -1,0 +1,20 @@
+<script id="ogTripRoutePop318">
+function ogTripKey318_(o){
+  try{
+    if(!o)return"";
+    if(o.offerKey)return String(o.offerKey);
+    return String(o.tripID||o.tripCode||o.targetTripID||"");
+  }catch(e){return""}
+}
+function ogTripIdx318_(ref){
+  try{
+    if("number"==typeof ref)return ref;
+    var k=String(ref==null?"":ref);
+    if(/^-?\d+$/.test(k))return Number(k);
+    if(!k)return -1;
+    var list=window.courierState&&courierState.offers&&courierState.offers.offers||[];
+    for(var i=0;i<list.length;i++)if(ogTripKey318_(list[i])===k)return i;
+    return -1;
+  }catch(e){return -1}
+}
+</script>
