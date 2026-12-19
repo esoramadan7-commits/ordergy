@@ -5842,7 +5842,7 @@ function courierSubmitTopup(data) {
 function courierLeaderboard(data) {
   const user = authRequireSession_((data || {}).token, "courier");
   finalizeBonuses_();
-  const orders = readTable_(APP.SHEETS.ORDERS).filter(o => !bool_(o.IsDemo));
+  const orders = readTable_(APP.SHEETS.ORDERS).filter(o => bool_(o.IsDemo) === bool_(user.IsDemo));
   const users = usersById_();
   const today = cairoDay_(new Date().toISOString());
   const ranking = rankFromCounts_(dayCounts_(orders, today), users);
