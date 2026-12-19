@@ -5209,6 +5209,10 @@ function dispatchInsert_(base,order,here,route,backhaulOnly){
   }
   return best;
 }
+// "On your way": an added order must have BOTH its pickup and delivery within ALONG_KM of the courier's remaining route (here -> stops, straight segments).
+const DISPATCH_ALONG_KM=3;
+function dispatchSegKm_(p,a,b){const k=111.32,c=Math.cos(p.lat*Math.PI/180),px=p.lng*k*c,py=p.lat*k,ax=a.lng*k*c,ay=a.lat*k,bx=b.lng*k*c,by=b.lat*k,dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(ax+t*dx),py-(ay+t*dy));}
+function dispatchNearRoute_(order,here,stops,km){const pts=[here].concat(stops.map(s=>({lat:s.lat,lng:s.lng})));const near=p=>{if(!p)return false;if(pts.length<2)return haversineKm_(p,pts[0])<=km;for(let i=0;i<pts.length-1;i++)if(dispatchSegKm_(p,pts[i],pts[i+1])<=km)return true;return false;};return near(dispatchPickup_(order))&&near(dispatchPoint_(order.DeliveryLat,order.DeliveryLng));}
 function dispatchPayoutMethods_(list,users){return COURIER_METHODS.filter(m=>list.every(o=>{const u=users[String(o.MerchantID)];return u&&u.PayoutMethod===m&&u.PayoutAccount;}));}
 function dispatchGroups_(orders,users,route){
   const pool=orders.slice().sort((a,b)=>(Number(isVipOrder_(b))-Number(isVipOrder_(a)))||String(a.CreatedAt).localeCompare(String(b.CreatedAt))||String(a.OrderID).localeCompare(String(b.OrderID)));
@@ -5343,7 +5347,7 @@ function courierGetAvailableOrdersCore_(data) {
     else{
       const nodes=dispatchCommittedStops_(physical,trip),base=!nodes.missing?dispatchRoadPlan_(here,nodes.stops,dispatchRoadCached_):null;
       if(!base)note='تقدير الطريق مش متاح أو فيه موقع ناقص. كمّل الشغل الحالي، والإضافات متوقفة.';
-      else grouped.groups.filter(g=>g.orders.length===1).forEach(g=>{const p=dispatchInsert_(base,g.orders[0],here,dispatchRoadCached_,base.stops.some(s=>s.type==='return'));if(p)add(g.orders,p,String(trip.TripID));});
+      else grouped.groups.filter(g=>g.orders.length===1&&dispatchNearRoute_(g.orders[0],here,base.stops,DISPATCH_ALONG_KM)).forEach(g=>{const p=dispatchInsert_(base,g.orders[0],here,dispatchRoadCached_,base.stops.some(s=>s.type==='return'));if(p)add(g.orders,p,String(trip.TripID));});
     }
   }
   if(!grouped.complete&&!note){const p=PropertiesService.getScriptProperties(),day=Utilities.formatDate(new Date(),APP.TIMEZONE,'yyyyMMdd'),used=Number(p.getProperty('GEO_USED_'+day))||0,cap=Math.min(GEO.MAX_DAILY_CAP,Math.max(1,Math.floor(Number(p.getProperty('GEOAPIFY_DAILY_CAP'))||GEO.DEFAULT_DAILY_CAP)));note=used>=cap?'حساب مسارات جديدة متوقف مؤقتًا لوصوله للحد اليومي. الرحلات اللي طريقها متأكد منه بس هي اللي هتظهر.':'بعض الرحلات مش متاحة مؤقتًا. جرّب تحدّث الصفحة كمان شوية.';}

@@ -36,11 +36,11 @@
 | 027-core-ogLogout26c.html | 1060 | 1 | ogLogout26c |
 | 028-chat-ogChatC26.html | 5642 | 2 | ogChatC26, ogChatRefCssC |
 | 029-core-ogct1749C.html | 2124 | 4 | ogct1749C, ogPro26ecssC, ogct26bC, ogct-sav-css |
-| 030-chat-ogChatRefCJs.html | 11159 | 2 | ogChatRefCJs, ogChatC26b |
+| 030-chat-ogChatRefCJs.html | 12574 | 3 | ogct-top-css, ogChatRefCJs, ogChatC26b |
 | 031-core-ogRateFastC26.html | 40559 | 5 | ogRateFastC26, ogCrRateCss, ogCrRateJs, ogCrPro26 |
-| 032-home-ogDs26.html | 22362 | 1 | ogDs26 |
+| 032-home-ogDs26.html | 22214 | 1 | ogDs26 |
 | 033-core-ogTop26.html | 45089 | 10 | ogTop26, ogWal26, ogRank26, ogTodo26, ogBeepW, ogacCov … |
-| 034-trip-ogCurTrip26css.html | 2458 | 2 | ogCurTrip26css, ogCurTrip26js |
+| 034-trip-ogCurTrip26css.html | 2081 | 2 | ogCurTrip26css, ogCurTrip26js |
 | 035-core-ogRtDrag26.html | 533 | 1 | ogRtDrag26 |
 | 036-home-ogHold26css.html | 6650 | 4 | ogHold26css, ogHold26js, ogE26css, ogE26js |
 | 037-core-ogBn26js.html | 52144 | 7 | ogBn26js, ogEmb26css, ogMiss26css, ogCar26css, ogRtLight26css, ogRtLight26js … |

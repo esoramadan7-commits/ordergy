@@ -2,14 +2,14 @@
 const L = require('./lib');
 const TRIP = () => L.FX.open.trips.trips.find(x => x.status === 'Active');
 const sleep = (p, ms) => p.waitForTimeout(ms);
-const KEY = ['#ogEarn26', '.h301-wrap', '.og-strips26', '#ogCurTrip26'];
+const KEY = ['#ogEarn26', '.h301-wrap', '.og-strips26'];
 
 module.exports = [
   { name: 'home: boots with no JS errors and renders new sections', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t);
     const r = await t.page.evaluate(() => ({ errs: window.__errs, earn: !!document.getElementById('ogEarn26'), car: document.querySelectorAll('.h301-car>*').length, strips: !!document.querySelector('.og-strips26'), cur: !!document.getElementById('ogCurTrip26'), sk: !!document.getElementById('ogSk26'), tab: courierState.tab }));
     ok(r.errs.length === 0, 'no uncaught JS errors ' + JSON.stringify(r.errs));
-    ok(r.earn, 'earnings card #ogEarn26'); ok(r.car >= 2, 'carousel slides >= 2 (' + r.car + ')'); ok(r.strips, 'strips (goal/docs)'); ok(r.cur, 'current-trip card'); ok(!r.sk, 'skeleton removed');
+    ok(r.earn, 'earnings card #ogEarn26'); ok(r.car >= 2, 'carousel slides >= 2 (' + r.car + ')'); ok(r.strips, 'strips (goal/docs)'); ok(!r.cur, 'old big current-trip card removed (tile + أوردرات في طريقك replace it)'); ok(!r.sk, 'skeleton removed');
   } },
   { name: 'home: old 3 stat tiles are hidden', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t); await sleep(t.page, 1500);
@@ -64,6 +64,14 @@ module.exports = [
     await t.page.evaluate(() => document.querySelector('.og-tlive0 button').click()); await sleep(t.page, 1000);
     ok(await t.page.evaluate(() => courierState.tripTop26 === 'avail'), 'button goes to available trips');
   } },
+  { name: 'home: "أوردرات في طريقك" shows add-on offers under the current trip', async run(t, ok) {
+    const tid = TRIP().tripID || TRIP().TripID;
+    t.srv.st.fx.open.offers = Object.assign({}, t.srv.st.fx.open.offers, { available: true, offers: [{ offerKey: 'ALONG-1|' + tid, orderIDs: ['ORD-ALONG'], orderCount: 1, targetTripID: tid, pickupAddress: 'مدينة نصر', deliveryAddresses: ['مصر الجديدة'], awayKm: 1.2, routeStops: [{ type: 'pickup', area: 'مدينة نصر' }, { type: 'delivery', area: 'مصر الجديدة' }], price: 30, blocked: '' }] });
+    await L.loginCourier(t); await L.homeReady(t); await sleep(t.page, 2500);
+    const r = await t.page.evaluate(() => { const e = document.getElementById('ogAlong26'), c = document.getElementById('ogCurTrip26'); return { has: !!e, after: !!(e && document.getElementById('ogHm4stats') && e.previousElementSibling === document.getElementById('ogHm4stats')), title: e ? (e.querySelector('h2') || {}).textContent : '', cards: e ? e.querySelectorAll('.og-card-body, .card').length : 0, txt: e ? e.textContent : '' } });
+    ok(r.has && r.after, 'section exists on home (' + JSON.stringify(r.title) + ')');
+    ok(/مدينة نصر/.test(r.txt) && /إضافة/.test(r.txt), 'offer card shows route + add wording: ' + r.txt);
+  } },
   { name: 'banner carousel: slide set stays the same after home is ready', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t);
     const snap = () => t.page.evaluate(() => [...document.querySelectorAll('.h301-car>*')].map(e => e.className.toString().split(' ')[0]).join(','));
@@ -116,8 +124,13 @@ module.exports = [
     ok(n('chatList') <= 2, 'chatList requests <= 2 in first 2.5s (' + n('chatList') + ')');
     ok(n('chatPeerInfo') <= 2, 'chatPeerInfo requests <= 2 (' + n('chatPeerInfo') + ')');
     ok(r.av >= 2, 'per-message sender avatars (' + r.av + ')');
-    await t.page.evaluate(() => { const b = document.querySelector('#ogChatSheet [data-ogct=sw]'); b && b.click() }); await sleep(t.page, 1500);
+    const top = await t.page.evaluate(() => { const l = document.querySelector('#ogChatSheet .ogct-cl'), hs = document.querySelector('#ogChatSheet .ogct-hd [data-ogct=sw]'), od = document.querySelector('#ogChatSheet .ogct-hd [data-ogct=ord]'); return { link: l ? l.textContent : '', oldSw: !!hs, od: !!od && getComputedStyle(od).display !== 'none' } });
+    ok(/كلّم العميل اللي هيستلم الأوردر/.test(top.link), 'top-of-chat link: ' + top.link);
+    ok(!top.oldSw && top.od, 'header: no "رسائل العميل" button, "تفاصيل الأوردر" visible');
+    await t.page.evaluate(() => document.querySelector('#ogChatSheet .ogct-cl').click()); await sleep(t.page, 1500);
     ok(await t.page.evaluate(() => !!document.querySelector('#ogChatSheet .ogct-oc')), 'customer chat shows order card');
+    const off = await t.page.evaluate(() => { const e = document.querySelector('#ogChatSheet .ogct-off'); return e ? e.textContent + '|' + [...e.querySelectorAll('a')].map(a => a.getAttribute('href')).join(',') : '' });
+    ok(/مش موجود على التطبيق/.test(off) && /wa\.me\/20/.test(off) && /tel:/.test(off), 'customer not on app -> whatsapp + call buttons: ' + off.slice(0, 90));
   } },
   { name: 'location: home opens without location permission; accept is disabled with an enable button', opts: { noGeo: true }, async run(t, ok) {
     const t0 = Date.now(); await L.loginCourier(t); await L.homeReady(t);

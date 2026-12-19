@@ -1,17 +1,15 @@
 # نتيجة الاختبارات
 
-الوقت: 2026-12-19T20:27:15.591Z · المدة: 11 ث · ناجح 3/3
+الوقت: 2026-12-19T20:31:56.535Z · المدة: 5 ث · ناجح 1/1
 
-## ✅ home: old 3 stat tiles are hidden
-- ✅ #ogHm4stats display=none
-
-## ✅ home: first "من أجلك" tile is current trip and opens the route screen
-- ✅ first tile = رحلتك الجارية (cur|رحلتك الجارية)
-- ✅ route screen opened
-
-## ✅ home: no active trip -> tile opens live tab with "not in a trip" + available-trips button
-- ✅ tile still says رحلتك الجارية
-- ✅ empty live page + button (مفيش رحلات جارية معاكأول ما تقبل رحلة هتظهر هنا.شوف الرحلات )
-- ✅ button goes to available trips
-- دوال سيرفر بدون بيانات تجريبية: courierAreaName
+## ✅ chat: opens once, shows messages; sender avatars + customer order card
+- ✅ messages rendered (2)
+- ✅ peer name header
+- ✅ chatList requests <= 2 in first 2.5s (1)
+- ✅ chatPeerInfo requests <= 2 (1)
+- ✅ per-message sender avatars (2)
+- ✅ top-of-chat link: كلّم العميل اللي هيستلم الأوردر‹
+- ✅ header: no "رسائل العميل" button, "تفاصيل الأوردر" visible
+- ✅ customer chat shows order card
+- ✅ customer not on app -> whatsapp + call buttons: العميل مش موجود على التطبيقلسه ما ردّش في الشات. كلّمه على الواتساب أو الفون.واتساباتصال|h
 
