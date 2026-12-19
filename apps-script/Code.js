@@ -2718,12 +2718,26 @@ merchantPollCheck=courierReadScope211_(merchantPollCheck);
 
 // ---------- daily competition ----------
 
+// Daily-goal credit events for one order: a delivery counts, a failed delivery / return counts on the day it
+// was recorded, and when that return is handed back to the merchant and confirmed it counts once more
+// as a new order (the courier earns the return fee both times).
+function courierCreditEvents_(o) {
+  const ev = [];
+  if (!o || !o.CourierID) return ev;
+  const st = String(o.Status);
+  if (st === "Delivered" && o.DeliveredAt) ev.push({ id: String(o.CourierID), at: o.DeliveredAt });
+  if (st === "Returned") {
+    if (o.ReturnedAt) ev.push({ id: String(o.CourierID), at: o.ReturnedAt });
+    if (bool_(o.MerchantReturnConfirmed) && o.ReturnConfirmedAt) ev.push({ id: String(o.CourierID), at: o.ReturnConfirmedAt });
+  }
+  return ev;
+}
 function dayCounts_(orders, day) {
   const counts = {};
   orders.forEach(o => {
-    if (String(o.Status) === "Delivered" && o.CourierID && cairoDay_(o.DeliveredAt) === day) {
-      counts[o.CourierID] = (counts[o.CourierID] || 0) + 1;
-    }
+    courierCreditEvents_(o).forEach(e => {
+      if (cairoDay_(e.at) === day) counts[e.id] = (counts[e.id] || 0) + 1;
+    });
   });
   return counts;
 }
@@ -2750,10 +2764,12 @@ function rankFromCounts_(counts, users) {
 function bonusLaunchCounts_(orders,day,launchAt) {
   const counts={};
   orders.forEach(o=>{
-    if(bool_(o.IsDemo)||String(o.Status)!=="Delivered"||!o.CourierID)return;
-    const at=Date.parse(o.DeliveredAt);
-    if(!Number.isFinite(at)||at<launchAt||cairoDay_(o.DeliveredAt)!==day)return;
-    counts[String(o.CourierID)]=(counts[String(o.CourierID)]||0)+1;
+    if(bool_(o.IsDemo)||!o.CourierID)return;
+    courierCreditEvents_(o).forEach(e=>{
+      const at=Date.parse(e.at);
+      if(!Number.isFinite(at)||at<launchAt||cairoDay_(e.at)!==day)return;
+      counts[e.id]=(counts[e.id]||0)+1;
+    });
   });
   return counts;
 }
@@ -2780,9 +2796,11 @@ function finalizeBonuses_() {
     });
     const days={};
     orders.forEach(o=>{
-      if(String(o.Status)!=="Delivered"||Date.parse(o.DeliveredAt)<launchAt)return;
-      const day=cairoDay_(o.DeliveredAt);
-      if(day&&day<today&&day>=cutoff)days[day]=true;
+      courierCreditEvents_(o).forEach(e=>{
+        if(Date.parse(e.at)<launchAt)return;
+        const day=cairoDay_(e.at);
+        if(day&&day<today&&day>=cutoff)days[day]=true;
+      });
     });
     Object.keys(days).sort().forEach(day=>{
       const counts=bonusLaunchCounts_(orders,day,launchAt);
