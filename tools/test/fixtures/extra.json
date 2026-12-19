@@ -1,0 +1,245 @@
+{
+ "getGroupLinks": {
+  "merchant": "https://chat.whatsapp.com/EXAMPLE-merchant",
+  "courier": "https://chat.whatsapp.com/EXAMPLE-courier",
+  "merchantCount": 0,
+  "courierCount": 0
+ },
+ "chatSummary": {
+  "rows": [
+   {
+    "peerName": "تاجر تجريبي",
+    "lastAt": "2026-12-08T12:10:33.000Z",
+    "lastBody": "وصلت، أنا مستني بره عند المحل",
+    "orderID": "ORD-76791461",
+    "unread": 0,
+    "lastMine": true,
+    "kind": "order",
+    "peerRole": "merchant",
+    "photo": "",
+    "status": "Assigned"
+   },
+   {
+    "peerName": "تاجر تجريبي",
+    "lastAt": "2026-12-08T13:15:48.000Z",
+    "lastBody": "أنا في البيت، الدور الرابع، جرس شقة 4",
+    "orderID": "ORD-591B1843",
+    "unread": 0,
+    "lastMine": false,
+    "kind": "order",
+    "peerRole": "merchant",
+    "photo": "",
+    "status": "PickedUp"
+   },
+   {
+    "peerName": "متجر النور",
+    "lastAt": "2026-12-19T16:24:55.797Z",
+    "lastBody": ".",
+    "unread": 0,
+    "orderID": "ORD-8B8CF5CB",
+    "lastMine": true,
+    "kind": "order",
+    "peerRole": "merchant",
+    "photo": "",
+    "status": "Assigned"
+   },
+   {
+    "peerName": "العميل",
+    "lastAt": "2026-12-08T13:15:48.000Z",
+    "lastBody": "أنا في البيت، الدور الرابع، جرس شقة 4",
+    "orderID": "ORD-591B1843",
+    "unread": 1,
+    "kind": "customer",
+    "lastMine": false,
+    "peerRole": "customer",
+    "photo": "",
+    "status": "PickedUp"
+   }
+  ],
+  "total": 1,
+  "success": true
+ },
+ "courierLaunchOffer": {
+  "cta": "",
+  "progress": "",
+  "body": "",
+  "title": ""
+ },
+ "merchantCourierPhotos": {
+  "byOrder": {},
+  "photos": {},
+  "success": true
+ },
+ "profileGetPhoto": {
+  "photo": "",
+  "success": true
+ },
+ "ogLiveDelta": {
+  "offers": {
+   "last": "ORD-FFBE5F47",
+   "n": 21
+  },
+  "loc": null,
+  "unread": 24,
+  "now": "2026-12-19T17:35:56.367Z",
+  "chats": [
+   {
+    "from": "me",
+    "role": "courier",
+    "at": "2026-12-08T12:10:33.000Z",
+    "id": "ORD-76791461",
+    "text": "وصلت، أنا مستني بره عند المحل"
+   },
+   {
+    "from": "peer",
+    "at": "2026-12-08T13:15:48.000Z",
+    "role": "customer",
+    "text": "أنا في البيت، الدور الرابع، جرس شقة 4",
+    "id": "ORD-591B1843"
+   },
+   {
+    "from": "me",
+    "at": "2026-12-19T16:24:55.797Z",
+    "role": "courier",
+    "text": ".",
+    "id": "ORD-8B8CF5CB"
+   }
+  ],
+  "orders": [
+   {
+    "id": "ORD-76791461",
+    "stage": "Assigned",
+    "status": "Assigned",
+    "updatedAt": "2026-12-08T11:40:05.412Z"
+   },
+   {
+    "id": "ORD-591B1843",
+    "stage": "PickedUp",
+    "status": "PickedUp",
+    "updatedAt": "2026-12-08T12:05:33.271Z"
+   },
+   {
+    "id": "ORD-C3A7F10B",
+    "stage": "Delivered",
+    "updatedAt": "2026-12-08T13:05:41.126Z",
+    "status": "Delivered"
+   },
+   {
+    "id": "ORD-20328C3C",
+    "stage": "Delivered",
+    "status": "Delivered",
+    "updatedAt": "2026-12-16T17:44:05.134Z"
+   },
+   {
+    "id": "ORD-7FD6ED11",
+    "stage": "Delivered",
+    "updatedAt": "2026-12-16T18:44:07.845Z",
+    "status": "Delivered"
+   },
+   {
+    "id": "ORD-186D6C51",
+    "stage": "Delivered",
+    "status": "Delivered",
+    "updatedAt": "2026-12-16T19:44:09.016Z"
+   },
+   {
+    "id": "ORD-9C68733F",
+    "stage": "Delivered",
+    "updatedAt": "2026-12-17T05:44:11.210Z",
+    "status": "Delivered"
+   },
+   {
+    "id": "ORD-19204249",
+    "stage": "Returned",
+    "updatedAt": "2026-12-16T11:44:04.786Z",
+    "status": "Returned"
+   },
+   {
+    "id": "ORD-5360BD4F",
+    "stage": "Returned",
+    "status": "Returned",
+    "updatedAt": "2026-12-16T11:44:04.786Z"
+   },
+   {
+    "id": "ORD-6A610495",
+    "stage": "Returned",
+    "status": "Returned",
+    "updatedAt": "2026-12-16T11:44:04.786Z"
+   },
+   {
+    "id": "ORD-17096EFD",
+    "stage": "Delivered",
+    "updatedAt": "2026-12-17T08:44:17.831Z",
+    "status": "Delivered"
+   },
+   {
+    "id": "ORD-67983B50",
+    "stage": "Cancelled",
+    "status": "Cancelled",
+    "updatedAt": "2026-12-16T10:44:19.198Z"
+   },
+   {
+    "id": "ORD-1B77F607",
+    "stage": "Returned",
+    "status": "Returned",
+    "updatedAt": "2026-12-16T11:44:04.786Z"
+   },
+   {
+    "id": "ORD-8B8CF5CB",
+    "stage": "Assigned",
+    "status": "Assigned",
+    "updatedAt": "2026-12-17T14:44:21.309Z"
+   }
+  ],
+  "ok": 1,
+  "since": "2026-12-19T17:35:54.229Z"
+ },
+ "courierGetOrderSenderPhoto": {
+  "photo": "",
+  "success": true
+ },
+ "courierHeavyList": {
+  "items": [],
+  "eligible": false,
+  "success": true
+ },
+ "callIncoming": {
+  "ringing": null
+ },
+ "courierRechargeInfo": {
+  "deviceFresh": false,
+  "configured": true,
+  "mode": "TEST",
+  "min": 20,
+  "max": 20000,
+  "ready": true,
+  "success": true,
+  "supportWa": null,
+  "testAccounts": true,
+  "expiryMin": 15,
+  "providers": [
+   "instapay",
+   "vodafone"
+  ]
+ },
+ "courierProfileRequests": {
+  "success": true,
+  "requests": {
+   "payout": {
+    "note": "",
+    "nextAllowedInDays": 0,
+    "status": ""
+   },
+   "name": {
+    "note": "",
+    "nextAllowedInDays": 0,
+    "status": ""
+   },
+   "phone": {
+    "note": "",
+    "nextAllowedInDays": 0,
+    "status": ""
+   }
+  }
+ }
+}

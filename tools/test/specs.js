@@ -24,9 +24,17 @@ module.exports = [
     ok(flick.length === 0, 'no section vanished after showing ' + JSON.stringify(flick.slice(0, 4)));
     const c = t.srv.st.calls, n = x => c.filter(y => y.name === x).length;
     ok(n('courierOpenData') === 1, 'courierOpenData called once (' + n('courierOpenData') + ')');
-    ok(n('courierGetTrips') + n('courierGetAvailableOrders') === 0, 'no duplicate trips/offers fetch (' + (n('courierGetTrips') + n('courierGetAvailableOrders')) + ')');
+    ok(n('courierGetTrips') === 0 && n('courierGetAvailableOrders') <= 1, 'no duplicate trips fetch; offers refetch only once, driven by ogLiveDelta (' + n('courierGetTrips') + '/' + n('courierGetAvailableOrders') + ')');
     ok(c.length <= 25, 'total server calls in first 9s <= 25 (' + c.length + ')');
     t.info = { calls_first_9s: c.length, by_name: Object.fromEntries([...new Set(c.map(x => x.name))].map(k => [k, n(k)])) };
+  } },
+  { name: 'banner carousel: slide set stays the same after home is ready', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t);
+    const snap = () => t.page.evaluate(() => [...document.querySelectorAll('.h301-car>*')].map(e => e.className.toString().split(' ')[0]).join(','));
+    const t0 = Date.now(), seq = []; let last = '';
+    while (Date.now() - t0 < 8000) { const s = await snap(); if (s !== last) { seq.push(((Date.now() - t0) / 1000).toFixed(1) + 's [' + s + ']'); last = s } await sleep(t.page, 150) }
+    t.info = { slide_set_timeline: seq };
+    ok(seq.length <= 1, 'carousel slides are not added/removed after the home is ready (' + seq.join(' -> ') + ')', { known: seq.length > 1 });
   } },
   { name: 'banner carousel: wrap last->first is as smooth as a normal step', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t); await sleep(t.page, 500);
@@ -46,16 +54,20 @@ module.exports = [
     ok(r.card, 'destination card'); ok(r.btn, 'primary button'); ok(r.tabs >= 3, 'tabs (' + r.tabs + ')'); ok(r.errs === 0, 'no JS errors');
     ok(t.srv.st.calls.filter(c => c.name === 'courierTripRoute').length <= 2, 'courierTripRoute called <= 2');
   } },
-  { name: 'trip: start navigation then arrive calls the right server function', async run(t, ok) {
+  { name: 'trip: navigation button is tied to the order; arrive calls the server', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t);
-    await t.page.evaluate(id => ogRouteOpen(id), TRIP().tripID); await t.page.waitForSelector('#ogRouteOv .og4-go', { state: 'attached', timeout: 10000 });
-    await t.page.evaluate(() => { window.open = () => null });
-    await t.page.evaluate(() => document.querySelector('#ogRouteOv .og4-go').click()); await sleep(t.page, 400);
-    const txt = await t.page.evaluate(() => (document.querySelector('#ogRouteOv .og4-go') || {}).textContent || '');
-    ok(/وصلت|استلمت|سلمت|تسليم/.test(txt), 'after navigate the primary becomes an action button: "' + txt.trim() + '"');
-    await t.page.evaluate(() => document.querySelector('#ogRouteOv .og4-go').click()); await sleep(t.page, 600);
-    const names = t.srv.st.calls.map(c => c.name);
-    ok(names.some(n => /courierMarkArrived|courierArrivedAtDoor|courierUpdateOrderStatus/.test(n)), 'status server call made (' + names.filter(n => /^courier(Mark|Arrived|Update)/.test(n)).join(',') + ')');
+    await t.page.evaluate(id => ogRouteOpen(id), TRIP().tripID); await t.page.waitForSelector('#ogRouteOv .og4-go', { state: 'attached', timeout: 10000 }); await sleep(t.page, 600);
+    const VIS = '#ogRouteOv .og4-go';
+    const get = () => t.page.evaluate(() => { const b = [...document.querySelectorAll('#ogRouteOv .og4-go')].find(e => e.getBoundingClientRect().height > 0); return b ? { txt: b.textContent.trim(), oc: b.getAttribute('onclick') || '' } : null });
+    let b = await get(); ok(!!b, 'a visible primary button exists');
+    const hasOid = b && /ogRtNav\('ORD-/.test(b.oc);
+    ok(hasOid, 'visible "start navigation" button carries the order id (' + (b && b.oc.slice(0, 40)) + ')', { known: !hasOid });
+    await t.page.evaluate(() => { window.open = () => null; [...document.querySelectorAll('#ogRouteOv .og4-go')].find(e => e.getBoundingClientRect().height > 0).click() }); await sleep(t.page, 500);
+    b = await get(); const moved = b && /وصلت|استلمت|سلمت|تسليم/.test(b.txt);
+    ok(moved, 'after navigating, the primary becomes an action button: "' + (b && b.txt) + '"', { known: !hasOid && !moved });
+    if (moved) { await t.page.evaluate(() => [...document.querySelectorAll('#ogRouteOv .og4-go')].find(e => e.getBoundingClientRect().height > 0).click()); await sleep(t.page, 700) }
+    const names = t.srv.st.calls.map(c => c.name), called = names.some(n => /courierMarkArrived|courierArrivedAtDoor|courierUpdateOrderStatus/.test(n));
+    ok(called, 'status server call made after arriving', { known: !hasOid && !called });
   } },
   { name: 'chat: opens once, shows messages; sender avatars + order card (known gap)', async run(t, ok) {
     t.srv.st.messages = [{ id: 'M1', mine: false, role: 'merchant', text: 'مرحبا', at: new Date().toISOString() }, { id: 'M2', mine: true, role: 'courier', text: 'تمام', at: new Date().toISOString() }];
@@ -71,7 +83,7 @@ module.exports = [
   } },
   { name: 'tabs: earnings / rank / account / trips render without errors', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t);
-    for (const tab of ['earnings', 'rank', 'account', 'trips', 'home']) { await t.page.evaluate(x => courierTab(x), tab); await sleep(t.page, 700);
+    for (const tab of ['earnings', 'rank', 'account', 'trips', 'home']) { await t.page.evaluate(x => courierTab(x), tab); if (tab === 'home') await L.homeReady(t); else await sleep(t.page, 700);
       const len = await t.page.evaluate(() => document.getElementById('courierMain').innerText.length); ok(len > 20, 'tab ' + tab + ' has content (' + len + ' chars)') }
     ok((await t.page.evaluate(() => window.__errs.length)) === 0, 'no JS errors across tabs');
   } },

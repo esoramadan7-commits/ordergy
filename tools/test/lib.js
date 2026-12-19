@@ -4,6 +4,7 @@ const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '../..'), AS = process.env.OG_APPS_DIR || path.join(ROOT, 'apps-script');
 const FX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/demo.json'), 'utf8'));
+const EX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/extra.json'), 'utf8'));
 
 function assemble() {
   let h = fs.readFileSync(path.join(AS, 'Index.html'), 'utf8');
@@ -27,6 +28,9 @@ function makeServer(over = {}) {
     courierTripRoute: () => st.fx.route, chatPeerInfo: () => ({ success: true, photo: '', myPhoto: '' }),
     chatList: () => ({ ...st.fx.chat, messages: st.messages || [] }), chatSend: (a) => { (st.messages = st.messages || []).push({ id: 'M' + Date.now(), mine: true, role: 'courier', text: String((a[0] || {}).text || ''), at: new Date().toISOString() }); return { success: true } },
     courierPingLocation: () => ({ success: true }), getSupportWa: () => ({ wa: '201000000000' }),
+    ...Object.fromEntries(Object.keys(EX).map(k => [k, () => clone(EX[k])])),
+    profileGetInfo: () => ({ success: true, user: st.fx.open.dashboard.user }),
+    merchantHeavyList: () => ({ success: false, message: 'unauthorized' }), merchantGetSecondary: () => ({ success: false, message: 'unauthorized' }),
   };
   const handlers = { ...base, ...over };
   const run = async (name, args, batched) => {
