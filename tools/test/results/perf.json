@@ -1,27 +1,27 @@
 {
  "runs": 3,
- "intervals_live": 143,
- "observers_live": 65,
- "interval_cb_per_s": 190,
- "observer_cb_per_s": 24.5,
+ "intervals_live": 53,
+ "observers_live": 25,
+ "interval_cb_per_s": 65.125,
+ "observer_cb_per_s": 7.75,
  "all": [
   {
-   "intervals_live": 143,
-   "observers_live": 65,
-   "interval_cb_per_s": 189.875,
-   "observer_cb_per_s": 24.5
+   "intervals_live": 53,
+   "observers_live": 25,
+   "interval_cb_per_s": 65.125,
+   "observer_cb_per_s": 8
   },
   {
-   "intervals_live": 143,
-   "observers_live": 65,
-   "interval_cb_per_s": 190,
-   "observer_cb_per_s": 24.5
+   "intervals_live": 53,
+   "observers_live": 25,
+   "interval_cb_per_s": 65.125,
+   "observer_cb_per_s": 7.75
   },
   {
-   "intervals_live": 143,
-   "observers_live": 65,
-   "interval_cb_per_s": 190.125,
-   "observer_cb_per_s": 30.5
+   "intervals_live": 53,
+   "observers_live": 25,
+   "interval_cb_per_s": 65.125,
+   "observer_cb_per_s": 7.75
   }
  ]
 }

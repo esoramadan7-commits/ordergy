@@ -9,8 +9,10 @@ const EX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/extra.json'
 function assemble() {
   let h = fs.readFileSync(path.join(AS, 'Index.html'), 'utf8');
   const inc = n => fs.readFileSync(path.join(AS, n + '.html'), 'utf8');
-  h = h.replace(/<\? if \(ogSplitEnabled_\(\)\) \{ \?>[\s\S]*?<\? \} \?>/, '');
-  h = h.replace(/<\?!= ogSplitEnabled_\(\) \? '' : include\('(\w+)'\) \?>/g, (_, n) => inc(n));
+  const SPLIT = !!process.env.OG_SPLIT; // live mode: parts are fetched at runtime via ogSplitParts2 and injected by #ogSplitLoader
+  if (SPLIT) h = h.replace(/<\? if \(ogSplitEnabled_\(\)\) \{ \?>/, '').replace(/<\? \} \?>(?![\s\S]*<\? \} \?>)/, '');
+  else h = h.replace(/<\? if \(ogSplitEnabled_\(\)\) \{ \?>[\s\S]*?<\? \} \?>/, '');
+  h = h.replace(/<\?!= ogSplitEnabled_\(\) \? '' : include\('(\w+)'\) \?>/g, (_, n) => SPLIT ? '' : inc(n));
   h = h.replace(/<\?!= \(typeof ogBuildJson_[\s\S]*?\?>/, '{}').replace(/<\?!= JSON\.stringify\(typeof magic[\s\S]*?\?>/, '""');
   return h.replace(/<\?!?=?[\s\S]*?\?>/g, '');
 }
@@ -19,7 +21,11 @@ const clone = o => JSON.parse(JSON.stringify(o));
 function makeServer(over = {}) {
   const st = { calls: [], unmocked: new Set(), fx: clone(FX), delay: 120 };
   const user = clone(FX.open.dashboard.user || {}); user.role = 'courier';
+  const part = n => { try { return fs.readFileSync(path.join(AS, n + '.html'), 'utf8') } catch (e) { return '' } };
   const base = {
+    ogSplitParts2: (a) => ({ parts: (a[0] || []).map(n => { const t = part(n); return { name: n, len: t.length, text: t } }), missing: [] }),
+    ogSplitPart2: (a) => { const t = part(a[0]); return { name: a[0], len: t.length, text: t } },
+    ogSplitPart: (a) => part(a[0]),
     authLogin: () => ({ success: true, token: 'TEST-TOKEN', user: { role: 'courier', name: user.name, phone: user.phone, userID: 'U-TEST', hasPhoto: true } }),
     courierOpenData: () => ({ ...st.fx.open, success: true, dashboard: st.fx.open.dashboard, offers: st.fx.open.offers, trips: st.fx.open.trips }),
     courierOpenExtras: () => ({ offers: st.fx.open.offers, trips: st.fx.open.trips }),
