@@ -850,3 +850,17 @@ html body #ogRouteOv .og4-sheet .og4-go,html body #ogRouteOv .og4-go{background:
 html body #ogRouteOv .og4-go svg{stroke:#fff!important;fill:none!important}
 .og4-emb .eb{background:#111!important;color:#fff!important}
 </style>
+<style id="ogChat27css">#ogChatModal #ogChatList>div.og27m{position:relative;margin-inline-start:30px}#ogChatModal #ogChatList .og27av{position:absolute;top:0;inset-inline-start:-30px;width:24px;height:24px;border-radius:50%;overflow:hidden;background:#EDEDED;color:#111;font:800 11px/24px Cairo,Arial;text-align:center}#ogChatModal #ogChatList .og27av img{width:100%;height:100%;object-fit:cover;display:block}#og27ord{margin:0 0 8px;border:1px solid #ECECE7;border-radius:14px;padding:10px 12px;background:#fff;font:600 12.5px/1.6 Cairo,Arial;color:#16191c;display:flex;gap:10px;align-items:center}#og27ord .x{flex:1;min-width:0}#og27ord b{font-weight:800}#og27ord a{flex:none;background:#111;color:#fff;border-radius:12px;padding:9px 14px;font:800 12.5px Cairo,Arial;text-decoration:none}</style>
+<script id="ogChat27js">!function(){if(window.__og27c)return;window.__og27c=1;var PI={},_cc=window.courierCall;
+function esc(s){return String(null==s?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function ord(oid){var f=null;try{(courierState.trips.trips||[]).forEach(function(t){(t.orders||[]).forEach(function(o){o.OrderID===oid&&(f=o)})})}catch(e){}return f}
+function av(photo,ini){var a=document.createElement("span");a.className="og27av";photo?a.innerHTML='<img alt="" src="'+String(photo).replace(/"/g,"")+'">':a.textContent=ini;return a}
+function paint(r,cust,oid){var l=document.getElementById("ogChatList");if(!l||!r||!r.messages)return;var pi=PI[oid]||{},kids=[].slice.call(l.children).filter(function(k){return!k.classList.contains("muted")&&!k.classList.contains("og-sendtmp")});
+if(kids.length===r.messages.length)r.messages.forEach(function(m,i){var k=kids[i];if(k.querySelector(".og27av"))return;k.classList.add("og27m");var ini=cust?"ع":(String(r.peerName||r.peerStore||"؟").trim().charAt(0)||"؟");k.appendChild(av(m.mine?pi.myPhoto:(cust?"":pi.photo),m.mine?"أنا":ini))});
+var card=document.getElementById("og27ord");if(!cust){card&&card.remove();return}
+var o=ord(oid);if(!o||card)return;var ph=String(o.CustomerPhone||"").replace(/[^\d+]/g,"");card=document.createElement("div");card.id="og27ord";
+card.innerHTML='<div class="x"><b>أوردر '+esc(oid)+'</b>'+(o.CustomerName?' · '+esc(o.CustomerName):"")+'<br>'+esc(o.DeliveryAddress||"")+(o.CollectTotal?'<br>المطلوب تحصيله: <b>'+esc(o.CollectTotal)+' ج.م</b>':"")+'</div>'+(ph?'<a href="tel:'+ph+'">اتصل بالعميل</a>':"");l.parentNode.insertBefore(card,l)}
+window.courierCall=function(n,d,ok,bad){var oid=d&&d.orderID,cust=/Cust/.test(n);
+if(/^(chatList|chatCustList)$/.test(n)&&oid&&!PI[oid]){PI[oid]={};_cc.call(this,"chatPeerInfo",{orderID:oid},function(x){PI[oid]=x||{};var l=document.getElementById("ogChatList");l&&l.dataset.r27&&0},function(){})}
+if(/^(chatList|chatSend|chatCustList|chatCustSend)$/.test(n)&&"function"==typeof ok){var o=ok;ok=function(r){o(r);setTimeout(function(){try{paint(r,cust,oid)}catch(e){}},0);PI[oid]&&!PI[oid].photo&&!PI[oid].myPhoto&&setTimeout(function(){try{paint(r,cust,oid)}catch(e){}},1500)}}
+return _cc.call(this,n,d,ok,bad)}}();</script>
