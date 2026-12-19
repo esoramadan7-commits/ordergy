@@ -9,7 +9,7 @@ const args = process.argv.slice(2), has = f => args.includes(f), val = f => { co
     if (only && !s.name.includes(only)) continue;
     const reps = s.name.startsWith('perf') ? Number(val('--perf-runs') || 3) : 1;
     for (let r = 0; r < reps; r++) {
-      const t = await L.open({ clock: !!s.clock, delay: 120 }); const checks = []; let err = null;
+      const t = await L.open({ clock: !!s.clock, delay: 120, ...(s.opts||{}) }); const checks = []; let err = null;
       try { await s.run(t, (c, label, o) => checks.push({ pass: !!c, label, known: !!(o && o.known) })) } catch (e) { err = String(e.message || e).split('\n')[0] }
       if (s.name.startsWith('perf') && t.perf) perfRuns.push(t.perf);
       const unm = [...t.srv.st.unmocked]; await t.close();

@@ -83,6 +83,17 @@ module.exports = [
     await t.page.evaluate(() => { const b = document.querySelector('#ogChatSheet [data-ogct=sw]'); b && b.click() }); await sleep(t.page, 1500);
     ok(await t.page.evaluate(() => !!document.querySelector('#ogChatSheet .ogct-oc')), 'customer chat shows order card');
   } },
+  { name: 'location: home opens without location permission; accept is disabled with an enable button', opts: { noGeo: true }, async run(t, ok) {
+    const t0 = Date.now(); await L.loginCourier(t); await L.homeReady(t);
+    ok(!(await t.page.evaluate(() => !!document.getElementById('ogPerms'))), 'no blocking permissions screen');
+    ok(await t.page.evaluate(() => !!document.querySelector('#ogEarn26')), 'home sections rendered (' + (Date.now() - t0) + 'ms)');
+    await sleep(t.page, 2500);
+    const r = await t.page.evaluate(() => ({ card: !!document.getElementById('ogGateCard'), btn: !!document.querySelector('#ogGateCard button[data-a=loc]') }));
+    ok(r.card && r.btn, 'enable-location card + button shown');
+    const before = t.srv.st.calls.filter(c => /Accept/i.test(c.name)).length;
+    await t.page.evaluate(() => { try { courierAccept('X') } catch (e) {} }); await sleep(t.page, 400);
+    ok(t.srv.st.calls.filter(c => /Accept/i.test(c.name)).length === before, 'accept blocked without location');
+  } },
   { name: 'tabs: earnings / rank / account / trips render without errors', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t);
     for (const tab of ['earnings', 'rank', 'account', 'trips', 'home']) { await t.page.evaluate(x => courierTab(x), tab); if (tab === 'home') await L.homeReady(t); else await sleep(t.page, 700);
