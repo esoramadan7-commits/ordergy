@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><style id="ogBigBlackCss">.og-blk{background:#111!important;background-image:none!important;color:#fff!important;border-color:#111!important;box-shadow:0 6px 18px rgba(17,17,17,.18)!important}.og-blk *{color:#fff!important}.og-blk svg{stroke:#fff}</style>
+<head><script id="ogEarlyGov27">/* Runs first, before every page part (register, merchant, courier). For a courier session, fast timers (under 1 s) do their work at most every 300 ms and not in the background, whichever part created them; merchants and everyone else keep the exact old timing. Identical text/attribute writes are skipped (they only wake the page watchers). Rollback: delete this block. */
+!function(){if(window.__ogEarlyGov)return;window.__ogEarlyGov=1;window.__ogIdem=1;
+try{var TD=Object.getOwnPropertyDescriptor(Node.prototype,"textContent");if(TD&&TD.set)Object.defineProperty(Node.prototype,"textContent",{configurable:true,enumerable:TD.enumerable,get:TD.get,set:function(v){var f=this.firstChild;if(this.nodeType===1){v=null==v?"":String(v);if(v===""?!f:f&&f===this.lastChild&&f.nodeType===3&&f.data===v)return}return TD.set.call(this,v)}});
+var SA=Element.prototype.setAttribute;Element.prototype.setAttribute=function(k,v){if(this.getAttribute(k)===String(v))return;return SA.apply(this,arguments)}}catch(e){}
+var SI=window.setInterval;window.setInterval=function(fn,ms){var d=Number(ms)||0;if("function"!=typeof fn||d>=1e3)return SI.apply(window,arguments);var rest=[].slice.call(arguments,2),last=0;return SI.call(window,function(){if("courier"===window.selectedRole){if(document.hidden)return;var n=Date.now();if(n-last<300)return;last=n}return fn.apply(this,rest)},d)}}();
+</script>
+<style id="ogBigBlackCss">.og-blk{background:#111!important;background-image:none!important;color:#fff!important;border-color:#111!important;box-shadow:0 6px 18px rgba(17,17,17,.18)!important}.og-blk *{color:#fff!important}.og-blk svg{stroke:#fff}</style>
 <script id="ogDigitsEn">
 /* All digits typed anywhere become English digits, before the field's own handlers read them. Number fields become text fields with a number keyboard, because a number field drops Arabic digits. */
 (function(){var A=/[\u0660-\u0669\u06F0-\u06F9\u066B\u066C]/g;function en(v){return v.replace(A,function(c){var k=c.charCodeAt(0);return k===0x66B?".":k===0x66C?"":String((k>=0x6F0?k-0x6F0:k-0x660))})}

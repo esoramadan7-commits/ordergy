@@ -75,6 +75,7 @@ async function open(opts = {}) {
   if (opts.fixture) opts.fixture(srv.st.fx);
   await page.exposeFunction('__node', srv.call);
   await page.addInitScript(STUB);
+  if (opts.init) await page.addInitScript(opts.init);
   const html = assemble();
   await page.route('**/*', r => { const u = r.request().url(); if (u === 'https://ordergy.test/') return r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html }); return r.abort() });
   if (opts.clock) await page.clock.install({ time: new Date('2026-12-19T10:00:00+02:00') });

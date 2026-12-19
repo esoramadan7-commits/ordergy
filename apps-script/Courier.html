@@ -8,9 +8,13 @@
      Slower timers (location sending, refresh, reminders, countdowns) are left exactly as they are.
    - Page watchers are grouped: all changes in one frame give each watcher one call instead of one call per change.
      While the app is in the background they wait (at most 1 s).
+   Also: identical textContent/setAttribute writes are skipped (they only woke the watchers).
    Rollback: delete this block. */
 !function(){
 if(window.__ogCourierGov)return;window.__ogCourierGov=1;
+/* Writing the same text/attribute again changes nothing on screen but still wakes every page watcher, so skip identical writes. */
+try{if(!window.__ogIdem){var TD=Object.getOwnPropertyDescriptor(Node.prototype,"textContent");if(TD&&TD.set)Object.defineProperty(Node.prototype,"textContent",{configurable:true,enumerable:TD.enumerable,get:TD.get,set:function(v){var f=this.firstChild;if(this.nodeType===1){v=null==v?"":String(v);if(v===""?!f:f&&f===this.lastChild&&f.nodeType===3&&f.data===v)return}return TD.set.call(this,v)}});
+var SA=Element.prototype.setAttribute;Element.prototype.setAttribute=function(k,v){if(this.getAttribute(k)===String(v))return;return SA.apply(this,arguments)}}}catch(e){}
 var SI=window.setInterval;
 window.setInterval=function(fn,ms){
  var d=Number(ms)||0;
