@@ -14,3 +14,7 @@
 - أدوات CSS: `tools/css-prune.py` (حذف قواعد واجهات محذوفة) و`tools/css-dedupe.py` (حذف خصائص تم تجاوزها بقاعدة لاحقة بنفس الـselector).
 - أضف hooks بدل wrappers: `ogAfterRender_(fn)` بعد `courierRender`، و`ogCallHook_({re,pre,ok})` للـ`courierCall`. ممنوع `window.courierRender=` / `window.courierCall=` جديدة.
 - تنبيه: النشر الحي يعمل بـ split (`ogSplitEnabled_()=true`: الأجزاء تُحمَّل وقت التشغيل)، بينما الاختبار الآلي يجمّعها inline. أي تغيير في ترتيب/تحميل الأجزاء يحتاج تجربة حقيقية.
+
+## قياس الوقت وبداية المهمة
+- أول أمر في أي مهمة: `tools/task-start.sh "اسم المهمة"` (يتأكد من الفرع وتزامن src/apps-script). آخر أمر: `tools/task-end.sh`. السجل في `docs/WORKLOG.md`.
+- القياس يبدأ من أول أمر، لا من وصول رسالة المستخدم.

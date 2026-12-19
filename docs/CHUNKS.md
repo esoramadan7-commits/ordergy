@@ -38,7 +38,7 @@
 | 029-core-ogct1749C.html | 2124 | 4 | ogct1749C, ogPro26ecssC, ogct26bC, ogct-sav-css |
 | 030-chat-ogChatRefCJs.html | 11159 | 2 | ogChatRefCJs, ogChatC26b |
 | 031-core-ogRateFastC26.html | 40559 | 5 | ogRateFastC26, ogCrRateCss, ogCrRateJs, ogCrPro26 |
-| 032-home-ogDs26.html | 21815 | 1 | ogDs26 |
+| 032-home-ogDs26.html | 22362 | 1 | ogDs26 |
 | 033-core-ogTop26.html | 45089 | 10 | ogTop26, ogWal26, ogRank26, ogTodo26, ogBeepW, ogacCov … |
 | 034-trip-ogCurTrip26css.html | 2458 | 2 | ogCurTrip26css, ogCurTrip26js |
 | 035-core-ogRtDrag26.html | 533 | 1 | ogRtDrag26 |

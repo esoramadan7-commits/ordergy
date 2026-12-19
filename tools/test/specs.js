@@ -47,6 +47,13 @@ module.exports = [
     ok(/^true\|solid rgb\(17, 17, 17\)\|.*drop-shadow/.test(fl), 'tap on the 15-orders slide flashes goal card (black frame + yellow glow): ' + fl.slice(0, 80));
     ok(await t.page.evaluate(async () => { const l = document.querySelector('.h301-l'); if (!l) return true; const n = window.courierState.tab; const car = document.querySelector('.h301-car'); [...car.children].forEach(e => e.classList.toggle('on', e === l)); car.click(); await new Promise(r => setTimeout(r, 150)); return courierState.tab === n }), 'launch slide does nothing on tap');
   } },
+  { name: 'home: first "من أجلك" tile is current trip and opens the route screen', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t); await sleep(t.page, 1500);
+    const f = await t.page.evaluate(() => { const b = document.querySelector('.og-ds-tiles button'); return b ? b.getAttribute('data-a') + '|' + b.textContent.trim() : 'none' });
+    ok(/^cur\|.*رحلتك الجارية/.test(f), 'first tile = رحلتك الجارية (' + f + ')');
+    await t.page.evaluate(() => document.querySelector('.og-ds-tiles button[data-a=cur]').click()); await sleep(t.page, 1500);
+    ok(await t.page.evaluate(() => !!document.querySelector('#ogRtSheet, .ogrt, [id*=ogRt], .og4-go')), 'route screen opened');
+  } },
   { name: 'banner carousel: slide set stays the same after home is ready', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t);
     const snap = () => t.page.evaluate(() => [...document.querySelectorAll('.h301-car>*')].map(e => e.className.toString().split(' ')[0]).join(','));

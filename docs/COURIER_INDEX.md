@@ -104,28 +104,28 @@
 | 371 | style | ogCrRateCss | 13962 | 0 | 0 | 55 |  |
 | 422 | script | ogCrRateJs | 10372 | 0 | 0 | 0 | T, esc, dash, unrated, when, dayLbl, merchantName, copyBtn, card, load, html, draw |
 | 464 | script | ogCrPro26 | 14760 | 2 | 0 | 0 | esc, call, ico, when, dayName, skel, empty, close, sheet, store, load, avOn, avPaint, avCl |
-| 524 | script | ogDs26 | 21785 | 1 | 0 | 215 | tiles, bot, cnt, htabs, pill |
-| 586 | script | ogTop26 | 2173 | 1 | 0 | 15 | bd, close, open |
-| 598 | script | ogWal26 | 3092 | 1 | 0 | 0 | hide, apply |
-| 617 | script | ogRank26 | 6005 | 0 | 0 | 0 |  |
-| 662 | script | ogTodo26 | 8941 | 1 | 0 | 8 | items, P, paint |
-| 691 | script | ogBeepW | 793 | 1 | 0 | 0 | cnt, tick |
-| 695 | style | ogacCov | 247 | 0 | 0 | 0 |  |
-| 696 | style | ogacCSug | 5769 | 0 | 0 | 13 |  |
-| 697 | style | ogacCLook | 381 | 0 | 0 | 6 |  |
-| 698 | script | ogacCJs | 16629 | 2 | 1 | 0 | ogacNorm, ogacWords, esc, rich, timeRow, render, scrollDown, setTk, push, ask, aiAsk, end, |
-| 700 | script | ogacCName | 748 | 0 | 0 | 0 | fix |
-| 701 | style | ogCurTrip26css | 980 | 0 | 0 | 8 |  |
-| 702 | script | ogCurTrip26js | 1405 | 1 | 0 | 0 | cur, paint |
-| 705 | script | ogRtDrag26 | 499 | 0 | 0 | 0 |  |
-| 706 | style | ogHold26css | 80 | 0 | 0 | 1 |  |
-| 707 | script | ogHold26js | 626 | 1 | 0 | 0 |  |
-| 708 | style | ogE26css | 2513 | 0 | 0 | 2 |  |
-| 729 | script | ogE26js | 3303 | 2 | 1 | 0 | money, build, skel, run |
-| 742 | script | ogBn26js | 44739 | 1 | 1 | 0 | put, run |
-| 754 | style | ogEmb26css | 1244 | 0 | 0 | 1 |  |
-| 764 | style | ogMiss26css | 182 | 0 | 0 | 0 |  |
-| 765 | style | ogCar26css | 277 | 0 | 0 | 3 |  |
-| 766 | style | ogRtLight26css | 4929 | 0 | 0 | 3 |  |
-| 812 | script | ogRtLight26js | 279 | 0 | 0 | 0 |  |
-| 813 | style | ogBtnBlack26css | 255 | 0 | 0 | 6 |  |
+| 524 | script | ogDs26 | 22332 | 1 | 0 | 215 | tiles, bot, cnt, htabs, pill |
+| 587 | script | ogTop26 | 2173 | 1 | 0 | 15 | bd, close, open |
+| 599 | script | ogWal26 | 3092 | 1 | 0 | 0 | hide, apply |
+| 618 | script | ogRank26 | 6005 | 0 | 0 | 0 |  |
+| 663 | script | ogTodo26 | 8941 | 1 | 0 | 8 | items, P, paint |
+| 692 | script | ogBeepW | 793 | 1 | 0 | 0 | cnt, tick |
+| 696 | style | ogacCov | 247 | 0 | 0 | 0 |  |
+| 697 | style | ogacCSug | 5769 | 0 | 0 | 13 |  |
+| 698 | style | ogacCLook | 381 | 0 | 0 | 6 |  |
+| 699 | script | ogacCJs | 16629 | 2 | 1 | 0 | ogacNorm, ogacWords, esc, rich, timeRow, render, scrollDown, setTk, push, ask, aiAsk, end, |
+| 701 | script | ogacCName | 748 | 0 | 0 | 0 | fix |
+| 702 | style | ogCurTrip26css | 980 | 0 | 0 | 8 |  |
+| 703 | script | ogCurTrip26js | 1405 | 1 | 0 | 0 | cur, paint |
+| 706 | script | ogRtDrag26 | 499 | 0 | 0 | 0 |  |
+| 707 | style | ogHold26css | 80 | 0 | 0 | 1 |  |
+| 708 | script | ogHold26js | 626 | 1 | 0 | 0 |  |
+| 709 | style | ogE26css | 2513 | 0 | 0 | 2 |  |
+| 730 | script | ogE26js | 3303 | 2 | 1 | 0 | money, build, skel, run |
+| 743 | script | ogBn26js | 44739 | 1 | 1 | 0 | put, run |
+| 755 | style | ogEmb26css | 1244 | 0 | 0 | 1 |  |
+| 765 | style | ogMiss26css | 182 | 0 | 0 | 0 |  |
+| 766 | style | ogCar26css | 277 | 0 | 0 | 3 |  |
+| 767 | style | ogRtLight26css | 4929 | 0 | 0 | 3 |  |
+| 813 | script | ogRtLight26js | 279 | 0 | 0 | 0 |  |
+| 814 | style | ogBtnBlack26css | 255 | 0 | 0 | 6 |  |
