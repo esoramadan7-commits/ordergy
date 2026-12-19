@@ -5948,9 +5948,9 @@ function courierAreaName(data) {
   authRequireSession_((data || {}).token, "courier");
   const la = Number((data || {}).lat), ln = Number((data || {}).lng);
   if (!isFinite(la) || !isFinite(ln) || !pickupInEgypt_(la, ln)) return {success: true, name: ""};
-  const key = "CAREA_" + la.toFixed(3) + "_" + ln.toFixed(3), cache = CacheService.getScriptCache();
-  try { const hit = cache.get(key); if (hit !== null) return {success: true, name: hit}; } catch (e) {}
-  let name = "";
+  const key = "CAREB_" + la.toFixed(4) + "_" + ln.toFixed(4), cache = CacheService.getScriptCache();
+  try { const hit = cache.get(key); if (hit !== null) { const h = JSON.parse(hit); return {success: true, name: h.n || "", detail: h.d || ""}; } } catch (e) {}
+  let name = "", detail = "";
   try {
     const res = Maps.newGeocoder().setLanguage("ar").setRegion("eg").reverseGeocode(la, ln);
     if (res && res.status === "OK" && res.results && res.results.length) {
@@ -5964,10 +5964,12 @@ function courierAreaName(data) {
       const district = pick(["sublocality_level_1", "sublocality", "neighborhood", "locality"]);
       const gov = pick(["administrative_area_level_1"]).replace(/^\s*محافظة\s+/, "").replace(/\s+Governorate$/i, "");
       name = [district, gov].filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join("، ");
+      const route = pick(["route"]), num = pick(["street_number"]);
+      detail = [((num ? num + " " : "") + route).trim(), district, gov].filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join("، ");
     }
-  } catch (e) { name = ""; }
-  try { cache.put(key, name, 21600); } catch (e) {}
-  return {success: true, name: name};
+  } catch (e) { name = ""; detail = ""; }
+  try { cache.put(key, JSON.stringify({n: name, d: detail}), 21600); } catch (e) {}
+  return {success: true, name: name, detail: detail};
 }
 
 function courierPingLocation(data) {

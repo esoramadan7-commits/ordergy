@@ -17,6 +17,8 @@ concurrency:
 env:
   # رابط الأبلكيشن: https://script.google.com/macros/s/<DEPLOYMENT_ID>/exec
   DEPLOYMENT_ID: AKfycbx9kmmqqFTGaGXFjXY1XXjjDfLvAcCH6c9ctxHkA4DE7qku6je4f2jts4a4Z7eYQra_dQ
+  # نشر تطبيق الأندرويد: بيتحدّث على نفس الإصدار بتاع النشر الحي
+  APK_DEPLOYMENT_ID: AKfycbyGTZbEOMXWTx9nMeOfiJRYAgr-0Hf19VhxcfvHDGN9NyDE4lqxBSYmGm6l-OuN9ZrHSQ
 
 jobs:
   deploy:
@@ -55,6 +57,11 @@ jobs:
         run: |
           set -o pipefail
           { clasp push -f && clasp update-deployment "$DEPLOYMENT_ID" -d "$(git log -1 --format=%s | cut -c1-90)"; } 2>&1 | tee /tmp/out.txt || { cp /tmp/out.txt /tmp/err.txt; exit 1; }
+      - name: Update APK deployment to the same version
+        continue-on-error: true
+        run: |
+          V=$(grep -oE '@[0-9]+' /tmp/out.txt | tail -1 | tr -d '@')
+          if [ -n "$V" ]; then clasp update-deployment "$APK_DEPLOYMENT_ID" -V "$V" -d "$(git log -1 --format=%s | cut -c1-90)"; else echo "no version found, APK deployment not updated"; fi
       - name: Report result
         if: always()
         run: |
