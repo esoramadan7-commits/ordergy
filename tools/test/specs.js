@@ -94,7 +94,7 @@ module.exports = [
     ok(seq.length <= 1, 'carousel slides are not added/removed after the home is ready (' + seq.join(' -> ') + ')', { known: seq.length > 1 });
   } },
   { name: 'banner carousel: wrap last->first is as smooth as a normal step', async run(t, ok) {
-    await L.loginCourier(t); await L.homeReady(t); await sleep(t.page, 500);
+    await L.loginCourier(t); await L.homeReady(t); await t.page.waitForSelector('.h301-car',{timeout:8000}); await sleep(t.page, 500);
     await t.page.evaluate(() => { window.__mut = 0; const car = document.querySelector('.h301-car'); window.__mo2 = new MutationObserver(m => { window.__mut += m.length }); window.__mo2.observe(car, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] }) });
     const n = await t.page.evaluate(() => document.querySelectorAll('.h301-car>*').length), steps = [];
     for (let i = 0; i < n + 1; i++) { await t.page.evaluate(() => { window.__mut = 0 }); await t.page.clock.runFor(4100); await sleep(t.page, 150); steps.push(await t.page.evaluate(() => window.__mut)) }
@@ -137,6 +137,7 @@ module.exports = [
     ok(n('chatList') <= 2, 'chatList requests <= 2 in first 2.5s (' + n('chatList') + ')');
     ok(n('chatPeerInfo') <= 2, 'chatPeerInfo requests <= 2 (' + n('chatPeerInfo') + ')');
     ok(r.av >= 2, 'per-message sender avatars (' + r.av + ')');
+    ok(await t.page.evaluate(() => { const r = document.querySelector('#ogChatSheet .ogct-row'), a = r && r.querySelector('.ogct-sav'), b = r && r.querySelector('.ogct-bub'); if (!a || !b) return false; const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); return x.bottom <= y.bottom + 2 && x.top >= y.top - 2 && (x.right <= y.left + 8 || x.left >= y.right - 8) }), 'avatar sits beside the message, not above it');
     const top = await t.page.evaluate(() => { const l = document.querySelector('#ogChatSheet .ogct-cl'), hs = document.querySelector('#ogChatSheet .ogct-hd [data-ogct=sw]'), od = document.querySelector('#ogChatSheet .ogct-oc2[data-ogct=ord]'); return { link: l ? l.textContent : '', oldSw: !!hs, od: !!od && getComputedStyle(od).display !== 'none' } });
     ok(/كلّم العميل اللي هيستلم الأوردر/.test(top.link), 'top-of-chat link: ' + top.link);
     ok(!top.oldSw && top.od, 'header: no "رسائل العميل" button, order card on top (opens details)');
