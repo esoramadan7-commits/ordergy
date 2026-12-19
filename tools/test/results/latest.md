@@ -1,6 +1,6 @@
 # نتيجة الاختبارات
 
-الوقت: 2026-12-19T18:18:02.365Z · المدة: 112 ث · ناجح 12/13
+الوقت: 2026-12-19T18:48:54.366Z · المدة: 143 ث · ناجح 13/13
 
 ## ✅ home: boots with no JS errors and renders new sections
 - ✅ no uncaught JS errors []
@@ -17,8 +17,8 @@
 - ✅ no section vanished after showing []
 - ✅ courierOpenData called once (1)
 - ✅ no duplicate trips fetch; offers refetch only once, driven by ogLiveDelta (0/1)
-- ✅ total server calls in first 9s <= 25 (21)
-- info: `{"calls_first_9s":21,"by_name":{"getGroupLinks":1,"getSupportWa":1,"profileGetInfo":1,"merchantHeavyList":1,"authLogin":1,"merchantGetSecondary":1,"courierOpenData":1,"courierLaunchOffer":1,"merchantCourierPhotos":1,"profileGetPhoto":1,"ogLiveDelta":3,"courierGetAvailableOrders":1,"chatSummary":1,"courierTripRoute":1,"courierHeavyList":1,"callIncoming":1,"courierRechargeInfo":1,"courierGetEarnings":1,"courierLeaderboard":1}}`
+- ✅ total server calls in first 9s <= 25 (22)
+- info: `{"calls_first_9s":22,"by_name":{"getGroupLinks":1,"getSupportWa":1,"profileGetInfo":1,"merchantHeavyList":2,"merchantGetSecondary":1,"authLogin":1,"courierOpenData":1,"merchantCourierPhotos":1,"courierLaunchOffer":1,"profileGetPhoto":1,"ogLiveDelta":3,"courierGetAvailableOrders":1,"chatSummary":1,"courierHeavyList":1,"callIncoming":1,"courierTripRoute":1,"courierRechargeInfo":1,"courierGetEarnings":1,"courierLeaderboard":1}}`
 
 ## ✅ banner carousel: slide set stays the same after home is ready
 - ✅ carousel slides are not added/removed after the home is ready (0.0s [h301-g,h301-r,h301-t,h301-l])
@@ -43,12 +43,13 @@
 - ✅ status server call made after arriving
 - دوال سيرفر بدون بيانات تجريبية: courierMarkArrived
 
-## ✅ chat: opens once, shows messages; sender avatars + order card (known gap)
+## ✅ chat: opens once, shows messages; sender avatars + customer order card
 - ✅ messages rendered (2)
 - ✅ peer name header
-- ⚠️ (مشكلة معروفة، مسجلة للإصلاح) chatList requests <= 2 in first 2.5s (3)
-- ⚠️ (مشكلة معروفة، مسجلة للإصلاح) chatPeerInfo requests <= 2 (4)
-- ⚠️ (مشكلة معروفة، مسجلة للإصلاح) per-message sender avatars (0)
+- ✅ chatList requests <= 2 in first 2.5s (1)
+- ✅ chatPeerInfo requests <= 2 (1)
+- ✅ per-message sender avatars (2)
+- ✅ customer chat shows order card
 
 ## ✅ tabs: earnings / rank / account / trips render without errors
 - ✅ tab earnings has content (255 chars)
@@ -59,31 +60,43 @@
 - ✅ no JS errors across tabs
 
 ## ✅ perf: timers/observers live count and idle callbacks
-- ✅ {"intervals_live":146,"observers_live":66,"interval_cb_per_s":192.5,"observer_cb_per_s":24.375}
+- ✅ {"intervals_live":145,"observers_live":66,"interval_cb_per_s":190.5,"observer_cb_per_s":23.875}
 
 ## ✅ visual: home
 - ⚠️ (مشكلة معروفة، مسجلة للإصلاح) pixel diff 2.605% (limit 0.4%) [معلّقة: صورة الهوم غير ثابتة، مش ناجحة]
 
-## ❌ visual: trip-route
-- ❌ pixel diff 0.654% (limit 0.4%)
+## ✅ visual: trip-route
+- ✅ pixel diff 0.000% (limit 0.4%)
 
 ## ✅ visual: tab-earnings
 - ✅ pixel diff 0.000% (limit 0.4%)
 
-## الأداء (وسيط 1 تشغيلات، سيرفر ثابت)
+## الأداء (وسيط 3 تشغيلات، سيرفر ثابت)
 ```json
 {
- "runs": 1,
- "intervals_live": 146,
+ "runs": 3,
+ "intervals_live": 145,
  "observers_live": 66,
- "interval_cb_per_s": 192.5,
- "observer_cb_per_s": 24.375,
+ "interval_cb_per_s": 190.625,
+ "observer_cb_per_s": 23.5,
  "all": [
   {
-   "intervals_live": 146,
+   "intervals_live": 145,
    "observers_live": 66,
-   "interval_cb_per_s": 192.5,
-   "observer_cb_per_s": 24.375
+   "interval_cb_per_s": 190.625,
+   "observer_cb_per_s": 22.75
+  },
+  {
+   "intervals_live": 145,
+   "observers_live": 66,
+   "interval_cb_per_s": 190.875,
+   "observer_cb_per_s": 23.5
+  },
+  {
+   "intervals_live": 145,
+   "observers_live": 66,
+   "interval_cb_per_s": 190.5,
+   "observer_cb_per_s": 23.875
   }
  ]
 }

@@ -1,15 +1,27 @@
 {
- "runs": 1,
- "intervals_live": 146,
+ "runs": 3,
+ "intervals_live": 145,
  "observers_live": 66,
- "interval_cb_per_s": 192.5,
- "observer_cb_per_s": 24.375,
+ "interval_cb_per_s": 190.625,
+ "observer_cb_per_s": 23.5,
  "all": [
   {
-   "intervals_live": 146,
+   "intervals_live": 145,
    "observers_live": 66,
-   "interval_cb_per_s": 192.5,
-   "observer_cb_per_s": 24.375
+   "interval_cb_per_s": 190.625,
+   "observer_cb_per_s": 22.75
+  },
+  {
+   "intervals_live": 145,
+   "observers_live": 66,
+   "interval_cb_per_s": 190.875,
+   "observer_cb_per_s": 23.5
+  },
+  {
+   "intervals_live": 145,
+   "observers_live": 66,
+   "interval_cb_per_s": 190.5,
+   "observer_cb_per_s": 23.875
   }
  ]
 }

@@ -69,17 +69,19 @@ module.exports = [
     const names = t.srv.st.calls.map(c => c.name), called = names.some(n => /courierMarkArrived|courierArrivedAtDoor|courierUpdateOrderStatus/.test(n));
     ok(called, 'status server call made after arriving', { known: !hasOid && !called });
   } },
-  { name: 'chat: opens once, shows messages; sender avatars + order card (known gap)', async run(t, ok) {
+  { name: 'chat: opens once, shows messages; sender avatars + customer order card', async run(t, ok) {
     t.srv.st.messages = [{ id: 'M1', mine: false, role: 'merchant', text: 'مرحبا', at: new Date().toISOString() }, { id: 'M2', mine: true, role: 'courier', text: 'تمام', at: new Date().toISOString() }];
     await L.loginCourier(t); await L.homeReady(t);
     const oid = TRIP().orders[0].OrderID; await t.page.evaluate(id => courierChatOpen(id), oid);
     await t.page.waitForSelector('#ogChatSheet', { state: 'attached', timeout: 8000 }); await sleep(t.page, 2500);
-    const r = await t.page.evaluate(() => ({ msgs: document.querySelectorAll('#ogChatSheet .ogct-bub').length, av: document.querySelectorAll('#ogChatSheet .og27av, #ogChatSheet .ogct-mav').length, who: !!document.querySelector('#ogChatSheet .ogct-nm') }));
+    const r = await t.page.evaluate(() => ({ msgs: document.querySelectorAll('#ogChatSheet .ogct-bub').length, av: document.querySelectorAll('#ogChatSheet .ogct-sav').length, who: !!document.querySelector('#ogChatSheet .ogct-nm') }));
     ok(r.msgs >= 2, 'messages rendered (' + r.msgs + ')'); ok(r.who, 'peer name header');
     const c = t.srv.st.calls, n = x => c.filter(y => y.name === x).length;
-    ok(n('chatList') <= 2, 'chatList requests <= 2 in first 2.5s (' + n('chatList') + ')', { known: n('chatList') > 2 });
-    ok(n('chatPeerInfo') <= 2, 'chatPeerInfo requests <= 2 (' + n('chatPeerInfo') + ')', { known: n('chatPeerInfo') > 2 });
-    ok(r.av >= 2, 'per-message sender avatars (' + r.av + ')', { known: r.av < 2 });
+    ok(n('chatList') <= 2, 'chatList requests <= 2 in first 2.5s (' + n('chatList') + ')');
+    ok(n('chatPeerInfo') <= 2, 'chatPeerInfo requests <= 2 (' + n('chatPeerInfo') + ')');
+    ok(r.av >= 2, 'per-message sender avatars (' + r.av + ')');
+    await t.page.evaluate(() => { const b = document.querySelector('#ogChatSheet [data-ogct=sw]'); b && b.click() }); await sleep(t.page, 1500);
+    ok(await t.page.evaluate(() => !!document.querySelector('#ogChatSheet .ogct-oc')), 'customer chat shows order card');
   } },
   { name: 'tabs: earnings / rank / account / trips render without errors', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t);
