@@ -134,3 +134,21 @@
 ## المرحلة ج/د (claude/merge-dupes)
 - حذف 9 سكربتات شات قديمة (ogP4Chat, ogc27js, og63cjs, og64cjs, og67js, og70js, og73js, og68cjs, ogN27js): واجهة #ogChatList القديمة لا تُرسم أبدًا (تحقق بالاختبار). −16.4 KB من CourierJs.html. الاختبار الكامل 14/14.
 - لم يتم بعد: دمج wrappers الـ courierRender (≈12) وتنظيم CSS وتقسيم الملفات (المراحل هـ).
+
+## مقارنة شاملة: main (قبل) ← claude/consolidate (بعد) — بيانات تجريبية، سيرفر وهمي
+| المقياس | قبل | بعد |
+|---|---|---|
+| حجم أجزاء الكابتن (JS+CSS+Courier) | 1,149,926 | 1,110,885 (−3.4%) |
+| CourierJs.html | 829,336 | 804,774 |
+| CourierCss.html | 235,555 | 220,549 |
+| بلوكات script/style في CourierJs | 151 | 139 |
+| `!important` (أجزاء الكابتن) | 2305 | 2013 |
+| wrappers لـ courierRender | 12 | 1 (+hooks) |
+| wrappers لـ courierCall (مباشرة) | 9 | 2 |
+| دوال معرّفة أكثر من مرة | 59 | 54 |
+| setInterval / MutationObserver (ثابت في الكود) | 64 / 18 | 59 / 16 |
+| CPU في الخمول: task ms/s | 168.1 | 88.3 |
+| script ms/s | 77.1 | 52.2 |
+| style recalcs/s | 63.9 | 34.5 |
+| layouts/s | 6.5 | 4.9 |
+| ملفات المصدر للتعديل (CourierJs / CourierCss) | 1 / 1 | 38 / 17 ملف صغير (src/) |
