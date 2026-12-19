@@ -1,0 +1,68 @@
+# خريطة ملفات المصدر (مولَّدة: python3 tools/build-parts.py --index)
+
+عدّل ملف صغير في `src/` ثم شغّل `python3 tools/build-parts.py` ليتولّد `apps-script/*.html`.
+
+## CourierJs (src/courier-js/)
+
+| ملف | حجم | blocks | ids |
+|---|---|---|---|
+| 000-core-ogEM.html | 69248 | 3 |  |
+| 001-core.html | 181112 | 3 |  |
+| 002-core-toast.html | 27063 | 10 | og275, og277, og280 |
+| 003-home-ogCh7Home.html | 33657 | 2 | ogCh7Home, ogCH26 |
+| 004-trip-ogTrips26.html | 10404 | 2 | ogTrips26, ogTrips26 |
+| 005-core-ogCrPro26css.html | 8003 | 3 | ogCrPro26css, og290c |
+| 006-home-ogHome301.html | 45433 | 1 | ogHome301 |
+| 007-core-ogSupportWa.html | 19296 | 2 | ogSupportWa, rch2js |
+| 008-trip-ogTrip313.html | 9406 | 1 | ogTrip313 |
+| 009-core-ogDocs301.html | 29380 | 6 | ogDocs301, ogDocs26css, ogDocs26css2, ogDocsChoose26, og646refcss, og646refC |
+| 010-account-ogLocGuardJs.html | 2814 | 1 | ogLocGuardJs |
+| 011-core-ogOpts26.html | 26512 | 14 | ogOpts26, ogIns31, ogNL433js, ogTrk434, ogPdJs434, ogPdClean439 … |
+| 012-account-ogVehPickJs.html | 12630 | 3 | ogVehPickJs, ogVehPickCourier, ogVehPhotos53 |
+| 013-core-T.html | 42157 | 8 | og645, og646gear_js, og688tcjs, ogHvC, ogTour3C, ogU30cbtn |
+| 014-account-ogP2Gate.html | 3353 | 1 | ogP2Gate |
+| 015-core-ogP1SliderHead.html | 838 | 1 | ogP1SliderHead |
+| 016-chat-og42cjs.html | 7016 | 1 | og42cjs |
+| 017-notif-courierNotifHistory240.html | 2768 | 1 | courierNotifHistory240 |
+| 018-core-og1007cj.html | 2626 | 3 | og1007cj, og1014cj, ogN18js |
+| 019-notif-ogN24inboxjs.html | 1804 | 1 | ogN24inboxjs |
+| 020-trip-og83reroute.html | 827 | 1 | og83reroute |
+| 021-core-ogRtDraw1144js.html | 12547 | 4 | ogRtDraw1144js, og37cards, ogRtDraw1159js |
+| 022-home-ogHome1162.html | 9910 | 3 | ogHome1162, ogHome1163, ogHome1164 |
+| 023-notif-ogNotif241.html | 14987 | 5 | ogNotif241, ogNotif242, ogNotif243, ogNotif244, ogNotif245 |
+| 024-core-ogTransferHist1173.html | 31083 | 8 | ogTransferHist1173, ogFormVal1175js, ogIdCam1180, ogLogoutLast9, ogBusyGuard, ogTicks3 … |
+| 025-notif-ogNotifServer300.html | 10059 | 3 | ogNotifServer300, ogNotifMark246 |
+| 026-trip-ogTripRoutePop318.html | 603 | 1 | ogTripRoutePop318 |
+| 027-core-ogLogout26c.html | 1060 | 1 | ogLogout26c |
+| 028-chat-ogChatC26.html | 5642 | 2 | ogChatC26, ogChatRefCssC |
+| 029-core-ogct1749C.html | 2124 | 4 | ogct1749C, ogPro26ecssC, ogct26bC, ogct-sav-css |
+| 030-chat-ogChatRefCJs.html | 11159 | 2 | ogChatRefCJs, ogChatC26b |
+| 031-core-ogRateFastC26.html | 40559 | 5 | ogRateFastC26, ogCrRateCss, ogCrRateJs, ogCrPro26 |
+| 032-home-ogDs26.html | 21815 | 1 | ogDs26 |
+| 033-core-ogTop26.html | 45089 | 10 | ogTop26, ogWal26, ogRank26, ogTodo26, ogBeepW, ogacCov … |
+| 034-trip-ogCurTrip26css.html | 2436 | 2 | ogCurTrip26css, ogCurTrip26js |
+| 035-core-ogRtDrag26.html | 533 | 1 | ogRtDrag26 |
+| 036-home-ogHold26css.html | 6677 | 4 | ogHold26css, ogHold26js, ogE26css, ogE26js |
+| 037-core-ogBn26js.html | 52144 | 7 | ogBn26js, ogEmb26css, ogMiss26css, ogCar26css, ogRtLight26css, ogRtLight26js … |
+
+## CourierCss (src/courier-css/)
+
+| ملف | حجم | blocks | ids |
+|---|---|---|---|
+| 000-core-ogApprovedOffer214.html | 14392 | 3 | ogApprovedOffer214 |
+| 001-trip-courierLogoutNav.html | 155 | 1 | courierLogoutNav |
+| 002-core.html | 27723 | 14 | ogHelpCcss, ogCourierStatusPaletteV42, ogUnifiedRoleHeaderV48, ogWcV262, ogCourierReference210 |
+| 003-home-ogCourierHome215.html | 10101 | 1 | ogCourierHome215 |
+| 004-core-ogCourier218.html | 15299 | 4 | ogCourier218, ogMoneyInput223, ogMoneyStat223 |
+| 005-home-ogHome227.html | 6697 | 1 | ogHome227 |
+| 006-core.html | 45025 | 37 | ogCourierHeadScroll237, ogCourierNoHead268, og275css, og277css, og281css, rch2css … |
+| 007-chat-og578orderChat.html | 105 | 1 | og578orderChat |
+| 008-core-og580halfScreenRating.html | 3610 | 3 | og580halfScreenRating, og581rate, og589blackbell |
+| 009-home-og590ch7icons.html | 128 | 1 | og590ch7icons |
+| 010-core-og599rateFit.html | 37288 | 16 | og599rateFit, og605fab, og688tc, og645css, og645cmpcss, og646refcssC … |
+| 011-chat-ogChatV2css.html | 486 | 1 | ogChatV2css |
+| 012-core-ogCourierBar22.html | 20557 | 1 | ogCourierBar22 |
+| 013-chat-og42c.html | 4631 | 1 | og42c |
+| 014-core-og1014c.html | 173 | 2 | og1014c, ogc27css |
+| 015-notif-ogN24inboxcss.html | 466 | 1 | ogN24inboxcss |
+| 016-core-ogN27css.html | 33713 | 17 | ogN27css, og63ccss, og64ccss, og64n, og67css, og70css … |

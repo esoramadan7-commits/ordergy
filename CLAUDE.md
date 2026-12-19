@@ -7,3 +7,10 @@
 - Never force-push or rewrite `main` history. Work on a branch and merge only when she says so. Apps Script is capped at 200 versions: batch pushes.
 - Before big edits: `git branch stable/<date> origin/main` and push it (tags fail from this environment).
 - Details: docs/TESTING.md, docs/BACKUP.md, docs/metrics.md, docs/COURIER_INDEX.md (regenerate with `python3 tools/gen-index.py`).
+
+## تعديل الأجزاء الكبيرة (CourierJs / CourierCss)
+- المصدر في `src/courier-js/*.html` و`src/courier-css/*.html` (ملفات صغيرة، الخريطة في `docs/CHUNKS.md`). **لا تعدّل `apps-script/CourierJs.html` أو `CourierCss.html` يدويًا.**
+- بعد التعديل: `python3 tools/build-parts.py` (يولّد الملفين) ثم `python3 tools/gen-index.py` ثم الاختبار المستهدف. `tools/test/run.sh` يفشل لو الملفين غير محدَّثين.
+- أدوات CSS: `tools/css-prune.py` (حذف قواعد واجهات محذوفة) و`tools/css-dedupe.py` (حذف خصائص تم تجاوزها بقاعدة لاحقة بنفس الـselector).
+- أضف hooks بدل wrappers: `ogAfterRender_(fn)` بعد `courierRender`، و`ogCallHook_({re,pre,ok})` للـ`courierCall`. ممنوع `window.courierRender=` / `window.courierCall=` جديدة.
+- تنبيه: النشر الحي يعمل بـ split (`ogSplitEnabled_()=true`: الأجزاء تُحمَّل وقت التشغيل)، بينما الاختبار الآلي يجمّعها inline. أي تغيير في ترتيب/تحميل الأجزاء يحتاج تجربة حقيقية.
