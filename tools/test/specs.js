@@ -1,0 +1,85 @@
+// Each spec: {name, run(t, ok)} ; ok(cond, label) records a named check. Real app code, stubbed server (demo fixtures).
+const L = require('./lib');
+const TRIP = () => L.FX.open.trips.trips.find(x => x.status === 'Active');
+const sleep = (p, ms) => p.waitForTimeout(ms);
+const KEY = ['#ogEarn26', '.h301-wrap', '.og-strips26', '#ogCurTrip26'];
+
+module.exports = [
+  { name: 'home: boots with no JS errors and renders new sections', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t);
+    const r = await t.page.evaluate(() => ({ errs: window.__errs, earn: !!document.getElementById('ogEarn26'), car: document.querySelectorAll('.h301-car>*').length, strips: !!document.querySelector('.og-strips26'), cur: !!document.getElementById('ogCurTrip26'), sk: !!document.getElementById('ogSk26'), tab: courierState.tab }));
+    ok(r.errs.length === 0, 'no uncaught JS errors ' + JSON.stringify(r.errs));
+    ok(r.earn, 'earnings card #ogEarn26'); ok(r.car >= 2, 'carousel slides >= 2 (' + r.car + ')'); ok(r.strips, 'strips (goal/docs)'); ok(r.cur, 'current-trip card'); ok(!r.sk, 'skeleton removed');
+  } },
+  { name: 'home: old 3 stat tiles are hidden', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t); await sleep(t.page, 1500);
+    const d = await t.page.evaluate(() => { const e = document.getElementById('ogHm4stats'); return e ? getComputedStyle(e).display : 'absent' });
+    ok(d === 'none' || d === 'absent', '#ogHm4stats display=' + d);
+  } },
+  { name: 'home: no flicker (sections never appear then vanish) + request counts', async run(t, ok) {
+    await L.loginCourier(t);
+    const seen = {}, flick = []; const t0 = Date.now();
+    while (Date.now() - t0 < 9000) { const st = await t.page.evaluate(k => k.map(s => { const e = document.querySelector(s); return !!e && e.getBoundingClientRect().height > 0 && getComputedStyle(e).visibility !== 'hidden' }), KEY);
+      st.forEach((v, i) => { if (v) seen[KEY[i]] = true; else if (seen[KEY[i]]) flick.push(KEY[i] + '@' + (Date.now() - t0)) }); await sleep(t.page, 100) }
+    ok(flick.length === 0, 'no section vanished after showing ' + JSON.stringify(flick.slice(0, 4)));
+    const c = t.srv.st.calls, n = x => c.filter(y => y.name === x).length;
+    ok(n('courierOpenData') === 1, 'courierOpenData called once (' + n('courierOpenData') + ')');
+    ok(n('courierGetTrips') + n('courierGetAvailableOrders') === 0, 'no duplicate trips/offers fetch (' + (n('courierGetTrips') + n('courierGetAvailableOrders')) + ')');
+    ok(c.length <= 25, 'total server calls in first 9s <= 25 (' + c.length + ')');
+    t.info = { calls_first_9s: c.length, by_name: Object.fromEntries([...new Set(c.map(x => x.name))].map(k => [k, n(k)])) };
+  } },
+  { name: 'banner carousel: wrap last->first is as smooth as a normal step', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t); await sleep(t.page, 500);
+    await t.page.evaluate(() => { window.__mut = 0; const car = document.querySelector('.h301-car'); window.__mo2 = new MutationObserver(m => { window.__mut += m.length }); window.__mo2.observe(car, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] }) });
+    const n = await t.page.evaluate(() => document.querySelectorAll('.h301-car>*').length), steps = [];
+    for (let i = 0; i < n + 1; i++) { await t.page.evaluate(() => { window.__mut = 0 }); await t.page.clock.runFor(4100); await sleep(t.page, 150); steps.push(await t.page.evaluate(() => window.__mut)) }
+    const mx = Math.max(...steps), med = [...steps].sort((a, b) => a - b)[Math.floor(steps.length / 2)];
+    t.info = { slides: n, mutations_per_4s_step: steps };
+    ok(mx <= Math.max(12, med * 2), 'no step has a burst of style/class changes (max ' + mx + ', median ' + med + ')');
+    ok(steps.every(x => x > 0), 'carousel advances on every 4s step, including the wrap (' + steps.join(',') + ')');
+  }, clock: true },
+  { name: 'trip: route screen opens, shows destination card and primary button', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t);
+    await t.page.evaluate(id => ogRouteOpen(id), TRIP().tripID);
+    await t.page.waitForSelector('#ogRouteOv .og4-sheet', { state: 'attached', timeout: 10000 });
+    const r = await t.page.evaluate(() => ({ btn: !!document.querySelector('#ogRouteOv .og4-go'), card: !!document.querySelector('#ogRouteOv .og4-card'), tabs: document.querySelectorAll('#ogRouteOv [onclick*=ogRouteTab]').length, errs: window.__errs.length }));
+    ok(r.card, 'destination card'); ok(r.btn, 'primary button'); ok(r.tabs >= 3, 'tabs (' + r.tabs + ')'); ok(r.errs === 0, 'no JS errors');
+    ok(t.srv.st.calls.filter(c => c.name === 'courierTripRoute').length <= 2, 'courierTripRoute called <= 2');
+  } },
+  { name: 'trip: start navigation then arrive calls the right server function', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t);
+    await t.page.evaluate(id => ogRouteOpen(id), TRIP().tripID); await t.page.waitForSelector('#ogRouteOv .og4-go', { state: 'attached', timeout: 10000 });
+    await t.page.evaluate(() => { window.open = () => null });
+    await t.page.evaluate(() => document.querySelector('#ogRouteOv .og4-go').click()); await sleep(t.page, 400);
+    const txt = await t.page.evaluate(() => (document.querySelector('#ogRouteOv .og4-go') || {}).textContent || '');
+    ok(/وصلت|استلمت|سلمت|تسليم/.test(txt), 'after navigate the primary becomes an action button: "' + txt.trim() + '"');
+    await t.page.evaluate(() => document.querySelector('#ogRouteOv .og4-go').click()); await sleep(t.page, 600);
+    const names = t.srv.st.calls.map(c => c.name);
+    ok(names.some(n => /courierMarkArrived|courierArrivedAtDoor|courierUpdateOrderStatus/.test(n)), 'status server call made (' + names.filter(n => /^courier(Mark|Arrived|Update)/.test(n)).join(',') + ')');
+  } },
+  { name: 'chat: opens once, shows messages; sender avatars + order card (known gap)', async run(t, ok) {
+    t.srv.st.messages = [{ id: 'M1', mine: false, role: 'merchant', text: 'مرحبا', at: new Date().toISOString() }, { id: 'M2', mine: true, role: 'courier', text: 'تمام', at: new Date().toISOString() }];
+    await L.loginCourier(t); await L.homeReady(t);
+    const oid = TRIP().orders[0].OrderID; await t.page.evaluate(id => courierChatOpen(id), oid);
+    await t.page.waitForSelector('#ogChatSheet', { state: 'attached', timeout: 8000 }); await sleep(t.page, 2500);
+    const r = await t.page.evaluate(() => ({ msgs: document.querySelectorAll('#ogChatSheet .ogct-bub').length, av: document.querySelectorAll('#ogChatSheet .og27av, #ogChatSheet .ogct-mav').length, who: !!document.querySelector('#ogChatSheet .ogct-nm') }));
+    ok(r.msgs >= 2, 'messages rendered (' + r.msgs + ')'); ok(r.who, 'peer name header');
+    const c = t.srv.st.calls, n = x => c.filter(y => y.name === x).length;
+    ok(n('chatList') <= 2, 'chatList requests <= 2 in first 2.5s (' + n('chatList') + ')', { known: n('chatList') > 2 });
+    ok(n('chatPeerInfo') <= 2, 'chatPeerInfo requests <= 2 (' + n('chatPeerInfo') + ')', { known: n('chatPeerInfo') > 2 });
+    ok(r.av >= 2, 'per-message sender avatars (' + r.av + ')', { known: r.av < 2 });
+  } },
+  { name: 'tabs: earnings / rank / account / trips render without errors', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t);
+    for (const tab of ['earnings', 'rank', 'account', 'trips', 'home']) { await t.page.evaluate(x => courierTab(x), tab); await sleep(t.page, 700);
+      const len = await t.page.evaluate(() => document.getElementById('courierMain').innerText.length); ok(len > 20, 'tab ' + tab + ' has content (' + len + ' chars)') }
+    ok((await t.page.evaluate(() => window.__errs.length)) === 0, 'no JS errors across tabs');
+  } },
+  { name: 'perf: timers/observers live count and idle callbacks', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t); await sleep(t.page, 2000);
+    const rd = () => t.page.evaluate(() => ({ iv: window.__ogM.ivLive.size, mo: window.__ogM.moLive.size, ivF: window.__ogM.ivFire, moF: window.__ogM.moFire }));
+    const a = await rd(); await sleep(t.page, 8000); const b = await rd();
+    t.perf = { intervals_live: b.iv, observers_live: b.mo, interval_cb_per_s: (b.ivF - a.ivF) / 8, observer_cb_per_s: (b.moF - a.moF) / 8 };
+    ok(true, JSON.stringify(t.perf)); // recorded as a measurement, compared by tools/test/run.js against metrics baseline
+  } },
+];

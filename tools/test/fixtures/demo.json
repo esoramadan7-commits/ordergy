@@ -1,0 +1,2424 @@
+{
+ "open": {
+  "success": true,
+  "dashboard": {
+   "success": true,
+   "user": {
+    "name": "منصور سيد",
+    "phone": "01000000003",
+    "nationalIDSet": false,
+    "payoutMethod": "wallet",
+    "payoutName": "",
+    "payoutTail": "0003"
+   },
+   "vehicle": {
+    "type": "car",
+    "kind": "",
+    "modelKey": "",
+    "colorKey": "",
+    "brand": "نيسان",
+    "model": "صني",
+    "year": "2019",
+    "color": "أبيض",
+    "plate": "س ط ع 1234",
+    "vehicleFront": false,
+    "vehicleBack": false,
+    "docs": [],
+    "docsDone": 2,
+    "docsTotal": 10,
+    "docsOkCount": 1,
+    "docsList": [
+     {
+      "key": "photo",
+      "label": "صورة شخصية",
+      "sub": "وش واضح",
+      "group": "id",
+      "state": "done"
+     },
+     {
+      "key": "idFront",
+      "label": "البطاقة · الوش",
+      "sub": "صورة واضحة",
+      "group": "id",
+      "state": "review"
+     },
+     {
+      "key": "idBack",
+      "label": "البطاقة · الضهر",
+      "sub": "صورة واضحة",
+      "group": "id",
+      "state": "missing"
+     },
+     {
+      "key": "video",
+      "label": "فيديو سيلفي",
+      "sub": "10 ثواني",
+      "group": "id",
+      "state": "missing"
+     },
+     {
+      "key": "vehiclePhotoFront",
+      "label": "المركبة من قدام",
+      "sub": "واضح فيها اللوحة",
+      "group": "veh",
+      "state": "missing"
+     },
+     {
+      "key": "vehiclePhotoBack",
+      "label": "المركبة من ورا",
+      "sub": "واضح فيها اللوحة",
+      "group": "veh",
+      "state": "missing"
+     },
+     {
+      "key": "vehicleLicenseFront",
+      "label": "رخصة المركبة · الوش",
+      "sub": "صورة واضحة",
+      "group": "veh",
+      "state": "missing"
+     },
+     {
+      "key": "vehicleLicenseBack",
+      "label": "رخصة المركبة · الضهر",
+      "sub": "صورة واضحة",
+      "group": "veh",
+      "state": "missing"
+     },
+     {
+      "key": "drivingLicenseFront",
+      "label": "رخصة القيادة · الوش",
+      "sub": "صورة واضحة",
+      "group": "veh",
+      "state": "missing"
+     },
+     {
+      "key": "drivingLicenseBack",
+      "label": "رخصة القيادة · الضهر",
+      "sub": "صورة واضحة",
+      "group": "veh",
+      "state": "missing"
+     }
+    ],
+    "docKeys": [
+     "photo",
+     "idFront",
+     "idBack",
+     "video",
+     "vehiclePhotoFront",
+     "vehiclePhotoBack",
+     "vehicleLicenseFront",
+     "vehicleLicenseBack",
+     "drivingLicenseFront",
+     "drivingLicenseBack"
+    ]
+   },
+   "demoGPS572": true,
+   "demoHome227": true,
+   "documents": {
+    "required": false,
+    "blocked": false
+   },
+   "workMode": "daily",
+   "workModeNeeded": false,
+   "referredCount": 0,
+   "referredSeen": 0,
+   "reputation": {
+    "stars": 4.25,
+    "hasRatings": true,
+    "orderCount": 10
+   },
+   "available": true,
+   "level": {
+    "name": "مبتدئ",
+    "no": 1,
+    "cap": 1000,
+    "next": {
+     "name": "منتظم",
+     "min": 20,
+     "cap": 3000
+    },
+    "ratingBlocked": false,
+    "delivered": 6,
+    "ratingAvg": 4.25,
+    "ratingCount": 4
+   },
+   "balance": {
+    "available": 405,
+    "held": 0
+   },
+   "credit": {
+    "veteran": false,
+    "completedTrips": 2,
+    "threshold": 50,
+    "allowance": 0
+   },
+   "launch": {
+    "total": 5,
+    "used": 3,
+    "remaining": 2,
+    "availableSlots": 2
+   },
+   "referral": {
+    "code": "OGJBCA7V",
+    "perOrder": 1,
+    "referred": 0,
+    "seen": 0,
+    "accrued": 0,
+    "paid": 0,
+    "orders": 0,
+    "min": 100,
+    "pending": 0,
+    "holder": "منصور سيد",
+    "payTail": "محفظة 0100••••003"
+   },
+   "exposure": 2855,
+   "stats": {
+    "todayDelivered": 1,
+    "inProgress": 6,
+    "todayEarnings": 0,
+    "inProgressEarnings": 630,
+    "yesterdayEarnings": 0,
+    "dailyTarget": 15,
+    "bonusAmount": 100
+   },
+   "activeTripIDs": [
+    "TRP-212A8597",
+    "TRP-28645B55"
+   ],
+   "carryingReturns": [
+    {
+     "OrderID": "ORD-19204249",
+     "Status": "Returned",
+     "PickupAddress": "[تجريبي] مخزن التجربة، مدينة نصر",
+     "PickupAddressHidden": false,
+     "MerchantID": "MER-6ECD368F",
+     "PickupStopKey": "pickup-0V9CThvQ0Suh0UL23wcN7ofFa8qFg9lZp1E2nrRFbsg",
+     "PickupArrivedAt": "",
+     "DeliveryAddress": "[تجريبي] عنوان تسليم تجريبي 5",
+     "CustomerName": "[تجريبي] cs مرتجع كلي (العميل رفض)",
+     "CustomerPhone": "01000000114",
+     "MerchantName": "متجر النور",
+     "MerchantPhone": "",
+     "GoodsValue": 350,
+     "Inspect": false,
+     "PartialDelivery": false,
+     "PiecesJSON": "",
+     "PartialReturnState": "",
+     "PieceResults": "",
+     "CollectedAmount": 0,
+     "PartialReturnID": "",
+     "ReturnReason": "العميل رفض الاستلام عند الباب",
+     "ReturnCourierEarning": 130,
+     "ReturnTransfer": null,
+     "ReturnTransferredAway": false,
+     "IsReturnCarrier": false,
+     "ReturnCollectFromMerchant": 160,
+     "ReturnFeeDue": 160,
+     "ReturnGoodsRefund": 0,
+     "ReturnConfirmed": false,
+     "ReturnID": "RET-09BC0056",
+     "ReturnHandedOverAt": "",
+     "DoorArrivedAt": "",
+     "DoorWaitSeconds": null,
+     "ClaimStatus": "",
+     "CollectTotal": 450,
+     "ShippingPayer": "customer",
+     "CollectFromMerchantAtPickup": 0,
+     "ShippingFee": 100,
+     "SettlementTiming": "",
+     "CanDispute": false,
+     "CourierProfit": 80,
+     "SettlementMethod": "",
+     "SettlementStatus": "None",
+     "CourierRated": false,
+     "EvCreatedAt": "2026-12-16T09:44:12.772Z",
+     "EvAssignedAt": "2026-12-16T10:44:04.784Z",
+     "EvPickedUpAt": "2026-12-16T11:44:04.786Z",
+     "EvDeliveredAt": "",
+     "EvReturnedAt": "2026-12-17T07:44:12.260Z",
+     "EvCancelledAt": "",
+     "EvReturnConfirmedAt": "",
+     "EvSettledAt": "",
+     "TransferTo": null
+    },
+    {
+     "OrderID": "ORD-5360BD4F",
+     "Status": "Returned",
+     "PickupAddress": "[تجريبي] مخزن التجربة، مدينة نصر",
+     "PickupAddressHidden": false,
+     "MerchantID": "MER-6ECD368F",
+     "PickupStopKey": "pickup-0V9CThvQ0Suh0UL23wcN7ofFa8qFg9lZp1E2nrRFbsg",
+     "PickupArrivedAt": "",
+     "DeliveryAddress": "[تجريبي] عنوان تسليم تجريبي 6",
+     "CustomerName": "[تجريبي] cs فشل التسليم",
+     "CustomerPhone": "01000000115",
+     "MerchantName": "متجر النور",
+     "MerchantPhone": "",
+     "GoodsValue": 350,
+     "Inspect": false,
+     "PartialDelivery": false,
+     "PiecesJSON": "",
+     "PartialReturnState": "",
+     "PieceResults": "",
+     "CollectedAmount": 0,
+     "PartialReturnID": "",
+     "ReturnReason": "فشل التسليم: العميل مش بيرد على التليفون",
+     "ReturnCourierEarning": 130,
+     "ReturnTransfer": null,
+     "ReturnTransferredAway": false,
+     "IsReturnCarrier": false,
+     "ReturnCollectFromMerchant": 160,
+     "ReturnFeeDue": 160,
+     "ReturnGoodsRefund": 0,
+     "ReturnConfirmed": false,
+     "ReturnID": "RET-81DE7730",
+     "ReturnHandedOverAt": "",
+     "DoorArrivedAt": "",
+     "DoorWaitSeconds": null,
+     "ClaimStatus": "",
+     "CollectTotal": 450,
+     "ShippingPayer": "customer",
+     "CollectFromMerchantAtPickup": 0,
+     "ShippingFee": 100,
+     "SettlementTiming": "",
+     "CanDispute": false,
+     "CourierProfit": 80,
+     "SettlementMethod": "",
+     "SettlementStatus": "None",
+     "CourierRated": false,
+     "EvCreatedAt": "2026-12-16T09:44:13.601Z",
+     "EvAssignedAt": "2026-12-16T10:44:04.784Z",
+     "EvPickedUpAt": "2026-12-16T11:44:04.786Z",
+     "EvDeliveredAt": "",
+     "EvReturnedAt": "2026-12-17T07:44:13.267Z",
+     "EvCancelledAt": "",
+     "EvReturnConfirmedAt": "",
+     "EvSettledAt": "",
+     "TransferTo": null
+    },
+    {
+     "OrderID": "ORD-1B77F607",
+     "Status": "Returned",
+     "PickupAddress": "[تجريبي] مخزن التجربة، مدينة نصر",
+     "PickupAddressHidden": false,
+     "MerchantID": "MER-6ECD368F",
+     "PickupStopKey": "pickup-0V9CThvQ0Suh0UL23wcN7ofFa8qFg9lZp1E2nrRFbsg",
+     "PickupArrivedAt": "",
+     "DeliveryAddress": "[تجريبي] عنوان تسليم تجريبي 10",
+     "CustomerName": "[تجريبي] cs جاري (تم الاستلام من التاجر)",
+     "CustomerPhone": "01000000119",
+     "MerchantName": "متجر النور",
+     "MerchantPhone": "",
+     "GoodsValue": 275,
+     "Inspect": false,
+     "PartialDelivery": false,
+     "PiecesJSON": "",
+     "PartialReturnState": "",
+     "PieceResults": "",
+     "CollectedAmount": 0,
+     "PartialReturnID": "",
+     "ReturnReason": "فشل التسليم: العميل مش بيرد على التليفون",
+     "ReturnCourierEarning": 130,
+     "ReturnTransfer": null,
+     "ReturnTransferredAway": false,
+     "IsReturnCarrier": false,
+     "ReturnCollectFromMerchant": 160,
+     "ReturnFeeDue": 160,
+     "ReturnGoodsRefund": 0,
+     "ReturnConfirmed": false,
+     "ReturnID": "RET-C0E8F636",
+     "ReturnHandedOverAt": "",
+     "DoorArrivedAt": "2026-12-19T11:24:17.718Z",
+     "DoorWaitSeconds": 4,
+     "ClaimStatus": "",
+     "CollectTotal": 375,
+     "ShippingPayer": "customer",
+     "CollectFromMerchantAtPickup": 0,
+     "ShippingFee": 100,
+     "SettlementTiming": "",
+     "CanDispute": false,
+     "CourierProfit": 80,
+     "SettlementMethod": "",
+     "SettlementStatus": "",
+     "CourierRated": false,
+     "EvCreatedAt": "2026-12-16T09:44:20.788Z",
+     "EvAssignedAt": "2026-12-16T10:44:04.784Z",
+     "EvPickedUpAt": "2026-12-16T11:44:04.786Z",
+     "EvDeliveredAt": "",
+     "EvReturnedAt": "2026-12-19T11:24:21.609Z",
+     "EvCancelledAt": "",
+     "EvReturnConfirmedAt": "",
+     "EvSettledAt": "",
+     "TransferTo": null
+    }
+   ],
+   "pending": {
+    "proofOrders": [],
+    "openSettlements": [],
+    "unrated": [
+     {
+      "OrderID": "ORD-7FD6ED11",
+      "MerchantID": "MER-6ECD368F",
+      "MerchantRating": 4.5,
+      "MerchantTrips": 5
+     },
+     {
+      "OrderID": "ORD-186D6C51",
+      "MerchantID": "MER-6ECD368F",
+      "MerchantRating": 4.5,
+      "MerchantTrips": 5
+     }
+    ]
+   },
+   "debt": {
+    "debt": {
+     "negative": false,
+     "amount": 0,
+     "since": "",
+     "deadline": "",
+     "overdue": false,
+     "anomaly": ""
+    },
+    "suspended": false,
+    "finishing": false,
+    "appeal": {
+     "status": "",
+     "adminReply": ""
+    }
+   },
+   "competition": {
+    "leaders": [
+     {
+      "rank": 1,
+      "name": "منصور سيد",
+      "delivered": 1,
+      "isMe": true
+     }
+    ],
+    "myRank": 1,
+    "threshold": 15
+   }
+  },
+  "offers": {
+   "success": true,
+   "available": true,
+   "balance": 405,
+   "credit": {
+    "veteran": false,
+    "completedTrips": 2,
+    "threshold": 50,
+    "allowance": 0
+   },
+   "launch": {
+    "total": 5,
+    "used": 3,
+    "remaining": 2,
+    "availableSlots": 2
+   },
+   "offers": [],
+   "returnNote": "عندك أكتر من رحلة شغالة أو الرحلة غير نشطة. كمّل الشغل الحالي قبل إضافة جديدة.",
+   "carryingReturns": 3,
+   "returnTransfers": {
+    "offers": [],
+    "note": "حدّث موقعك الدقيق علشان نتحقق من عروض نقل المرتجعات بالطريق."
+   }
+  },
+  "trips": {
+   "success": true,
+   "trips": [
+    {
+     "tripID": "TRP-28645B55",
+     "tripName": "[تجريبي] رحلة جارية",
+     "status": "Active",
+     "createdAt": "2026-12-16T09:44:20.165Z",
+     "arrivedAt": "",
+     "leftAt": "",
+     "routePlanned": false,
+     "orderCount": 2,
+     "netProfit": 210,
+     "orders": [
+      {
+       "OrderID": "ORD-1B77F607",
+       "Status": "Returned",
+       "PickupAddress": "[تجريبي] مخزن التجربة، مدينة نصر",
+       "PickupAddressHidden": false,
+       "MerchantID": "MER-6ECD368F",
+       "PickupStopKey": "pickup-0V9CThvQ0Suh0UL23wcN7ofFa8qFg9lZp1E2nrRFbsg",
+       "PickupArrivedAt": "",
+       "DeliveryAddress": "[تجريبي] عنوان تسليم تجريبي 10",
+       "CustomerName": "[تجريبي] cs جاري (تم الاستلام من التاجر)",
+       "CustomerPhone": "01000000119",
+       "MerchantName": "متجر النور",
+       "MerchantPhone": "",
+       "GoodsValue": 275,
+       "Inspect": false,
+       "PartialDelivery": false,
+       "PiecesJSON": "",
+       "PartialReturnState": "",
+       "PieceResults": "",
+       "CollectedAmount": 0,
+       "PartialReturnID": "",
+       "ReturnReason": "فشل التسليم: العميل مش بيرد على التليفون",
+       "ReturnCourierEarning": 130,
+       "ReturnTransfer": null,
+       "ReturnTransferredAway": false,
+       "IsReturnCarrier": false,
+       "ReturnCollectFromMerchant": 160,
+       "ReturnFeeDue": 160,
+       "ReturnGoodsRefund": 0,
+       "ReturnConfirmed": false,
+       "ReturnID": "RET-C0E8F636",
+       "ReturnHandedOverAt": "",
+       "DoorArrivedAt": "2026-12-19T11:24:17.718Z",
+       "DoorWaitSeconds": 4,
+       "ClaimStatus": "",
+       "CollectTotal": 375,
+       "ShippingPayer": "customer",
+       "CollectFromMerchantAtPickup": 0,
+       "ShippingFee": 100,
+       "SettlementTiming": "",
+       "CanDispute": false,
+       "CourierProfit": 80,
+       "SettlementMethod": "",
+       "SettlementStatus": "",
+       "CourierRated": false,
+       "EvCreatedAt": "2026-12-16T09:44:20.788Z",
+       "EvAssignedAt": "2026-12-16T10:44:04.784Z",
+       "EvPickedUpAt": "2026-12-16T11:44:04.786Z",
+       "EvDeliveredAt": "",
+       "EvReturnedAt": "2026-12-19T11:24:21.609Z",
+       "EvCancelledAt": "",
+       "EvReturnConfirmedAt": "",
+       "EvSettledAt": "",
+       "TransferTo": null,
+       "MerchantReputation": {
+        "stars": 4.5,
+        "hasRatings": true,
+        "orderCount": 9
+       }
+      },
+      {
+       "OrderID": "ORD-8B8CF5CB",
+       "Status": "Assigned",
+       "PickupAddress": "[تجريبي] مخزن التجربة، مدينة نصر",
+       "PickupAddressHidden": false,
+       "MerchantID": "MER-6ECD368F",
+       "PickupStopKey": "pickup-0V9CThvQ0Suh0UL23wcN7ofFa8qFg9lZp1E2nrRFbsg",
+       "PickupArrivedAt": "",
+       "DeliveryAddress": "[تجريبي] عنوان تسليم تجريبي 11",
+       "CustomerName": "[تجريبي] cs جاري (مقبول ولم يُستلم)",
+       "CustomerPhone": "01000000120",
+       "MerchantName": "متجر النور",
+       "MerchantPhone": "",
+       "GoodsValue": 130,
+       "Inspect": false,
+       "PartialDelivery": false,
+       "PiecesJSON": "",
+       "PartialReturnState": "",
+       "PieceResults": "",
+       "CollectedAmount": 0,
+       "PartialReturnID": "",
+       "ReturnReason": "",
+       "ReturnCourierEarning": 0,
+       "ReturnTransfer": null,
+       "ReturnTransferredAway": false,
+       "IsReturnCarrier": false,
+       "ReturnCollectFromMerchant": 0,
+       "ReturnFeeDue": 0,
+       "ReturnGoodsRefund": 0,
+       "ReturnConfirmed": false,
+       "ReturnID": "",
+       "ReturnHandedOverAt": "",
+       "DoorArrivedAt": "",
+       "DoorWaitSeconds": null,
+       "ClaimStatus": "",
+       "CollectTotal": 230,
+       "ShippingPayer": "customer",
+       "CollectFromMerchantAtPickup": 0,
+       "ShippingFee": 100,
+       "SettlementTiming": "",
+       "CanDispute": false,
+       "CourierProfit": 80,
+       "SettlementMethod": "",
+       "SettlementStatus": "",
+       "CourierRated": false,
+       "EvCreatedAt": "2026-12-16T09:44:21.632Z",
+       "EvAssignedAt": "2026-12-17T14:44:21.309Z",
+       "EvPickedUpAt": "",
+       "EvDeliveredAt": "",
+       "EvReturnedAt": "",
+       "EvCancelledAt": "",
+       "EvReturnConfirmedAt": "",
+       "EvSettledAt": "",
+       "TransferTo": null,
+       "MerchantReputation": {
+        "stars": 4.5,
+        "hasRatings": true,
+        "orderCount": 9
+       }
+      }
+     ]
+    },
+    {
+     "tripID": "TRP-29D3B856",
+     "tripName": "[تجريبي] أوردر ملغي",
+     "status": "Cancelled",
+     "createdAt": "2026-12-16T09:44:18.724Z",
+     "arrivedAt": "",
+     "leftAt": "",
+     "routePlanned": false,
+     "orderCount": 1,
+     "netProfit": 80,
+     "orders": [
+      {
+       "OrderID": "ORD-67983B50",
+       "Status": "Cancelled",
+       "PickupAddress": "",
+       "PickupAddressHidden": true,
+       "MerchantID": "MER-6ECD368F",
+       "PickupStopKey": "pickup-0V9CThvQ0Suh0UL23wcN7ofFa8qFg9lZp1E2nrRFbsg",
+       "PickupArrivedAt": "",
+       "DeliveryAddress": "[تجريبي] عنوان تسليم تجريبي 9",
+       "CustomerName": "[تجريبي] cs ملغي بعد القبول",
+       "CustomerPhone": "01000000118",
+       "MerchantName": "متجر النور",
+       "MerchantPhone": "",
+       "GoodsValue": 210,
+       "Inspect": false,
+       "PartialDelivery": false,
+       "PiecesJSON": "",
+       "PartialReturnState": "",
+       "PieceResults": "",
+       "CollectedAmount": 0,
+       "PartialReturnID": "",
+       "ReturnReason": "",
+       "ReturnCourierEarning": 0,
+       "ReturnTransfer": null,
+       "ReturnTransferredAway": false,
+       "IsReturnCarrier": false,
+       "ReturnCollectFromMerchant": 0,
+       "ReturnFeeDue": 0,
+       "ReturnGoodsRefund": 0,
+       "ReturnConfirmed": false,
+       "ReturnID": "",
+       "ReturnHandedOverAt": "",
+       "DoorArrivedAt": "",
+       "DoorWaitSeconds": null,
+       "ClaimStatus": "",
+       "CollectTotal": 310,
+       "ShippingPayer": "customer",
+       "CollectFromMerchantAtPickup": 0,
+       "ShippingFee": 100,
+       "SettlementTiming": "",
+       "CanDispute": false,
+       "CourierProfit": 80,
+       "SettlementMethod": "",
+       "SettlementStatus": "",
+       "CourierRated": false,
+       "EvCreatedAt": "2026-12-16T09:44:19.662Z",
+       "EvAssignedAt": "2026-12-16T10:44:19.198Z",
+       "EvPickedUpAt": "",
+       "EvDeliveredAt": "",
+       "EvReturnedAt": "",
+       "EvCancelledAt": "2026-12-16T14:44:19.198Z",
+       "EvReturnConfirmedAt": "",
+       "EvSettledAt": "",
+       "TransferTo": null,
+       "MerchantReputation": {
+        "stars": 4.5,
+        "hasRatings": true,
+        "orderCount": 9
+       }
+      }
+     ]
+    },
+    {
+     "tripID": "TRP-6099E397",
+     "tripName": "[تجريبي] مرتجع جزئي",
+     "status": "Active",
+     "createdAt": "2026-12-16T09:44:17.607Z",
+     "arrivedAt": "",
+     "leftAt": "",
+     "routePlanned": false,
+     "orderCount": 1,
+     "netProfit": 80,
+     "orders": [
+      {
+       "OrderID": "ORD-17096EFD",
+       "Status": "Delivered",
+       "PickupAddress": "[تجريبي] مخزن التجربة، مدينة نصر",
+       "PickupAddressHidden": false,
+       "MerchantID": "MER-6ECD368F",
+       "PickupStopKey": "pickup-0V9CThvQ0Suh0UL23wcN7ofFa8qFg9lZp1E2nrRFbsg",
+       "PickupArrivedAt": "",
+       "DeliveryAddress": "[تجريبي] عنوان تسليم تجريبي 8",
+       "CustomerName": "[تجريبي] cs مرتجع جزئي بانتظار التسليم",
+       "CustomerPhone": "01000000117",
+       "MerchantName": "متجر النور",
+       "MerchantPhone": "",
+       "GoodsValue": 500,
+       "Inspect": false,
+       "PartialDelivery": true,
+       "PiecesJSON": "",
+       "PartialReturnState": "AwaitingHandoff",
+       "PieceResults": "",
+       "CollectedAmount": 0,
+       "PartialReturnID": "RET-75C80208",
+       "ReturnReason": "",
+       "ReturnCourierEarning": 0,
+       "ReturnTransfer": null,
+       "ReturnTransferredAway": false,
+       "IsReturnCarrier": false,
+       "ReturnCollectFromMerchant": 0,
+       "ReturnFeeDue": 0,
+       "ReturnGoodsRefund": 0,
+       "ReturnConfirmed": false,
+       "ReturnID": "RET-75C80208",
+       "ReturnHandedOverAt": "",
+       "DoorArrivedAt": "",
+       "DoorWaitSeconds": null,
+       "ClaimStatus": "",
+       "CollectTotal": 600,
+       "ShippingPayer": "customer",
+       "CollectFromMerchantAtPickup": 0,
+       "ShippingFee": 100,
+       "SettlementTiming": "delivery",
+       "CanDispute": true,
+       "CourierProfit": 80,
+       "SettlementMethod": "instapay",
+       "SettlementStatus": "AwaitingMerchant",
+       "CourierRated": false,
+       "EvCreatedAt": "2026-12-16T09:44:18.203Z",
+       "EvAssignedAt": "2026-12-16T10:44:04.784Z",
+       "EvPickedUpAt": "2026-12-16T11:44:04.786Z",
+       "EvDeliveredAt": "2026-12-17T08:44:17.831Z",
+       "EvReturnedAt": "",
+       "EvCancelledAt": "",
+       "EvReturnConfirmedAt": "",
+       "EvSettledAt": "",
+       "TransferTo": null,
+       "MerchantReputation": {
+        "stars": 4.5,
+        "hasRatings": true,
+        "orderCount": 9
+       }
+      }
+     ]
+    },
+    {
+     "tripID": "TRP-212A8597",
+     "tripName": "[تجريبي] مرتجعات",
+     "status": "Active",
+     "createdAt": "2026-12-16T09:44:12.004Z",
+     "arrivedAt": "",
+     "leftAt": "",
+     "routePlanned": false,
+     "orderCount": 3,
+     "netProfit": 390,
+     "orders": [
+      {
+       "OrderID": "ORD-19204249",
+       "Status": "Returned",
+       "PickupAddress": "[تجريبي] مخزن التجربة، مدينة نصر",
+       "PickupAddressHidden": false,
+       "MerchantID": "MER-6ECD368F",
+       "PickupStopKey": "pickup-0V9CThvQ0Suh0UL23wcN7ofFa8qFg9lZp1E2nrRFbsg",
+       "PickupArrivedAt": "",
+       "DeliveryAddress": "[تجريبي] عنوان تسليم تجريبي 5",
+       "CustomerName": "[تجريبي] cs مرتجع كلي (العميل رفض)",
+       "CustomerPhone": "01000000114",
+       "MerchantName": "متجر النور",
+       "MerchantPhone": "",
+       "GoodsValue": 350,
+       "Inspect": false,
+       "PartialDelivery": false,
+       "PiecesJSON": "",
+       "PartialReturnState": "",
+       "PieceResults": "",
+       "CollectedAmount": 0,
+       "PartialReturnID": "",
+       "ReturnReason": "العميل رفض الاستلام عند الباب",
+       "ReturnCourierEarning": 130,
+       "ReturnTransfer": null,
+       "ReturnTransferredAway": false,
+       "IsReturnCarrier": false,
+       "ReturnCollectFromMerchant": 160,
+       "ReturnFeeDue": 160,
+       "ReturnGoodsRefund": 0,
+       "ReturnConfirmed": false,
+       "ReturnID": "RET-09BC0056",
+       "ReturnHandedOverAt": "",
+       "DoorArrivedAt": "",
+       "DoorWaitSeconds": null,
+       "ClaimStatus": "",
+       "CollectTotal": 450,
+       "ShippingPayer": "customer",
+       "CollectFromMerchantAtPickup": 0,
+       "ShippingFee": 100,
+       "SettlementTiming": "",
+       "CanDispute": false,
+       "CourierProfit": 80,
+       "SettlementMethod": "",
+       "SettlementStatus": "None",
+       "CourierRated": false,
+       "EvCreatedAt": "2026-12-16T09:44:12.772Z",
+       "EvAssignedAt": "2026-12-16T10:44:04.784Z",
+       "EvPickedUpAt": "2026-12-16T11:44:04.786Z",
+       "EvDeliveredAt": "",
+       "EvReturnedAt": "2026-12-17T07:44:12.260Z",
+       "EvCancelledAt": "",
+       "EvReturnConfirmedAt": "",
+       "EvSettledAt": "",
+       "TransferTo": null,
+       "MerchantReputation": {
+        "stars": 4.5,
+        "hasRatings": true,
+        "orderCount": 9
+       }
+      },
+      {
+       "OrderID": "ORD-5360BD4F",
+       "Status": "Returned",
+       "PickupAddress": "[تجريبي] مخزن التجربة، مدينة نصر",
+       "PickupAddressHidden": false,
+       "MerchantID": "MER-6ECD368F",
+       "PickupStopKey": "pickup-0V9CThvQ0Suh0UL23wcN7ofFa8qFg9lZp1E2nrRFbsg",
+       "PickupArrivedAt": "",
+       "DeliveryAddress": "[تجريبي] عنوان تسليم تجريبي 6",
+       "CustomerName": "[تجريبي] cs فشل التسليم",
+       "CustomerPhone": "01000000115",
+       "MerchantName": "متجر النور",
+       "MerchantPhone": "",
+       "GoodsValue": 350,
+       "Inspect": false,
+       "PartialDelivery": false,
+       "PiecesJSON": "",
+       "PartialReturnState": "",
+       "PieceResults": "",
+       "CollectedAmount": 0,
+       "PartialReturnID": "",
+       "ReturnReason": "فشل التسليم: العميل مش بيرد على التليفون",
+       "ReturnCourierEarning": 130,
+       "ReturnTransfer": null,
+       "ReturnTransferredAway": false,
+       "IsReturnCarrier": false,
+       "ReturnCollectFromMerchant": 160,
+       "ReturnFeeDue": 160,
+       "ReturnGoodsRefund": 0,
+       "ReturnConfirmed": false,
+       "ReturnID": "RET-81DE7730",
+       "ReturnHandedOverAt": "",
+       "DoorArrivedAt": "",
+       "DoorWaitSeconds": null,
+       "ClaimStatus": "",
+       "CollectTotal": 450,
+       "ShippingPayer": "customer",
+       "CollectFromMerchantAtPickup": 0,
+       "ShippingFee": 100,
+       "SettlementTiming": "",
+       "CanDispute": false,
+       "CourierProfit": 80,
+       "SettlementMethod": "",
+       "SettlementStatus": "None",
+       "CourierRated": false,
+       "EvCreatedAt": "2026-12-16T09:44:13.601Z",
+       "EvAssignedAt": "2026-12-16T10:44:04.784Z",
+       "EvPickedUpAt": "2026-12-16T11:44:04.786Z",
+       "EvDeliveredAt": "",
+       "EvReturnedAt": "2026-12-17T07:44:13.267Z",
+       "EvCancelledAt": "",
+       "EvReturnConfirmedAt": "",
+       "EvSettledAt": "",
+       "TransferTo": null,
+       "MerchantReputation": {
+        "stars": 4.5,
+        "hasRatings": true,
+        "orderCount": 9
+       }
+      },
+      {
+       "OrderID": "ORD-6A610495",
+       "Status": "Returned",
+       "PickupAddress": "[تجريبي] مخزن التجربة، مدينة نصر",
+       "PickupAddressHidden": false,
+       "MerchantID": "MER-6ECD368F",
+       "PickupStopKey": "pickup-0V9CThvQ0Suh0UL23wcN7ofFa8qFg9lZp1E2nrRFbsg",
+       "PickupArrivedAt": "",
+       "DeliveryAddress": "[تجريبي] عنوان تسليم تجريبي 7",
+       "CustomerName": "[تجريبي] cs مرتجع كلي اتسلّم للتاجر",
+       "CustomerPhone": "01000000116",
+       "MerchantName": "متجر النور",
+       "MerchantPhone": "",
+       "GoodsValue": 350,
+       "Inspect": false,
+       "PartialDelivery": false,
+       "PiecesJSON": "",
+       "PartialReturnState": "",
+       "PieceResults": "",
+       "CollectedAmount": 0,
+       "PartialReturnID": "",
+       "ReturnReason": "العميل غيّر رأيه",
+       "ReturnCourierEarning": 130,
+       "ReturnTransfer": null,
+       "ReturnTransferredAway": false,
+       "IsReturnCarrier": false,
+       "ReturnCollectFromMerchant": 160,
+       "ReturnFeeDue": 160,
+       "ReturnGoodsRefund": 0,
+       "ReturnConfirmed": true,
+       "ReturnID": "RET-BEC7B112",
+       "ReturnHandedOverAt": "",
+       "DoorArrivedAt": "",
+       "DoorWaitSeconds": null,
+       "ClaimStatus": "",
+       "CollectTotal": 450,
+       "ShippingPayer": "customer",
+       "CollectFromMerchantAtPickup": 0,
+       "ShippingFee": 100,
+       "SettlementTiming": "",
+       "CanDispute": false,
+       "CourierProfit": 80,
+       "SettlementMethod": "",
+       "SettlementStatus": "None",
+       "CourierRated": true,
+       "EvCreatedAt": "2026-12-16T09:44:14.564Z",
+       "EvAssignedAt": "2026-12-16T10:44:04.784Z",
+       "EvPickedUpAt": "2026-12-16T11:44:04.786Z",
+       "EvDeliveredAt": "",
+       "EvReturnedAt": "2026-12-17T07:44:14.205Z",
+       "EvCancelledAt": "",
+       "EvReturnConfirmedAt": "2026-12-17T10:44:14.205Z",
+       "EvSettledAt": "",
+       "TransferTo": null,
+       "MerchantReputation": {
+        "stars": 4.5,
+        "hasRatings": true,
+        "orderCount": 9
+       }
+      }
+     ]
+    },
+    {
+     "tripID": "TRP-3B7CB208",
+     "tripName": "[تجريبي] تسليم بانتظار التسوية",
+     "status": "Completed",
+     "createdAt": "2026-12-16T09:44:10.985Z",
+     "arrivedAt": "",
+     "leftAt": "",
+     "routePlanned": false,
+     "orderCount": 1,
+     "netProfit": 80,
+     "orders": [
+      {
+       "OrderID": "ORD-9C68733F",
+       "Status": "Delivered",
+       "PickupAddress": "[تجريبي] مخزن التجربة، مدينة نصر",
+       "PickupAddressHidden": false,
+       "MerchantID": "MER-6ECD368F",
+       "PickupStopKey": "pickup-0V9CThvQ0Suh0UL23wcN7ofFa8qFg9lZp1E2nrRFbsg",
+       "PickupArrivedAt": "",
+       "DeliveryAddress": "[تجريبي] عنوان تسليم تجريبي 4",
+       "CustomerName": "[تجريبي] cs تسليم بانتظار تأكيد التاجر",
+       "CustomerPhone": "01000000113",
+       "MerchantName": "متجر النور",
+       "MerchantPhone": "",
+       "GoodsValue": 400,
+       "Inspect": false,
+       "PartialDelivery": false,
+       "PiecesJSON": "",
+       "PartialReturnState": "",
+       "PieceResults": "",
+       "CollectedAmount": 0,
+       "PartialReturnID": "",
+       "ReturnReason": "",
+       "ReturnCourierEarning": 0,
+       "ReturnTransfer": null,
+       "ReturnTransferredAway": false,
+       "IsReturnCarrier": false,
+       "ReturnCollectFromMerchant": 0,
+       "ReturnFeeDue": 0,
+       "ReturnGoodsRefund": 0,
+       "ReturnConfirmed": false,
+       "ReturnID": "",
+       "ReturnHandedOverAt": "",
+       "DoorArrivedAt": "",
+       "DoorWaitSeconds": null,
+       "ClaimStatus": "",
+       "CollectTotal": 500,
+       "ShippingPayer": "customer",
+       "CollectFromMerchantAtPickup": 0,
+       "ShippingFee": 100,
+       "SettlementTiming": "delivery",
+       "CanDispute": true,
+       "CourierProfit": 80,
+       "SettlementMethod": "instapay",
+       "SettlementStatus": "AwaitingMerchant",
+       "CourierRated": false,
+       "EvCreatedAt": "2026-12-16T09:44:11.538Z",
+       "EvAssignedAt": "2026-12-16T10:44:04.784Z",
+       "EvPickedUpAt": "2026-12-16T11:44:04.786Z",
+       "EvDeliveredAt": "2026-12-17T05:44:11.210Z",
+       "EvReturnedAt": "",
+       "EvCancelledAt": "",
+       "EvReturnConfirmedAt": "",
+       "EvSettledAt": "",
+       "TransferTo": null,
+       "MerchantReputation": {
+        "stars": 4.5,
+        "hasRatings": true,
+        "orderCount": 9
+       }
+      }
+     ]
+    },
+    {
+     "tripID": "TRP-2B7C0C0C",
+     "tripName": "[تجريبي] رحلة مكتملة",
+     "status": "Completed",
+     "createdAt": "2026-12-16T09:44:04.787Z",
+     "arrivedAt": "",
+     "leftAt": "",
+     "routePlanned": false,
+     "orderCount": 3,
+     "netProfit": 300,
+     "orders": [
+      {
+       "OrderID": "ORD-20328C3C",
+       "Status": "Delivered",
+       "PickupAddress": "[تجريبي] مخزن التجربة، مدينة نصر",
+       "PickupAddressHidden": false,
+       "MerchantID": "MER-6ECD368F",
+       "PickupStopKey": "pickup-0V9CThvQ0Suh0UL23wcN7ofFa8qFg9lZp1E2nrRFbsg",
+       "PickupArrivedAt": "",
+       "DeliveryAddress": "[تجريبي] عنوان تسليم تجريبي 1",
+       "CustomerName": "[تجريبي] cs تسليم مكتمل ومقيَّم",
+       "CustomerPhone": "01000000110",
+       "MerchantName": "متجر النور",
+       "MerchantPhone": "",
+       "GoodsValue": 320,
+       "Inspect": false,
+       "PartialDelivery": false,
+       "PiecesJSON": "",
+       "PartialReturnState": "",
+       "PieceResults": "",
+       "CollectedAmount": 0,
+       "PartialReturnID": "",
+       "ReturnReason": "",
+       "ReturnCourierEarning": 0,
+       "ReturnTransfer": null,
+       "ReturnTransferredAway": false,
+       "IsReturnCarrier": false,
+       "ReturnCollectFromMerchant": 0,
+       "ReturnFeeDue": 0,
+       "ReturnGoodsRefund": 0,
+       "ReturnConfirmed": false,
+       "ReturnID": "",
+       "ReturnHandedOverAt": "",
+       "DoorArrivedAt": "",
+       "DoorWaitSeconds": null,
+       "ClaimStatus": "",
+       "CollectTotal": 420,
+       "ShippingPayer": "customer",
+       "CollectFromMerchantAtPickup": 0,
+       "ShippingFee": 100,
+       "SettlementTiming": "delivery",
+       "CanDispute": false,
+       "CourierProfit": 100,
+       "SettlementMethod": "instapay",
+       "SettlementStatus": "Settled",
+       "CourierRated": true,
+       "EvCreatedAt": "2026-12-16T09:44:05.242Z",
+       "EvAssignedAt": "2026-12-16T10:44:04.784Z",
+       "EvPickedUpAt": "2026-12-16T11:44:04.786Z",
+       "EvDeliveredAt": "2026-12-16T17:44:05.134Z",
+       "EvReturnedAt": "",
+       "EvCancelledAt": "",
+       "EvReturnConfirmedAt": "",
+       "EvSettledAt": "2026-12-16T20:44:04.786Z",
+       "TransferTo": null,
+       "MerchantReputation": {
+        "stars": 4.5,
+        "hasRatings": true,
+        "orderCount": 9
+       }
+      },
+      {
+       "OrderID": "ORD-7FD6ED11",
+       "Status": "Delivered",
+       "PickupAddress": "[تجريبي] مخزن التجربة، مدينة نصر",
+       "PickupAddressHidden": false,
+       "MerchantID": "MER-6ECD368F",
+       "PickupStopKey": "pickup-0V9CThvQ0Suh0UL23wcN7ofFa8qFg9lZp1E2nrRFbsg",
+       "PickupArrivedAt": "",
+       "DeliveryAddress": "[تجريبي] عنوان تسليم تجريبي 2",
+       "CustomerName": "[تجريبي] cs تسليم متسوّى بدون تقييم",
+       "CustomerPhone": "01000000111",
+       "MerchantName": "متجر النور",
+       "MerchantPhone": "",
+       "GoodsValue": 180,
+       "Inspect": false,
+       "PartialDelivery": false,
+       "PiecesJSON": "",
+       "PartialReturnState": "",
+       "PieceResults": "",
+       "CollectedAmount": 0,
+       "PartialReturnID": "",
+       "ReturnReason": "",
+       "ReturnCourierEarning": 0,
+       "ReturnTransfer": null,
+       "ReturnTransferredAway": false,
+       "IsReturnCarrier": false,
+       "ReturnCollectFromMerchant": 0,
+       "ReturnFeeDue": 0,
+       "ReturnGoodsRefund": 0,
+       "ReturnConfirmed": false,
+       "ReturnID": "",
+       "ReturnHandedOverAt": "",
+       "DoorArrivedAt": "",
+       "DoorWaitSeconds": null,
+       "ClaimStatus": "",
+       "CollectTotal": 280,
+       "ShippingPayer": "customer",
+       "CollectFromMerchantAtPickup": 0,
+       "ShippingFee": 100,
+       "SettlementTiming": "delivery",
+       "CanDispute": false,
+       "CourierProfit": 100,
+       "SettlementMethod": "instapay",
+       "SettlementStatus": "Settled",
+       "CourierRated": false,
+       "EvCreatedAt": "2026-12-16T09:44:08.180Z",
+       "EvAssignedAt": "2026-12-16T10:44:04.784Z",
+       "EvPickedUpAt": "2026-12-16T11:44:04.786Z",
+       "EvDeliveredAt": "2026-12-16T18:44:07.845Z",
+       "EvReturnedAt": "",
+       "EvCancelledAt": "",
+       "EvReturnConfirmedAt": "",
+       "EvSettledAt": "2026-12-16T20:44:04.786Z",
+       "TransferTo": null,
+       "MerchantReputation": {
+        "stars": 4.5,
+        "hasRatings": true,
+        "orderCount": 9
+       }
+      },
+      {
+       "OrderID": "ORD-186D6C51",
+       "Status": "Delivered",
+       "PickupAddress": "[تجريبي] مخزن التجربة، مدينة نصر",
+       "PickupAddressHidden": false,
+       "MerchantID": "MER-6ECD368F",
+       "PickupStopKey": "pickup-0V9CThvQ0Suh0UL23wcN7ofFa8qFg9lZp1E2nrRFbsg",
+       "PickupArrivedAt": "",
+       "DeliveryAddress": "[تجريبي] عنوان تسليم تجريبي 3",
+       "CustomerName": "[تجريبي] cs تسليم مقيَّم 3 نجوم",
+       "CustomerPhone": "01000000112",
+       "MerchantName": "متجر النور",
+       "MerchantPhone": "",
+       "GoodsValue": 260,
+       "Inspect": false,
+       "PartialDelivery": false,
+       "PiecesJSON": "",
+       "PartialReturnState": "",
+       "PieceResults": "",
+       "CollectedAmount": 0,
+       "PartialReturnID": "",
+       "ReturnReason": "",
+       "ReturnCourierEarning": 0,
+       "ReturnTransfer": null,
+       "ReturnTransferredAway": false,
+       "IsReturnCarrier": false,
+       "ReturnCollectFromMerchant": 0,
+       "ReturnFeeDue": 0,
+       "ReturnGoodsRefund": 0,
+       "ReturnConfirmed": false,
+       "ReturnID": "",
+       "ReturnHandedOverAt": "",
+       "DoorArrivedAt": "",
+       "DoorWaitSeconds": null,
+       "ClaimStatus": "",
+       "CollectTotal": 360,
+       "ShippingPayer": "customer",
+       "CollectFromMerchantAtPickup": 0,
+       "ShippingFee": 100,
+       "SettlementTiming": "delivery",
+       "CanDispute": false,
+       "CourierProfit": 100,
+       "SettlementMethod": "instapay",
+       "SettlementStatus": "Settled",
+       "CourierRated": false,
+       "EvCreatedAt": "2026-12-16T09:44:09.369Z",
+       "EvAssignedAt": "2026-12-16T10:44:04.784Z",
+       "EvPickedUpAt": "2026-12-16T11:44:04.786Z",
+       "EvDeliveredAt": "2026-12-16T19:44:09.016Z",
+       "EvReturnedAt": "",
+       "EvCancelledAt": "",
+       "EvReturnConfirmedAt": "",
+       "EvSettledAt": "2026-12-16T20:44:04.786Z",
+       "TransferTo": null,
+       "MerchantReputation": {
+        "stars": 4.5,
+        "hasRatings": true,
+        "orderCount": 9
+       }
+      }
+     ]
+    }
+   ],
+   "debt": {
+    "debt": {
+     "negative": false,
+     "amount": 0,
+     "since": "",
+     "deadline": "",
+     "overdue": false,
+     "anomaly": ""
+    },
+    "suspended": false,
+    "finishing": false,
+    "appeal": {
+     "status": "",
+     "adminReply": ""
+    }
+   },
+   "transfers": [],
+   "serverNow": "2026-12-19T17:09:45.098Z",
+   "notifs": [
+    {
+     "notifID": "NTF-ACABC306",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "الأوردر رجع للتاجر · أوردر ORD-1B77F607 · [تجريبي] رحلة جارية",
+     "orderID": "ORD-1B77F607",
+     "tripID": "TRP-28645B55",
+     "createdAt": "2026-12-19T11:25:06.280Z",
+     "read": false
+    },
+    {
+     "notifID": "NTF-A3AE03F9",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "تم تسليم الأوردر · أوردر ORD-186D6C51 · [تجريبي] رحلة مكتملة",
+     "orderID": "ORD-186D6C51",
+     "tripID": "TRP-2B7C0C0C",
+     "createdAt": "2026-12-17T15:50:13.228Z",
+     "read": false
+    },
+    {
+     "notifID": "NTF-F97B14D8",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "تم تسليم الأوردر · أوردر ORD-7FD6ED11 · [تجريبي] رحلة مكتملة",
+     "orderID": "ORD-7FD6ED11",
+     "tripID": "TRP-2B7C0C0C",
+     "createdAt": "2026-12-17T15:50:12.808Z",
+     "read": false
+    },
+    {
+     "notifID": "NTF-05DBFA44",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "تم تسليم الأوردر · أوردر ORD-20328C3C · [تجريبي] رحلة مكتملة",
+     "orderID": "ORD-20328C3C",
+     "tripID": "TRP-2B7C0C0C",
+     "createdAt": "2026-12-17T15:50:12.397Z",
+     "read": false
+    },
+    {
+     "notifID": "NTF-003005FC",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "تم تسليم الأوردر · أوردر ORD-9C68733F · [تجريبي] تسليم بانتظار التسوية",
+     "orderID": "ORD-9C68733F",
+     "tripID": "TRP-3B7CB208",
+     "createdAt": "2026-12-17T15:50:11.978Z",
+     "read": false
+    },
+    {
+     "notifID": "NTF-45C70C8D",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "الأوردر رجع للتاجر · أوردر ORD-6A610495 · [تجريبي] مرتجعات",
+     "orderID": "ORD-6A610495",
+     "tripID": "TRP-212A8597",
+     "createdAt": "2026-12-17T15:50:11.007Z",
+     "read": false
+    },
+    {
+     "notifID": "NTF-5F9F5B3B",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "الأوردر رجع للتاجر · أوردر ORD-5360BD4F · [تجريبي] مرتجعات",
+     "orderID": "ORD-5360BD4F",
+     "tripID": "TRP-212A8597",
+     "createdAt": "2026-12-17T15:50:10.243Z",
+     "read": false
+    },
+    {
+     "notifID": "NTF-ED68CCE5",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "الأوردر رجع للتاجر · أوردر ORD-19204249 · [تجريبي] مرتجعات",
+     "orderID": "ORD-19204249",
+     "tripID": "TRP-212A8597",
+     "createdAt": "2026-12-17T15:50:09.836Z",
+     "read": false
+    },
+    {
+     "notifID": "NTF-B9273A1A",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "تم تسليم الأوردر · أوردر ORD-17096EFD · [تجريبي] مرتجع جزئي",
+     "orderID": "ORD-17096EFD",
+     "tripID": "TRP-6099E397",
+     "createdAt": "2026-12-17T15:50:09.019Z",
+     "read": false
+    },
+    {
+     "notifID": "NTF-5AC5D268",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "الأوردر اتلغى · أوردر ORD-67983B50 · [تجريبي] أوردر ملغي",
+     "orderID": "ORD-67983B50",
+     "tripID": "TRP-29D3B856",
+     "createdAt": "2026-12-17T15:50:08.065Z",
+     "read": false
+    },
+    {
+     "notifID": "NTF-D28741D4",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "المندوب اتسند للأوردر · أوردر ORD-8B8CF5CB · [تجريبي] رحلة جارية",
+     "orderID": "ORD-8B8CF5CB",
+     "tripID": "TRP-28645B55",
+     "createdAt": "2026-12-17T15:50:07.586Z",
+     "read": false
+    },
+    {
+     "notifID": "NTF-AEBEF227",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "تم استلام الأوردر · أوردر ORD-1B77F607 · [تجريبي] رحلة جارية",
+     "orderID": "ORD-1B77F607",
+     "tripID": "TRP-28645B55",
+     "createdAt": "2026-12-17T15:50:06.791Z",
+     "read": false
+    },
+    {
+     "notifID": "CN-210B489B",
+     "kind": "rating_received",
+     "title": "تقييم جديد",
+     "body": "حد قيّمك. افتح تقييماتك تشوف التقييم.",
+     "orderID": "ORD-3C395166",
+     "tripID": "",
+     "createdAt": "2026-12-17T00:09:19.183Z",
+     "read": false
+    },
+    {
+     "notifID": "CN-B2ABD9C1",
+     "kind": "rating_received",
+     "title": "تقييم جديد",
+     "body": "حد قيّمك. افتح تقييماتك تشوف التقييم.",
+     "orderID": "ORD-91A935D2",
+     "tripID": "",
+     "createdAt": "2026-12-16T22:33:05.588Z",
+     "read": false
+    },
+    {
+     "notifID": "CN-02967547",
+     "kind": "rating_received",
+     "title": "تقييم جديد",
+     "body": "حد قيّمك. افتح تقييماتك تشوف التقييم.",
+     "orderID": "ORD-6A610495",
+     "tripID": "",
+     "createdAt": "2026-12-16T21:44:15.188Z",
+     "read": false
+    },
+    {
+     "notifID": "CN-46EECBEA",
+     "kind": "rating_received",
+     "title": "تقييم جديد",
+     "body": "حد قيّمك. افتح تقييماتك تشوف التقييم.",
+     "orderID": "ORD-186D6C51",
+     "tripID": "",
+     "createdAt": "2026-12-16T21:44:09.966Z",
+     "read": false
+    },
+    {
+     "notifID": "CN-DCA14E0B",
+     "kind": "rating_received",
+     "title": "تقييم جديد",
+     "body": "حد قيّمك. افتح تقييماتك تشوف التقييم.",
+     "orderID": "ORD-20328C3C",
+     "tripID": "",
+     "createdAt": "2026-12-16T21:44:05.981Z",
+     "read": false
+    },
+    {
+     "notifID": "NTF-7F680555",
+     "kind": "trip",
+     "title": "رحلة جديدة",
+     "body": "[تجريبي] رحلة جارية · 2 أوردر",
+     "orderID": "ORD-1B77F607",
+     "tripID": "TRP-28645B55",
+     "createdAt": "2026-12-16T09:44:20.165Z",
+     "read": false
+    },
+    {
+     "notifID": "NTF-C21B4CF9",
+     "kind": "trip",
+     "title": "رحلة جديدة",
+     "body": "[تجريبي] مرتجع جزئي · 1 أوردر",
+     "orderID": "ORD-17096EFD",
+     "tripID": "TRP-6099E397",
+     "createdAt": "2026-12-16T09:44:17.607Z",
+     "read": false
+    },
+    {
+     "notifID": "NTF-CCE01F0E",
+     "kind": "trip",
+     "title": "رحلة جديدة",
+     "body": "[تجريبي] مرتجعات · 3 أوردر",
+     "orderID": "ORD-19204249",
+     "tripID": "TRP-212A8597",
+     "createdAt": "2026-12-16T09:44:12.004Z",
+     "read": false
+    },
+    {
+     "notifID": "CN-E09A8307",
+     "kind": "rating_received",
+     "title": "تقييم جديد",
+     "body": "حد قيّمك. افتح تقييماتك تشوف التقييم.",
+     "orderID": "ORD-92423DBD",
+     "tripID": "",
+     "createdAt": "2026-12-08T16:09:50.626Z",
+     "read": false
+    },
+    {
+     "notifID": "NTF-8F6AFABE",
+     "kind": "admin_broadcast",
+     "title": "إعلان من الإدارة",
+     "body": "إعلان: بونص اليوم 100 ج لما توصل 15 أوردر. بالتوفيق يا كابتن!",
+     "orderID": "",
+     "tripID": "",
+     "createdAt": "2026-12-08T13:14:12.980Z",
+     "read": false
+    },
+    {
+     "notifID": "NTF-8F354DB1",
+     "kind": "wallet_moved",
+     "title": "حركة في المحفظة",
+     "body": "رصيدك اتغير. افتح المحفظة تشوف التفاصيل.",
+     "orderID": "",
+     "tripID": "",
+     "createdAt": "2026-12-08T13:12:40.220Z",
+     "read": false
+    },
+    {
+     "notifID": "NTF-02E6422A",
+     "kind": "rating_received",
+     "title": "تقييم جديد",
+     "body": "حد قيّمك. افتح التقييمات تشوف التقييم.",
+     "orderID": "ORD-C3A7F10B",
+     "tripID": "",
+     "createdAt": "2026-12-08T13:09:05.640Z",
+     "read": false
+    },
+    {
+     "notifID": "NTF-3A8D644B",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "تم تسليم الأوردر · أوردر ORD-C4611DEF · رحلة رقم 1",
+     "orderID": "ORD-C4611DEF",
+     "tripID": "TRP-0A66F8E8",
+     "createdAt": "2026-12-07T10:18:14.636Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-DB1195AF",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "الأوردر رجع للتاجر · أوردر ORD-DEMOP07 · [تجريبي] رحلة مكتملة",
+     "orderID": "ORD-DEMOP07",
+     "tripID": "TRP-DEMO0A02",
+     "createdAt": "2026-12-07T10:18:13.564Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-461F09CE",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "الأوردر رجع للتاجر · أوردر ORD-DEMOP06 · [تجريبي] رحلة مكتملة",
+     "orderID": "ORD-DEMOP06",
+     "tripID": "TRP-DEMO0A02",
+     "createdAt": "2026-12-07T10:18:13.064Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-8A0A33E3",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "تم تسليم الأوردر · أوردر ORD-DEMO0B03 · [تجريبي] رحلة مكتملة",
+     "orderID": "ORD-DEMO0B03",
+     "tripID": "TRP-DEMO0A02",
+     "createdAt": "2026-12-07T10:18:12.330Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-329C139D",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "تم تسليم الأوردر · أوردر ORD-DEMO0B02 · [تجريبي] رحلة مكتملة",
+     "orderID": "ORD-DEMO0B02",
+     "tripID": "TRP-DEMO0A02",
+     "createdAt": "2026-12-07T10:18:11.241Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-A04FF628",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "تم تسليم الأوردر · أوردر ORD-DEMO0A04 · [تجريبي] رحلة مكتملة",
+     "orderID": "ORD-DEMO0A04",
+     "tripID": "TRP-DEMO0A02",
+     "createdAt": "2026-12-07T10:18:10.391Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-0CD8B01F",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "تم تسليم الأوردر · أوردر ORD-DEMO0A03 · [تجريبي] رحلة مكتملة",
+     "orderID": "ORD-DEMO0A03",
+     "tripID": "TRP-DEMO0A02",
+     "createdAt": "2026-12-07T10:18:09.825Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-21CDF168",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "الأوردر رجع للتاجر · أوردر ORD-DEMO0B01 · [تجريبي] رحلة جارية",
+     "orderID": "ORD-DEMO0B01",
+     "tripID": "TRP-DEMO0A01",
+     "createdAt": "2026-12-07T10:18:08.477Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-B790FADC",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "تم تسليم الأوردر · أوردر ORD-DEMO0A01 · [تجريبي] رحلة جارية",
+     "orderID": "ORD-DEMO0A01",
+     "tripID": "TRP-DEMO0A01",
+     "createdAt": "2026-12-07T10:18:07.939Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-9FBACA7B",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "تم تسليم الأوردر · أوردر ORD-E36B221E · رحلة رقم 9",
+     "orderID": "ORD-E36B221E",
+     "tripID": "TRP-0CB9AF37",
+     "createdAt": "2026-12-07T10:18:06.650Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-42DB5C01",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "تم تسليم الأوردر · أوردر ORD-06E08A6B · رحلة رقم 9",
+     "orderID": "ORD-06E08A6B",
+     "tripID": "TRP-0CB9AF37",
+     "createdAt": "2026-12-07T10:18:05.924Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-546EA4AD",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "تم تسليم الأوردر · أوردر ORD-F2A049E1 · رحلة رقم 10",
+     "orderID": "ORD-F2A049E1",
+     "tripID": "TRP-852726CE",
+     "createdAt": "2026-12-07T10:18:04.258Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-14C64AF8",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "الأوردر رجع للتاجر · أوردر ORD-1D257C88 · رحلة رقم 29",
+     "orderID": "ORD-1D257C88",
+     "tripID": "TRP-A1F2F592",
+     "createdAt": "2026-12-07T10:18:02.790Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-83FB7020",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "الأوردر رجع للتاجر · أوردر ORD-7E9AC08C · رحلة رقم 28",
+     "orderID": "ORD-7E9AC08C",
+     "tripID": "TRP-9DD3A9FB",
+     "createdAt": "2026-12-07T10:18:01.587Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-8EF0E3AD",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "تم تسليم الأوردر · أوردر ORD-91A935D2 · رحلة رقم 27",
+     "orderID": "ORD-91A935D2",
+     "tripID": "TRP-A3E8533C",
+     "createdAt": "2026-12-07T10:17:59.936Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-3B8A8D40",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "الأوردر اتلغى · أوردر ORD-D2A1941E · رحلة رقم 31",
+     "orderID": "ORD-D2A1941E",
+     "tripID": "TRP-1794FD41",
+     "createdAt": "2026-12-07T10:17:58.873Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-AB966028",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "تم تسليم الأوردر · أوردر ORD-CE6982AF · رحلة رقم 30",
+     "orderID": "ORD-CE6982AF",
+     "tripID": "TRP-C6281674",
+     "createdAt": "2026-12-07T10:17:56.678Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-B9699123",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "الأوردر رجع للتاجر · أوردر ORD-4959A1B6 · رحلة رقم 43",
+     "orderID": "ORD-4959A1B6",
+     "tripID": "TRP-ACE968AC",
+     "createdAt": "2026-12-07T10:17:55.519Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-19DD1DD5",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "الأوردر رجع للتاجر · أوردر ORD-75E442BE · رحلة رقم 42",
+     "orderID": "ORD-75E442BE",
+     "tripID": "TRP-9323B7E8",
+     "createdAt": "2026-12-07T10:17:54.035Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-C952CBD8",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "الأوردر رجع للتاجر · أوردر ORD-F2B8A01E · رحلة رقم 41",
+     "orderID": "ORD-F2B8A01E",
+     "tripID": "TRP-77FBFE94",
+     "createdAt": "2026-12-07T10:17:52.208Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-2C005961",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "الأوردر رجع للتاجر · أوردر ORD-D70B7A2C · رحلة رقم 40",
+     "orderID": "ORD-D70B7A2C",
+     "tripID": "TRP-8230E563",
+     "createdAt": "2026-12-07T10:17:50.943Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-DDFC9A32",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "تم تسليم الأوردر · أوردر ORD-92423DBD · رحلة رقم 55",
+     "orderID": "ORD-92423DBD",
+     "tripID": "TRP-545D4910",
+     "createdAt": "2026-12-07T10:17:49.863Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-30EDD6D8",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "الأوردر رجع للتاجر · أوردر ORD-6A1975E8 · رحلة رقم 54",
+     "orderID": "ORD-6A1975E8",
+     "tripID": "TRP-572E7734",
+     "createdAt": "2026-12-07T10:17:48.788Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-B3763BC3",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "الأوردر رجع للتاجر · أوردر ORD-F5E445A1 · رحلة رقم 53",
+     "orderID": "ORD-F5E445A1",
+     "tripID": "TRP-23B59D22",
+     "createdAt": "2026-12-07T10:17:47.465Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-D68EDB3B",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "الأوردر رجع للتاجر · أوردر ORD-E4A80672 · رحلة رقم 52",
+     "orderID": "ORD-E4A80672",
+     "tripID": "TRP-78C712A3",
+     "createdAt": "2026-12-07T10:17:46.210Z",
+     "read": true
+    },
+    {
+     "notifID": "NTF-26AFFD91",
+     "kind": "status",
+     "title": "تحديث حالة",
+     "body": "تم تسليم الأوردر · أوردر ORD-3C395166 · رحلة رقم 51",
+     "orderID": "ORD-3C395166",
+     "tripID": "TRP-68CE78BC",
+     "createdAt": "2026-12-07T10:17:45.132Z",
+     "read": true
+    }
+   ],
+   "notifUnread": 24,
+   "notifTotal": 91,
+   "notifHasMore": true,
+   "wait": {
+    "callMinutes": 7,
+    "leaveMinutes": 10
+   }
+  }
+ },
+ "earnings": {
+  "ledger": [
+   {
+    "createdAt": "2026-12-03T23:01:19.808Z",
+    "amount": 15,
+    "balanceAfter": 405,
+    "type": "TOPUP",
+    "orderID": "ORD-9D433068"
+   },
+   {
+    "createdAt": "2026-11-30T08:25:47.315Z",
+    "amount": 30,
+    "balanceAfter": 390,
+    "type": "DEDUCT",
+    "orderID": "ORD-F2A049E1"
+   },
+   {
+    "createdAt": "2026-11-30T08:04:02.944Z",
+    "amount": 30,
+    "balanceAfter": 390,
+    "type": "HOLD",
+    "orderID": "ORD-F2A049E1"
+   },
+   {
+    "createdAt": "2026-11-30T07:22:55.015Z",
+    "amount": 20,
+    "balanceAfter": 420,
+    "type": "DEDUCT",
+    "orderID": "ORD-06E08A6B"
+   },
+   {
+    "createdAt": "2026-11-30T07:11:06.949Z",
+    "amount": 10,
+    "balanceAfter": 420,
+    "type": "RETURNFEE",
+    "orderID": "ORD-E36B221E"
+   },
+   {
+    "createdAt": "2026-11-30T07:04:10.783Z",
+    "amount": 20,
+    "balanceAfter": 430,
+    "type": "DEDUCT",
+    "orderID": "ORD-E36B221E"
+   },
+   {
+    "createdAt": "2026-11-30T06:54:36.228Z",
+    "amount": 20,
+    "balanceAfter": 430,
+    "type": "HOLD",
+    "orderID": "ORD-E36B221E"
+   },
+   {
+    "createdAt": "2026-11-30T06:52:57.191Z",
+    "amount": 20,
+    "balanceAfter": 450,
+    "type": "HOLD",
+    "orderID": "ORD-06E08A6B"
+   },
+   {
+    "createdAt": "2026-11-30T00:21:26.584Z",
+    "amount": 10,
+    "balanceAfter": 470,
+    "type": "RETURNFEE",
+    "orderID": "ORD-DEMO0B01"
+   },
+   {
+    "createdAt": "2026-11-29T23:50:28.570Z",
+    "amount": 10,
+    "balanceAfter": 480,
+    "type": "RETURNFEE",
+    "orderID": "ORD-DEMOP06"
+   },
+   {
+    "createdAt": "2026-11-29T18:51:33.260Z",
+    "amount": 10,
+    "balanceAfter": 490,
+    "type": "RETURNFEE",
+    "orderID": "ORD-DEMO0A01"
+   },
+   {
+    "createdAt": "2026-11-28T12:00:00.000Z",
+    "amount": 100,
+    "balanceAfter": 500,
+    "type": "DEDUCT",
+    "orderID": "ORD-DEMO0A04"
+   },
+   {
+    "createdAt": "2026-11-28T11:00:00.000Z",
+    "amount": 100,
+    "balanceAfter": 500,
+    "type": "HOLD",
+    "orderID": "ORD-DEMO0A04"
+   },
+   {
+    "createdAt": "2026-11-27T12:00:00.000Z",
+    "amount": 100,
+    "balanceAfter": 600,
+    "type": "DEDUCT",
+    "orderID": "ORD-DEMO0A03"
+   },
+   {
+    "createdAt": "2026-11-27T11:00:00.000Z",
+    "amount": 100,
+    "balanceAfter": 600,
+    "type": "HOLD",
+    "orderID": "ORD-DEMO0A03"
+   },
+   {
+    "createdAt": "2026-11-27T10:00:00.000Z",
+    "amount": 200,
+    "balanceAfter": 700,
+    "type": "TOPUP",
+    "orderID": ""
+   },
+   {
+    "createdAt": "2026-11-26T15:53:23.335Z",
+    "amount": 500,
+    "balanceAfter": 500,
+    "type": "TOPUP",
+    "orderID": ""
+   }
+  ],
+  "topups": [],
+  "totalApproved": 670,
+  "deliveryEarnings": 670,
+  "level": {
+   "next": {
+    "name": "منتظم",
+    "min": 20,
+    "cap": 3000
+   },
+   "name": "مبتدئ",
+   "cap": 1000,
+   "ratingBlocked": false,
+   "ratingCount": 4,
+   "ratingAvg": 4.25
+  },
+  "lateSettlements": [],
+  "deliveredOrders": 6,
+  "launch": {
+   "total": 5,
+   "availableSlots": 2,
+   "used": 3,
+   "remaining": 2
+  },
+  "custody": {
+   "goodsInCustody": 1825,
+   "commissionHeld": 0,
+   "collectionDue": 900
+  },
+  "topupMax": 20000,
+  "approvedBonus": 0,
+  "returnEarnings": 130,
+  "referral": {
+   "perOrder": 1,
+   "code": "OGJBCA7V",
+   "min": 100,
+   "accrued": 0,
+   "pending": 0,
+   "payTail": "محفظة 0100••••003",
+   "paid": 0,
+   "orders": 0,
+   "holder": "منصور سيد",
+   "seen": 0,
+   "referred": 0
+  },
+  "returnedOrders": 1,
+  "exposure": 2855,
+  "balance": {
+   "available": 405,
+   "held": 0
+  },
+  "success": true,
+  "pendingBonus": 0,
+  "credit": {
+   "allowance": 0,
+   "threshold": 50,
+   "completedTrips": 2,
+   "veteran": false
+  },
+  "topupMin": 20,
+  "debt": {
+   "finishing": false,
+   "appeal": {
+    "adminReply": "",
+    "status": ""
+   },
+   "debt": {
+    "negative": false,
+    "amount": 0,
+    "anomaly": "",
+    "overdue": false,
+    "deadline": "",
+    "since": ""
+   },
+   "suspended": false
+  },
+  "levels": [
+   {
+    "name": "مبتدئ",
+    "min": 0
+   },
+   {
+    "name": "منتظم",
+    "min": 20
+   },
+   {
+    "name": "محترف",
+    "min": 75
+   },
+   {
+    "name": "مميز",
+    "min": 200
+   }
+  ],
+  "paymentInfo": {
+   "wallet": "01043205933",
+   "instapay": ""
+  }
+ },
+ "leaderboard": {
+  "leaderReached": false,
+  "leaderboard": [
+   {
+    "name": "منصور سيد",
+    "rank": 1,
+    "delivered": 1,
+    "isMe": true
+   }
+  ],
+  "threshold": 15,
+  "tieForFirst": false,
+  "success": true,
+  "bonusAmount": 100
+ },
+ "route": {
+  "note": "موقع المندوب الحالي غير محدّث. شغّل الموقع وحدّث الخريطة.",
+  "total": 3,
+  "lineApprox": true,
+  "missingOrders226": [],
+  "success": true,
+  "line": [
+   [
+    30.00714,
+    31.15296
+   ],
+   [
+    30.00772,
+    31.15448
+   ],
+   [
+    30.0087,
+    31.15324
+   ],
+   [
+    30.00993,
+    31.15238
+   ],
+   [
+    30.01133,
+    31.15152
+   ],
+   [
+    30.01206,
+    31.15052
+   ],
+   [
+    30.01144,
+    31.14594
+   ],
+   [
+    30.01092,
+    31.14358
+   ],
+   [
+    30.01038,
+    31.1409
+   ],
+   [
+    30.0086,
+    31.13791
+   ],
+   [
+    30.0078,
+    31.13755
+   ],
+   [
+    30.00539,
+    31.13804
+   ],
+   [
+    30.00346,
+    31.13888
+   ],
+   [
+    29.99899,
+    31.14287
+   ],
+   [
+    29.99379,
+    31.14731
+   ],
+   [
+    29.99081,
+    31.14912
+   ],
+   [
+    29.98715,
+    31.15091
+   ],
+   [
+    29.98587,
+    31.15207
+   ],
+   [
+    29.98189,
+    31.15662
+   ],
+   [
+    29.97969,
+    31.15911
+   ],
+   [
+    29.97723,
+    31.16374
+   ],
+   [
+    29.9757,
+    31.16746
+   ],
+   [
+    29.97542,
+    31.16982
+   ],
+   [
+    29.97572,
+    31.1721
+   ],
+   [
+    29.97695,
+    31.17439
+   ],
+   [
+    29.97973,
+    31.17655
+   ],
+   [
+    29.98314,
+    31.1792
+   ],
+   [
+    29.98479,
+    31.18172
+   ],
+   [
+    29.98679,
+    31.18896
+   ],
+   [
+    29.98698,
+    31.19119
+   ],
+   [
+    29.9864,
+    31.19484
+   ],
+   [
+    29.98454,
+    31.20013
+   ],
+   [
+    29.98439,
+    31.2032
+   ],
+   [
+    29.98563,
+    31.20786
+   ],
+   [
+    29.98628,
+    31.20989
+   ],
+   [
+    29.98653,
+    31.21377
+   ],
+   [
+    29.98686,
+    31.21803
+   ],
+   [
+    29.98858,
+    31.22397
+   ],
+   [
+    29.98996,
+    31.22891
+   ],
+   [
+    29.99049,
+    31.23093
+   ],
+   [
+    29.99127,
+    31.2337
+   ],
+   [
+    29.9921,
+    31.2371
+   ],
+   [
+    29.99251,
+    31.24042
+   ],
+   [
+    29.99268,
+    31.24512
+   ],
+   [
+    29.99173,
+    31.25128
+   ],
+   [
+    29.99032,
+    31.2566
+   ],
+   [
+    29.98994,
+    31.2593
+   ],
+   [
+    29.99102,
+    31.25994
+   ],
+   [
+    29.99244,
+    31.26043
+   ],
+   [
+    29.99321,
+    31.26031
+   ],
+   [
+    29.99473,
+    31.25891
+   ],
+   [
+    29.9959,
+    31.25792
+   ],
+   [
+    29.99711,
+    31.2575
+   ],
+   [
+    29.99862,
+    31.25714
+   ],
+   [
+    30.00082,
+    31.25659
+   ],
+   [
+    30.00256,
+    31.25641
+   ],
+   [
+    30.00428,
+    31.25572
+   ],
+   [
+    30.00695,
+    31.25473
+   ],
+   [
+    30.00749,
+    31.25469
+   ],
+   [
+    30.00932,
+    31.25489
+   ],
+   [
+    30.01219,
+    31.25371
+   ],
+   [
+    30.01318,
+    31.25364
+   ],
+   [
+    30.01387,
+    31.25551
+   ],
+   [
+    30.01465,
+    31.25736
+   ],
+   [
+    30.0156,
+    31.25915
+   ],
+   [
+    30.01779,
+    31.26204
+   ],
+   [
+    30.01845,
+    31.26278
+   ],
+   [
+    30.02022,
+    31.26344
+   ],
+   [
+    30.02248,
+    31.26279
+   ],
+   [
+    30.02465,
+    31.2622
+   ],
+   [
+    30.02669,
+    31.2631
+   ],
+   [
+    30.02823,
+    31.26459
+   ],
+   [
+    30.0301,
+    31.26674
+   ],
+   [
+    30.03364,
+    31.26703
+   ],
+   [
+    30.03475,
+    31.26758
+   ],
+   [
+    30.03591,
+    31.26942
+   ],
+   [
+    30.03704,
+    31.27084
+   ],
+   [
+    30.03887,
+    31.27274
+   ],
+   [
+    30.04066,
+    31.27453
+   ],
+   [
+    30.04288,
+    31.27678
+   ],
+   [
+    30.04521,
+    31.2792
+   ],
+   [
+    30.04642,
+    31.28043
+   ],
+   [
+    30.04827,
+    31.28351
+   ],
+   [
+    30.04918,
+    31.2857
+   ],
+   [
+    30.04977,
+    31.28683
+   ],
+   [
+    30.05157,
+    31.28856
+   ],
+   [
+    30.0529,
+    31.29001
+   ],
+   [
+    30.05488,
+    31.29242
+   ],
+   [
+    30.05557,
+    31.29485
+   ],
+   [
+    30.05627,
+    31.29862
+   ],
+   [
+    30.0573,
+    31.30094
+   ],
+   [
+    30.05797,
+    31.30217
+   ],
+   [
+    30.05859,
+    31.30332
+   ],
+   [
+    30.05982,
+    31.30556
+   ],
+   [
+    30.06114,
+    31.30806
+   ],
+   [
+    30.06208,
+    31.3099
+   ],
+   [
+    30.06361,
+    31.3128
+   ],
+   [
+    30.06096,
+    31.31566
+   ],
+   [
+    30.05773,
+    31.31786
+   ],
+   [
+    30.0564,
+    31.31997
+   ],
+   [
+    30.05655,
+    31.32449
+   ],
+   [
+    30.05853,
+    31.32533
+   ],
+   [
+    30.05873,
+    31.3271
+   ],
+   [
+    30.05692,
+    31.32906
+   ],
+   [
+    30.05632,
+    31.33006
+   ]
+  ],
+  "minutes": null,
+  "legs": [],
+  "lastKnown": {
+   "stale": true,
+   "at": "2026-12-19T17:07:28.266Z",
+   "lng": 31.153003606045207,
+   "lat": 30.007035982837053
+  },
+  "completedPickups226": [],
+  "stops": [
+   {
+    "address": "[تجريبي] مخزن التجربة، مدينة نصر",
+    "orderIDs": [
+     "ORD-8B8CF5CB"
+    ],
+    "lng": 31.3301,
+    "type": "pickup",
+    "key": "p:30.056100,31.330100",
+    "lat": 30.0561
+   },
+   {
+    "address": "[تجريبي] عنوان تسليم تجريبي 11",
+    "lng": 31.2357,
+    "orderIDs": [
+     "ORD-8B8CF5CB"
+    ],
+    "type": "delivery",
+    "lat": 30.0444,
+    "key": "d:ORD-8B8CF5CB",
+    "requires": "p:30.056100,31.330100"
+   },
+   {
+    "address": "مكان إرجاع البضاعة على الخريطة",
+    "orderIDs": [
+     "ORD-1B77F607"
+    ],
+    "lng": 31.3301,
+    "type": "return",
+    "key": "r:30.056100,31.330100",
+    "lat": 30.0561
+   }
+  ],
+  "enabled": false
+ },
+ "chat": {
+  "success": true,
+  "open": true,
+  "peer": "صاحب الأوردر",
+  "peerName": "متجر النور",
+  "peerStore": "متجر النور",
+  "peerRole": "merchant",
+  "peerReadAt": "",
+  "peerReceivedAt": "2026-12-19T13:42:20.916Z",
+  "peerSeenAt": "2026-12-19T13:42:20.916Z",
+  "peerPhone": "",
+  "serverNow": "2026-12-19T17:10:00.399Z",
+  "messages": []
+ },
+ "peer": {
+  "success": true,
+  "photo": "",
+  "myPhoto": ""
+ },
+ "token": "TEST-TOKEN"
+}
