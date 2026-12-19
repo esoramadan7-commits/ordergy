@@ -1,0 +1,27 @@
+// Node test of the REAL server grouping code (apps-script/Code.js dispatchGroups_) with a stub road router (haversine*1.4 @ 30km/h).
+// Proves: pickups that are close AND deliveries that are close are grouped; anything adding > DISPATCH.MAX_ADDED_SECONDS detour is not.
+const vm = require('vm'), fs = require('fs'), path = require('path');
+const stub = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : stub, apply: () => stub, construct: () => stub });
+const base = { console, Math, Date, JSON, String, Number, Object, Array, Set, Map, isFinite, parseFloat, parseInt, RegExp, Error };
+const ctx = vm.createContext(new Proxy(base, { get: (t, k) => k in t ? t[k] : (typeof k === 'symbol' ? undefined : stub), has: () => true, set: (t, k, v) => { t[k] = v; return true } }));
+vm.runInContext(fs.readFileSync(path.join(process.env.OG_APPS_DIR || path.join(__dirname, '../../apps-script'), 'Code.js'), 'utf8') + '\n;this.__X={dispatchGroups_,haversineKm_,DISPATCH,COURIER_METHODS};', ctx);
+const X = ctx.__X; ctx.isVipOrder_ = () => false; ctx.vipMap_ = () => ({});
+const route = pts => { const leg = []; for (let i = 1; i < pts.length; i++) leg.push(Math.round(X.haversineKm_(pts[i - 1], pts[i]) * 1.4 / 30 * 3600)); return { seconds: leg.reduce((a, b) => a + b, 0), legSeconds: leg, line: [] } };
+const M = X.COURIER_METHODS[0]; const users = { M1: { PayoutMethod: M, PayoutAccount: 'x' } };
+let n = 0; const order = (id, p, d) => ({ OrderID: id, MerchantID: 'M1', Status: 'New', CreatedAt: '2026-12-19T10:0' + (n++), PickupMapURL: `https://maps.google.com/?q=${p[0]},${p[1]}`, PickupAddress: 'p' + id, DeliveryLat: d[0], DeliveryLng: d[1], DeliveryAddress: 'd' + id, TotalAmount: 100 });
+const P = [29.9600, 31.2500], D = [29.9500, 31.2600];
+const near = (o, dlat, dlng) => [o[0] + dlat, o[1] + dlng];
+const orders = [
+  order('A', P, D),
+  order('B_pickup_near_delivery_near', near(P, 0.003, 0.002), near(D, 0.004, -0.003)),
+  order('C_pickup_near_delivery_FAR', near(P, 0.002, 0.001), [30.07, 31.34]),
+  order('D_pickup_FAR_delivery_near', [29.97, 30.93], near(D, 0.002, 0.002)),
+];
+const g = X.dispatchGroups_(orders, users, route);
+const out = g.groups.map(x => x.orders.map(o => o.OrderID));
+console.log('groups:', JSON.stringify(out), '| max detour per added order (s):', X.DISPATCH.MAX_ADDED_SECONDS);
+const ok = (c, m) => { console.log((c ? '✅ ' : '❌ ') + m); if (!c) process.exitCode = 1 };
+const gA = out.find(x => x.includes('A'));
+ok(gA.includes('B_pickup_near_delivery_near'), 'close pickups + close deliveries are grouped together');
+ok(!gA.includes('C_pickup_near_delivery_FAR'), 'close pickup but FAR delivery is not grouped');
+ok(!gA.includes('D_pickup_FAR_delivery_near'), 'FAR pickup but close delivery is not grouped');

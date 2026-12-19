@@ -104,7 +104,7 @@
 | 371 | style | ogCrRateCss | 13962 | 0 | 0 | 55 |  |
 | 422 | script | ogCrRateJs | 10372 | 0 | 0 | 0 | T, esc, dash, unrated, when, dayLbl, merchantName, copyBtn, card, load, html, draw |
 | 464 | script | ogCrPro26 | 14760 | 2 | 0 | 0 | esc, call, ico, when, dayName, skel, empty, close, sheet, store, load, avOn, avPaint, avCl |
-| 524 | script | ogDs26 | 22332 | 1 | 0 | 215 | tiles, bot, cnt, htabs, pill |
+| 524 | script | ogDs26 | 22184 | 1 | 0 | 215 | tiles, bot, cnt, htabs, pill |
 | 587 | script | ogTop26 | 2173 | 1 | 0 | 15 | bd, close, open |
 | 599 | script | ogWal26 | 3092 | 1 | 0 | 0 | hide, apply |
 | 618 | script | ogRank26 | 6005 | 0 | 0 | 0 |  |
