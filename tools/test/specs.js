@@ -137,9 +137,9 @@ module.exports = [
     ok(n('chatList') <= 2, 'chatList requests <= 2 in first 2.5s (' + n('chatList') + ')');
     ok(n('chatPeerInfo') <= 2, 'chatPeerInfo requests <= 2 (' + n('chatPeerInfo') + ')');
     ok(r.av >= 2, 'per-message sender avatars (' + r.av + ')');
-    const top = await t.page.evaluate(() => { const l = document.querySelector('#ogChatSheet .ogct-cl'), hs = document.querySelector('#ogChatSheet .ogct-hd [data-ogct=sw]'), od = document.querySelector('#ogChatSheet .ogct-hd [data-ogct=ord]'); return { link: l ? l.textContent : '', oldSw: !!hs, od: !!od && getComputedStyle(od).display !== 'none' } });
+    const top = await t.page.evaluate(() => { const l = document.querySelector('#ogChatSheet .ogct-cl'), hs = document.querySelector('#ogChatSheet .ogct-hd [data-ogct=sw]'), od = document.querySelector('#ogChatSheet .ogct-oc2[data-ogct=ord]'); return { link: l ? l.textContent : '', oldSw: !!hs, od: !!od && getComputedStyle(od).display !== 'none' } });
     ok(/كلّم العميل اللي هيستلم الأوردر/.test(top.link), 'top-of-chat link: ' + top.link);
-    ok(!top.oldSw && top.od, 'header: no "رسائل العميل" button, "تفاصيل الأوردر" visible');
+    ok(!top.oldSw && top.od, 'header: no "رسائل العميل" button, order card on top (opens details)');
     await t.page.evaluate(() => document.querySelector('#ogChatSheet .ogct-cl').click()); await sleep(t.page, 1500);
     ok(await t.page.evaluate(() => !!document.querySelector('#ogChatSheet .ogct-oc')), 'customer chat shows order card');
     const off = await t.page.evaluate(() => { const e = document.querySelector('#ogChatSheet .ogct-off'); return e ? e.textContent + '|' + [...e.querySelectorAll('a')].map(a => a.getAttribute('href')).join(',') : '' });
