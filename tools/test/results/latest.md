@@ -1,6 +1,6 @@
 # نتيجة الاختبارات
 
-الوقت: 2026-12-19T19:41:15.020Z · المدة: 140 ث · ناجح 14/14
+الوقت: 2026-12-19T19:44:00.282Z · المدة: 142 ث · ناجح 14/14
 
 ## ✅ home: boots with no JS errors and renders new sections
 - ✅ no uncaught JS errors []
@@ -53,7 +53,7 @@
 
 ## ✅ location: home opens without location permission; accept is disabled with an enable button
 - ✅ no blocking permissions screen
-- ✅ home sections rendered (1413ms)
+- ✅ home sections rendered (1112ms)
 - ✅ enable-location card + button shown
 - ✅ accept blocked without location
 
@@ -66,7 +66,7 @@
 - ✅ no JS errors across tabs
 
 ## ✅ perf: timers/observers live count and idle callbacks
-- ✅ {"intervals_live":143,"observers_live":65,"interval_cb_per_s":187.125,"observer_cb_per_s":23.25}
+- ✅ {"intervals_live":143,"observers_live":65,"interval_cb_per_s":187.5,"observer_cb_per_s":23.25}
 
 ## ✅ visual: home
 - ⚠️ (مشكلة معروفة، مسجلة للإصلاح) pixel diff 2.605% (limit 0.4%) [معلّقة: صورة الهوم غير ثابتة، مش ناجحة]
@@ -84,24 +84,24 @@
  "intervals_live": 143,
  "observers_live": 65,
  "interval_cb_per_s": 190.125,
- "observer_cb_per_s": 24.5,
+ "observer_cb_per_s": 23.25,
  "all": [
   {
    "intervals_live": 143,
    "observers_live": 65,
    "interval_cb_per_s": 190.125,
-   "observer_cb_per_s": 24.5
-  },
-  {
-   "intervals_live": 143,
-   "observers_live": 65,
-   "interval_cb_per_s": 190.25,
    "observer_cb_per_s": 30.875
   },
   {
    "intervals_live": 143,
    "observers_live": 65,
-   "interval_cb_per_s": 187.125,
+   "interval_cb_per_s": 190.125,
+   "observer_cb_per_s": 21.875
+  },
+  {
+   "intervals_live": 143,
+   "observers_live": 65,
+   "interval_cb_per_s": 187.5,
    "observer_cb_per_s": 23.25
   }
  ]
