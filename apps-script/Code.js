@@ -10114,9 +10114,28 @@ function sn234Push_(ownerID, stage, orderID, at, seed, text){
   if(!row) return '';
   var role='';
   try{var u=authFindUserByID_(ownerID);role=String((u&&u.Role)||'');}catch(e){}
-  if(role==='courier') return sn234CourierPush_(String(ownerID), stage, String(orderID||''), String(at||authNow_()), String(text||''), row.EventID);
+  if(role==='courier'){
+    const cid=sn234CourierPush_(String(ownerID), stage, String(orderID||''), String(at||authNow_()), String(text||''), row.EventID);
+    sn234PhonePush_(ownerID, stage, text, row.EventID);
+    return cid;
+  }
   appendStrict_(SN225_TABLE_, row);
+  sn234PhonePush_(ownerID, stage, text, row.EventID);
   return row.EventID;
+}
+// Phone notification + beep for the three non-order stages (wallet / rating / admin broadcast), for every role.
+// Best-effort: a push failure never blocks the in-app notification.
+function sn234PhonePush_(ownerID, stage, text, eventID){
+  try{
+    if(typeof sendPush_!=='function') return;
+    var T={wallet_moved:['حركة في المحفظة','رصيدك أو مستحقاتك اتغيرت. افتح المحفظة تشوف التفاصيل.'],
+      rating_received:['تقييم جديد','حد قيّمك. افتح تقييماتك تشوف التقييم.'],
+      admin_broadcast:['إعلان من الإدارة',String(text||'')]}[String(stage)];
+    if(!T) return;
+    var body=T[1]; if(String(stage)==='wallet_moved'&&text) body=T[1]+' ('+String(text)+')';
+    if(!body) return;
+    sendPush_({eventId:'sn234-'+String(eventID), userID:String(ownerID), orderRef:'', stage:'general', occurredAt:Date.now(), title:T[0], body:body});
+  }catch(e){ /* push is best-effort */ }
 }
 // Courier rows live in the courier's own notification table (CourierNotifications), which is what
 // courierGetTrips already returns. One source of truth per role, no duplicate tables.
