@@ -1,6 +1,6 @@
 # نتيجة الاختبارات
 
-الوقت: 2026-12-19T18:18:02.365Z · المدة: 112 ث · ناجح 12/13
+الوقت: 2026-12-19T18:56:12.775Z · المدة: 141 ث · ناجح 14/14
 
 ## ✅ home: boots with no JS errors and renders new sections
 - ✅ no uncaught JS errors []
@@ -43,47 +43,66 @@
 - ✅ status server call made after arriving
 - دوال سيرفر بدون بيانات تجريبية: courierMarkArrived
 
-## ✅ chat: opens once, shows messages; sender avatars + order card (known gap)
+## ✅ chat: opens once, shows messages; sender avatars + customer order card
 - ✅ messages rendered (2)
 - ✅ peer name header
-- ⚠️ (مشكلة معروفة، مسجلة للإصلاح) chatList requests <= 2 in first 2.5s (3)
-- ⚠️ (مشكلة معروفة، مسجلة للإصلاح) chatPeerInfo requests <= 2 (4)
-- ⚠️ (مشكلة معروفة، مسجلة للإصلاح) per-message sender avatars (0)
+- ✅ chatList requests <= 2 in first 2.5s (1)
+- ✅ chatPeerInfo requests <= 2 (1)
+- ✅ per-message sender avatars (2)
+- ✅ customer chat shows order card
+
+## ✅ location: home opens without location permission; accept is disabled with an enable button
+- ✅ no blocking permissions screen
+- ✅ home sections rendered (1727ms)
+- ✅ enable-location card + button shown
+- ✅ accept blocked without location
 
 ## ✅ tabs: earnings / rank / account / trips render without errors
 - ✅ tab earnings has content (255 chars)
 - ✅ tab rank has content (252 chars)
 - ✅ tab account has content (459 chars)
-- ✅ tab trips has content (851 chars)
-- ✅ tab home has content (240 chars)
+- ✅ tab trips has content (936 chars)
+- ✅ tab home has content (311 chars)
 - ✅ no JS errors across tabs
 
 ## ✅ perf: timers/observers live count and idle callbacks
-- ✅ {"intervals_live":146,"observers_live":66,"interval_cb_per_s":192.5,"observer_cb_per_s":24.375}
+- ✅ {"intervals_live":143,"observers_live":65,"interval_cb_per_s":189.75,"observer_cb_per_s":24.125}
 
 ## ✅ visual: home
 - ⚠️ (مشكلة معروفة، مسجلة للإصلاح) pixel diff 2.605% (limit 0.4%) [معلّقة: صورة الهوم غير ثابتة، مش ناجحة]
 
-## ❌ visual: trip-route
-- ❌ pixel diff 0.654% (limit 0.4%)
+## ✅ visual: trip-route
+- ✅ pixel diff 0.000% (limit 0.4%)
 
 ## ✅ visual: tab-earnings
 - ✅ pixel diff 0.000% (limit 0.4%)
 
-## الأداء (وسيط 1 تشغيلات، سيرفر ثابت)
+## الأداء (وسيط 3 تشغيلات، سيرفر ثابت)
 ```json
 {
- "runs": 1,
- "intervals_live": 146,
- "observers_live": 66,
- "interval_cb_per_s": 192.5,
- "observer_cb_per_s": 24.375,
+ "runs": 3,
+ "intervals_live": 143,
+ "observers_live": 65,
+ "interval_cb_per_s": 189.625,
+ "observer_cb_per_s": 24.125,
  "all": [
   {
-   "intervals_live": 146,
-   "observers_live": 66,
-   "interval_cb_per_s": 192.5,
-   "observer_cb_per_s": 24.375
+   "intervals_live": 143,
+   "observers_live": 65,
+   "interval_cb_per_s": 189.625,
+   "observer_cb_per_s": 24.125
+  },
+  {
+   "intervals_live": 143,
+   "observers_live": 65,
+   "interval_cb_per_s": 187.25,
+   "observer_cb_per_s": 23.25
+  },
+  {
+   "intervals_live": 143,
+   "observers_live": 65,
+   "interval_cb_per_s": 189.75,
+   "observer_cb_per_s": 24.125
   }
  ]
 }

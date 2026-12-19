@@ -26,6 +26,7 @@ function makeServer(over = {}) {
     courierGetTrips: () => st.fx.open.trips, courierGetAvailableOrders: () => st.fx.open.offers,
     courierGetEarnings: () => st.fx.earnings, courierLeaderboard: () => st.fx.leaderboard,
     courierTripRoute: () => st.fx.route, chatPeerInfo: () => ({ success: true, photo: '', myPhoto: '' }),
+    chatCustList: () => ({ success: true, open: true, peerName: 'العميل', messages: [] }),
     chatList: () => ({ ...st.fx.chat, messages: st.messages || [] }), chatSend: (a) => { (st.messages = st.messages || []).push({ id: 'M' + Date.now(), mine: true, role: 'courier', text: String((a[0] || {}).text || ''), at: new Date().toISOString() }); return { success: true } },
     courierPingLocation: () => ({ success: true }), getSupportWa: () => ({ wa: '201000000000' }),
     ...Object.fromEntries(Object.keys(EX).map(k => [k, () => clone(EX[k])])),
@@ -69,7 +70,7 @@ const STUB = () => {
 async function open(opts = {}) {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, locale: 'ar-EG', timezoneId: 'Africa/Cairo', serviceWorkers: 'block' });
-  await ctx.grantPermissions(['geolocation'], { origin: 'https://ordergy.test' }); await ctx.setGeolocation({ latitude: 30.0131, longitude: 31.2089 });
+  if (!opts.noGeo) await ctx.grantPermissions(['geolocation'], { origin: 'https://ordergy.test' }); await ctx.setGeolocation({ latitude: 30.0131, longitude: 31.2089 });
   const page = await ctx.newPage(); const srv = makeServer(opts.handlers);
   if (opts.delay != null) srv.st.delay = opts.delay;
   if (opts.fixture) opts.fixture(srv.st.fx);
