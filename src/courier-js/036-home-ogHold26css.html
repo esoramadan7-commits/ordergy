@@ -31,6 +31,6 @@ var h='<div class="top"><span class="wi">'+WI+'</span><div class="ea"><b class="
 old&&old.remove();var e=document.createElement("div");e.id="ogEarn26";e.setAttribute("data-sg",sg);e.innerHTML=h;m.insertBefore(e,m.firstChild);pg.classList.add("og-e26")}
 function skel(){try{var m=document.getElementById("courierMain"),cs=window.courierState,sk=document.getElementById("ogSk26"),need=m&&cs&&cs.tab==="home"&&(!cs.dash||m.classList.contains("og-hold26"));if(need&&!sk){sk=document.createElement("div");sk.id="ogSk26";sk.innerHTML='<i style="height:150px"></i><i style="height:56px"></i><i style="height:56px"></i><i style="height:120px"></i>';m.parentNode.insertBefore(sk,m)}else if(!need&&sk)sk.remove()}catch(x){}}
 function run(){try{build()}catch(e){}}
-ogAfterRender_(function(){setTimeout(run,90)});
+ogAfterRender_(run);
 var tm=null;try{new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(run,100)}).observe(document.body,{childList:!0,subtree:!0})}catch(e){}
 setInterval(skel,100);setInterval(run,1500);setTimeout(run,600)}();</script>

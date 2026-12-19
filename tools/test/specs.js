@@ -28,6 +28,25 @@ module.exports = [
     ok(c.length <= 25, 'total server calls in first 9s <= 25 (' + c.length + ')');
     t.info = { calls_first_9s: c.length, by_name: Object.fromEntries([...new Set(c.map(x => x.name))].map(k => [k, n(k)])) };
   } },
+  { name: 'home: re-render never blinks the home (sections stay, no hold class)', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t); await sleep(t.page, 2500);
+    await t.page.evaluate(() => { window.__bl = { holds: 0, gone: [] }; const m = document.getElementById('courierMain');
+      new MutationObserver(() => { if (m.classList.contains('og-hold26')) __bl.holds++ }).observe(m, { attributes: true, attributeFilter: ['class'] });
+      const f = () => { const miss = ['#ogEarn26', '.og-strips26', '.h301-wrap'].filter(k => !document.querySelector(k)); if (miss.length) __bl.gone.push(miss.join('+')); requestAnimationFrame(f) }; requestAnimationFrame(f) });
+    for (let i = 0; i < 3; i++) { await t.page.evaluate(() => courierRender()); await sleep(t.page, 700) }
+    const r = await t.page.evaluate(() => window.__bl);
+    ok(r.holds === 0, 'hold class never re-applied after home was ready (' + r.holds + ')');
+    ok(r.gone.length === 0, 'no frame without earn/strips/carousel across 3 re-renders (' + r.gone.length + ' frames)');
+  } },
+  { name: 'home: "15 orders" slide count follows dailyTarget; tapping it highlights the goal card; launch slide not clickable', async run(t, ok) {
+    t.srv.st.fx.open.dashboard.stats = Object.assign({}, t.srv.st.fx.open.dashboard.stats, { dailyTarget: 12 });
+    await L.loginCourier(t); await L.homeReady(t); await sleep(t.page, 1500);
+    const h = await t.page.evaluate(() => { const t = document.querySelector('.h301-t'); const r = t && (t.shadowRoot || t); return (r.textContent || '') });
+    ok(/12\s*أوردر/.test(h), 'slide shows dailyTarget (12) not hardcoded 15');
+    const fl = await t.page.evaluate(async () => { const c = document.querySelector('.ch9-goal'); if (!c) return 'nogoal'; const car = document.querySelector('.h301-car'); [...car.children].forEach(e => e.classList.toggle('on', e.classList.contains('h301-t'))); car.click(); await new Promise(r => setTimeout(r, 150)); const on = c.classList.contains('h301-flash'); const cs = getComputedStyle(c); return on + '|' + cs.outlineStyle + ' ' + cs.outlineColor + '|' + cs.filter });
+    ok(/^true\|solid rgb\(17, 17, 17\)\|.*drop-shadow/.test(fl), 'tap on the 15-orders slide flashes goal card (black frame + yellow glow): ' + fl.slice(0, 80));
+    ok(await t.page.evaluate(async () => { const l = document.querySelector('.h301-l'); if (!l) return true; const n = window.courierState.tab; const car = document.querySelector('.h301-car'); [...car.children].forEach(e => e.classList.toggle('on', e === l)); car.click(); await new Promise(r => setTimeout(r, 150)); return courierState.tab === n }), 'launch slide does nothing on tap');
+  } },
   { name: 'banner carousel: slide set stays the same after home is ready', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t);
     const snap = () => t.page.evaluate(() => [...document.querySelectorAll('.h301-car>*')].map(e => e.className.toString().split(' ')[0]).join(','));

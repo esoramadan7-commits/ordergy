@@ -12,7 +12,7 @@
 | 003-home-ogCh7Home.html | 33657 | 2 | ogCh7Home, ogCH26 |
 | 004-trip-ogTrips26.html | 10404 | 2 | ogTrips26, ogTrips26 |
 | 005-core-ogCrPro26css.html | 8003 | 3 | ogCrPro26css, og290c |
-| 006-home-ogHome301.html | 45433 | 1 | ogHome301 |
+| 006-home-ogHome301.html | 46102 | 2 | ogHome301, ogGoalFlash |
 | 007-core-ogSupportWa.html | 19296 | 2 | ogSupportWa, rch2js |
 | 008-trip-ogTrip313.html | 9406 | 1 | ogTrip313 |
 | 009-core-ogDocs301.html | 29380 | 6 | ogDocs301, ogDocs26css, ogDocs26css2, ogDocsChoose26, og646refcss, og646refC |
@@ -28,7 +28,7 @@
 | 019-notif-ogN24inboxjs.html | 1804 | 1 | ogN24inboxjs |
 | 020-trip-og83reroute.html | 827 | 1 | og83reroute |
 | 021-core-ogRtDraw1144js.html | 12547 | 4 | ogRtDraw1144js, og37cards, ogRtDraw1159js |
-| 022-home-ogHome1162.html | 9910 | 3 | ogHome1162, ogHome1163, ogHome1164 |
+| 022-home-ogHome1162.html | 9829 | 3 | ogHome1162, ogHome1163, ogHome1164 |
 | 023-notif-ogNotif241.html | 14987 | 5 | ogNotif241, ogNotif242, ogNotif243, ogNotif244, ogNotif245 |
 | 024-core-ogTransferHist1173.html | 31083 | 8 | ogTransferHist1173, ogFormVal1175js, ogIdCam1180, ogLogoutLast9, ogBusyGuard, ogTicks3 … |
 | 025-notif-ogNotifServer300.html | 10059 | 3 | ogNotifServer300, ogNotifMark246 |
@@ -40,9 +40,9 @@
 | 031-core-ogRateFastC26.html | 40559 | 5 | ogRateFastC26, ogCrRateCss, ogCrRateJs, ogCrPro26 |
 | 032-home-ogDs26.html | 21815 | 1 | ogDs26 |
 | 033-core-ogTop26.html | 45089 | 10 | ogTop26, ogWal26, ogRank26, ogTodo26, ogBeepW, ogacCov … |
-| 034-trip-ogCurTrip26css.html | 2436 | 2 | ogCurTrip26css, ogCurTrip26js |
+| 034-trip-ogCurTrip26css.html | 2458 | 2 | ogCurTrip26css, ogCurTrip26js |
 | 035-core-ogRtDrag26.html | 533 | 1 | ogRtDrag26 |
-| 036-home-ogHold26css.html | 6677 | 4 | ogHold26css, ogHold26js, ogE26css, ogE26js |
+| 036-home-ogHold26css.html | 6650 | 4 | ogHold26css, ogHold26js, ogE26css, ogE26js |
 | 037-core-ogBn26js.html | 52144 | 7 | ogBn26js, ogEmb26css, ogMiss26css, ogCar26css, ogRtLight26css, ogRtLight26js … |
 
 ## CourierCss (src/courier-css/)
