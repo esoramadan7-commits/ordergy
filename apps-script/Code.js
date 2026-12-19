@@ -5025,6 +5025,7 @@ function courierDashboardInner_(user) {
   const users = usersById_();
   const summary = courierSummary_(user, orders, ratings);
   const today = cairoDay_(new Date().toISOString());
+  const yesterday = cairoDay_(new Date(Date.now()-864e5).toISOString());
   const counts = dayCounts_(orders, today);
   const ranking = rankFromCounts_(counts, users);
   const gate = courierGate_(orders, user.UserID);
@@ -5058,6 +5059,7 @@ function courierDashboardInner_(user) {
       todayDelivered: myToday,
       inProgress: courierActiveCount_(orders, user.UserID)+orders.filter(o=>returnTransferCurrent_(o,user.UserID)&&courierCarriesReturn_(o)&&!o.ReturnHandedOverAt).length,
       todayEarnings: orders.filter(o=>String(o.CourierID)===String(user.UserID)&&String(o.Status)==='Delivered'&&cairoDay_(o.DeliveredAt)===today).reduce((a,o)=>a+courierDeliveryProfit227_(o),0),
+      yesterdayEarnings: orders.filter(o=>String(o.CourierID)===String(user.UserID)&&String(o.Status)==='Delivered'&&cairoDay_(o.DeliveredAt)===yesterday).reduce((a,o)=>a+courierDeliveryProfit227_(o),0),
       dailyTarget: APP.BONUS_MIN_ORDERS,
       bonusAmount: APP.DAILY_BONUS
     },
