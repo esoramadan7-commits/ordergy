@@ -3723,6 +3723,8 @@ function merchantCreateOrder(data) {
   data = data || {};
   const user = authRequireSession_(data.token, "merchant");
   ogFineGate_(user);
+  // A payout method and account are required before the first order: the courier pays the merchant to it.
+  if (!COURIER_METHODS.includes(String(user.PayoutMethod || "")) || !String(user.PayoutAccount || "").trim()) throw new Error("ضيف وسيلة استلام التحويل (إنستاباي أو محفظة) من حسابك الأول، وبعدها اعمل الأوردر.");
 
   const customerName = cleanText_(data.customerName, 80);
   if (!customerName) throw new Error("اسم العميل مطلوب.");
