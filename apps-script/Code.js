@@ -2727,21 +2727,21 @@ merchantPollCheck=courierReadScope211_(merchantPollCheck);
 // Daily-goal credit events for one order: a delivery counts, a failed delivery / return counts on the day it
 // was recorded, and when that return is handed back to the merchant and confirmed it counts once more
 // as a new order (the courier earns the return fee both times).
-function courierCreditEvents_(o) {
+function courierCreditEvents_(o, deliveredOnly) {
   const ev = [];
   if (!o || !o.CourierID) return ev;
   const st = String(o.Status);
   if (st === "Delivered" && o.DeliveredAt) ev.push({ id: String(o.CourierID), at: o.DeliveredAt });
-  if (st === "Returned") {
+  if (st === "Returned" && !deliveredOnly) {
     if (o.ReturnedAt) ev.push({ id: String(o.CourierID), at: o.ReturnedAt });
     if (bool_(o.MerchantReturnConfirmed) && o.ReturnConfirmedAt) ev.push({ id: String(o.CourierID), at: o.ReturnConfirmedAt });
   }
   return ev;
 }
-function dayCounts_(orders, day) {
+function dayCounts_(orders, day, deliveredOnly) {
   const counts = {};
   orders.forEach(o => {
-    courierCreditEvents_(o).forEach(e => {
+    courierCreditEvents_(o, deliveredOnly).forEach(e => {
       if (cairoDay_(e.at) === day) counts[e.id] = (counts[e.id] || 0) + 1;
     });
   });
@@ -2771,7 +2771,7 @@ function bonusLaunchCounts_(orders,day,launchAt) {
   const counts={};
   orders.forEach(o=>{
     if(bool_(o.IsDemo)||!o.CourierID)return;
-    courierCreditEvents_(o).forEach(e=>{
+    courierCreditEvents_(o,true).forEach(e=>{
       const at=Date.parse(e.at);
       if(!Number.isFinite(at)||at<launchAt||cairoDay_(e.at)!==day)return;
       counts[e.id]=(counts[e.id]||0)+1;
@@ -2802,7 +2802,7 @@ function finalizeBonuses_() {
     });
     const days={};
     orders.forEach(o=>{
-      courierCreditEvents_(o).forEach(e=>{
+      courierCreditEvents_(o,true).forEach(e=>{
         if(Date.parse(e.at)<launchAt)return;
         const day=cairoDay_(e.at);
         if(day&&day<today&&day>=cutoff)days[day]=true;
@@ -5037,7 +5037,7 @@ function courierDashboardInner_(user) {
   const summary = courierSummary_(user, orders, ratings);
   const today = cairoDay_(new Date().toISOString());
   const yesterday = cairoDay_(new Date(Date.now()-864e5).toISOString());
-  const counts = dayCounts_(orders, today);
+  const counts = dayCounts_(orders, today, true);
   const ranking = rankFromCounts_(counts, users);
   const gate = courierGate_(orders, user.UserID);
   const myToday = counts[user.UserID] || 0;
@@ -5889,7 +5889,7 @@ function courierLeaderboard(data) {
   const orders = readTable_(APP.SHEETS.ORDERS).filter(o => bool_(o.IsDemo) === bool_(user.IsDemo));
   const users = usersById_();
   const today = cairoDay_(new Date().toISOString());
-  const ranking = rankFromCounts_(dayCounts_(orders, today), users);
+  const ranking = rankFromCounts_(dayCounts_(orders, today, true), users);
   const top = ranking[0];
   const tie = ranking.length > 1 && ranking[0].delivered === ranking[1].delivered;
   return {
