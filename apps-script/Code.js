@@ -5152,14 +5152,20 @@ function dispatchValidSequence_(stops){
     else if(returned)return false;
     seen[s.key]=true;
   }
-  // A VIP order is delivered first: once it is picked up, no normal order is delivered before it.
+  // A VIP order is delivered first, softly: a normal order may be delivered before it only when that stop is right on the VIP's way
+  // (the road from the VIP pickup to the VIP drop-off stays within 30% + 1 km of the straight line).
   const vs=dispatchVipSet_();
   if(vs&&Object.keys(vs).length){
     const pos={};stops.forEach((s,i)=>{pos[s.key]=i;});
     for(let i=0;i<stops.length;i++){
       const s=stops[i];if(!s||s.type!=='delivery'||!vs[String(s.orderIDs[0])])continue;
       const from=s.requires&&pos[s.requires]!==undefined?pos[s.requires]:-1;
-      for(let k=from+1;k<i;k++){const t=stops[k];if(t&&t.type==='delivery'&&!vs[String(t.orderIDs[0])])return false;}
+      let between=false;
+      for(let k=from+1;k<i;k++){const t=stops[k];if(t&&t.type==='delivery'&&!vs[String(t.orderIDs[0])]){between=true;break;}}
+      if(!between)continue;
+      const st=from>=0?stops[from]:stops[0];let path=0,prev=st;
+      for(let k=(from>=0?from+1:1);k<=i;k++){path+=haversineKm_(prev,stops[k]);prev=stops[k];}
+      if(path>haversineKm_(st,s)*1.3+1)return false;
     }
   }
   return true;
