@@ -5578,7 +5578,7 @@ function courierUpdateOrderStatus(data) {
         throw new Error("ارفع إثبات التحويل المقدم للتاجر قبل تأكيد الاستلام.");
       }
       // Condition proof: a photo of the parcel as it leaves the merchant. The admin compares it with any damage claim.
-      if (!(data.photo && data.photo.data)) throw new Error("صوّر الطرد عند الاستلام من التاجر. الصورة مطلوبة.");
+      // Photo is optional (owner removed the rule); it is stored only if the courier sends one.
       // Commission reservation at confirmed pickup (approved Nov 25 22:11): the fee is reserved when the courier
       // actually takes the goods, not at acceptance. The ledger journal (scoped to THIS courier + order) drives every
       // money decision here: retries and legacy accept-holds dedupe, a partial residue completes only the exact
@@ -5603,7 +5603,7 @@ function courierUpdateOrderStatus(data) {
             balanceMove_(user.UserID, "HOLD", ogHoldAttempt232_, order.OrderID, String(order.TripID || ""), "pickup");
           }
         }
-        const photoID = saveProofImage_(data.photo, "pickup_" + order.OrderID);
+        const photoID = (data.photo && data.photo.data) ? saveProofImage_(data.photo, "pickup_" + order.OrderID) : "";
         requireColumns_(APP.SHEETS.ORDERS, ["PickupPhotoFileID", "PickupPhotoAt"]);
         updateOrder_(order.OrderID, {Status: "PickedUp", PickedUpAt: now, PickupPhotoFileID: photoID, PickupPhotoAt: now, CommissionStatus: bool_(order.CommissionFree) ? "Free" : "Held"});
       } catch (err) {
