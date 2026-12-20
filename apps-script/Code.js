@@ -5232,6 +5232,20 @@ function dispatchCommittedStops_(orders,trip){
   n.stops.forEach(s=>{if(!present[s.key])ordered.push(s);});
   return {stops:dispatchValidSequence_(ordered)?ordered:n.stops,missing:0};
 }
+function dispatchNearestOrder_(from,stops){
+  const rem=stops.slice(),out=[],pend=new Set();
+  rem.forEach(s=>{if(s.type==='pickup')(s.orderIDs||[]).forEach(id=>pend.add(String(id)));});
+  let cur=from;
+  while(rem.length){
+    const ok=rem.filter(s=>s.type==='return'?!rem.some(x=>x.type!=='return'):(s.type!=='delivery'||(s.orderIDs||[]).every(id=>!pend.has(String(id)))));
+    const pool=ok.length?ok:rem;let best=pool[0],bd=Infinity;
+    pool.forEach(s=>{const d=haversineKm_(cur,s);if(d<bd){bd=d;best=s;}});
+    rem.splice(rem.indexOf(best),1);out.push(best);
+    if(best.type==='pickup')(best.orderIDs||[]).forEach(id=>pend.delete(String(id)));
+    cur=best;
+  }
+  return out;
+}
 function dispatchRoadPlan_(here,stops,route){
   if(!here||!dispatchValidSequence_(stops))return null;
   if(!stops.length)return {stops:[],seconds:0,etas:{},legs:[],line:[]};
@@ -6022,6 +6036,7 @@ function courierTripRoute(data) {
   data=data||{};const user=authRequireSession_(data.token,"courier");DEMO_ROUTE_ON_=!!(DEMO.SKIP_DOOR_CHECK&&bool_(user.IsDemo));const trip=readTable_(APP.SHEETS.TRIPS).find(t=>String(t.TripID)===String(data.tripID));
   if(!trip||String(trip.CourierID)!==String(user.UserID)||String(trip.Status)!=="Active")throw new Error("الرحلة غير نشطة.");
   const orders=readTable_(APP.SHEETS.ORDERS).filter(o=>dispatchOrderTripID_(o)===String(trip.TripID)&&dispatchPhysical_(o)),nodes=dispatchCommittedStops_(orders,trip),here=dispatchFreshLocation_(user.UserID);
+  if(here&&nodes.stops&&nodes.stops.length>1&&!nodes.missing){try{nodes.stops=dispatchNearestOrder_(here,nodes.stops);}catch(e){}}
   const done={},completedPickups226=[],pendingPickupKeys226=new Set(nodes.stops.filter(s=>s.type==='pickup').map(s=>s.key));readTable_(APP.SHEETS.ORDERS).filter(o=>String(o.CourierID)===String(user.UserID)&&String(o.TripID)===String(trip.TripID)&&o.PickedUpAt&&['PickedUp','Delivered','Returned'].includes(String(o.Status))).forEach(o=>{const p=dispatchPickup_(o);if(!p)return;const k=dispatchNodeKey_('pickup',o,p);if(pendingPickupKeys226.has(k))return;if(!done[k]){done[k]={key:k,type:'pickup',lat:p.lat,lng:p.lng,done226:true,orderIDs:[]};completedPickups226.push(done[k]);}done[k].orderIDs.push(String(o.OrderID));});
   const missingOrders226=orders.filter(o=>{const st=String(o.Status);return ['New','Assigned','PickedUp'].includes(st)&&(!dispatchPoint_(o.DeliveryLat,o.DeliveryLng)||((st==='New'||st==='Assigned')&&!dispatchPickup_(o)));}).map(o=>String(o.OrderID));
   const result={success:true,demoSkip:!!DEMO_ROUTE_ON_,stops:courierRoutePublicStops224_(nodes.stops),completedPickups226:completedPickups226,missingOrders226:missingOrders226,enabled:false,total:nodes.stops.length,line:[],minutes:null,legs:[],note:""};
