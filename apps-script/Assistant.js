@@ -30,7 +30,7 @@ function ogAiRules_() {
     var base = ogAiNum_(APP.SHIPPING_FEE, 100), kg = ogAiNum_(APP.WEIGHT_BASE_KG, 3), ex = ogAiNum_(APP.WEIGHT_EXTRA_FEE, 20);
     L.push("- الشحن العادي بيبدأ من " + base + " ج.م لحد " + kg + " كجم، وكل كيلو زيادة +" + ex + " ج.م (الحد الأقصى " + ogAiNum_(APP.WEIGHT_MAX_KG, 20) + " كجم).");
     L.push("- VIP: " + ogAiNum_(APP.VIP_FEE, 200) + " ج.م لحد " + kg + " كجم، وبعدها " + ex + " ج.م لكل كيلو زيادة.");
-    L.push("- رسوم المرتجع " + ogAiNum_(APP.RETURN_FEE, 60) + " ج.م.");
+    L.push("- رسوم المرتجع " + ogAiNum_(APP.RETURN_FEE, 75) + " ج.م.");
     L.push("- أول " + ogAiNum_(APP.LAUNCH_FREE_ORDERS, 5) + " أوردرات للتاجر بدون عمولة (عرض الإطلاق).");
     L.push("- بونص يومي " + ogAiNum_(APP.DAILY_BONUS, 100) + " ج.م للمندوب لما يسلّم " + ogAiNum_(APP.BONUS_MIN_ORDERS, 15) + " أوردر في اليوم.");
     var tv = APP.TRIP_MAX_BY_VEHICLE || {};
@@ -114,7 +114,7 @@ function ogAiQuick_(q) {
   switch (hit[0]) {
     case "topup": return "شحن الرصيد من " + n(APP.TOPUP && APP.TOPUP.MIN, 20) + " لحد " + n(APP.TOPUP && APP.TOPUP.MAX, 20000) + " ج.م في العملية الواحدة.";
     case "vip": return "VIP بـ " + n(APP.VIP_FEE, 200) + " ج.م لحد " + n(APP.WEIGHT_BASE_KG, 3) + " كجم، وبعدها " + n(APP.WEIGHT_EXTRA_FEE, 20) + " ج.م لكل كيلو زيادة. وبيتوصّل بأولوية.";
-    case "return": return "رسوم المرتجع " + n(APP.RETURN_FEE, 60) + " ج.م.";
+    case "return": return "رسوم المرتجع " + n(APP.RETURN_FEE, 75) + " ج.م.";
     case "bonus": return "البونص اليومي للمندوب " + n(APP.DAILY_BONUS, 100) + " ج.م لما يسلّم " + n(APP.BONUS_MIN_ORDERS, 15) + " أوردر في اليوم.";
     case "launch": return "أول " + n(APP.LAUNCH_FREE_ORDERS, 5) + " أوردرات للتاجر بدون عمولة (عرض الإطلاق).";
     case "trip": return "أقصى عدد أوردرات في الرحلة الواحدة: عربية بكل أنواعها أو موتوسيكل " + n(tv.car, 10) + "، عجلة " + n(tv.bicycle, 5) + "، مشي " + n(tv.walk, 3) + ". والمرتجعات بتتضاف زيادة ومش محسوبة من الرقم ده.";

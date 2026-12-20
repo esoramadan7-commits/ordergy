@@ -41,7 +41,7 @@ function ogSafeMobile204_(){var o=ogMobileBefore202_(),h=o.getContent();if(/\/de
  *    لو التاجر ما أكدش بعد 24 ساعة المندوب بيفتح اعتراض: adminListDisputesRun لعرضها، adminSettlementProofUrlRun لصورة الإثبات،
  *    وبعدين adminResolveDisputeRun (رقم الأوردر، confirm لقبول التحويل، أو reject لرفض الإثبات ويطلب من المندوب إثبات صحيح). إثبات مزيف = غرامة أو حظر بقرارك.
  * 17) المرتجع (رفض العميل عند الباب بس): المندوب بيصوّر الطرد عند الاستلام (إجباري) وبيسجل سبب الرفض، والطرد بيفضل معاه لحد ما التاجر يأكد استلامه.
- *    المرتجع بيتكلف على التاجر 100 شحن + 60 مرتجع، يدفعهم للمندوب مباشرة. المندوب ليه 80 + 50، والمنصة 20 + 10 (العمولة 20 بتتخصم والـ 10 بتتخصم من رصيده).
+ *    المرتجع بيتكلف على التاجر 100 شحن + 75 مرتجع، يدفعهم للمندوب مباشرة. المندوب ليه 80 + 50، والمنصة 20 + 10 (العمولة 20 بتتخصم والـ 10 بتتخصم من رصيده).
  *    لو معاه مرتجع بنعرض له بس الرحلات اللي في طريق رجوعه (موقعه الحالي ناحية التاجر). التاجر عنده 24 ساعة من تأكيد الاستلام لمطالبة تلف بصور:
  *    adminListClaimsRun ثم adminClaimPhotoUrlsRun (صورة الاستلام وصور التلف) ثم adminResolveClaimRun (courier بالمبلغ لخصمه من رصيد المندوب، أو reject).
  * 18) عرض الإطلاق: أول 5 أوردرات لكل مندوب من غير عمولة. الرقم القومي (14 رقم) إجباري للمناديب، حساب واحد لكل رقم، والكامل بيظهر للأدمن بس (adminShowNationalIDRun).
@@ -120,9 +120,9 @@ const APP = {
   LAUNCH_FREE_ORDERS: 5,
   // Roles that must give a 14-digit Egyptian national ID at registration. To require it from couriers too, add "courier" here.
   ID_REQUIRED_ROLES: ["courier"],
-  RETURN_FEE: 60,
-  RETURN_COURIER_SHARE: 50,
-  RETURN_PLATFORM_SHARE: 10,
+  RETURN_FEE: 75,
+  RETURN_COURIER_SHARE: 60,
+  RETURN_PLATFORM_SHARE: 15,
   CLAIM_HOURS: 24,
   RETURN_LEG_DETOUR: 1.3,
   RETURN_LEG_SLACK_KM: 2,

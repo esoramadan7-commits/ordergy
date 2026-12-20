@@ -1,6 +1,6 @@
 # نتيجة الاختبارات
 
-الوقت: 2026-12-20T17:40:25.516Z · المدة: 190 ث · ناجح 31/31
+الوقت: 2026-12-20T17:53:13.288Z · المدة: 191 ث · ناجح 31/31
 
 ## ✅ home: boots with no JS errors and renders new sections
 - ✅ no uncaught JS errors []
@@ -84,8 +84,8 @@
 
 ## ✅ banner carousel: wrap last->first is as smooth as a normal step
 - ✅ no step has a burst of style/class changes (max 14, median 11)
-- ✅ carousel advances on every 4s step, including the wrap (8,11,14,11,11)
-- info: `{"slides":4,"mutations_per_4s_step":[8,11,14,11,11]}`
+- ✅ carousel advances on every 4s step, including the wrap (8,14,11,11,11)
+- info: `{"slides":4,"mutations_per_4s_step":[8,14,11,11,11]}`
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ trip: route screen opens, shows destination card and primary button
@@ -120,7 +120,7 @@
 
 ## ✅ location: home opens without location permission; accept is disabled with an enable button
 - ✅ no blocking permissions screen
-- ✅ home sections rendered (718ms)
+- ✅ home sections rendered (676ms)
 - ✅ enable-location card + button shown
 - ✅ accept blocked without location
 - دوال سيرفر بدون بيانات تجريبية: ogRtAuth
@@ -147,7 +147,7 @@
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierRatingsLog
 
 ## ✅ banner: loops through all slides in order, wrapping to the first without flashing another slide
-- ✅ slides 4 seq [["g",0],["r",4329],["t",8302],["l",12391],["g",16358],["r",20325]]
+- ✅ slides 4 seq [["g",0],["r",4360],["t",8329],["l",12297],["g",16267],["r",20355]]
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ notifications: tapping a row marks it read (stays read, even after a reload from the server), lowers the counter, and jumps to the order
@@ -174,7 +174,7 @@
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierRatingsLog
 
 ## ✅ perf: timers/observers live count and idle callbacks
-- ✅ {"intervals_live":58,"observers_live":25,"interval_cb_per_s":69.375,"observer_cb_per_s":10.375}
+- ✅ {"intervals_live":58,"observers_live":25,"interval_cb_per_s":69.375,"observer_cb_per_s":10.25}
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ visual: home
@@ -193,13 +193,13 @@
  "intervals_live": 58,
  "observers_live": 25,
  "interval_cb_per_s": 69.375,
- "observer_cb_per_s": 10.375,
+ "observer_cb_per_s": 10.25,
  "all": [
   {
    "intervals_live": 58,
    "observers_live": 25,
    "interval_cb_per_s": 69.375,
-   "observer_cb_per_s": 10.5
+   "observer_cb_per_s": 9.375
   },
   {
    "intervals_live": 58,
@@ -211,7 +211,7 @@
    "intervals_live": 58,
    "observers_live": 25,
    "interval_cb_per_s": 69.375,
-   "observer_cb_per_s": 10.375
+   "observer_cb_per_s": 10.25
   }
  ]
 }
