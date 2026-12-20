@@ -1,28 +1,24 @@
 # نتيجة الاختبارات
 
-الوقت: 2026-12-20T18:30:31.148Z · المدة: 15 ث · ناجح 4/4
+الوقت: 2026-12-20T18:34:14.401Z · المدة: 16 ث · ناجح 3/3
 
-## ✅ home: first "من أجلك" tile is current trip and opens the route screen
-- ✅ first tile = رحلتك الجارية (cur|رحلتك الجارية)
-- ✅ route screen opened
-- ✅ opens the docked new trip page (tab 2, inside الجارية)
+## ✅ home: no active trip -> tile opens live tab with "not in a trip" + available-trips button
+- ✅ tile still says رحلتك الجارية
+- ✅ empty live page + button (مفيش رحلات جارية معاكأول ما تقبل رحلة هتظهر هنا.شوف الرحلات )
+- ✅ button goes to available trips
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
-## ✅ trip: route screen opens, shows destination card and primary button
-- ✅ destination card
-- ✅ primary button
-- ✅ tabs (3)
-- ✅ no JS errors
-- ✅ courierTripRoute called <= 2
-- دوال سيرفر بدون بيانات تجريبية: courierAreaName
+## ✅ tabs: earnings / rank / account / trips render without errors
+- ✅ tab earnings has content (255 chars)
+- ✅ tab rank has content (252 chars)
+- ✅ tab account has content (459 chars)
+- ✅ tab trips has content (851 chars)
+- ✅ tab home has content (249 chars)
+- ✅ no JS errors across tabs
+- دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ trips live tab: the route page is docked inside it (same page as the design), and closes when leaving the live tab
 - ✅ route page docked under the section tabs: {"shown":true,"dk":true,"below":true,"h":660}
 - ✅ route page closes when leaving the live tab: none
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
-
-## ✅ route page: three tabs (next stop / full route / summary), copy button, summary rows, tab 1 hidden
-- ✅ three tabs in order, old tab deleted: {"tabs":["الوجهة التالية","مسار الرحلة بالكامل","ملخص الرحلة"],"t1":false,"rows":3,"back":false,"prog":true,"cp":true}
-- ✅ summary shows stops with progress card and no back button, copy button present: {"tabs":["الوجهة التالية","مسار الرحلة بالكامل","ملخص الرحلة"],"t1":false,"rows":3,"back":false,"prog":true,"cp":true}
-- دوال سيرفر بدون بيانات تجريبية: courierAreaName
 
