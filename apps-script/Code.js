@@ -5553,7 +5553,7 @@ function doorProof_(order, data, user) {
  */
 function courierArrivedAtDoorCore_(data) {
   data = data || {};
-  const user = authRequireSession_(data.token, "courier");
+  const user = NTR_AUTO_USER_ || authRequireSession_(data.token, "courier");
   return withLock_(() => {
     const order = getOrder_(data.orderID);
     if (!order || String(order.CourierID) !== String(user.UserID)) throw new Error("الأوردر غير موجود.");
@@ -5943,7 +5943,7 @@ function pickupWaitPosition_(data,order,user){
 }
 
 function courierMarkArrivedCore_(data) {
-  data=data||{};const user=authRequireSession_(data.token,"courier");
+  data=data||{};const user=NTR_AUTO_USER_||authRequireSession_(data.token,"courier");
   return withLock_(()=>{
     const trip=readTable_(APP.SHEETS.TRIPS).find(t=>String(t.TripID)===String(data.tripID));
     if(!trip||String(trip.CourierID)!==String(user.UserID)||String(trip.Status)!=="Active")throw new Error("الرحلة غير نشطة أو غير موجودة.");
@@ -6050,6 +6050,7 @@ function courierPingLocation(data) {
   const mine = readTable_(APP.SHEETS.TRIPS)
     .filter(t => String(t.CourierID) === String(user.UserID) && String(t.Status) === "Active" && asked.indexOf(String(t.TripID)) >= 0);
   const cc = CacheService.getScriptCache(), now = authNow_(), pinged = [];
+  try { ntrAutoArrive_(user.UserID, lat, lng, Number(data.acc != null ? data.acc : data.accuracy)); } catch (e) { Logger.log("auto-arrive: " + e); }
   mine.forEach(trip => {
     cc.put(locationKey_(trip.TripID), JSON.stringify({lat: lat, lng: lng, at: now}), APP.LOCATION_TTL_SECONDS);
     try {
@@ -8663,6 +8664,48 @@ function courierNativeBootstrap(data) {
            grant: ntrGrant_(sessionId, user.UserID, exp), expiresAtMs: exp };
 }
 
+
+/* ---- Automatic arrival: the courier stood inside the stop's radius long enough, so "I arrived" is recorded for him. ----
+ * Same checks and same side effects as the manual button (the core functions run unchanged). NTR_AUTO_USER_ is set only here,
+ * inside one execution, so a client can never use it. Any failure is silent: the manual button stays available. */
+var NTR_AUTO_USER_ = null;
+const AUTO_ARRIVE_ = {RADIUS_M: 100, MAX_ACC_M: 50, DWELL_MS: 25000, THROTTLE_S: 10};
+function ntrAutoArrive_(courierID, lat, lng, acc) {
+  if (!(isFinite(lat) && isFinite(lng) && isFinite(acc) && acc >= 0 && acc <= AUTO_ARRIVE_.MAX_ACC_M)) return;
+  const cache = CacheService.getScriptCache();
+  const tk = "AAT_" + courierID;
+  if (cache.get(tk)) return;                                   // at most one sheet scan per courier every few seconds
+  cache.put(tk, "1", AUTO_ARRIVE_.THROTTLE_S);
+  const user = authFindUserByID_(courierID);
+  if (!user || String(user.Role) !== "courier") return;
+  const orders = readTable_(APP.SHEETS.ORDERS).filter(o => String(o.CourierID) === String(courierID) && o.TripID &&
+    ((String(o.Status) === "Assigned" && !o.PickupArrivedAt) || (String(o.Status) === "PickedUp" && !o.DoorArrivedAt)));
+  if (!orders.length) return;
+  const me = {lat: lat, lng: lng}, now = Date.now(), done = {};
+  orders.forEach(o => {
+    const pickup = String(o.Status) === "Assigned";
+    const pin = pickup ? coordsFromUrl_(o.PickupMapURL) : {lat: Number(o.DeliveryLat), lng: Number(o.DeliveryLng)};
+    const key = "AAK_" + courierID + "_" + (pickup ? "p:" + pickupWaitKey_(o) : "d:" + o.OrderID);
+    if (done[key]) return;
+    const ok = pin && isFinite(pin.lat) && isFinite(pin.lng) && !(pin.lat === 0 && pin.lng === 0) &&
+      haversineKm_(me, pin) * 1000 <= AUTO_ARRIVE_.RADIUS_M;
+    if (!ok) { cache.remove(key); return; }
+    const first = Number(cache.get(key) || 0);
+    if (!first) { cache.put(key, String(now), 600); return; }   // first fix inside: start counting
+    if (now - first < AUTO_ARRIVE_.DWELL_MS) return;
+    done[key] = 1;
+    NTR_AUTO_USER_ = user;
+    try {
+      if (pickup) courierMarkArrived({tripID: o.TripID, orderID: o.OrderID, lat: lat, lng: lng, accuracy: acc});
+      else courierArrivedAtDoor({orderID: o.OrderID, position: {lat: lat, lng: lng, accuracy: acc}});
+      cache.remove(key);
+      try { sendPush_({eventId: "auto-arr-" + o.OrderID + (pickup ? "p" : "d"), userID: courierID, orderRef: String(o.OrderID), stage: "general",
+        occurredAt: String(Date.now()), title: "تم تسجيل وصولك", body: pickup ? "سجّلنا وصولك لمكان الاستلام تلقائيًا." : "سجّلنا وصولك للعميل تلقائيًا."}); } catch (e) {}
+    } catch (e) { Logger.log("auto-arrive skipped " + o.OrderID + ": " + e); }
+    finally { NTR_AUTO_USER_ = null; }
+  });
+}
+
 function ntrHandle_(body) {
   const action = String(body.action || "");
   const auth = ntrAuth_(body.sessionId, body.grant);
@@ -8694,6 +8737,7 @@ function ntrHandle_(body) {
     // Write to every ACTIVE trip cache key — identical shape to courierPingLocation.
     sc.trips.forEach(tid => cache.put(locationKey_(tid),
       JSON.stringify({ lat: lat, lng: lng, at: at }), APP.LOCATION_TTL_SECONDS));
+    try { ntrAutoArrive_(auth.courierID, lat, lng, acc); } catch (e) { Logger.log("auto-arrive: " + e); }
     return { success: true, terminal: false };
   }
 
