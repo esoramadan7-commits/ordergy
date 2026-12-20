@@ -1,6 +1,6 @@
 # نتيجة الاختبارات
 
-الوقت: 2026-12-20T13:08:24.155Z · المدة: 57 ث · ناجح 13/13
+الوقت: 2026-12-20T13:13:20.349Z · المدة: 57 ث · ناجح 13/13
 
 ## ✅ home: boots with no JS errors and renders new sections
 - ✅ no uncaught JS errors []
@@ -18,8 +18,8 @@
 - ✅ no section vanished after showing []
 - ✅ courierOpenData called once (1)
 - ✅ no duplicate trips fetch; offers refetch only once, driven by ogLiveDelta (0/1)
-- ✅ total server calls in first 9s <= 25 (25)
-- info: `{"calls_first_9s":25,"by_name":{"authLogin":1,"ogSplitParts2":1,"getGroupLinks":1,"getSupportWa":1,"courierRechargeInfo":1,"courierLaunchOffer":1,"courierOpenData":1,"courierAreaName":8,"profileGetPhoto":1,"ogLiveDelta":3,"courierGetAvailableOrders":1,"callIncoming":1,"courierHeavyList":1,"chatSummary":1,"courierGetEarnings":1,"courierLeaderboard":1}}`
+- ✅ total server calls in first 9s <= 25 (24)
+- info: `{"calls_first_9s":24,"by_name":{"authLogin":1,"ogSplitParts2":1,"getGroupLinks":1,"getSupportWa":1,"courierRechargeInfo":1,"courierLaunchOffer":1,"courierOpenData":1,"courierAreaName":7,"profileGetPhoto":1,"ogLiveDelta":3,"courierGetAvailableOrders":1,"callIncoming":1,"courierHeavyList":1,"chatSummary":1,"courierGetEarnings":1,"courierLeaderboard":1}}`
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName
 
 ## ✅ home: re-render never blinks the home (sections stay, no hold class)
@@ -61,7 +61,7 @@
 
 ## ✅ location: home opens without location permission; accept is disabled with an enable button
 - ✅ no blocking permissions screen
-- ✅ home sections rendered (753ms)
+- ✅ home sections rendered (752ms)
 - ✅ enable-location card + button shown
 - ✅ accept blocked without location
 
