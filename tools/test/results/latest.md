@@ -1,6 +1,6 @@
 # نتيجة الاختبارات
 
-الوقت: 2026-12-20T13:47:53.074Z · المدة: 179 ث · ناجح 29/29
+الوقت: 2026-12-20T14:46:54.872Z · المدة: 183 ث · ناجح 30/30
 
 ## ✅ home: boots with no JS errors and renders new sections
 - ✅ no uncaught JS errors []
@@ -120,7 +120,7 @@
 
 ## ✅ location: home opens without location permission; accept is disabled with an enable button
 - ✅ no blocking permissions screen
-- ✅ home sections rendered (716ms)
+- ✅ home sections rendered (750ms)
 - ✅ enable-location card + button shown
 - ✅ accept blocked without location
 
@@ -146,13 +146,18 @@
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierRatingsLog
 
 ## ✅ banner: loops through all slides in order, wrapping to the first without flashing another slide
-- ✅ slides 4 seq [["g",0],["r",4334],["t",8301],["l",12387],["g",16361],["r",20327]]
+- ✅ slides 4 seq [["g",0],["r",4340],["t",8308],["l",12396],["g",16363],["r",20333]]
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName
 
 ## ✅ notifications: tapping a row marks it read (stays read, even after a reload from the server), lowers the counter, and jumps to the order
 - ✅ tap closes the sheet and opens the trips tab: {"un":23,"stored":23,"tab":"trips","sheet":false}
 - ✅ counter dropped by one and stays: {"before":{"un":24,"rows":24},"after":{"un":23,"stored":23,"tab":"trips","sheet":false}}
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierNotifMarkRead
+
+## ✅ route page: three tabs (next stop / full route / summary), copy button, summary rows, tab 1 hidden
+- ✅ three tabs in order, old tab hidden: {"tabs":["الوجهة التالية","مسار الرحلة بالكامل","ملخص الرحلة"],"t1":false,"rows":3,"back":false,"prog":true,"cp":true}
+- ✅ summary shows stops with progress card and no back button, copy button present: {"tabs":["الوجهة التالية","مسار الرحلة بالكامل","ملخص الرحلة"],"t1":false,"rows":3,"back":false,"prog":true,"cp":true}
+- دوال سيرفر بدون بيانات تجريبية: courierAreaName
 
 ## ✅ home: tapping "تحتاج إجراء" shows the actions card at once (no raw card flash, no re-layout)
 - ✅ no flash / no shake {"raw":0,"noCard":0,"tops":1,"n":40}
@@ -163,43 +168,43 @@
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierRatingsLog
 
 ## ✅ perf: timers/observers live count and idle callbacks
-- ✅ {"intervals_live":56,"observers_live":25,"interval_cb_per_s":66.5,"observer_cb_per_s":10.25}
+- ✅ {"intervals_live":57,"observers_live":25,"interval_cb_per_s":68.5,"observer_cb_per_s":10.25}
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName
 
 ## ✅ visual: home
-- ✅ pixel diff 0.000% (limit 0.4%)
+- ✅ baseline updated
 
 ## ✅ visual: trip-route
-- ✅ pixel diff 0.000% (limit 0.4%)
+- ✅ baseline updated
 
 ## ✅ visual: tab-earnings
-- ✅ pixel diff 0.000% (limit 0.4%)
+- ✅ baseline updated
 
 ## الأداء (وسيط 3 تشغيلات، سيرفر ثابت)
 ```json
 {
  "runs": 3,
- "intervals_live": 56,
+ "intervals_live": 57,
  "observers_live": 25,
- "interval_cb_per_s": 66.375,
- "observer_cb_per_s": 10.5,
+ "interval_cb_per_s": 68.5,
+ "observer_cb_per_s": 10.375,
  "all": [
   {
-   "intervals_live": 56,
+   "intervals_live": 57,
    "observers_live": 25,
-   "interval_cb_per_s": 66.375,
-   "observer_cb_per_s": 10.5
+   "interval_cb_per_s": 68.375,
+   "observer_cb_per_s": 10.375
   },
   {
-   "intervals_live": 56,
+   "intervals_live": 57,
    "observers_live": 25,
-   "interval_cb_per_s": 66.375,
-   "observer_cb_per_s": 10.5
+   "interval_cb_per_s": 68.5,
+   "observer_cb_per_s": 10.375
   },
   {
-   "intervals_live": 56,
+   "intervals_live": 57,
    "observers_live": 25,
-   "interval_cb_per_s": 66.5,
+   "interval_cb_per_s": 68.5,
    "observer_cb_per_s": 10.25
   }
  ]
