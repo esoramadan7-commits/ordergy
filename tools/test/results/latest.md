@@ -1,6 +1,6 @@
 # نتيجة الاختبارات
 
-الوقت: 2026-12-20T17:23:02.093Z · المدة: 190 ث · ناجح 31/31
+الوقت: 2026-12-20T17:40:25.516Z · المدة: 190 ث · ناجح 31/31
 
 ## ✅ home: boots with no JS errors and renders new sections
 - ✅ no uncaught JS errors []
@@ -18,8 +18,8 @@
 - ✅ no section vanished after showing []
 - ✅ courierOpenData called once (1)
 - ✅ no duplicate trips fetch; offers refetch only once, driven by ogLiveDelta (0/1)
-- ✅ total server calls in first 9s <= 32 (29)
-- info: `{"calls_first_9s":29,"by_name":{"authLogin":1,"ogSplitParts2":1,"getGroupLinks":1,"getSupportWa":1,"courierRechargeInfo":1,"courierLaunchOffer":1,"courierOpenData":1,"courierAreaName":8,"profileGetPhoto":1,"ogLiveDelta":4,"courierGetAvailableOrders":1,"callIncoming":1,"courierHeavyList":1,"ogRtAuth":2,"chatSummary":1,"courierGetEarnings":2,"courierLeaderboard":1}}`
+- ✅ total server calls in first 9s <= 32 (28)
+- info: `{"calls_first_9s":28,"by_name":{"authLogin":1,"ogSplitParts2":1,"getGroupLinks":1,"getSupportWa":1,"courierRechargeInfo":1,"courierLaunchOffer":1,"courierOpenData":1,"courierAreaName":7,"profileGetPhoto":1,"ogLiveDelta":4,"courierGetAvailableOrders":1,"callIncoming":1,"courierHeavyList":1,"ogRtAuth":2,"chatSummary":1,"courierGetEarnings":2,"courierLeaderboard":1}}`
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ home: re-render never blinks the home (sections stay, no hold class)
@@ -120,7 +120,7 @@
 
 ## ✅ location: home opens without location permission; accept is disabled with an enable button
 - ✅ no blocking permissions screen
-- ✅ home sections rendered (740ms)
+- ✅ home sections rendered (718ms)
 - ✅ enable-location card + button shown
 - ✅ accept blocked without location
 - دوال سيرفر بدون بيانات تجريبية: ogRtAuth
@@ -147,7 +147,7 @@
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierRatingsLog
 
 ## ✅ banner: loops through all slides in order, wrapping to the first without flashing another slide
-- ✅ slides 4 seq [["g",0],["r",4330],["t",8418],["l",12386],["g",16354],["r",20329]]
+- ✅ slides 4 seq [["g",0],["r",4329],["t",8302],["l",12391],["g",16358],["r",20325]]
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ notifications: tapping a row marks it read (stays read, even after a reload from the server), lowers the counter, and jumps to the order
@@ -198,14 +198,14 @@
   {
    "intervals_live": 58,
    "observers_live": 25,
-   "interval_cb_per_s": 69.25,
-   "observer_cb_per_s": 10.125
+   "interval_cb_per_s": 69.375,
+   "observer_cb_per_s": 10.5
   },
   {
    "intervals_live": 58,
    "observers_live": 25,
    "interval_cb_per_s": 69.375,
-   "observer_cb_per_s": 10.5
+   "observer_cb_per_s": 10.25
   },
   {
    "intervals_live": 58,
