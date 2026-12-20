@@ -89,11 +89,12 @@ function demoCourierSeed() {
     // The system only offers "on your way" orders to a courier who has exactly ONE active trip, so all live work sits in one trip:
     // a live order, an accepted order, a return waiting for handoff, a failed delivery and a partial return (5 of the 6 allowed active orders).
     const t3 = trip("رحلة جارية", "Active");
+    const t3ret = trip("مرتجعات بانتظار التسليم", "Completed");
     const t3done = trip("مرتجع اتسلّم", "Completed");
     const ret = (label, reason, extra, tid) => {
       const o = mk(label, 350, Object.assign({Status: "Returned", ReturnedAt: ago(8), ReturnReason: reason, ReturnFee: APP.RETURN_FEE,
         ReturnCourierShare: APP.RETURN_COURIER_SHARE, ReturnPlatformShare: APP.RETURN_PLATFORM_SHARE, SettlementStatus: "None"}, base, extra || {}));
-      return put(Object.assign(o, newReturnHandoffFields_(o)), tid || t3);
+      return put(Object.assign(o, newReturnHandoffFields_(o)), tid || t3ret);
     };
     const r1 = ret("مرتجع كلي (العميل رفض)", "العميل رفض الاستلام عند الباب");
     const r2 = ret("فشل التسليم", "فشل التسليم: العميل مش بيرد على التليفون");
@@ -102,7 +103,7 @@ function demoCourierSeed() {
     rate(r3, "merchant", 4); rate(r3, "courier", 5);
 
     // 4) Partial return waiting for the handoff code.
-    const t4 = t3;
+    const t4 = t3ret;
     const p1 = mk("مرتجع جزئي بانتظار التسليم", 500, Object.assign({Status: "Delivered", DeliveredAt: ago(7), PartialDelivery: true,
       PartialReturnState: "AwaitingHandoff", SettlementMethod: "instapay", SettlementTiming: "delivery", SettlementStatus: "AwaitingMerchant",
       SettlementSubmittedAt: ago(6)}, base));
@@ -113,9 +114,12 @@ function demoCourierSeed() {
     put(mk("ملغي بعد القبول", 210, Object.assign({Status: "Cancelled", CancelledAt: ago(25)}, {AssignedAt: ago(29)})), t5);
 
     // 6) Live trip: one order assigned, one picked up.
-    const t6 = t3;
-    put(mk("جاري (تم الاستلام من التاجر)", 275, Object.assign({Status: "PickedUp"}, base)), t6);
-    put(mk("جاري (مقبول ولم يُستلم)", 130, {Status: "Assigned", AssignedAt: ago(1)}), t6);
+    // The live trip: 4 pickups (4 different pickup points) and 4 deliveries (4 different customers), nothing collected yet.
+    const pk = [[30.0561, 31.3301, "مدينة نصر"], [30.0626, 31.2497, "وسط البلد"], [30.0131, 31.2089, "الجيزة"], [30.0735, 31.2814, "شبرا"]];
+    pk.forEach((q, i) => {
+      put(mk("جاري " + (i + 1), 150 + i * 40, {Status: "Assigned", AssignedAt: ago(1),
+        PickupAddress: DEMO.TAG + " مخزن التجربة " + (i + 1) + "، " + q[2], PickupMapURL: "https://www.google.com/maps?q=" + q[0] + "," + q[1]}), t3);
+    });
 
     out.available = demoCourierSeedAvailable_(merchant);
     out.orders = n;

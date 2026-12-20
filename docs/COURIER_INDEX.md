@@ -29,7 +29,7 @@
 | 139 | script | ogSupportWa | 247 | 1 | 0 | 0 | g |
 | 141 | script | rch2js | 18984 | 2 | 0 | 0 | E, mn, m2, pad, when, ob, $, call, bgcall, frame, ringTime, screenForm, rchRecreate, headC |
 | 143 | script | ogTrip313 | 9373 | 0 | 0 | 1 | addCss, areaOf |
-| 145 | script | ogDocs301 | 14006 | 1 | 0 | 2 | stop, close, pickType, start, up, T, E, vh, list, render, send |
+| 145 | script | ogDocs301 | 14079 | 1 | 0 | 2 | stop, close, pickType, start, up, T, E, vh, list, render, send |
 | 147 | style | ogDocs26css | 2793 | 0 | 0 | 1 |  |
 | 148 | style | ogDocs26css2 | 1751 | 0 | 0 | 1 |  |
 | 149 | script | ogDocsChoose26 | 657 | 0 | 0 | 0 |  |
@@ -53,7 +53,7 @@
 | 184 | script | ogVehPickJs | 10526 | 0 | 0 | 0 | close, chip, draw, T, esc, loadMan, find, label, toSel |
 | 186 | script | ogVehPickCourier | 1374 | 0 | 0 | 0 | fin, up |
 | 188 | script | ogVehPhotos53 | 618 | 0 | 0 | 0 | fill |
-| 190 | script | - | 22656 | 1 | 0 | 0 | T, esc, model, firstOrder, stopName, stopPhone, tagOf, phHtml, ring, bar, v1, embedCard, m |
+| 190 | script | - | 22614 | 1 | 0 | 0 | T, esc, model, firstOrder, stopName, stopPhone, tagOf, phHtml, ring, bar, v1, embedCard, m |
 | 195 | script | og645 | 4237 | 1 | 1 | 0 | run |
 | 197 | script | og646gear_js | 1536 | 0 | 0 | 0 | ntOn |
 | 199 | script | og688tcjs | 294 | 1 | 0 | 0 |  |
@@ -99,9 +99,8 @@
 | 355 | style | ogct26bC | 476 | 0 | 0 | 5 |  |
 | 356 | style | ogct-sav-css | 969 | 0 | 0 | 5 |  |
 | 357 | style | ogct-top-css | 997 | 0 | 0 | 3 |  |
-| 358 | style | ogct-oc2-css | 882 | 0 | 0 | 0 |  |
-| 358 | script | ogChatRefCJs | 13039 | 1 | 0 | 0 | esc, hhmm, close, meta, top, sav, ocard, offApp, topAll, bubbles, paint, send, load, setAv |
-| 360 | style | ogChatC26b | 127 | 0 | 0 | 2 |  |
+| 358 | script | ogChatRefCJs | 12274 | 1 | 0 | 0 | esc, hhmm, close, meta, top, sav, ocard, offApp, topAll, bubbles, paint, send, load, setAv |
+| 360 | style | ogChatC26b | 61 | 0 | 0 | 1 |  |
 | 361 | style | ogHdrIc26 | 1303 | 0 | 0 | 27 |  |
 | 362 | script | ogRateFastC26 | 1327 | 0 | 0 | 0 | T, go |
 | 372 | style | ogCrRateCss | 14252 | 0 | 0 | 56 |  |
@@ -142,5 +141,6 @@
 | 862 | style | ogBtnBlack26css | 255 | 0 | 0 | 6 |  |
 | 867 | style | ogRt3Tab26css | 6254 | 0 | 0 | 13 |  |
 | 922 | script | ogRt3Tab26js | 2062 | 1 | 0 | 0 | run |
+| 933 | style | ogRt3Map26css | 573 | 0 | 0 | 13 |  |
 | 933 | style | ogRtDock26css | 293 | 0 | 0 | 2 |  |
 | 934 | script | ogRtDock26js | 1581 | 1 | 0 | 0 | rect, navTop, run |
