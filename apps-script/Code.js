@@ -5836,8 +5836,8 @@ function courierGetEarnings(data) {
     topups: topups,
     paymentInfo: {
       instapay: props.getProperty("PLATFORM_INSTAPAY") || "",
-      wallet: props.getProperty("PLATFORM_WALLET") || (function(){try{var v=(rchAccounts_().vodafone||{});return String(v.id||"")}catch(e){return ""}})(),
-      walletName: (function(){try{var v=(rchAccounts_().vodafone||rchAccounts_().instapay||{});return String(v.name||"")}catch(e){return ""}})()
+      wallet: props.getProperty("PLATFORM_WALLET") || (function(){try{var v=(rchAccountsEff_().vodafone||{});return String(v.id||"")}catch(e){return ""}})(),
+      walletName: (function(){try{var a=rchAccountsEff_(),v=(a.vodafone&&a.vodafone.name?a.vodafone:(a.instapay||a.vodafone||{}));return String(v.name||"")}catch(e){return ""}})()
     },
     topupMin: APP.TOPUP.MIN, topupMax: APP.TOPUP.MAX
   };
