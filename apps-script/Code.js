@@ -132,8 +132,8 @@ const APP = {
   SHIPPING_FEE: 100,
   PLATFORM_FEE: 20,
   VIP_FEE: 200,
-  VIP_COURIER: 170,
-  VIP_PLATFORM: 30,
+  VIP_COURIER: 160,
+  VIP_PLATFORM: 40,
   COURIER_PROFIT: 80,
   // Weight pricing (approved Nov 26): up to 3 kg = 100; each extra whole kg +20 (15 courier, 5 platform); max 20 kg.
   WEIGHT_BASE_KG: 3, WEIGHT_MAX_KG: 20, WEIGHT_EXTRA_FEE: 20, WEIGHT_EXTRA_COURIER: 15, WEIGHT_EXTRA_PLATFORM: 5,
