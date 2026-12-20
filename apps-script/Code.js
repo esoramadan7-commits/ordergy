@@ -5880,7 +5880,9 @@ function courierSubmitTopup(data) {
       ProofRef: txn, ProofFileID: fileID, Status: "Pending", CreatedAt: authNow_(),
       ReviewedAt: "", CreditedAmount: "", LedgerID: "", ReviewNote: ""
     });
-    return {success: true, topupID: topupID};
+    let auto = false;
+    try { auto = !!topupAutoMatch_(topupID).ok; } catch (e) { Logger.log("topup auto-match: " + e); }
+    return {success: true, topupID: topupID, autoCredited: auto};
   });
 }
 

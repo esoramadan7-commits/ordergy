@@ -148,8 +148,50 @@ function rchIngest_(device, d) {
     try { updateRowWhere_(RCH.SHEETS.DEV, function (r) { return String(r.DeviceID) === device; }, {LastNotificationAt: rchNow_(), LastSeenAt: rchNow_()}); } catch (e) {}
     rchAudit_("device:" + device, "transfer-received", "", tid, provider + " " + amount + "pt ref=" + (ref ? "yes" : "none"));
     if (acctOk) rchTryMatchTransfer_(tid);
+    if (acctOk) { try { topupMatchForTransfer_(tid); } catch (e) {} }
     return {ok: true, id: tid};
   });
+}
+
+
+/* ---- Manual top-up form: automatic match with transfers read by the notification app ----
+ * Credits only when the match is conclusive: one pending request, one unused transfer, same wallet, same mode,
+ * same reference and the exact same amount. Anything else stays Pending for the admin. Must run inside withLock_. */
+function topupAutoMatch_(topupID) {
+  var t = readTable_(APP.SHEETS.TOPUPS).filter(function (x) { return String(x.TopupID) === String(topupID); })[0];
+  if (!t || String(t.Status) !== "Pending") return {ok: false};
+  var ref = rchNormRef_(t.ProofRef);
+  if (!ref) return {ok: false};                                              // image only: a person reviews it
+  var amt = rchPiasters_(t.Amount), mode = rchMode_();
+  var courier = authFindUserByID_(t.CourierID);
+  if (!courier || String(courier.Role) !== "courier") return {ok: false};
+  if (mode === "TEST" && !bool_(courier.IsDemo)) return {ok: false};
+  if (mode === "LIVE" && bool_(courier.IsDemo)) return {ok: false};
+  var cands = readTable_(RCH.SHEETS.TRF).filter(function (x) {
+    return String(x.Provider) === "vodafone" && String(x.Mode) === mode && String(x.Used) !== "Y" && String(x.VerifyStatus) === "Unmatched" &&
+      Number(x.AmountPiasters) === amt && rchNormRef_(x.Ref) === ref;
+  });
+  if (cands.length !== 1) return {ok: false};
+  var tr = cands[0];
+  var others = readTable_(APP.SHEETS.TOPUPS).filter(function (x) { return String(x.TopupID) !== String(t.TopupID) && String(x.Status) !== "Rejected" && rchNormRef_(x.ProofRef) === ref; });
+  if (others.length) return {ok: false};
+  var amount = round2_(t.Amount);
+  var ledgerID = balanceMove_(t.CourierID, "TOPUP", amount, "", "", String(t.TopupID));
+  updateRowWhere_(APP.SHEETS.TOPUPS, function (x) { return String(x.TopupID) === String(t.TopupID); },
+    {Status: "Credited", ReviewedAt: authNow_(), CreditedAmount: amount, LedgerID: ledgerID, ReviewNote: "تم التحقق تلقائيًا"});
+  updateRowWhere_(RCH.SHEETS.TRF, function (x) { return String(x.TransferID) === String(tr.TransferID); },
+    {VerifyStatus: "Matched", Used: "Y", Note: "topup " + t.TopupID});
+  rchAudit_("auto", "topup-credited", String(t.TopupID), String(tr.TransferID), "ledger " + ledgerID + " " + amt + "pt");
+  try { sendPush_({eventId: "top-" + t.TopupID, userID: t.CourierID, orderRef: String(t.TopupID), stage: "general", occurredAt: String(Date.now()), title: "تم شحن رصيدك", body: "تمت إضافة " + amount + " ج لرصيدك."}); } catch (e) {}
+  return {ok: true, ledgerID: ledgerID};
+}
+/** A transfer arrived: see whether a pending manual top-up is waiting for it. Inside withLock_. */
+function topupMatchForTransfer_(transferID) {
+  var tr = readTable_(RCH.SHEETS.TRF).filter(function (x) { return String(x.TransferID) === String(transferID); })[0];
+  if (!tr || String(tr.VerifyStatus) !== "Unmatched" || String(tr.Used) === "Y" || !rchNormRef_(tr.Ref)) return;
+  var ref = rchNormRef_(tr.Ref);
+  readTable_(APP.SHEETS.TOPUPS).filter(function (x) { return String(x.Status) === "Pending" && rchNormRef_(x.ProofRef) === ref; })
+    .forEach(function (x) { try { topupAutoMatch_(x.TopupID); } catch (e) {} });
 }
 
 /** Called after a transfer arrives, and after a courier submits a reference. Must run inside withLock_. */
