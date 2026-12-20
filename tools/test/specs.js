@@ -64,6 +64,11 @@ module.exports = [
     await t.page.evaluate(() => document.querySelector('.og-tlive0 button').click()); await sleep(t.page, 1000);
     ok(await t.page.evaluate(() => courierState.tripTop26 === 'avail'), 'button goes to available trips');
   } },
+  { name: 'home: "أوردرات في طريقك" stays visible with an empty message when there are no add-on offers', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t); await sleep(t.page, 2500);
+    const r = await t.page.evaluate(() => { const e = document.getElementById('ogAlong26'); return { has: !!e, txt: e ? e.textContent : '' } });
+    ok(r.has && /مفيش أوردرات في سكتك دلوقتي/.test(r.txt), 'section visible with empty message: ' + r.txt);
+  } },
   { name: 'home: "أوردرات في طريقك" shows add-on offers under the current trip', async run(t, ok) {
     const tid = TRIP().tripID || TRIP().TripID;
     t.srv.st.fx.open.offers = Object.assign({}, t.srv.st.fx.open.offers, { available: true, offers: [{ offerKey: 'ALONG-1|' + tid, orderIDs: ['ORD-ALONG'], orderCount: 1, targetTripID: tid, pickupAddress: 'مدينة نصر', deliveryAddresses: ['مصر الجديدة'], awayKm: 1.2, routeStops: [{ type: 'pickup', area: 'مدينة نصر' }, { type: 'delivery', area: 'مصر الجديدة' }], price: 30, blocked: '' }] });
