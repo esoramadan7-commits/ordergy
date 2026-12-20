@@ -127,10 +127,10 @@
 | 750 | script | ogCurTrip26js | 1251 | 1 | 0 | 0 | along |
 | 753 | script | ogRtDrag26 | 499 | 0 | 0 | 0 |  |
 | 754 | style | ogEarnGoal26 | 3170 | 0 | 0 | 40 |  |
-| 755 | style | ogHold26css | 80 | 0 | 0 | 1 |  |
+| 755 | style | ogHold26css | 149 | 0 | 0 | 4 |  |
 | 756 | script | ogHold26js | 626 | 1 | 0 | 0 |  |
 | 757 | style | ogE26css | 2513 | 0 | 0 | 2 |  |
-| 778 | script | ogE26js | 4167 | 2 | 1 | 0 | money, build, skel, run |
+| 778 | script | ogE26js | 4341 | 2 | 1 | 0 | money, build, skel, run |
 | 791 | style | ogTripPg1css | 0 | 0 | 0 | 0 |  |
 | 791 | script | ogBn26js | 44739 | 1 | 1 | 0 | put, run |
 | 803 | style | ogEmb26css | 1244 | 0 | 0 | 1 |  |
