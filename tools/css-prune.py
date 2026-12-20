@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Drop CSS rules whose selectors ALL target removed (dead) UI. usage: css-prune.py file.html"""
 import re,sys
-DEAD=re.compile(r'ogChatModal|ogChatList|ogChatTitle|og-p4|og27|og63|og73|ogc2-|ogSeen26|ogc27|ogChatSend|ogChatClose|#ogChatIn\b')
+DEAD=re.compile(r'\.og4-(tr|bc|cd|c1|icp|ad|c3|sg|su|ln|bd)\b|ogChatModal|ogChatList|ogChatTitle|og-p4|og27|og63|og73|ogc2-|ogSeen26|ogc27|ogChatSend|ogChatClose|#ogChatIn\b')
 def split_sel(s):
     out=[];d=0;cur=''
     for ch in s:
