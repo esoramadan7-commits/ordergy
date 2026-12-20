@@ -1,6 +1,6 @@
 # نتيجة الاختبارات
 
-الوقت: 2026-12-20T17:09:08.473Z · المدة: 190 ث · ناجح 31/31
+الوقت: 2026-12-20T17:16:26.735Z · المدة: 190 ث · ناجح 31/31
 
 ## ✅ home: boots with no JS errors and renders new sections
 - ✅ no uncaught JS errors []
@@ -18,8 +18,8 @@
 - ✅ no section vanished after showing []
 - ✅ courierOpenData called once (1)
 - ✅ no duplicate trips fetch; offers refetch only once, driven by ogLiveDelta (0/1)
-- ✅ total server calls in first 9s <= 32 (27)
-- info: `{"calls_first_9s":27,"by_name":{"authLogin":1,"ogSplitParts2":1,"getGroupLinks":1,"getSupportWa":1,"courierRechargeInfo":1,"courierLaunchOffer":1,"courierOpenData":1,"courierAreaName":7,"profileGetPhoto":1,"ogLiveDelta":4,"courierGetAvailableOrders":1,"callIncoming":1,"courierHeavyList":1,"ogRtAuth":2,"chatSummary":1,"courierGetEarnings":1,"courierLeaderboard":1}}`
+- ✅ total server calls in first 9s <= 32 (28)
+- info: `{"calls_first_9s":28,"by_name":{"authLogin":1,"ogSplitParts2":1,"getGroupLinks":1,"getSupportWa":1,"courierRechargeInfo":1,"courierLaunchOffer":1,"courierOpenData":1,"courierAreaName":8,"profileGetPhoto":1,"ogLiveDelta":4,"courierGetAvailableOrders":1,"callIncoming":1,"courierHeavyList":1,"chatSummary":1,"ogRtAuth":2,"courierGetEarnings":1,"courierLeaderboard":1}}`
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ home: re-render never blinks the home (sections stay, no hold class)
@@ -84,8 +84,8 @@
 
 ## ✅ banner carousel: wrap last->first is as smooth as a normal step
 - ✅ no step has a burst of style/class changes (max 14, median 11)
-- ✅ carousel advances on every 4s step, including the wrap (8,11,14,11,11)
-- info: `{"slides":4,"mutations_per_4s_step":[8,11,14,11,11]}`
+- ✅ carousel advances on every 4s step, including the wrap (8,14,11,11,11)
+- info: `{"slides":4,"mutations_per_4s_step":[8,14,11,11,11]}`
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ trip: route screen opens, shows destination card and primary button
@@ -120,7 +120,7 @@
 
 ## ✅ location: home opens without location permission; accept is disabled with an enable button
 - ✅ no blocking permissions screen
-- ✅ home sections rendered (728ms)
+- ✅ home sections rendered (701ms)
 - ✅ enable-location card + button shown
 - ✅ accept blocked without location
 - دوال سيرفر بدون بيانات تجريبية: ogRtAuth
@@ -147,7 +147,7 @@
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierRatingsLog
 
 ## ✅ banner: loops through all slides in order, wrapping to the first without flashing another slide
-- ✅ slides 4 seq [["g",0],["r",4327],["t",8413],["l",12379],["g",16346],["r",20433]]
+- ✅ slides 4 seq [["g",0],["r",4344],["t",8316],["l",12403],["g",16369],["r",20335]]
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ notifications: tapping a row marks it read (stays read, even after a reload from the server), lowers the counter, and jumps to the order
@@ -174,7 +174,7 @@
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierRatingsLog
 
 ## ✅ perf: timers/observers live count and idle callbacks
-- ✅ {"intervals_live":58,"observers_live":25,"interval_cb_per_s":69.375,"observer_cb_per_s":10.375}
+- ✅ {"intervals_live":58,"observers_live":25,"interval_cb_per_s":69.25,"observer_cb_per_s":10.5}
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ visual: home
@@ -192,9 +192,15 @@
  "runs": 3,
  "intervals_live": 58,
  "observers_live": 25,
- "interval_cb_per_s": 69.375,
- "observer_cb_per_s": 10.375,
+ "interval_cb_per_s": 69.25,
+ "observer_cb_per_s": 10.5,
  "all": [
+  {
+   "intervals_live": 58,
+   "observers_live": 25,
+   "interval_cb_per_s": 69.375,
+   "observer_cb_per_s": 10.25
+  },
   {
    "intervals_live": 58,
    "observers_live": 25,
@@ -204,14 +210,8 @@
   {
    "intervals_live": 58,
    "observers_live": 25,
-   "interval_cb_per_s": 69.375,
-   "observer_cb_per_s": 10.375
-  },
-  {
-   "intervals_live": 58,
-   "observers_live": 25,
-   "interval_cb_per_s": 69.375,
-   "observer_cb_per_s": 10.375
+   "interval_cb_per_s": 69.25,
+   "observer_cb_per_s": 10.5
   }
  ]
 }
