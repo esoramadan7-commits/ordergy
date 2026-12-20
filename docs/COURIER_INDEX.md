@@ -22,7 +22,7 @@
 | 34 | style | ogCH26 | 1595 | 0 | 0 | 3 |  |
 | 48 | style | ogTrips26 | 5300 | 0 | 0 | 3 |  |
 | 49 | script | ogTrips26 | 5358 | 1 | 0 | 0 | fix, top3 |
-| 62 | style | ogCrPro26css | 6858 | 0 | 0 | 0 |  |
+| 62 | style | ogCrPro26css | 7015 | 0 | 0 | 0 |  |
 | 119 | script | og290c | 1080 | 1 | 0 | 0 | P |
 | 121 | script | ogHome301 | 159149 | 1 | 0 | 28 | mount1, cards26, card, strip, TG, GF, f, LL, go, build, show, run, attn |
 | 138 | style | ogGoalFlash | 296 | 0 | 0 | 3 |  |
@@ -88,7 +88,7 @@
 | 258 | script | ogBusyGuard | 3219 | 1 | 0 | 0 | nuke, say, show, hide, ready |
 | 260 | script | ogTicks3 | 1997 | 1 | 0 | 0 | fix, hook |
 | 262 | script | ogCourierOutcomes | 10078 | 0 | 0 | 0 | E, injectCss, findOrder, chips, chipVal, outcomeOf |
-| 265 | script | ogNotifServer300 | 3327 | 1 | 0 | 0 | ukey, storeKey, save, feed, skeletonOn |
+| 265 | script | ogNotifServer300 | 3502 | 1 | 0 | 0 | ukey, storeKey, save, feed, skeletonOn |
 | 267 | script | ogNotifMark246 | 6653 | 1 | 0 | 0 | ukey, sk, load, save, esc, money, label, hdr, badge, markOne, findOrder, closeD, goTrips |
 | 325 | script | ogTripRoutePop318 | 562 | 0 | 0 | 0 | ogTripKey318_, ogTripIdx318_ |
 | 345 | script | ogLogout26c | 1025 | 0 | 0 | 0 |  |
@@ -108,7 +108,7 @@
 | 423 | script | ogCrRateJs | 10739 | 0 | 0 | 0 | T, esc, dash, unrated, when, dayLbl, merchantName, copyBtn, card, load, html, draw |
 | 465 | style | ogn-pro26 | 2528 | 0 | 0 | 1 |  |
 | 485 | style | ogn-css | 2236 | 0 | 0 | 5 |  |
-| 485 | script | ogCrPro26 | 19237 | 4 | 0 | 0 | esc, call, ico, when, dayName, skel, empty, close, sheet, store, load, avOn, avPaint, avCl |
+| 485 | script | ogCrPro26 | 19296 | 4 | 0 | 0 | esc, call, ico, when, dayName, skel, empty, close, sheet, store, load, avOn, avPaint, avCl |
 | 557 | script | ogHdrAddr26js | 1892 | 1 | 0 | 0 | paint |
 | 564 | script | ogDs26 | 22370 | 1 | 0 | 215 | tiles, bot, cnt, htabs, pill |
 | 627 | style | ogFx26css | 1916 | 0 | 0 | 31 |  |
@@ -127,7 +127,7 @@
 | 750 | style | ogAlong0css | 622 | 0 | 0 | 0 |  |
 | 750 | script | ogCurTrip26js | 1155 | 1 | 0 | 0 | along |
 | 753 | script | ogRtDrag26 | 499 | 0 | 0 | 0 |  |
-| 754 | style | ogEarnGoal26 | 1442 | 0 | 0 | 11 |  |
+| 754 | style | ogEarnGoal26 | 3170 | 0 | 0 | 40 |  |
 | 755 | style | ogHold26css | 80 | 0 | 0 | 1 |  |
 | 756 | script | ogHold26js | 626 | 1 | 0 | 0 |  |
 | 757 | style | ogE26css | 2513 | 0 | 0 | 2 |  |

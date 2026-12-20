@@ -9,18 +9,18 @@
    "intervals_live": 56,
    "observers_live": 25,
    "interval_cb_per_s": 66.375,
+   "observer_cb_per_s": 10.5
+  },
+  {
+   "intervals_live": 56,
+   "observers_live": 25,
+   "interval_cb_per_s": 66.375,
    "observer_cb_per_s": 10.375
   },
   {
    "intervals_live": 56,
    "observers_live": 25,
    "interval_cb_per_s": 66.375,
-   "observer_cb_per_s": 10.5
-  },
-  {
-   "intervals_live": 56,
-   "observers_live": 25,
-   "interval_cb_per_s": 66.5,
    "observer_cb_per_s": 10.5
   }
  ]

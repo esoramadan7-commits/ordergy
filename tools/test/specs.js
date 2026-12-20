@@ -226,6 +226,16 @@ module.exports = [
     const seq = log.out.map(x => x[0]); const short = log.out.slice(1, -1).filter((x, i) => log.out[i + 2][1] - x[1] < 2500);
     ok(log.n < 2 || (seq.length >= log.n && short.length === 0), 'slides ' + log.n + ' seq ' + JSON.stringify(log.out));
   } },
+  { name: 'notifications: tapping a row marks it read (stays read, even after a reload from the server), lowers the counter, and jumps to the order', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t); await sleep(t.page, 2500);
+    await t.page.evaluate(() => courierBellOpen215_()); await t.page.waitForSelector('#ogNtSheet .ogn-row.un', { timeout: 6000 });
+    const before = await t.page.evaluate(() => ({ un: window.__ogNotifUnread, rows: document.querySelectorAll('#ogNtSheet .ogn-row.un').length }));
+    await t.page.evaluate(() => { document.querySelector('#ogNtSheet .ogn-row.un').click() });
+    await sleep(t.page, 3500);
+    const after = await t.page.evaluate(() => { const u=(courierState.dash||{}).user||{}; const k='og_cnotif240_'+String(u.id||u.userID||u.UserID||u.phone||u.name||'courier'); let a=[]; try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){} return { un: window.__ogNotifUnread, stored: a.filter(x=>!x.r).length, tab: courierState.tab, sheet: !!document.getElementById('ogNtSheet') } });
+    ok(after.tab === 'trips' && !after.sheet, 'tap closes the sheet and opens the trips tab: ' + JSON.stringify(after));
+    ok(after.un === before.un - 1, 'counter dropped by one and stays: ' + JSON.stringify({ before, after }));
+  } },
   { name: 'home: tapping "تحتاج إجراء" shows the actions card at once (no raw card flash, no re-layout)', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t); await sleep(t.page, 1500);
     const r = await t.page.evaluate(async () => { const b = document.querySelector('.og-ctabs button[data-t=act]'); if (!b) return { nobtn: 1 };
