@@ -8124,9 +8124,22 @@ const COURIER_PREVIEW_JS_="window.ogPreviewCalls=[];\nwindow.ogPreviewRun=(funct
 function pickupSettlementContext_(user,trip,orders){
  const pending=orders.filter(o=>!o.SettlementTiming||String(o.SettlementStatus)==='ChoicePending');if(!pending.length)return null;
  const mu=usersById_()[String(pending[0].MerchantID)]||{};if(!COURIER_METHODS.includes(String(mu.PayoutMethod))||!String(mu.PayoutAccount||'').trim())throw new Error('بيانات استلام التاجر ناقصة. تواصل مع التاجر لتحديثها أو الإدارة، وبعدها اضغط اختيار التسوية من الرحلة. لا تحوّل أو تستلم قبل مراجعتها.');
- return {tripID:String(trip.TripID),orderID:String(pending[0].OrderID),orderIDs:pending.map(o=>String(o.OrderID)).sort(),merchantName:String(mu.StoreName||mu.Name||''),amount:round2_(pending.reduce((n,o)=>n+num_(o.TotalAmount),0)),method:String(mu.PayoutMethod),account:String(mu.PayoutAccount)};
+ return {tripID:String(trip.TripID),orderID:String(pending[0].OrderID),orderIDs:pending.map(o=>String(o.OrderID)).sort(),merchantName:String(mu.StoreName||mu.Name||''),amount:round2_(pending.reduce((n,o)=>n+num_(o.TotalAmount),0)),method:String(mu.PayoutMethod),account:String(mu.PayoutAccount),holder:String(mu.PayoutName||'')};
 }
 function courierChoosePickupSettlement(data){
+  const res=courierChoosePickupSettlementCore_(data);
+  try{
+    if(res&&res.success){
+      const ids=(data.orderIDs||[data.orderID]).map(String),o=readTable_(APP.SHEETS.ORDERS).find(x=>ids.includes(String(x.OrderID)));
+      if(o&&o.MerchantID){
+        const adv=String(data.timing)==='advance',body=adv?'المندوب اختار يستلم منك بعد ما يحوّل لك مقدم. استنى التحويل وتأكده.':'المندوب اختار التحويل اللحظي عند تسليم كل أوردر. هيحوّل لك أول ما يسلّم.';
+        sendPush_({eventId:'stl-'+String(o.OrderID)+'-'+Date.now(),userID:String(o.MerchantID),orderRef:String(o.OrderID),orderId:String(o.OrderID),stage:'general',occurredAt:Date.now(),title:'المندوب اختار طريقة التسوية',body:body});
+      }
+    }
+  }catch(e){}
+  return res;
+}
+function courierChoosePickupSettlementCore_(data){
  data=data||{};const u=authRequireSession_(data.token,'courier'),timing=String(data.timing||'');if(!COURIER_TIMINGS.includes(timing))throw new Error('اختار مقدم أو تحويل لحظي عند التسليم.');
  return withLock_(()=>{const t=readTable_(APP.SHEETS.TRIPS).find(t=>String(t.TripID)===String(data.tripID)&&String(t.CourierID)===String(u.UserID)&&t.Status==='Active');if(!t)throw new Error('الرحلة غير نشطة.');
  const all=readTable_(APP.SHEETS.ORDERS),waiting=all.filter(o=>String(o.TripID)===String(t.TripID)&&String(o.CourierID)===String(u.UserID)&&o.Status==='Assigned'),group=pickupWaitSelection_(waiting,data.orderID);if(group.some(o=>!o.PickupArrivedAt))throw new Error('سجّل وصولك لمكان الاستلام الأول.');
