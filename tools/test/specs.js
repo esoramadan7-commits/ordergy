@@ -95,6 +95,25 @@ module.exports = [
     const r = await t.page.evaluate(() => { const ov = document.createElement('div'); ov.className = 'ogScrOv ogScrOvChat'; ov.innerHTML = '<div class="ogScrOvIn ogacOvIn"><div id="ogacChat"><div class="ogac-head">h</div><div class="ogac-body">' + '<p style="height:60px">m</p>'.repeat(40) + '</div><div class="ogac-quick">q</div><form class="ogac-input">i</form></div></div>'; document.body.appendChild(ov); ov.scrollTop = 99999; const b = document.querySelector('#ogacChat .ogac-body'); b.scrollTop = 99999; const q = document.querySelector('#ogacChat .ogac-quick').getBoundingClientRect(), i = document.querySelector('#ogacChat .ogac-input').getBoundingClientRect(); return { qBottom: q.bottom, iBottom: i.bottom, h: innerHeight, qTop: q.top } });
     ok(r.iBottom <= r.h + 1 && r.qTop > 0 && r.qBottom <= r.h + 1, 'strip + input stay inside the viewport after scrolling: ' + JSON.stringify(r));
   } },
+  { name: 'notifications: grey unread rows, mark-all-read wording, full text, copy order id, details button on action items, repeated items grouped', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t);
+    await t.page.evaluate(() => { const u = (courierState.dash || {}).user || {}, k = 'og_cnotif240_' + String(u.id || u.userID || u.UserID || u.phone || u.name || 'courier'), now = Date.now(); localStorage.setItem(k, JSON.stringify([
+      { k: 'status', s: 'Failed', o: 'ORD-AAA111', t: now, r: 0 }, { k: 'new', t: now - 1000, r: 0 }, { k: 'new', t: now - 2000, r: 0 }, { k: 'new', t: now - 3000, r: 1 }, { k: 'accept', t: now - 4000, r: 1 }])) });
+    await t.page.evaluate(() => courierBellOpen215_()); await t.page.waitForSelector('#ogNtSheet .ogn-row', { timeout: 6000 });
+    const r = await t.page.evaluate(() => { const rows = [...document.querySelectorAll('#ogNtSheet .ogn-row')], un = rows.find(x => x.classList.contains('un')), act = rows.find(x => x.getAttribute('data-k') === 'act'); return { n: rows.length, unBg: un ? getComputedStyle(un).backgroundColor : '', all: (document.querySelector('#ogNtSheet .ogp-all') || {}).textContent, grp: !!document.querySelector('#ogNtSheet .ogn-n'), det: !!(act && act.querySelector('.ogn-det')), ref: !!(act && act.querySelector('.ogn-ref .ogn-cp')), clamp: [...document.querySelectorAll('#ogNtSheet .ogn-s')].every(e => getComputedStyle(e).overflow === 'visible' && getComputedStyle(e).textOverflow !== 'ellipsis'), tm: !!document.querySelector('#ogNtSheet .ogn-tm') } });
+    await sleep(t.page, 900);
+    try { await t.page.screenshot({ path: 'tools/test/results/shots/notifications.png' }) } catch (e) {}
+    ok(r.unBg && r.unBg !== 'rgb(255, 255, 255)', 'unread row has a light grey background: ' + r.unBg);
+    ok(/تحديد الكل كمقروء/.test(r.all), 'mark-all wording: ' + r.all);
+    ok(r.grp, 'repeated notifications grouped (x2+)'); ok(r.det, 'details button on an action notification'); ok(r.ref, 'order id with copy button'); ok(r.clamp, 'description not clipped'); ok(r.tm, 'time under the text');
+    await t.page.evaluate(() => document.querySelector('#ogNtSheet .ogp-all').click()); await sleep(t.page, 300);
+    ok(await t.page.evaluate(() => !document.querySelector('#ogNtSheet .ogn-row.un')), 'mark all read clears the unread rows');
+    await t.page.evaluate(() => document.querySelector('#ogNtSheet .ogp-close').click()); await sleep(t.page, 3500);
+    const hb = await t.page.evaluate(() => [...document.querySelectorAll('#courierPage .og-hcn')].map(i => i.parentNode.textContent.trim().slice(0, 12) + ':' + i.textContent));
+    t.info = { header_badges: hb };
+    ok(hb.length >= 1 && hb.length <= 2, 'one counter per visible header button (messages / notifications): ' + JSON.stringify(hb));
+    try { await t.page.screenshot({ path: 'tools/test/results/shots/header-badges.png', clip: { x: 0, y: 0, width: 390, height: 120 } }) } catch (e) {}
+  } },
   { name: 'banner carousel: slide set stays the same after home is ready', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t);
     const snap = () => t.page.evaluate(() => [...document.querySelectorAll('.h301-car>*')].map(e => e.className.toString().split(' ')[0]).join(','));
