@@ -53,7 +53,7 @@ module.exports = [
     ok(/^cur\|.*رحلتك الجارية/.test(f), 'first tile = رحلتك الجارية (' + f + ')');
     await t.page.evaluate(() => document.querySelector('.og-ds-tiles button[data-a=cur]').click()); await sleep(t.page, 1500);
     ok(await t.page.evaluate(() => !!document.querySelector('#ogRtSheet, .ogrt, [id*=ogRt], .og4-go')), 'route screen opened');
-    ok(await t.page.evaluate(() => document.getElementById('ogRouteOv').getAttribute('data-tab') === '1' && !!document.querySelector('#ogRv1 .og4-dk') && getComputedStyle(document.querySelector('#ogRtSheet2')).display === 'none'), 'opens the trip page (tab 1: progress card, no bottom dock)');
+    ok(await t.page.evaluate(() => { const o = document.getElementById('ogRouteOv'); return o.getAttribute('data-tab') === '2' && o.classList.contains('og-dk') }).catch(() => false) || await t.page.evaluate(() => { const o = document.getElementById('ogRouteOv'); return o.getAttribute('data-tab') === '2' && o.classList.contains('og-dk') }), 'opens the docked new trip page (tab 2, inside الجارية)');
   } },
   { name: 'home: no active trip -> tile opens live tab with "not in a trip" + available-trips button', async run(t, ok) {
     t.srv.st.fx.open.trips = { ...t.srv.st.fx.open.trips, trips: (t.srv.st.fx.open.trips.trips || []).filter(x => x.status !== 'Active') };
@@ -240,7 +240,8 @@ module.exports = [
     await L.loginCourier(t); await L.homeReady(t); await t.page.evaluate(() => { courierState.tripSection227 = 'live'; courierTab('trips') }); await sleep(t.page, 2500);
     const r = await t.page.evaluate(() => { const ov = document.getElementById('ogRouteOv'), tb = document.querySelector('#courierPage .og-ttabs'); const b = tb && tb.querySelector('button[data-k=live]'); b && b.click(); return { has: !!tb } });
     await sleep(t.page, 2000);
-    const d = await t.page.evaluate(() => { const ov = document.getElementById('ogRouteOv'), tb = document.querySelector('#courierPage .og-ttabs'); const R = ov.getBoundingClientRect(), T = tb.getBoundingClientRect(); return { shown: ov.style.display === 'flex', dk: ov.classList.contains('og-dk'), below: R.top >= T.bottom - 1, h: Math.round(R.height) } });
+    await t.page.evaluate(() => { document.body.style.transform = 'translateY(70px)' }); await sleep(t.page, 1200);
+    const d = await t.page.evaluate(() => { const ov = document.getElementById('ogRouteOv'), tb = document.querySelector('#courierPage .og-ttabs'); const R = ov.getBoundingClientRect(), T = tb.getBoundingClientRect(); return { shown: ov.style.display === 'flex', dk: ov.classList.contains('og-dk'), below: Math.abs(R.top - (T.bottom + 4)) <= 2, h: Math.round(R.height) } });
     ok(d.shown && d.dk && d.below && d.h > 200, 'route page docked under the section tabs: ' + JSON.stringify(d));
     await t.page.evaluate(() => { const b = document.querySelector('#courierPage .og-ttabs button[data-k=hist]'); b && b.click() }); await sleep(t.page, 1500);
     const e = await t.page.evaluate(() => document.getElementById('ogRouteOv').style.display);
