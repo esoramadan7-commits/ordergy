@@ -31,7 +31,7 @@ function makeServer(over = {}) {
     courierOpenExtras: () => ({ offers: st.fx.open.offers, trips: st.fx.open.trips }),
     courierGetTrips: () => st.fx.open.trips, courierGetAvailableOrders: () => st.fx.open.offers,
     courierGetEarnings: () => st.fx.earnings, courierLeaderboard: () => st.fx.leaderboard,
-    courierTripRoute: () => st.fx.route, chatPeerInfo: () => ({ success: true, photo: '', myPhoto: '' }),
+    courierTripRoute: () => Object.assign({}, st.fx.route, { demoSkip: true }), chatPeerInfo: () => ({ success: true, photo: '', myPhoto: '' }),
     chatCustList: () => ({ success: true, open: true, peerName: 'العميل', custSeen: false, messages: [] }),
     chatList: () => ({ ...st.fx.chat, messages: st.messages || [] }), chatSend: (a) => { (st.messages = st.messages || []).push({ id: 'M' + Date.now(), mine: true, role: 'courier', text: String((a[0] || {}).text || ''), at: new Date().toISOString() }); return { success: true } },
     courierPingLocation: () => ({ success: true }), getSupportWa: () => ({ wa: '201000000000' }),
