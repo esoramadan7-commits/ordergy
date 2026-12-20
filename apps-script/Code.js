@@ -5111,7 +5111,7 @@ function courierSetAvailability(data) {
 
 // Verified-road dispatch. The owner approved ten estimated road minutes per added order.
 // This is not a total-trip cap and is not a live-traffic or handover-time guarantee.
-const DISPATCH = {MAX_ADDED_SECONDS: 600, CACHE_SECONDS: 60, POLICY: 'per-added-order-10m-v1'};
+const DISPATCH = {MAX_ADDED_SECONDS: 600, CACHE_SECONDS: 60, POLICY: 'corridor-vip-v2'};
 function dispatchPoint_(lat,lng) {
   if (lat === '' || lng === '' || lat == null || lng == null) return null;
   lat=Number(lat);lng=Number(lng);
@@ -5141,6 +5141,8 @@ function dispatchNodes_(orders){
   });
   return {stops:pickups.concat(deliveries,returns),missing:missing};
 }
+let DISPATCH_VIPSET_=null;
+function dispatchVipSet_(){if(!DISPATCH_VIPSET_)DISPATCH_VIPSET_=vipMap_();return DISPATCH_VIPSET_;}
 function dispatchValidSequence_(stops){
   const seen={};let returned=false;
   for(const s of stops){
@@ -5149,6 +5151,16 @@ function dispatchValidSequence_(stops){
     if(s.type==='return')returned=true;
     else if(returned)return false;
     seen[s.key]=true;
+  }
+  // A VIP order is delivered first: once it is picked up, no normal order is delivered before it.
+  const vs=dispatchVipSet_();
+  if(vs&&Object.keys(vs).length){
+    const pos={};stops.forEach((s,i)=>{pos[s.key]=i;});
+    for(let i=0;i<stops.length;i++){
+      const s=stops[i];if(!s||s.type!=='delivery'||!vs[String(s.orderIDs[0])])continue;
+      const from=s.requires&&pos[s.requires]!==undefined?pos[s.requires]:-1;
+      for(let k=from+1;k<i;k++){const t=stops[k];if(t&&t.type==='delivery'&&!vs[String(t.orderIDs[0])])return false;}
+    }
   }
   return true;
 }
@@ -5179,6 +5191,8 @@ function dispatchFits_(base,next){
 function dispatchDistance_(here,stops){let d=0,p=here;stops.forEach(s=>{d+=haversineKm_(p,s);p=s;});return d;}
 function dispatchInsert_(base,order,here,route,backhaulOnly){
   if(!base)return null;
+  // An added order only has to sit inside the route corridor (pickup and delivery within ALONG_KM of the route); there is no added-time limit.
+  if(!dispatchNearRoute_(order,here,base.stops,DISPATCH_ALONG_KM))return null;
   const n=dispatchNodes_([Object.assign({},order,{Status:'New'})]);if(n.missing)return null;
   const pickup=n.stops.find(s=>s.type==='pickup'),delivery=n.stops.find(s=>s.type==='delivery');
   const existingPickup=base.stops.find(s=>s.key===pickup.key);
@@ -5208,7 +5222,7 @@ function dispatchInsert_(base,order,here,route,backhaulOnly){
   let best=null;
   for(const c of candidates.slice(0,3)){
     const verified=dispatchRoadPlan_(here,c.stops,route);
-    if(dispatchFits_(base,verified)&&(!best||verified.seconds<best.seconds))best=verified;
+    if(verified&&(!best||verified.seconds<best.seconds))best=verified;
   }
   return best;
 }
@@ -5216,6 +5230,7 @@ function dispatchInsert_(base,order,here,route,backhaulOnly){
 const DISPATCH_ALONG_KM=3;
 function dispatchSegKm_(p,a,b){const k=111.32,c=Math.cos(p.lat*Math.PI/180),px=p.lng*k*c,py=p.lat*k,ax=a.lng*k*c,ay=a.lat*k,bx=b.lng*k*c,by=b.lat*k,dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(ax+t*dx),py-(ay+t*dy));}
 function dispatchNearRoute_(order,here,stops,km){const pts=[here].concat(stops.map(s=>({lat:s.lat,lng:s.lng})));const near=p=>{if(!p)return false;if(pts.length<2)return haversineKm_(p,pts[0])<=km;for(let i=0;i<pts.length-1;i++)if(dispatchSegKm_(p,pts[i],pts[i+1])<=km)return true;return false;};return near(dispatchPickup_(order))&&near(dispatchPoint_(order.DeliveryLat,order.DeliveryLng));}
+function dispatchMerchantReady_(o,users){const u=users[String(o.MerchantID)];return !!(u&&COURIER_METHODS.includes(String(u.PayoutMethod))&&u.PayoutAccount);}
 function dispatchPayoutMethods_(list,users){return COURIER_METHODS.filter(m=>list.every(o=>{const u=users[String(o.MerchantID)];return u&&u.PayoutMethod===m&&u.PayoutAccount;}));}
 function dispatchGroups_(orders,users,route,cap){cap=cap||APP.TRIP_MAX_ORDERS;
   const pool=orders.slice().sort((a,b)=>(Number(isVipOrder_(b))-Number(isVipOrder_(a)))||String(a.CreatedAt).localeCompare(String(b.CreatedAt))||String(a.OrderID).localeCompare(String(b.OrderID)));
@@ -5225,8 +5240,8 @@ function dispatchGroups_(orders,users,route,cap){cap=cap||APP.TRIP_MAX_ORDERS;
     let plan=point&&!nodes.missing?dispatchRoadPlan_(point,nodes.stops,checked):null;
     const list=[seed];if(!plan)complete=false;
     if(plan){
-      for(let i=0;i<pool.length&&list.length<cap&&!seedVip;){
-        const o=pool[i];if(isVipOrder_(o,vipMap)){i++;continue;}if(!dispatchPayoutMethods_(list.concat([o]),users).length){i++;continue;}
+      for(let i=0;i<pool.length&&list.length<cap;){
+        const o=pool[i];if(!dispatchMerchantReady_(o,users)){i++;continue;}
         const next=dispatchInsert_(plan,o,point,checked,false);
         if(next){list.push(o);pool.splice(i,1);plan=next;}else{i++;}
       }
@@ -5283,7 +5298,7 @@ function dispatchPrepareAccept_(user,data){
     const baseNodes=dispatchCommittedStops_(physical,trip);if(baseNodes.missing)throw new Error('فيه محطة بدون موقع مؤكد. الإضافة متوقفة.');
     const base=dispatchRoadPlan_(here,baseNodes.stops,dispatchRoadCached_);
     const next=dispatchRoadPlan_(here,p.route.stops,dispatchRoadCached_);
-    if(!dispatchFits_(base,next))throw new Error('الإضافة دلوقتي بتتجاوز 10 دقايق أو تقدير الطريق مش متاح. حدّث الاقتراح.');
+    if(!base||!next)throw new Error('تقدير الطريق مش متاح دلوقتي. حدّث الاقتراح.');
     if(base.stops.some(s=>s.type==='return')){
       const newID=String(chosen[0].OrderID),i=next.stops.findIndex(s=>s.type==='pickup'&&s.orderIDs.includes(newID));
       let last=-1;base.stops.forEach(s=>{if(s.type==='delivery')last=Math.max(last,next.stops.findIndex(n=>n.key===s.key));});
@@ -5337,7 +5352,7 @@ function courierGetAvailableOrdersCore_(data) {
     else if(balance+credit.allowance<list.slice(launch.availableSlots).reduce((t,o)=>t+orderPlatformFee_(o),0))blocked='رصيدك لا يكفي لعمولة المنصة.';
 
     else if(ogVehicleMaxKg_(user)&&ogTripKg_(list,physical)>ogVehicleMaxKg_(user))blocked=ogWeightMsg_(user,ogTripKg_(list,physical));
-    else if(!methods.length)blocked='مفيش وسيلة تحويل مشتركة جاهزة للتجار دول.';
+    else if(!list.every(o=>dispatchMerchantReady_(o,users)))blocked='بيانات استلام أحد التجار ناقصة.';
     const first=list[0],merchant=users[String(first.MerchantID)]||{};
     offers.push({_pk:(plan.stops.find(s=>s.type==='pickup')||null),vip:list.some(o=>isVipOrder_(o)),offerKey:list.map(o=>o.OrderID).join(',')+'|'+String(tripID||''),orderIDs:list.map(o=>o.OrderID),orderCount:list.length,pickupAddress:list.map(o=>orderArea_(o,'pickup')).filter((v,i,a)=>a.indexOf(v)===i).join(' / '),merchantName:'',deliveryAddresses:list.map(o=>orderArea_(o,'delivery')),goodsTotal:goods,collectionTotal:round2_(list.reduce((t,o)=>t+collectFromCustomer_(o),0)),collectFromMerchantAtPickup:round2_(list.reduce((t,o)=>t+collectFromMerchantAtPickup_(o),0)),shippingTotal:round2_(list.reduce((t,o)=>t+(num_(o.DeliveryFee)||APP.SHIPPING_FEE),0)),netProfit:round2_(list.reduce((t,o)=>t+(num_(o.CourierEarning)||APP.COURIER_PROFIT),0)),smallTrip:!tripID&&list.length<APP.TRIP_MIN_ORDERS,methods:methods,blocked:blocked,targetTripID:tripID||'',returnLeg:physical.some(o=>courierCarriesReturn_(o)&&!o.ReturnHandedOverAt),routeStops:plan.stops.map((s,i)=>({type:s.type,area:dispatchStopArea_(s,orders),address:dispatchStopArea_(s,orders),key:"stop-"+i})),routeMinutes:Math.ceil(plan.seconds/60),tripCode:ogTripCode_(list.map(o=>o.OrderID)),kmToPickup:ogKmToPickup_(user.UserID,plan),proposalID:blocked?'':dispatchProposal_(user,orders,list,plan,tripID)});
   };
