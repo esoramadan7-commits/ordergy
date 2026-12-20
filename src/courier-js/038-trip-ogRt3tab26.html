@@ -73,7 +73,7 @@ var live=cs.tab==="trips"&&document.querySelector("#courierPage .og-ttabs button
 var open=ov.style.display==="flex";
 if(live&&act){var tb=rect(document.querySelector("#courierPage .og-ttabs")),pgr=rect(document.getElementById("courierPage")),nb=navTop();if(!tb||!pgr)return;
 if(!mine){mine=1;ov.classList.add("og-dk");open||ogRouteOpen(act.tripID,2)}
-if(mine){var t=Math.round(tb.bottom+4),b=0;ov.style.inset=t+"px "+Math.round(innerWidth-pgr.right)+"px "+b+"px "+Math.round(pgr.left)+"px"}}
+if(mine){ov.style.inset="0px";var cb=ov.getBoundingClientRect(),T=tb.bottom+4,L=pgr.left,R=pgr.right,B=Math.min(pgr.bottom,innerHeight);ov.style.inset=Math.round(T-cb.top)+"px "+Math.round(cb.right-R)+"px "+Math.round(cb.bottom-B)+"px "+Math.round(L-cb.left)+"px"}}
 else if(mine){mine=0;ov.classList.remove("og-dk");ov.style.inset="";open&&window.ogRouteClose&&ogRouteClose()}
 }catch(e){}}
 setInterval(run,400)}();</script>
