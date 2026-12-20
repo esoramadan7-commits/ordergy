@@ -10,7 +10,7 @@
 | 11 | script | - | 183025 | 7 | 0 | 11 | courierEsc, courierMoneyHtml_, ogPl_, ogTripName_, courierMoney, courierToastMessage, cour |
 | 13 | script | - | 1964 | 0 | 1 | 0 | toast, legacy, add, sch |
 | 15 | script | - | 1423 | 0 | 0 | 0 | courierRecordNotice_, courierRecordUpload_ |
-| 17 | script | - | 1142 | 0 | 0 | 0 | courierPickupSettlement_, courierResumePickupSettlement_ |
+| 17 | script | - | 2541 | 0 | 0 | 0 | courierPickupSettlement_, courierResumePickupSettlement_ |
 | 19 | script | - | 1582 | 0 | 0 | 0 | courierHomeHeader215_, courierBellOpen215_ |
 | 21 | script | - | 4824 | 0 | 0 | 0 | courierTripMapHtml226_, courierTripNextCard226_, courierTripMaps226_ |
 | 23 | script | - | 975 | 0 | 0 | 0 | courierDemoOffers227_ |
@@ -141,7 +141,7 @@
 | 835 | style | ogBtnBlack26css | 62 | 0 | 0 | 2 |  |
 | 838 | style | ogRt3Tab26css | 2287 | 0 | 0 | 5 |  |
 | 860 | script | ogRt3Tab26js | 1461 | 1 | 0 | 0 | run |
-| 870 | style | ogRt3Map26css | 641 | 0 | 0 | 11 |  |
+| 870 | style | ogRt3Map26css | 739 | 0 | 0 | 12 |  |
 | 870 | style | ogRtDock26css | 293 | 0 | 0 | 2 |  |
 | 871 | script | ogRtDock26js | 1735 | 1 | 0 | 0 | rect, navTop, run |
 | 883 | script | ogCode4Js | 425 | 0 | 0 | 0 |  |
