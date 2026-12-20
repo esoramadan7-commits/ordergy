@@ -147,3 +147,4 @@
 | 883 | script | ogCode4Js | 425 | 0 | 0 | 0 |  |
 | 884 | script | ogTpLogosJs | 558 | 1 | 1 | 0 | fill |
 | 885 | script | ogWaitCtJs | 488 | 1 | 0 | 0 | tick |
+| 886 | script | ogTopupGateJs | 1821 | 1 | 0 | 0 | paint |
