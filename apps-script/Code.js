@@ -4970,7 +4970,7 @@ function courierOrderView_(o, users, trip, viewerID) {
   };
   if (method && String(o.SettlementStatus) === "AwaitingProof" &&
       ["Assigned", "PickedUp", "Delivered"].includes(String(o.Status))) {
-    view.TransferTo = {method: merchant.PayoutMethod || "", account: merchant.PayoutAccount || ""};
+    view.TransferTo = {method: merchant.PayoutMethod || "", account: merchant.PayoutAccount || "", holder: merchant.PayoutName || ""};
   }
   return view;
 }
@@ -8191,7 +8191,7 @@ function courierChoosePickupSettlement(data){
   return res;
 }
 function courierChoosePickupSettlementCore_(data){
- data=data||{};const u=authRequireSession_(data.token,'courier'),timing=String(data.timing||'');if(!COURIER_TIMINGS.includes(timing))throw new Error('اختار مقدم أو تحويل لحظي عند التسليم.');
+ data=data||{};const u=authRequireSession_(data.token,'courier'),timing=String(data.timing||'');if(!COURIER_TIMINGS.includes(timing))throw new Error('اختار كاش أو تحويل لحظي عند التسليم.');
  return withLock_(()=>{const t=readTable_(APP.SHEETS.TRIPS).find(t=>String(t.TripID)===String(data.tripID)&&String(t.CourierID)===String(u.UserID)&&t.Status==='Active');if(!t)throw new Error('الرحلة غير نشطة.');
  const all=readTable_(APP.SHEETS.ORDERS),waiting=all.filter(o=>String(o.TripID)===String(t.TripID)&&String(o.CourierID)===String(u.UserID)&&o.Status==='Assigned'),group=pickupWaitSelection_(waiting,data.orderID);if(group.some(o=>!o.PickupArrivedAt))throw new Error('سجّل وصولك لمكان الاستلام الأول.');
  const context=pickupSettlementContext_(u,t,group);if(!context)throw new Error('اختيار التسوية اتسجل بالفعل.');
