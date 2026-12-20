@@ -1,6 +1,6 @@
 # نتيجة الاختبارات
 
-الوقت: 2026-12-20T21:19:40.584Z · المدة: 185 ث · ناجح 28/31
+الوقت: 2026-12-20T21:34:39.909Z · المدة: 191 ث · ناجح 31/31
 
 ## ✅ home: boots with no JS errors and renders new sections
 - ✅ no uncaught JS errors []
@@ -18,8 +18,8 @@
 - ✅ no section vanished after showing []
 - ✅ courierOpenData called once (1)
 - ✅ no duplicate trips fetch; offers refetch only once, driven by ogLiveDelta (0/1)
-- ✅ total server calls in first 9s <= 32 (29)
-- info: `{"calls_first_9s":29,"by_name":{"authLogin":1,"ogSplitParts2":1,"getGroupLinks":1,"getSupportWa":1,"courierRechargeInfo":1,"courierLaunchOffer":1,"courierOpenData":1,"courierAreaName":8,"profileGetPhoto":1,"ogLiveDelta":4,"courierGetAvailableOrders":1,"callIncoming":1,"courierHeavyList":1,"ogRtAuth":2,"chatSummary":1,"courierGetEarnings":2,"courierLeaderboard":1}}`
+- ✅ total server calls in first 9s <= 32 (28)
+- info: `{"calls_first_9s":28,"by_name":{"authLogin":1,"ogSplitParts2":1,"getGroupLinks":1,"getSupportWa":1,"courierRechargeInfo":1,"courierLaunchOffer":1,"courierOpenData":1,"courierAreaName":7,"profileGetPhoto":1,"ogLiveDelta":4,"courierGetAvailableOrders":1,"callIncoming":1,"courierHeavyList":1,"ogRtAuth":2,"chatSummary":1,"courierGetEarnings":2,"courierLeaderboard":1}}`
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ home: re-render never blinks the home (sections stay, no hold class)
@@ -120,7 +120,7 @@
 
 ## ✅ location: home opens without location permission; accept is disabled with an enable button
 - ✅ no blocking permissions screen
-- ✅ home sections rendered (705ms)
+- ✅ home sections rendered (711ms)
 - ✅ enable-location card + button shown
 - ✅ accept blocked without location
 - دوال سيرفر بدون بيانات تجريبية: ogRtAuth
@@ -129,7 +129,7 @@
 - ✅ tab earnings has content (255 chars)
 - ✅ tab rank has content (252 chars)
 - ✅ tab account has content (459 chars)
-- ✅ tab trips has content (851 chars)
+- ✅ tab trips has content (1102 chars)
 - ✅ tab home has content (249 chars)
 - ✅ no JS errors across tabs
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
@@ -147,7 +147,7 @@
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierRatingsLog
 
 ## ✅ banner: loops through all slides in order, wrapping to the first without flashing another slide
-- ✅ slides 4 seq [["g",0],["r",4331],["t",8418],["l",12386],["g",16353],["r",20330]]
+- ✅ slides 4 seq [["g",0],["r",4330],["t",8300],["l",12389],["g",16358],["r",20327]]
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ notifications: tapping a row marks it read (stays read, even after a reload from the server), lowers the counter, and jumps to the order
@@ -155,13 +155,15 @@
 - ✅ counter dropped by one and stays: {"before":{"un":24,"rows":24},"after":{"un":23,"stored":23,"tab":"trips","sheet":false}}
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth, courierNotifMarkRead
 
-## ❌ trips live tab: the route page is docked inside it (same page as the design), and closes when leaving the live tab
-- ❌ route page docked under the section tabs: {"shown":false,"dk":false,"below":false,"h":0}
-- ❌ route page closes when leaving the live tab: 
+## ✅ trips live tab: the route page is docked inside it (same page as the design), and closes when leaving the live tab
+- ✅ route page docked under the section tabs: {"shown":true,"dk":true,"below":true,"h":660}
+- ✅ route page closes when leaving the live tab: none
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
-## ❌ route page: three tabs (next stop / full route / summary), copy button, summary rows, tab 1 hidden
-- ❌ خطأ تنفيذ: page.evaluate: ReferenceError: ogRouteOpen is not defined
+## ✅ route page: three tabs (next stop / full route / summary), copy button, summary rows, tab 1 hidden
+- ✅ three tabs in order, old tab deleted: {"tabs":["الوجهة التالية","مسار الرحلة بالكامل","ملخص الرحلة"],"t1":false,"rows":3,"back":false,"prog":true,"cp":true}
+- ✅ summary shows stops with progress card and no back button, copy button present: {"tabs":["الوجهة التالية","مسار الرحلة بالكامل","ملخص الرحلة"],"t1":false,"rows":3,"back":false,"prog":true,"cp":true}
+- دوال سيرفر بدون بيانات تجريبية: courierAreaName
 
 ## ✅ home: tapping "تحتاج إجراء" shows the actions card at once (no raw card flash, no re-layout)
 - ✅ no flash / no shake {"raw":0,"noCard":0,"tops":1,"n":40}
@@ -172,13 +174,13 @@
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierRatingsLog
 
 ## ✅ perf: timers/observers live count and idle callbacks
-- ✅ {"intervals_live":60,"observers_live":26,"interval_cb_per_s":71.75,"observer_cb_per_s":10.125}
+- ✅ {"intervals_live":60,"observers_live":26,"interval_cb_per_s":71.75,"observer_cb_per_s":10.5}
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
-## ❌ visual: trip-route
-- ❌ could not render: page.evaluate: ReferenceError: ogRouteOpen is not defined
-
 ## ✅ visual: home
+- ✅ baseline updated
+
+## ✅ visual: trip-route
 - ✅ baseline updated
 
 ## ✅ visual: tab-earnings
@@ -191,25 +193,25 @@
  "intervals_live": 60,
  "observers_live": 26,
  "interval_cb_per_s": 71.75,
- "observer_cb_per_s": 10.25,
+ "observer_cb_per_s": 10.5,
  "all": [
   {
    "intervals_live": 60,
    "observers_live": 26,
-   "interval_cb_per_s": 71.75,
-   "observer_cb_per_s": 10.25
+   "interval_cb_per_s": 71.625,
+   "observer_cb_per_s": 9.75
   },
   {
    "intervals_live": 60,
    "observers_live": 26,
    "interval_cb_per_s": 71.75,
-   "observer_cb_per_s": 10.25
+   "observer_cb_per_s": 10.5
   },
   {
    "intervals_live": 60,
    "observers_live": 26,
    "interval_cb_per_s": 71.75,
-   "observer_cb_per_s": 10.125
+   "observer_cb_per_s": 10.5
   }
  ]
 }
