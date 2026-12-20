@@ -33,7 +33,8 @@ function ogAiRules_() {
     L.push("- رسوم المرتجع " + ogAiNum_(APP.RETURN_FEE, 60) + " ج.م.");
     L.push("- أول " + ogAiNum_(APP.LAUNCH_FREE_ORDERS, 5) + " أوردرات للتاجر بدون عمولة (عرض الإطلاق).");
     L.push("- بونص يومي " + ogAiNum_(APP.DAILY_BONUS, 100) + " ج.م للمندوب لما يسلّم " + ogAiNum_(APP.BONUS_MIN_ORDERS, 15) + " أوردر في اليوم.");
-    L.push("- الرحلة من " + ogAiNum_(APP.TRIP_MIN_ORDERS, 3) + " لـ " + ogAiNum_(APP.TRIP_MAX_ORDERS, 6) + " أوردرات.");
+    var tv = APP.TRIP_MAX_BY_VEHICLE || {};
+    L.push("- أقصى عدد أوردرات في الرحلة الواحدة حسب الوسيلة: عربية بكل أنواعها أو موتوسيكل " + ogAiNum_(tv.car, 10) + "، عجلة " + ogAiNum_(tv.bicycle, 5) + "، مشي " + ogAiNum_(tv.walk, 3) + ". المرتجعات بتتضاف زيادة ومش محسوبة من الرقم ده.");
     L.push("- شحن الرصيد من " + ogAiNum_(APP.TOPUP && APP.TOPUP.MIN, 20) + " لـ " + ogAiNum_(APP.TOPUP && APP.TOPUP.MAX, 20000) + " ج.م.");
     L.push("- مدة الاعتراض على التحويل " + ogAiNum_(APP.DISPUTE_HOURS, 24) + " ساعة، والمطالبة بالتلف " + ogAiNum_(APP.CLAIM_HOURS, 24) + " ساعة.");
   } catch (e) {

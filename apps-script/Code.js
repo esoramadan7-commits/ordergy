@@ -138,8 +138,10 @@ const APP = {
   // Weight pricing (approved Nov 26): up to 3 kg = 100; each extra whole kg +20 (15 courier, 5 platform); max 20 kg.
   WEIGHT_BASE_KG: 3, WEIGHT_MAX_KG: 20, WEIGHT_EXTRA_FEE: 20, WEIGHT_EXTRA_COURIER: 15, WEIGHT_EXTRA_PLATFORM: 5,
   TRIP_MIN_ORDERS: 3,
-  TRIP_MAX_ORDERS: 6,
-  MAX_ACTIVE_ORDERS: 6,
+  // Orders per trip by vehicle (returns are extra and not counted). TRIP_MAX_ORDERS is the highest of them.
+  TRIP_MAX_BY_VEHICLE: {car: 10, truck: 10, tricycle: 10, motorcycle: 10, bicycle: 5, walk: 3},
+  TRIP_MAX_ORDERS: 10,
+  MAX_ACTIVE_ORDERS: 10,
   LEVELS: [
     {name: "مبتدئ", min: 0, cap: 1000},
     {name: "منتظم", min: 20, cap: 3000},
@@ -5215,7 +5217,7 @@ const DISPATCH_ALONG_KM=3;
 function dispatchSegKm_(p,a,b){const k=111.32,c=Math.cos(p.lat*Math.PI/180),px=p.lng*k*c,py=p.lat*k,ax=a.lng*k*c,ay=a.lat*k,bx=b.lng*k*c,by=b.lat*k,dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(ax+t*dx),py-(ay+t*dy));}
 function dispatchNearRoute_(order,here,stops,km){const pts=[here].concat(stops.map(s=>({lat:s.lat,lng:s.lng})));const near=p=>{if(!p)return false;if(pts.length<2)return haversineKm_(p,pts[0])<=km;for(let i=0;i<pts.length-1;i++)if(dispatchSegKm_(p,pts[i],pts[i+1])<=km)return true;return false;};return near(dispatchPickup_(order))&&near(dispatchPoint_(order.DeliveryLat,order.DeliveryLng));}
 function dispatchPayoutMethods_(list,users){return COURIER_METHODS.filter(m=>list.every(o=>{const u=users[String(o.MerchantID)];return u&&u.PayoutMethod===m&&u.PayoutAccount;}));}
-function dispatchGroups_(orders,users,route){
+function dispatchGroups_(orders,users,route,cap){cap=cap||APP.TRIP_MAX_ORDERS;
   const pool=orders.slice().sort((a,b)=>(Number(isVipOrder_(b))-Number(isVipOrder_(a)))||String(a.CreatedAt).localeCompare(String(b.CreatedAt))||String(a.OrderID).localeCompare(String(b.OrderID)));
   const groups=[];let complete=true;const realRoute=route||geoRoutePoints_,checked=points=>{const r=realRoute(points);if(!r)complete=false;return r;};
   while(pool.length){
@@ -5223,7 +5225,7 @@ function dispatchGroups_(orders,users,route){
     let plan=point&&!nodes.missing?dispatchRoadPlan_(point,nodes.stops,checked):null;
     const list=[seed];if(!plan)complete=false;
     if(plan){
-      for(let i=0;i<pool.length&&list.length<APP.TRIP_MAX_ORDERS&&!seedVip;){
+      for(let i=0;i<pool.length&&list.length<cap&&!seedVip;){
         const o=pool[i];if(isVipOrder_(o,vipMap)){i++;continue;}if(!dispatchPayoutMethods_(list.concat([o]),users).length){i++;continue;}
         const next=dispatchInsert_(plan,o,point,checked,false);
         if(next){list.push(o);pool.splice(i,1);plan=next;}else{i++;}
@@ -5307,10 +5309,10 @@ function dispatchRoadCached_(points){
   if(!r&&DEMO_ROUTE_ON_){const ls=[];for(let i=0;i<points.length-1;i++)ls.push(Math.max(1,Math.round(haversineKm_(points[i],points[i+1])*1.3/30*3600)));r={seconds:ls.reduce((x,y)=>x+y,0),legSeconds:ls,line:[]};return r;}
   try{if(r)cache.put(key,JSON.stringify({sig:sig,at:Date.now(),value:r}),GEO.ROUTE_CACHE_SECONDS);else cache.put('DR_FAIL_'+dispatchKey_(sig),'1',30);}catch(e){}return r;
 }
-function dispatchGroupsCached_(orders,users){
-  const vm=vipMap_();const sig=dispatchSnapshot_(orders)+'|VIP:'+orders.map(o=>String(o.OrderID)+':'+!!vm[String(o.OrderID)]).sort().join(',')+'|'+JSON.stringify(orders.map(o=>{const u=users[String(o.MerchantID)]||{};return [String(o.MerchantID),String(u.PayoutMethod||''),!!u.PayoutAccount];})),key='DG_'+dispatchKey_(sig+(DEMO_ROUTE_ON_?'|D':'')),cache=CacheService.getScriptCache();
+function dispatchGroupsCached_(orders,users,cap){cap=cap||APP.TRIP_MAX_ORDERS;
+  const vm=vipMap_();const sig=dispatchSnapshot_(orders)+'|CAP:'+cap+'|VIP:'+orders.map(o=>String(o.OrderID)+':'+!!vm[String(o.OrderID)]).sort().join(',')+'|'+JSON.stringify(orders.map(o=>{const u=users[String(o.MerchantID)]||{};return [String(o.MerchantID),String(u.PayoutMethod||''),!!u.PayoutAccount];})),key='DG_'+dispatchKey_(sig+(DEMO_ROUTE_ON_?'|D':'')),cache=CacheService.getScriptCache();
   try{const h=JSON.parse(cache.get(key)||'null');if(h&&h.sig===sig){const by={};orders.forEach(o=>by[String(o.OrderID)]=o);h.value.groups.forEach(g=>g.orders=g.ids.map(id=>by[id]));return h.value;}}catch(e){}
-  const value=dispatchGroups_(orders,users,dispatchRoadCached_);
+  const value=dispatchGroups_(orders,users,dispatchRoadCached_,cap);
   try{cache.put(key,JSON.stringify({sig:sig,value:{complete:value.complete,groups:value.groups.map(g=>({ids:g.orders.map(o=>String(o.OrderID)),plan:g.plan,here:g.here}))}}),DISPATCH.CACHE_SECONDS);}catch(e){}return value;
 }
 const DISPATCH_TRIP_COLUMNS_=['RoutePlan','RoutePlanUpdatedAt'];
@@ -5324,9 +5326,9 @@ function courierGetAvailableOrdersCore_(data) {
   if(!bool_(user.Available))return {success:true,available:false,offers:[]};
   try{const la=Number((data||{}).lat),ln=Number((data||{}).lng);if(la>=22&&la<=32&&ln>=24&&ln<=37){const at=Math.min(Date.now(),Number((data||{}).locAt)||Date.now());CacheService.getScriptCache().put("CL_"+String(user.UserID),JSON.stringify({lat:la,lng:ln,at:new Date(at).toISOString()}),600);}}catch(e){}
   const orders=readTable_(APP.SHEETS.ORDERS),ratings=readTable_(APP.SHEETS.RATINGS),users=usersById_(),summary=courierSummary_(user,orders,ratings),active=courierActiveCount_(orders,user.UserID),credit=creditInfo_(user,orders),launch=launchInfo_(user.UserID,orders),gate=courierGate_(orders,user.UserID),balance=round2_(user.Balance);
-  const operatingClock=hoursClock_();const eligible=operatingClock.open?dispatchEligible_(orders,user):[],grouped=dispatchGroupsCached_(eligible,users),physical=dispatchPhysicalOrders_(orders,user),offers=[];let note=operatingClock.open?'':'الطلبات والرحلات الجديدة بتبدأ من الساعة 8 الصبح، وبنستهدف إنهاء التوصيل الساعة 11 بالليل بتوقيت مصر. الشحنات اللي خرجت للتوصيل والمرتجعات والتسويات بتفضل شغالة بشكل طبيعي.';
+  const operatingClock=hoursClock_();const eligible=operatingClock.open?dispatchEligible_(orders,user):[],tripMax_=ogTripMax_(user),grouped=dispatchGroupsCached_(eligible,users,tripMax_),physical=dispatchPhysicalOrders_(orders,user),offers=[];let note=operatingClock.open?'':'الطلبات والرحلات الجديدة بتبدأ من الساعة 8 الصبح، وبنستهدف إنهاء التوصيل الساعة 11 بالليل بتوقيت مصر. الشحنات اللي خرجت للتوصيل والمرتجعات والتسويات بتفضل شغالة بشكل طبيعي.';
   const add=(list,plan,tripID)=>{
-    if(!plan||active+list.length>APP.MAX_ACTIVE_ORDERS)return;
+    if(!plan||active+list.length>tripMax_)return;
     const goods=round2_(list.reduce((s,o)=>s+num_(o.TotalAmount),0)),methods=dispatchPayoutMethods_(list,users);let blocked='';
     if(gate.proof.length)blocked='ارفع إثبات التحويل للأوردرات المستحقة الأول.';
     else if(gate.open.length)blocked='فيه اعتراض من التاجر، وبانتظار قرار الإدارة قبل شغل جديد.';
@@ -5342,7 +5344,8 @@ function courierGetAvailableOrdersCore_(data) {
   if(!physical.length){grouped.groups.forEach(g=>{add(g.orders,g.plan,'');});}
   else{
     const tripIDs=Array.from(new Set(physical.map(dispatchOrderTripID_))),trips=readTable_(APP.SHEETS.TRIPS),trip=tripIDs.length===1?trips.find(t=>String(t.TripID)===tripIDs[0]&&String(t.CourierID)===String(user.UserID)&&String(t.Status)==='Active'):null,here=dispatchFreshLocation_(user.UserID);
-    if(!trip)note='عندك أكتر من رحلة شغالة أو الرحلة غير نشطة. كمّل الشغل الحالي قبل إضافة جديدة.';
+    if(active>=tripMax_)note='وصلت للحد الأقصى ('+tripMax_+' أوردرات في الرحلة). سلّم أوردر وهيظهرلك أوردر جديد في سكتك.';
+    else if(!trip)note='عندك أكتر من رحلة شغالة أو الرحلة غير نشطة. كمّل الشغل الحالي قبل إضافة جديدة.';
     else if(!here)note='شغّل الموقع وحدّثه علشان نتحقق من الإضافات على طريقك.';
     else if(!grouped.complete)note='تعذر التحقق من كل التجميعات بالطريق. الإضافات الجديدة متوقفة مؤقتًا.';
     else{
@@ -5356,7 +5359,7 @@ function courierGetAvailableOrdersCore_(data) {
   const hereNear=dispatchFreshLocation_(user.UserID);
   offers.forEach(o=>{const p=o._pk;delete o._pk;o.awayKm=hereNear&&p?Math.round(haversineKm_(hereNear,p)*10)/10:null;});
   offers.sort((a,b)=>(Number(!!b.vip)-Number(!!a.vip))||((a.awayKm==null?1e9:a.awayKm)-(b.awayKm==null?1e9:b.awayKm)));
-  return {success:true,available:true,balance:balance,credit:credit,launch:launch,offers:offers,returnNote:note,carryingReturns:physical.filter(o=>courierCarriesReturn_(o)).length,returnTransfers:returnTransferOffers_(user,orders,users,summary,gate)};
+  return {success:true,available:true,balance:balance,credit:credit,launch:launch,offers:offers,returnNote:note,tripMax:tripMax_,activeCount:active,carryingReturns:physical.filter(o=>courierCarriesReturn_(o)).length,returnTransfers:returnTransferOffers_(user,orders,users,summary,gate)};
 }
 
 function courierAcceptTripCore_(data) {
@@ -5364,8 +5367,9 @@ function courierAcceptTripCore_(data) {
   if(String(data.settlementFlowVersion)!=="198")throw new Error("الصفحة دي إصدار قديم. حدّث الصفحة قبل قبول الرحلة عشان يظهر اختيار التسوية عند وصولك للتاجر.");
   const user = authRequireSession_(data.token, "courier");
   const ids = Array.from(new Set((Array.isArray(data.orderIDs) ? data.orderIDs : []).map(String)));
-  if (ids.length < 1 || ids.length > APP.TRIP_MAX_ORDERS) {
-    throw new Error("الرحلة لازم تكون من 1 إلى " + APP.TRIP_MAX_ORDERS + " أوردرات.");
+  const myTripMax_ = ogTripMax_(user);
+  if (ids.length < 1 || ids.length > myTripMax_) {
+    throw new Error("الرحلة لازم تكون من 1 إلى " + myTripMax_ + " أوردرات حسب وسيلتك.");
   }
 
   if(!courierWorkMode_(user))throw new Error("اختار طريقة شغلك من الرئيسية قبل قبول رحلة جديدة.");
@@ -5402,8 +5406,8 @@ function courierAcceptTripCore_(data) {
     
     if(dispatchPlan.tripID&&picked.length!==1)throw new Error("الإضافة بتتعتمد أوردر واحد في المرة.");
     const active = courierActiveCount_(orders, user.UserID);
-    if (active + picked.length > APP.MAX_ACTIVE_ORDERS) {
-      throw new Error("الحد الأقصى للأوردرات النشطة " + APP.MAX_ACTIVE_ORDERS + ".");
+    if (active + picked.length > myTripMax_) {
+      throw new Error("الحد الأقصى لأوردرات الرحلة " + myTripMax_ + " حسب وسيلتك (المرتجعات زيادة ومش محسوبة).");
     }
 
     const summary = courierSummary_(fresh, orders, ratings);
@@ -5978,6 +5982,15 @@ function courierAreaName(data) {
       name = [district, gov].filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join("، ");
       const route = pick(["route"]), num = pick(["street_number"]);
       detail = [((num ? num + " " : "") + route).trim(), district, gov].filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join("، ");
+      // Prefer Google's own street-level line (e.g. "6 شارع أسوان، فيصل، الطوابق"): plus codes and the country name are dropped.
+      try {
+        for (let i = 0; i < res.results.length; i++) {
+          const r0 = res.results[i], ty = r0.types || [];
+          if (!(ty.indexOf("street_address") >= 0 || ty.indexOf("premise") >= 0 || ty.indexOf("subpremise") >= 0 || ty.indexOf("route") >= 0)) continue;
+          let fa = String(r0.formatted_address || "").replace(/^[A-Z0-9]{4}\+[A-Z0-9]{2,}[^،,]*[،,]\s*/, "").replace(/[،,]\s*(مصر|Egypt)\s*$/i, "").replace(/\s*[،,]\s*\d{4,6}\s*(?=[،,]|$)/g, "").trim();
+          if (fa && fa.length <= 110) { detail = fa; break; }
+        }
+      } catch (e2) {}
     }
   } catch (e) { name = ""; detail = ""; }
   try { cache.put(key, JSON.stringify({n: name, d: detail}), 21600); } catch (e) {}
@@ -9255,7 +9268,7 @@ function merchantHeavyAccept(data) {
     const courier = authFindUserByID_(f.courierID);
     if (!courier || !heavyEligible_(courier) || !bool_(courier.Available)) throw new Error("المندوب ده مش متاح دلوقتي. اختار عرض تاني.");
     const orders = readTable_(APP.SHEETS.ORDERS);
-    if (courierActiveCount_(orders, courier.UserID) >= APP.MAX_ACTIVE_ORDERS) throw new Error("المندوب ده عنده أوردرات نشطة كتير. اختار عرض تاني.");
+    if (courierActiveCount_(orders, courier.UserID) >= ogTripMax_(courier)) throw new Error("المندوب ده عنده أوردرات نشطة كتير. اختار عرض تاني.");
     const price = round2_(f.price), comm = heavyCommission_(price);
     if (round2_(courier.Balance) + creditInfo_(courier, orders).allowance < comm) throw new Error("رصيد المندوب ده مش كفاية لعمولة المنصة. اختار عرض تاني.");
     requireColumns_(APP.SHEETS.TRIPS, ["TripName", "ArrivedAt", "ArrivedLat", "ArrivedLng", "LeftAt"]);
