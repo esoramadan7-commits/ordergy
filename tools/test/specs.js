@@ -141,8 +141,8 @@ module.exports = [
     const c = t.srv.st.calls, n = x => c.filter(y => y.name === x).length;
     ok(n('chatList') <= 2, 'chatList requests <= 2 in first 2.5s (' + n('chatList') + ')');
     ok(n('chatPeerInfo') <= 2, 'chatPeerInfo requests <= 2 (' + n('chatPeerInfo') + ')');
-    ok(r.av >= 2, 'per-message sender avatars (' + r.av + ')');
-    ok(await t.page.evaluate(() => { const r = document.querySelector('#ogChatSheet .ogct-row'), a = r && r.querySelector('.ogct-sav'), b = r && r.querySelector('.ogct-bub'); if (!a || !b) return false; const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); return x.bottom <= y.bottom + 2 && x.top >= y.top - 2 && (x.right <= y.left + 8 || x.left >= y.right - 8) }), 'avatar sits beside the message, not above it');
+    ok(r.av === 0, 'no avatar next to messages (' + r.av + ')');
+    ok(await t.page.evaluate(() => !!document.querySelector('#ogChatSheet #ogctCam') && !!document.querySelector('#ogChatSheet #ogctAtt')), 'camera button next to the paperclip');
     const top = await t.page.evaluate(() => { const l = document.querySelector('#ogChatSheet .ogct-cl'), hs = document.querySelector('#ogChatSheet .ogct-hd [data-ogct=sw]'), od = document.querySelector('#ogChatSheet .ogct-oc2[data-ogct=ord]'); return { link: l ? l.textContent : '', oldSw: !!hs, od: !!od && getComputedStyle(od).display !== 'none' } });
     ok(/كلّم العميل اللي هيستلم الأوردر/.test(top.link), 'top-of-chat link: ' + top.link);
     ok(!top.oldSw && top.od, 'header: no "رسائل العميل" button, order card on top (opens details)');
@@ -150,6 +150,8 @@ module.exports = [
     ok(await t.page.evaluate(() => !!document.querySelector('#ogChatSheet .ogct-oc')), 'customer chat shows order card');
     const off = await t.page.evaluate(() => { const e = document.querySelector('#ogChatSheet .ogct-off'); return e ? e.textContent + '|' + [...e.querySelectorAll('a')].map(a => a.getAttribute('href')).join(',') : '' });
     ok(/مش موجود على التطبيق/.test(off) && /wa\.me\/20/.test(off) && /tel:/.test(off), 'customer not on app -> whatsapp + call buttons: ' + off.slice(0, 90));
+    ok(await t.page.evaluate(() => { const b = document.querySelector('#ogChatSheet .ogct-bar'); return !!b && getComputedStyle(b).display === 'none' }), 'customer not on app -> send bar hidden');
+    ok(await t.page.evaluate(() => { const l = document.querySelector('#ogChatSheet .ogct-cl'); return !!l && !!l.closest('#ogctTop') && !l.closest('#ogctBody') }), 'top link lives outside the re-rendered message list');
   } },
   { name: 'location: home opens without location permission; accept is disabled with an enable button', opts: { noGeo: true }, async run(t, ok) {
     const t0 = Date.now(); await L.loginCourier(t); await L.homeReady(t);
