@@ -53,7 +53,7 @@
 | 184 | script | ogVehPickJs | 10526 | 0 | 0 | 0 | close, chip, draw, T, esc, loadMan, find, label, toSel |
 | 186 | script | ogVehPickCourier | 1374 | 0 | 0 | 0 | fin, up |
 | 188 | script | ogVehPhotos53 | 618 | 0 | 0 | 0 | fill |
-| 190 | script | - | 17876 | 1 | 0 | 0 | T, esc, model, firstOrder, stopName, stopPhone, tagOf, phHtml, ring, bar, embedCard, missN |
+| 190 | script | - | 18168 | 1 | 0 | 0 | T, esc, model, firstOrder, stopName, stopPhone, tagOf, phHtml, ring, bar, embedCard, missN |
 | 195 | script | og645 | 4237 | 1 | 1 | 0 | run |
 | 197 | script | og646gear_js | 1536 | 0 | 0 | 0 | ntOn |
 | 199 | script | og688tcjs | 294 | 1 | 0 | 0 |  |
@@ -99,7 +99,7 @@
 | 355 | style | ogct26bC | 476 | 0 | 0 | 5 |  |
 | 356 | style | ogct-sav-css | 969 | 0 | 0 | 5 |  |
 | 357 | style | ogct-top-css | 997 | 0 | 0 | 3 |  |
-| 358 | script | ogChatRefCJs | 12274 | 1 | 0 | 0 | esc, hhmm, close, meta, top, sav, ocard, offApp, topAll, bubbles, paint, send, load, setAv |
+| 358 | script | ogChatRefCJs | 12874 | 1 | 0 | 0 | esc, hhmm, close, meta, top, sav, ocard, offApp, topAll, bubbles, paint, send, CK, load, s |
 | 360 | style | ogChatC26b | 61 | 0 | 0 | 1 |  |
 | 361 | style | ogHdrIc26 | 1303 | 0 | 0 | 27 |  |
 | 362 | script | ogRateFastC26 | 1327 | 0 | 0 | 0 | T, go |
