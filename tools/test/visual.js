@@ -4,7 +4,7 @@ const DIR = path.join(__dirname, 'baseline'), OUT = path.join(__dirname, 'result
 const FREEZE = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';
 const SHOTS = [
   { name: 'home', go: async t => { await L.homeReady(t) } },
-  { name: 'trip-route', go: async t => { await L.homeReady(t); await t.page.evaluate(id => ogRouteOpen(id), L.FX.open.trips.trips.find(x => x.status === 'Active').tripID); await t.page.waitForSelector('#ogRouteOv .og4-sheet', { state: 'attached', timeout: 10000 }) } },
+  { name: 'trip-route', go: async t => { await L.homeReady(t); await t.page.evaluate(id => ogRouteOpen(id), L.FX.open.trips.trips.find(x => x.status === 'Active').tripID); await t.page.waitForSelector('#ogRouteOv .og5-r2', { state: 'attached', timeout: 10000 }) } },
   { name: 'tab-earnings', go: async t => { await L.homeReady(t); await t.page.evaluate(() => courierTab('earnings')); await t.page.waitForTimeout(800) } },
 ];
 async function stable(page) { // capture only when two consecutive frames are byte-identical (no tolerance change)

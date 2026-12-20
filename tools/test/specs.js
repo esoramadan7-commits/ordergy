@@ -136,8 +136,8 @@ module.exports = [
   { name: 'trip: route screen opens, shows destination card and primary button', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t);
     await t.page.evaluate(id => ogRouteOpen(id), TRIP().tripID);
-    await t.page.waitForSelector('#ogRouteOv .og4-sheet', { state: 'attached', timeout: 10000 });
-    const r = await t.page.evaluate(() => ({ btn: !!document.querySelector('#ogRouteOv .og4-go'), card: !!document.querySelector('#ogRouteOv .og4-card'), tabs: document.querySelectorAll('#ogRouteOv [onclick*=ogRouteTab]').length, errs: window.__errs.length }));
+    await t.page.waitForSelector('#ogRouteOv .og5-r2', { state: 'attached', timeout: 10000 });
+    const r = await t.page.evaluate(() => ({ btn: !!document.querySelector('#ogRouteOv .og4-go'), card: !!document.querySelector('#ogRouteOv .og5-r2'), tabs: document.querySelectorAll('#ogRouteOv [onclick*=ogRouteTab]').length, errs: window.__errs.length }));
     ok(r.card, 'destination card'); ok(r.btn, 'primary button'); ok(r.tabs >= 3, 'tabs (' + r.tabs + ')'); ok(r.errs === 0, 'no JS errors');
     ok(t.srv.st.calls.filter(c => c.name === 'courierTripRoute').length <= 2, 'courierTripRoute called <= 2');
   } },
@@ -248,7 +248,7 @@ module.exports = [
     ok(e === 'none', 'route page closes when leaving the live tab: ' + e);
   } },
   { name: 'route page: three tabs (next stop / full route / summary), copy button, summary rows, tab 1 hidden', async run(t, ok) {
-    await L.loginCourier(t); await L.homeReady(t); await t.page.evaluate(id => ogRouteOpen(id), L.FX.open.trips.trips.find(x => x.status === 'Active').tripID); await t.page.waitForSelector('#ogRouteOv .og4-sheet', { state: 'attached', timeout: 10000 }); await sleep(t.page, 1200);
+    await L.loginCourier(t); await L.homeReady(t); await t.page.evaluate(id => ogRouteOpen(id), L.FX.open.trips.trips.find(x => x.status === 'Active').tripID); await t.page.waitForSelector('#ogRouteOv .og4-dock', { state: 'attached', timeout: 10000 }); await sleep(t.page, 1200);
     const r = await t.page.evaluate(() => { const vis = e => !!e && getComputedStyle(e).display !== 'none'; const tabs = ['ogRtTab2','ogRtTab3','ogRtTab4'].map(i => { const e = document.getElementById(i); return vis(e) ? e.textContent.trim() : null });
       const t1 = !!document.getElementById('ogRtTab1') || !!document.getElementById('ogRv1'); ogRouteTab(4); const rows = document.querySelectorAll('#ogRv4 .og4-tr').length, back = !!document.getElementById('ogRtBack'), prog = vis(document.querySelector('#ogRtPg2 .og4-pg')); return { tabs, t1, rows, back, prog, cp: !!document.querySelector('#ogRouteOv .ogRtCp') } });
     ok(JSON.stringify(r.tabs) === JSON.stringify(['الوجهة التالية', 'مسار الرحلة بالكامل', 'ملخص الرحلة']) && !r.t1, 'three tabs in order, old tab deleted: ' + JSON.stringify(r));
