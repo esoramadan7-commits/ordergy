@@ -92,6 +92,37 @@ function ogAiOrdersText_(user) {
   return "عدد الأوردرات: " + own.length + (own.length > 15 ? " (دي آخر 15)" : "") + "\n" + lines.join("\n");
 }
 
+// Ready-made answers for the common price/limit questions: no AI call, no quota, instant. Anything that is not a short, clear question about ONE of these goes to the model.
+function ogAiQuick_(q) {
+  var t = String(q || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase().trim();
+  if (t.length > 70 || /اوردري|اوردر رقم|ord-|طلبي|رصيدي|حسابي|ليه|مشكله|مشكلة|شكوي|اعتراض على/.test(t)) return null;
+  var ask = /(كام|قد ايه|بكام|سعر|اسعار|تكلف|رسوم|حد |الحد|اقصي|اقصى|اقل|ايه هو|ايه هي|يعني ايه)/.test(t);
+  if (!ask) return null;
+  var n = ogAiNum_, tv = APP.TRIP_MAX_BY_VEHICLE || {};
+  var hit = [];
+  if (/(شحن|اضافه|ايداع|تعبئه).*(رصيد|محفظ)|(رصيد|محفظ).*(شحن|اضافه|ايداع)|توب اب|topup/.test(t)) hit.push("topup");
+  else {
+    if (/vip|في اي بي|مستعجل/.test(t)) hit.push("vip");
+    if (/مرتجع|ارجاع|رجوع/.test(t)) hit.push("return");
+    if (/بونس|بونص|مكافا|هدف اليوم/.test(t)) hit.push("bonus");
+    if (/عمول|مجاني|عرض الاطلاق/.test(t)) hit.push("launch");
+    if (/(رحل|اوردرات).*(حد|اقصي|اقصى|كام اوردر)|(حد|اقصي|اقصى|كام).*(اوردرات|رحل)|كام اوردر في الرحل/.test(t)) hit.push("trip");
+    if (/(شحن|توصيل|سعر الاوردر|الوزن|كيلو|وزن)/.test(t) && !hit.length) hit.push("ship");
+    else if (/(شحن|توصيل|الوزن|وزن)/.test(t) && hit.length) hit.push("ship");
+  }
+  if (hit.length !== 1) return null;
+  switch (hit[0]) {
+    case "topup": return "شحن الرصيد من " + n(APP.TOPUP && APP.TOPUP.MIN, 20) + " لحد " + n(APP.TOPUP && APP.TOPUP.MAX, 20000) + " ج.م في العملية الواحدة.";
+    case "vip": return "VIP بـ " + n(APP.VIP_FEE, 200) + " ج.م لحد " + n(APP.WEIGHT_BASE_KG, 3) + " كجم، وبعدها " + n(APP.WEIGHT_EXTRA_FEE, 20) + " ج.م لكل كيلو زيادة. وبيتوصّل بأولوية.";
+    case "return": return "رسوم المرتجع " + n(APP.RETURN_FEE, 60) + " ج.م.";
+    case "bonus": return "البونص اليومي للمندوب " + n(APP.DAILY_BONUS, 100) + " ج.م لما يسلّم " + n(APP.BONUS_MIN_ORDERS, 15) + " أوردر في اليوم.";
+    case "launch": return "أول " + n(APP.LAUNCH_FREE_ORDERS, 5) + " أوردرات للتاجر بدون عمولة (عرض الإطلاق).";
+    case "trip": return "أقصى عدد أوردرات في الرحلة الواحدة: عربية بكل أنواعها أو موتوسيكل " + n(tv.car, 10) + "، عجلة " + n(tv.bicycle, 5) + "، مشي " + n(tv.walk, 3) + ". والمرتجعات بتتضاف زيادة ومش محسوبة من الرقم ده.";
+    case "ship": return ogAiWeightText_();
+  }
+  return null;
+}
+
 function ogAssistantAsk(data) {
   data = data || {};
   var key = "";
@@ -102,6 +133,7 @@ function ogAssistantAsk(data) {
   console.log("ogAI auth " + (Date.now() - T0) + "ms");
   var q = String(data.q || "").replace(/\s+$/, "").slice(0, 1200).trim();
   if (!q) return {ok: false};
+  try { var quick = ogAiQuick_(q); if (quick) return {ok: true, text: quick, quick: true}; } catch (e) {}
   var cache = CacheService.getScriptCache(), ck = "ogAiN:" + user.UserID, n = Number(cache.get(ck) || 0);
   if (n >= OG_AI_.PER_HOUR) return {ok: true, text: "إنت النهارده نشيط أوي 😄 استنى شوية وارجعلي، ولو مستعجل كلّم الدعم من زرار «تواصل مع الدعم»."};
   cache.put(ck, String(n + 1), 3600);
