@@ -1,6 +1,6 @@
 # نتيجة الاختبارات
 
-الوقت: 2026-12-20T15:57:29.470Z · المدة: 190 ث · ناجح 31/31
+الوقت: 2026-12-20T16:04:45.645Z · المدة: 192 ث · ناجح 31/31
 
 ## ✅ home: boots with no JS errors and renders new sections
 - ✅ no uncaught JS errors []
@@ -120,16 +120,16 @@
 
 ## ✅ location: home opens without location permission; accept is disabled with an enable button
 - ✅ no blocking permissions screen
-- ✅ home sections rendered (658ms)
+- ✅ home sections rendered (750ms)
 - ✅ enable-location card + button shown
 - ✅ accept blocked without location
 - دوال سيرفر بدون بيانات تجريبية: ogRtAuth
 
 ## ✅ tabs: earnings / rank / account / trips render without errors
-- ✅ tab earnings has content (255 chars)
+- ✅ tab earnings has content (252 chars)
 - ✅ tab rank has content (252 chars)
 - ✅ tab account has content (459 chars)
-- ✅ tab trips has content (851 chars)
+- ✅ tab trips has content (1102 chars)
 - ✅ tab home has content (249 chars)
 - ✅ no JS errors across tabs
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
@@ -147,7 +147,7 @@
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierRatingsLog
 
 ## ✅ banner: loops through all slides in order, wrapping to the first without flashing another slide
-- ✅ slides 4 seq [["g",0],["r",4340],["t",8307],["l",12395],["g",16362],["r",20330]]
+- ✅ slides 4 seq [["g",0],["r",4361],["t",8328],["l",12295],["g",16262],["r",20353]]
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ notifications: tapping a row marks it read (stays read, even after a reload from the server), lowers the counter, and jumps to the order
@@ -174,7 +174,7 @@
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierRatingsLog
 
 ## ✅ perf: timers/observers live count and idle callbacks
-- ✅ {"intervals_live":59,"observers_live":25,"interval_cb_per_s":71.375,"observer_cb_per_s":10.625}
+- ✅ {"intervals_live":59,"observers_live":25,"interval_cb_per_s":71.375,"observer_cb_per_s":10.375}
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ visual: home
@@ -193,14 +193,8 @@
  "intervals_live": 59,
  "observers_live": 25,
  "interval_cb_per_s": 71.375,
- "observer_cb_per_s": 10.5,
+ "observer_cb_per_s": 10.375,
  "all": [
-  {
-   "intervals_live": 59,
-   "observers_live": 25,
-   "interval_cb_per_s": 71.375,
-   "observer_cb_per_s": 10.5
-  },
   {
    "intervals_live": 59,
    "observers_live": 25,
@@ -211,7 +205,13 @@
    "intervals_live": 59,
    "observers_live": 25,
    "interval_cb_per_s": 71.375,
-   "observer_cb_per_s": 10.625
+   "observer_cb_per_s": 10.375
+  },
+  {
+   "intervals_live": 59,
+   "observers_live": 25,
+   "interval_cb_per_s": 71.375,
+   "observer_cb_per_s": 10.375
   }
  ]
 }
