@@ -1,6 +1,6 @@
 # نتيجة الاختبارات
 
-الوقت: 2026-12-20T15:10:13.890Z · المدة: 190 ث · ناجح 31/31
+الوقت: 2026-12-20T15:16:07.245Z · المدة: 190 ث · ناجح 31/31
 
 ## ✅ home: boots with no JS errors and renders new sections
 - ✅ no uncaught JS errors []
@@ -120,7 +120,7 @@
 
 ## ✅ location: home opens without location permission; accept is disabled with an enable button
 - ✅ no blocking permissions screen
-- ✅ home sections rendered (700ms)
+- ✅ home sections rendered (729ms)
 - ✅ enable-location card + button shown
 - ✅ accept blocked without location
 - دوال سيرفر بدون بيانات تجريبية: ogRtAuth
@@ -147,7 +147,7 @@
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierRatingsLog
 
 ## ✅ banner: loops through all slides in order, wrapping to the first without flashing another slide
-- ✅ slides 4 seq [["g",0],["r",4353],["t",8322],["l",12291],["g",16379],["r",20346]]
+- ✅ slides 4 seq [["g",0],["r",4337],["t",8305],["l",12392],["g",16360],["r",20327]]
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ notifications: tapping a row marks it read (stays read, even after a reload from the server), lowers the counter, and jumps to the order
@@ -174,7 +174,7 @@
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierRatingsLog
 
 ## ✅ perf: timers/observers live count and idle callbacks
-- ✅ {"intervals_live":59,"observers_live":25,"interval_cb_per_s":71.375,"observer_cb_per_s":10.375}
+- ✅ {"intervals_live":59,"observers_live":25,"interval_cb_per_s":71.375,"observer_cb_per_s":10.5}
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ visual: home
@@ -199,19 +199,19 @@
    "intervals_live": 59,
    "observers_live": 25,
    "interval_cb_per_s": 71.25,
-   "observer_cb_per_s": 10
-  },
-  {
-   "intervals_live": 59,
-   "observers_live": 25,
-   "interval_cb_per_s": 71.375,
-   "observer_cb_per_s": 10.625
+   "observer_cb_per_s": 10.375
   },
   {
    "intervals_live": 59,
    "observers_live": 25,
    "interval_cb_per_s": 71.375,
    "observer_cb_per_s": 10.375
+  },
+  {
+   "intervals_live": 59,
+   "observers_live": 25,
+   "interval_cb_per_s": 71.375,
+   "observer_cb_per_s": 10.5
   }
  ]
 }
