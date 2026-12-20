@@ -2824,6 +2824,11 @@ function finalizeBonuses_() {
 // ---------- fines, unassign, trip names, location ----------
 
 /** Weight pricing. Missing weight means the base tier (old clients). Whole kilograms 1 to 20 only. */
+/** Heavy parcels (above the base weight): the platform keeps 20% of the total shipping fee, the courier gets the rest. */
+function weightHeavySplit_(wp) {
+  if (wp && wp.extra > 0) { wp.platform = round2_(wp.fee * 0.2); wp.courier = round2_(wp.fee - wp.platform); }
+  return wp;
+}
 function weightPricing_(raw) {
   let kg = APP.WEIGHT_BASE_KG;
   if (raw !== undefined && raw !== null && raw !== "") {
@@ -3794,6 +3799,7 @@ function merchantCreateOrder(data) {
   const wReq_=Number(data.weightKg);if(!isFinite(wReq_)||Math.floor(wReq_)!==wReq_||wReq_<1||wReq_>APP.WEIGHT_MAX_KG)throw new Error("وزن الطرد مطلوب: اختار الوزن من 1 لـ 20 كجم.");const wp_ = weightPricing_(data.weightKg);
   const vipOrder_ = data.vip === true || data.vip === 'true';
   if (vipOrder_) { wp_.fee = APP.VIP_FEE + wp_.extra * APP.WEIGHT_EXTRA_FEE; wp_.courier = APP.VIP_COURIER + wp_.extra * APP.WEIGHT_EXTRA_COURIER; wp_.platform = APP.VIP_PLATFORM + wp_.extra * APP.WEIGHT_EXTRA_PLATFORM; }
+  weightHeavySplit_(wp_);
   const orderMode = String(data.orderMode || "send");
   if (orderMode !== "send" && orderMode !== "receive") throw new Error("نوع الأوردر غير صحيح.");
   const goodsPayer = orderMode === "receive" ? String(data.goodsPayer || "") : "";
@@ -9434,6 +9440,7 @@ function merchantUpdateOrder(data) {
   const wp_ = weightPricing_(data.weightKg);
   const vipOrder_ = bool_(data.vip) || String(data.vip) === "true";
   if (vipOrder_) { wp_.fee = APP.VIP_FEE + wp_.extra * APP.WEIGHT_EXTRA_FEE; wp_.courier = APP.VIP_COURIER + wp_.extra * APP.WEIGHT_EXTRA_COURIER; wp_.platform = APP.VIP_PLATFORM + wp_.extra * APP.WEIGHT_EXTRA_PLATFORM; }
+  weightHeavySplit_(wp_);
 
   let goodsValue, shippingPayer = "customer";
   if (data.collectTotal !== undefined && data.collectTotal !== null && data.collectTotal !== "") {
