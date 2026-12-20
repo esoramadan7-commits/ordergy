@@ -6079,7 +6079,13 @@ function courierTripRoute(data) {
   data=data||{};const user=authRequireSession_(data.token,"courier");DEMO_ROUTE_ON_=!!(DEMO.SKIP_DOOR_CHECK&&bool_(user.IsDemo));const trip=readTable_(APP.SHEETS.TRIPS).find(t=>String(t.TripID)===String(data.tripID));
   if(!trip||String(trip.CourierID)!==String(user.UserID)||String(trip.Status)!=="Active")throw new Error("الرحلة غير نشطة.");
   const orders=readTable_(APP.SHEETS.ORDERS).filter(o=>dispatchOrderTripID_(o)===String(trip.TripID)&&dispatchPhysical_(o)),nodes=dispatchCommittedStops_(orders,trip),here=dispatchFreshLocation_(user.UserID);
-  if(here&&nodes.stops&&nodes.stops.length>1&&!nodes.missing){try{nodes.stops=dispatchNearestOrder_(here,nodes.stops);}catch(e){}}
+  if(here&&nodes.stops&&nodes.stops.length>1&&!nodes.missing){try{
+    // keep the order stable between refreshes: it is recomputed only when the set of remaining stops changes
+    const ck_="RTORD_"+String(trip.TripID),sig_=nodes.stops.map(x=>String(x.key)).sort().join("|");let hit_=null;
+    try{const c_=CacheService.getScriptCache().get(ck_);if(c_){const j_=JSON.parse(c_);if(j_&&j_.sig===sig_)hit_=j_.ord;}}catch(e){}
+    if(hit_){const m_={};nodes.stops.forEach(x=>{m_[String(x.key)]=x;});if(hit_.every(k=>m_[k])&&hit_.length===nodes.stops.length)nodes.stops=hit_.map(k=>m_[k]);else hit_=null;}
+    if(!hit_){nodes.stops=dispatchNearestOrder_(here,nodes.stops);try{CacheService.getScriptCache().put(ck_,JSON.stringify({sig:sig_,ord:nodes.stops.map(x=>String(x.key))}),21600);}catch(e){}}
+  }catch(e){}}
   const done={},completedPickups226=[],pendingPickupKeys226=new Set(nodes.stops.filter(s=>s.type==='pickup').map(s=>s.key));readTable_(APP.SHEETS.ORDERS).filter(o=>String(o.CourierID)===String(user.UserID)&&String(o.TripID)===String(trip.TripID)&&o.PickedUpAt&&['PickedUp','Delivered','Returned'].includes(String(o.Status))).forEach(o=>{const p=dispatchPickup_(o);if(!p)return;const k=dispatchNodeKey_('pickup',o,p);if(pendingPickupKeys226.has(k))return;if(!done[k]){done[k]={key:k,type:'pickup',lat:p.lat,lng:p.lng,done226:true,orderIDs:[]};completedPickups226.push(done[k]);}done[k].orderIDs.push(String(o.OrderID));});
   const missingOrders226=orders.filter(o=>{const st=String(o.Status);return ['New','Assigned','PickedUp'].includes(st)&&(!dispatchPoint_(o.DeliveryLat,o.DeliveryLng)||((st==='New'||st==='Assigned')&&!dispatchPickup_(o)));}).map(o=>String(o.OrderID));
   const result={success:true,startAt:String(trip.AcceptedAt||trip.CreatedAt||""),doneAt:(nodes.stops.length?"":String(trip.CompletedAt||orders.reduce((m,o)=>{const t=String(o.DeliveredAt||o.ReturnedAt||o.EvDeliveredAt||"");return t>m?t:m;},""))),demoSkip:!!DEMO_ROUTE_ON_,stops:courierRoutePublicStops224_(nodes.stops),completedPickups226:completedPickups226,missingOrders226:missingOrders226,enabled:false,total:nodes.stops.length,line:[],minutes:null,legs:[],note:""};
