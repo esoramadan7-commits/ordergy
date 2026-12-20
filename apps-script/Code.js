@@ -4886,7 +4886,7 @@ function courierOrderView_(o, users, trip, viewerID) {
     CustomerName: second?"":o.CustomerName,
     CustomerPhone: second?"":(authStoredPhoneKey_(o.CustomerPhone) || String(o.CustomerPhone || "")),
     MerchantName: merchant.StoreName || merchant.Name || "",
-    MerchantPhone: senderPhoneVisible_(o, trip) ? String(o.SenderPhone || merchant.Phone || "") : "",
+    MerchantPhone: senderPhoneVisible_(o, trip) ? String(o.SenderPhone || merchant.Phone || (bool_(o.IsDemo) ? "01000000002" : "") || "") : "",
     GoodsValue: num_(o.TotalAmount),
     Inspect: bool_(o.Inspect),
     PartialDelivery: bool_(o.PartialDelivery),
