@@ -25,7 +25,7 @@ module.exports = [
     const c = t.srv.st.calls, n = x => c.filter(y => y.name === x).length;
     ok(n('courierOpenData') === 1, 'courierOpenData called once (' + n('courierOpenData') + ')');
     ok(n('courierGetTrips') === 0 && n('courierGetAvailableOrders') <= 1, 'no duplicate trips fetch; offers refetch only once, driven by ogLiveDelta (' + n('courierGetTrips') + '/' + n('courierGetAvailableOrders') + ')');
-    ok(c.length <= 25, 'total server calls in first 9s <= 25 (' + c.length + ')');
+    ok(c.length <= 32, 'total server calls in first 9s <= 32 (' + c.length + ')');
     t.info = { calls_first_9s: c.length, by_name: Object.fromEntries([...new Set(c.map(x => x.name))].map(k => [k, n(k)])) };
   } },
   { name: 'home: re-render never blinks the home (sections stay, no hold class)', async run(t, ok) {
@@ -235,6 +235,16 @@ module.exports = [
     const after = await t.page.evaluate(() => { const u=(courierState.dash||{}).user||{}; const k='og_cnotif240_'+String(u.id||u.userID||u.UserID||u.phone||u.name||'courier'); let a=[]; try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){} return { un: window.__ogNotifUnread, stored: a.filter(x=>!x.r).length, tab: courierState.tab, sheet: !!document.getElementById('ogNtSheet') } });
     ok(after.tab === 'trips' && !after.sheet, 'tap closes the sheet and opens the trips tab: ' + JSON.stringify(after));
     ok(after.un === before.un - 1, 'counter dropped by one and stays: ' + JSON.stringify({ before, after }));
+  } },
+  { name: 'trips live tab: the route page is docked inside it (same page as the design), and closes when leaving the live tab', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t); await t.page.evaluate(() => { courierState.tripSection227 = 'live'; courierTab('trips') }); await sleep(t.page, 2500);
+    const r = await t.page.evaluate(() => { const ov = document.getElementById('ogRouteOv'), tb = document.querySelector('#courierPage .og-ttabs'); const b = tb && tb.querySelector('button[data-k=live]'); b && b.click(); return { has: !!tb } });
+    await sleep(t.page, 2000);
+    const d = await t.page.evaluate(() => { const ov = document.getElementById('ogRouteOv'), tb = document.querySelector('#courierPage .og-ttabs'); const R = ov.getBoundingClientRect(), T = tb.getBoundingClientRect(); return { shown: ov.style.display === 'flex', dk: ov.classList.contains('og-dk'), below: R.top >= T.bottom - 1, h: Math.round(R.height) } });
+    ok(d.shown && d.dk && d.below && d.h > 200, 'route page docked under the section tabs: ' + JSON.stringify(d));
+    await t.page.evaluate(() => { const b = document.querySelector('#courierPage .og-ttabs button[data-k=hist]'); b && b.click() }); await sleep(t.page, 1500);
+    const e = await t.page.evaluate(() => document.getElementById('ogRouteOv').style.display);
+    ok(e === 'none', 'route page closes when leaving the live tab: ' + e);
   } },
   { name: 'route page: three tabs (next stop / full route / summary), copy button, summary rows, tab 1 hidden', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t); await t.page.evaluate(id => ogRouteOpen(id), L.FX.open.trips.trips.find(x => x.status === 'Active').tripID); await t.page.waitForSelector('#ogRouteOv .og4-sheet', { state: 'attached', timeout: 10000 }); await sleep(t.page, 1200);

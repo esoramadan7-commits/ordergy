@@ -1,6 +1,6 @@
 # نتيجة الاختبارات
 
-الوقت: 2026-12-20T14:46:54.872Z · المدة: 183 ث · ناجح 30/30
+الوقت: 2026-12-20T15:10:13.890Z · المدة: 190 ث · ناجح 31/31
 
 ## ✅ home: boots with no JS errors and renders new sections
 - ✅ no uncaught JS errors []
@@ -18,14 +18,14 @@
 - ✅ no section vanished after showing []
 - ✅ courierOpenData called once (1)
 - ✅ no duplicate trips fetch; offers refetch only once, driven by ogLiveDelta (0/1)
-- ✅ total server calls in first 9s <= 25 (24)
-- info: `{"calls_first_9s":24,"by_name":{"authLogin":1,"ogSplitParts2":1,"getGroupLinks":1,"getSupportWa":1,"courierRechargeInfo":1,"courierLaunchOffer":1,"courierOpenData":1,"courierAreaName":7,"profileGetPhoto":1,"ogLiveDelta":3,"courierGetAvailableOrders":1,"callIncoming":1,"courierHeavyList":1,"chatSummary":1,"courierGetEarnings":1,"courierLeaderboard":1}}`
-- دوال سيرفر بدون بيانات تجريبية: courierAreaName
+- ✅ total server calls in first 9s <= 32 (27)
+- info: `{"calls_first_9s":27,"by_name":{"authLogin":1,"ogSplitParts2":1,"getGroupLinks":1,"getSupportWa":1,"courierRechargeInfo":1,"courierLaunchOffer":1,"courierOpenData":1,"courierAreaName":7,"profileGetPhoto":1,"ogLiveDelta":4,"courierGetAvailableOrders":1,"callIncoming":1,"courierHeavyList":1,"ogRtAuth":2,"chatSummary":1,"courierGetEarnings":1,"courierLeaderboard":1}}`
+- دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ home: re-render never blinks the home (sections stay, no hold class)
 - ✅ hold class never re-applied after home was ready (0)
 - ✅ no frame without earn/strips/carousel across 3 re-renders (0 frames)
-- دوال سيرفر بدون بيانات تجريبية: courierAreaName
+- دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ home: "15 orders" slide count follows dailyTarget; tapping it highlights the goal card; launch slide not clickable
 - ✅ slide shows dailyTarget (12) not hardcoded 15
@@ -37,29 +37,29 @@
 - ✅ first tile = رحلتك الجارية (cur|رحلتك الجارية)
 - ✅ route screen opened
 - ✅ opens the trip page (tab 1: progress card, no bottom dock)
-- دوال سيرفر بدون بيانات تجريبية: courierAreaName
+- دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ home: no active trip -> tile opens live tab with "not in a trip" + available-trips button
 - ✅ tile still says رحلتك الجارية
 - ✅ empty live page + button (مفيش رحلات جارية معاكأول ما تقبل رحلة هتظهر هنا.شوف الرحلات )
 - ✅ button goes to available trips
-- دوال سيرفر بدون بيانات تجريبية: courierAreaName
+- دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ home: "أوردرات في طريقك" stays visible with an empty message when there are no add-on offers
 - ✅ section visible with empty message: أوردرات في طريقكمفيش أوردرات في سكتك دلوقتي.
-- دوال سيرفر بدون بيانات تجريبية: courierAreaName
+- دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ home: "أوردرات في طريقك" shows add-on offers under the current trip
 - ✅ section exists on home ("أوردرات في طريقك")
 - ✅ offer card shows route + add wording: أوردرات في طريقكعدد الأوردرات: 1كود الرحلة: #TRP-28645B55إجمالي الشحن100 جإضافة اختيارية لرحلتك، مش هتدخل غير بموافقتك.موقعك الحاليالاستلام · مدينة نصرالتسليم · مصر الجديدةالوقت التقريبي للرحلة · غير متاح1 استلام · 1 تسليماقبل الإضافة
-- دوال سيرفر بدون بيانات تجريبية: courierAreaName
+- دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ messages: X in a chat opened from the messages list goes back to the list (one step); X in the list exits
 - ✅ chat open, list closed
 - ✅ X in chat -> back to messages list
 - ✅ X in the list exits completely
 - ✅ chat opened directly (not from list): X just closes
-- دوال سيرفر بدون بيانات تجريبية: courierAreaName
+- دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ assistant chat: quick-services strip and input stay pinned while messages scroll
 - ✅ strip + input stay inside the viewport after scrolling: {"qBottom":809,"iBottom":844,"h":844,"qTop":774}
@@ -75,18 +75,18 @@
 - ✅ mark all read clears the unread rows
 - ✅ one counter per visible header button (messages / notifications): ["الرسائل1:1","الإشعارات24:24"]
 - info: `{"header_badges":["الرسائل1:1","الإشعارات24:24"]}`
-- دوال سيرفر بدون بيانات تجريبية: courierAreaName
+- دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ banner carousel: slide set stays the same after home is ready
 - ✅ carousel slides are not added/removed after the home is ready (0.0s [h301-g,h301-r,h301-t,h301-l])
 - info: `{"slide_set_timeline":["0.0s [h301-g,h301-r,h301-t,h301-l]"]}`
-- دوال سيرفر بدون بيانات تجريبية: courierAreaName
+- دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ banner carousel: wrap last->first is as smooth as a normal step
 - ✅ no step has a burst of style/class changes (max 14, median 11)
 - ✅ carousel advances on every 4s step, including the wrap (8,11,14,11,11)
 - info: `{"slides":4,"mutations_per_4s_step":[8,11,14,11,11]}`
-- دوال سيرفر بدون بيانات تجريبية: courierAreaName
+- دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ trip: route screen opens, shows destination card and primary button
 - ✅ destination card
@@ -116,22 +116,23 @@
 - ✅ customer not on app -> whatsapp + call buttons: العميل مش موجود على التطبيقلسه ما فتحش لينك التتبع. كلّمه على الواتساب أو الفون.واتساباتصا
 - ✅ customer not on app -> send bar hidden
 - ✅ top link lives outside the re-rendered message list
-- دوال سيرفر بدون بيانات تجريبية: courierAreaName
+- دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ location: home opens without location permission; accept is disabled with an enable button
 - ✅ no blocking permissions screen
-- ✅ home sections rendered (750ms)
+- ✅ home sections rendered (700ms)
 - ✅ enable-location card + button shown
 - ✅ accept blocked without location
+- دوال سيرفر بدون بيانات تجريبية: ogRtAuth
 
 ## ✅ tabs: earnings / rank / account / trips render without errors
 - ✅ tab earnings has content (255 chars)
 - ✅ tab rank has content (252 chars)
 - ✅ tab account has content (459 chars)
-- ✅ tab trips has content (1084 chars)
+- ✅ tab trips has content (1102 chars)
 - ✅ tab home has content (249 chars)
 - ✅ no JS errors across tabs
-- دوال سيرفر بدون بيانات تجريبية: courierAreaName
+- دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ fx: tap highlight (ring, chip, hand) on a target card
 - ✅ ring + chip + hand applied
@@ -146,13 +147,18 @@
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierRatingsLog
 
 ## ✅ banner: loops through all slides in order, wrapping to the first without flashing another slide
-- ✅ slides 4 seq [["g",0],["r",4340],["t",8308],["l",12396],["g",16363],["r",20333]]
-- دوال سيرفر بدون بيانات تجريبية: courierAreaName
+- ✅ slides 4 seq [["g",0],["r",4353],["t",8322],["l",12291],["g",16379],["r",20346]]
+- دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ notifications: tapping a row marks it read (stays read, even after a reload from the server), lowers the counter, and jumps to the order
 - ✅ tap closes the sheet and opens the trips tab: {"un":23,"stored":23,"tab":"trips","sheet":false}
 - ✅ counter dropped by one and stays: {"before":{"un":24,"rows":24},"after":{"un":23,"stored":23,"tab":"trips","sheet":false}}
-- دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierNotifMarkRead
+- دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth, courierNotifMarkRead
+
+## ✅ trips live tab: the route page is docked inside it (same page as the design), and closes when leaving the live tab
+- ✅ route page docked under the section tabs: {"shown":true,"dk":true,"below":true,"h":736}
+- ✅ route page closes when leaving the live tab: none
+- دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ route page: three tabs (next stop / full route / summary), copy button, summary rows, tab 1 hidden
 - ✅ three tabs in order, old tab hidden: {"tabs":["الوجهة التالية","مسار الرحلة بالكامل","ملخص الرحلة"],"t1":false,"rows":3,"back":false,"prog":true,"cp":true}
@@ -161,15 +167,15 @@
 
 ## ✅ home: tapping "تحتاج إجراء" shows the actions card at once (no raw card flash, no re-layout)
 - ✅ no flash / no shake {"raw":0,"noCard":0,"tops":1,"n":40}
-- دوال سيرفر بدون بيانات تجريبية: courierAreaName
+- دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ ratings: overlay starts right under the header even inside an offset (phone-frame) container
 - ✅ overlay top 146 vs header bottom 146
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierRatingsLog
 
 ## ✅ perf: timers/observers live count and idle callbacks
-- ✅ {"intervals_live":57,"observers_live":25,"interval_cb_per_s":68.5,"observer_cb_per_s":10.25}
-- دوال سيرفر بدون بيانات تجريبية: courierAreaName
+- ✅ {"intervals_live":59,"observers_live":25,"interval_cb_per_s":71.375,"observer_cb_per_s":10.375}
+- دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ visual: home
 - ✅ baseline updated
@@ -184,28 +190,28 @@
 ```json
 {
  "runs": 3,
- "intervals_live": 57,
+ "intervals_live": 59,
  "observers_live": 25,
- "interval_cb_per_s": 68.5,
+ "interval_cb_per_s": 71.375,
  "observer_cb_per_s": 10.375,
  "all": [
   {
-   "intervals_live": 57,
+   "intervals_live": 59,
    "observers_live": 25,
-   "interval_cb_per_s": 68.375,
-   "observer_cb_per_s": 10.375
+   "interval_cb_per_s": 71.25,
+   "observer_cb_per_s": 10
   },
   {
-   "intervals_live": 57,
+   "intervals_live": 59,
    "observers_live": 25,
-   "interval_cb_per_s": 68.5,
-   "observer_cb_per_s": 10.375
+   "interval_cb_per_s": 71.375,
+   "observer_cb_per_s": 10.625
   },
   {
-   "intervals_live": 57,
+   "intervals_live": 59,
    "observers_live": 25,
-   "interval_cb_per_s": 68.5,
-   "observer_cb_per_s": 10.25
+   "interval_cb_per_s": 71.375,
+   "observer_cb_per_s": 10.375
   }
  ]
 }

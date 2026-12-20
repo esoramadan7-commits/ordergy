@@ -175,3 +175,37 @@ function rtTest() {
   adminGuard_();
   return rtTest_();
 }
+
+
+// ---- Wiring: public bootstrap for the page, and the order-change signal -------------------------
+/** Public name (a trailing underscore is private to the browser). Returns {ok:false} when realtime is not configured, so the page keeps polling. */
+function ogRtAuth(data) {
+  try { return rtAuth_(data || {}); } catch (e) { return { ok: false, reason: String((e && e.message) || e) }; }
+}
+
+var OG_RT_ON_ = null, OG_RT_LAST_ = {};
+function ogRtOn_() {
+  if (OG_RT_ON_ === null) {
+    try { OG_RT_ON_ = !!(rtProp_(OG_RTS.P_URL) && rtProp_(OG_RTS.P_CFG)); } catch (e) { OG_RT_ON_ = false; }
+  }
+  return OG_RT_ON_;
+}
+
+/**
+ * One tiny write per order change: wakes every available courier ("offers"), the merchant/sender and the courier of that order.
+ * The page then asks the normal live-delta call, so no order data ever goes through Firebase.
+ */
+function ogSigOrder_(o) {
+  try {
+    if (!ogRtOn_() || !o) return false;
+    var ts = Date.now(), body = { offers: { ts: ts } }, key = 'offers';
+    [o.MerchantID, o.CourierID, o.SenderID, o.OwnerID].forEach(function (id) {
+      id = String(id || '');
+      if (id) { body[rtSigToken_(id)] = { ts: ts }; key += '|' + id; }
+    });
+    if (OG_RT_LAST_[key] && ts - OG_RT_LAST_[key] < 1500) return false;
+    OG_RT_LAST_[key] = ts;
+    rtPatch_('sig', body);
+    return true;
+  } catch (e) { console.warn('rt: order signal failed - ' + (e && e.message)); return false; }
+}
