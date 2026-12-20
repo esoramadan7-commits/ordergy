@@ -226,6 +226,25 @@ module.exports = [
     const seq = log.out.map(x => x[0]); const short = log.out.slice(1, -1).filter((x, i) => log.out[i + 2][1] - x[1] < 2500);
     ok(log.n < 2 || (seq.length >= log.n && short.length === 0), 'slides ' + log.n + ' seq ' + JSON.stringify(log.out));
   } },
+  { name: 'home: tapping "تحتاج إجراء" shows the actions card at once (no raw card flash, no re-layout)', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t); await sleep(t.page, 1500);
+    const r = await t.page.evaluate(async () => { const b = document.querySelector('.og-ctabs button[data-t=act]'); if (!b) return { nobtn: 1 };
+      const vis = e => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && r.height > 4 };
+      b.click(); const out = { raw: 0, noCard: 0, tops: new Set(), n: 0 };
+      for (let i = 0; i < 40; i++) { const m = document.getElementById('courierMain'); out.n++;
+        out.raw += [...m.children].filter(c => c.tagName === 'DIV' && !c.id && !c.className && c.textContent.trim() && vis(c)).length;
+        const card = m.querySelector(':scope>.og-todo26'); if (!card) out.noCard++; else out.tops.add(Math.round(card.getBoundingClientRect().top));
+        await new Promise(r => setTimeout(r, 40)) }
+      out.tops = out.tops.size; return out });
+    ok(r.nobtn || (r.raw === 0 && r.noCard === 0 && r.tops <= 1), 'no flash / no shake ' + JSON.stringify(r));
+  } },
+  { name: 'ratings: overlay starts right under the header even inside an offset (phone-frame) container', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t);
+    const r = await t.page.evaluate(async () => { document.body.style.transform = 'translateY(90px)'; ogCrRatings(); await new Promise(r => setTimeout(r, 400));
+      const hd = document.querySelector('#courierPage .ch7-top') || document.querySelector('#courierPage .chead'), p = document.getElementById('ogCrPage');
+      const o = { hb: Math.round(hd.getBoundingClientRect().bottom), pt: Math.round(p.getBoundingClientRect().top) }; ogCrRateClose(); document.body.style.transform = ''; return o });
+    ok(Math.abs(r.hb - r.pt) <= 2, 'overlay top ' + r.pt + ' vs header bottom ' + r.hb);
+  } },
   { name: 'perf: timers/observers live count and idle callbacks', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t); await sleep(t.page, 2000);
     const rd = () => t.page.evaluate(() => ({ iv: window.__ogM.ivLive.size, mo: window.__ogM.moLive.size, ivF: window.__ogM.ivFire, moF: window.__ogM.moFire }));

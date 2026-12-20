@@ -283,6 +283,11 @@ var OG_VEHICLE_MAX_KG_ = {walk: 15, bicycle: 15, motorcycle: 25, car: 35, truck:
 function ogVehicleMaxKg_(user) {
   try { var d = courierDossierRead_(user.UserID) || {}; return OG_VEHICLE_MAX_KG_[String((d.vehicle || {}).type || "")] || 0; } catch (e) { return 0; }
 }
+/* Orders per trip by vehicle (car/truck/tricycle/motorcycle 10, bicycle 5, walk 3). Unknown vehicle = the highest limit. Returns are never counted (courierActiveCount_ only counts Assigned/PickedUp). */
+function ogTripMax_(user) {
+  var top = APP.TRIP_MAX_ORDERS;
+  try { var d = courierDossierRead_(user.UserID) || {}; var n = APP.TRIP_MAX_BY_VEHICLE[String((d.vehicle || {}).type || "")]; return n || top; } catch (e) { return top; }
+}
 function ogOrderKg_(o) {
   var extra = Math.max(0, Math.round((num_(o && o.DeliveryFee) - APP.SHIPPING_FEE) / APP.WEIGHT_EXTRA_FEE));
   return Math.min(APP.WEIGHT_MAX_KG, APP.WEIGHT_BASE_KG + extra);
