@@ -2212,6 +2212,7 @@ function ogLiveBust_() { try { CacheService.getScriptCache().removeAll(['LV3_cou
 function updateOrder_(orderID, changes) {
   updateRowWhere_(APP.SHEETS.ORDERS, o => String(o.OrderID) === String(orderID), changes);
   ogLiveBust_();
+  if (ogRtOn_()) { try { ogSigOrder_(Object.assign({}, getOrder_(orderID) || {}, changes || {})); } catch (e) {} }
 }
 
 function getOrder_(orderID) {
@@ -3922,6 +3923,7 @@ function merchantCreateOrder(data) {
     }, shippingPayer === "merchant" ? {ShippingPayer: "merchant"} : {}, (inspectFlag || partialFlag) ? {Inspect: inspectFlag, PartialDelivery: partialFlag, PiecesJSON: piecesJson} : {}, {SenderPhone: senderPhoneSnapshot, ClientRequestID: reqId, OrderMode: orderMode, GoodsPayer: goodsPayer, GoodsPrepaidAt: orderMode === "receive" ? new Date().toISOString() : ""}, bool_(user.IsDemo) ? {IsDemo: true} : {});
     appendStrict_(APP.SHEETS.ORDERS, newRow);
     ogLiveBust_();
+    try { ogSigOrder_(newRow); } catch (e) {}
     if (vipOrder_) { try { PropertiesService.getScriptProperties().setProperty('VIP_' + orderID, new Date().toISOString()); } catch (e) {} }
     return {success: true, orderID: orderID, order: orderReceiptView_(newRow)};
   });
