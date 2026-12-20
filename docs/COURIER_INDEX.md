@@ -118,7 +118,8 @@
 | 700 | script | ogacCJs | 16629 | 2 | 1 | 0 | ogacNorm, ogacWords, esc, rich, timeRow, render, scrollDown, setTk, push, ask, aiAsk, end, |
 | 702 | script | ogacCName | 748 | 0 | 0 | 0 | fix |
 | 703 | style | ogCurTrip26css | 1046 | 0 | 0 | 8 |  |
-| 704 | script | ogCurTrip26js | 962 | 1 | 0 | 0 | along |
+| 704 | style | ogAlong0css | 132 | 0 | 0 | 0 |  |
+| 704 | script | ogCurTrip26js | 1155 | 1 | 0 | 0 | along |
 | 707 | script | ogRtDrag26 | 499 | 0 | 0 | 0 |  |
 | 708 | style | ogHold26css | 80 | 0 | 0 | 1 |  |
 | 709 | script | ogHold26js | 626 | 1 | 0 | 0 |  |
