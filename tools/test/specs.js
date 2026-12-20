@@ -90,6 +90,11 @@ module.exports = [
     await t.page.evaluate(() => courierChatOpen('ORD-8B8CF5CB')); await t.page.waitForSelector('#ogChatSheet [data-ogct=close]'); await t.page.evaluate(() => document.querySelector('#ogChatSheet [data-ogct=close]').click()); await sleep(t.page, 600);
     ok(await t.page.evaluate(() => !document.getElementById('ogMsgsSheet')), 'chat opened directly (not from list): X just closes');
   } },
+  { name: 'assistant chat: quick-services strip and input stay pinned while messages scroll', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t);
+    const r = await t.page.evaluate(() => { const ov = document.createElement('div'); ov.className = 'ogScrOv ogScrOvChat'; ov.innerHTML = '<div class="ogScrOvIn ogacOvIn"><div id="ogacChat"><div class="ogac-head">h</div><div class="ogac-body">' + '<p style="height:60px">m</p>'.repeat(40) + '</div><div class="ogac-quick">q</div><form class="ogac-input">i</form></div></div>'; document.body.appendChild(ov); ov.scrollTop = 99999; const b = document.querySelector('#ogacChat .ogac-body'); b.scrollTop = 99999; const q = document.querySelector('#ogacChat .ogac-quick').getBoundingClientRect(), i = document.querySelector('#ogacChat .ogac-input').getBoundingClientRect(); return { qBottom: q.bottom, iBottom: i.bottom, h: innerHeight, qTop: q.top } });
+    ok(r.iBottom <= r.h + 1 && r.qTop > 0 && r.qBottom <= r.h + 1, 'strip + input stay inside the viewport after scrolling: ' + JSON.stringify(r));
+  } },
   { name: 'banner carousel: slide set stays the same after home is ready', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t);
     const snap = () => t.page.evaluate(() => [...document.querySelectorAll('.h301-car>*')].map(e => e.className.toString().split(' ')[0]).join(','));
