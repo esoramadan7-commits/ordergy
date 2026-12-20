@@ -1,6 +1,6 @@
 # نتيجة الاختبارات
 
-الوقت: 2026-12-20T13:41:48.157Z · المدة: 181 ث · ناجح 29/29
+الوقت: 2026-12-20T13:47:53.074Z · المدة: 179 ث · ناجح 29/29
 
 ## ✅ home: boots with no JS errors and renders new sections
 - ✅ no uncaught JS errors []
@@ -120,7 +120,7 @@
 
 ## ✅ location: home opens without location permission; accept is disabled with an enable button
 - ✅ no blocking permissions screen
-- ✅ home sections rendered (721ms)
+- ✅ home sections rendered (716ms)
 - ✅ enable-location card + button shown
 - ✅ accept blocked without location
 
@@ -146,7 +146,7 @@
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierRatingsLog
 
 ## ✅ banner: loops through all slides in order, wrapping to the first without flashing another slide
-- ✅ slides 4 seq [["g",0],["r",4339],["t",8307],["l",12395],["g",16363],["r",20331]]
+- ✅ slides 4 seq [["g",0],["r",4334],["t",8301],["l",12387],["g",16361],["r",20327]]
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName
 
 ## ✅ notifications: tapping a row marks it read (stays read, even after a reload from the server), lowers the counter, and jumps to the order
@@ -163,17 +163,17 @@
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierRatingsLog
 
 ## ✅ perf: timers/observers live count and idle callbacks
-- ✅ {"intervals_live":56,"observers_live":25,"interval_cb_per_s":66.375,"observer_cb_per_s":10.5}
+- ✅ {"intervals_live":56,"observers_live":25,"interval_cb_per_s":66.5,"observer_cb_per_s":10.25}
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName
 
 ## ✅ visual: home
-- ✅ baseline updated
+- ✅ pixel diff 0.000% (limit 0.4%)
 
 ## ✅ visual: trip-route
-- ✅ baseline updated
+- ✅ pixel diff 0.000% (limit 0.4%)
 
 ## ✅ visual: tab-earnings
-- ✅ baseline updated
+- ✅ pixel diff 0.000% (limit 0.4%)
 
 ## الأداء (وسيط 3 تشغيلات، سيرفر ثابت)
 ```json
@@ -194,13 +194,13 @@
    "intervals_live": 56,
    "observers_live": 25,
    "interval_cb_per_s": 66.375,
-   "observer_cb_per_s": 10.375
+   "observer_cb_per_s": 10.5
   },
   {
    "intervals_live": 56,
    "observers_live": 25,
-   "interval_cb_per_s": 66.375,
-   "observer_cb_per_s": 10.5
+   "interval_cb_per_s": 66.5,
+   "observer_cb_per_s": 10.25
   }
  ]
 }

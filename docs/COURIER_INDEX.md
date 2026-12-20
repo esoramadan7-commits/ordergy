@@ -13,7 +13,7 @@
 | 17 | script | - | 1074 | 0 | 0 | 0 | courierPickupSettlement_, courierResumePickupSettlement_ |
 | 19 | script | - | 1582 | 0 | 0 | 0 | courierHomeHeader215_, courierBellOpen215_ |
 | 21 | script | - | 4824 | 0 | 0 | 0 | courierTripMapHtml226_, courierTripNextCard226_, courierTripMaps226_ |
-| 23 | script | - | 867 | 0 | 0 | 0 | courierDemoOffers227_ |
+| 23 | script | - | 975 | 0 | 0 | 0 | courierDemoOffers227_ |
 | 25 | script | - | 1047 | 0 | 0 | 0 |  |
 | 26 | script | og275 | 7457 | 0 | 0 | 0 | ogTermsHtml_, S, ogTermsOpen_, courierComplaintsOpen_, courierComplaintNew_, courierCompla |
 | 28 | script | og277 | 6415 | 0 | 0 | 6 | courierW5Late_, courierW5Ago_, mn, ob |
