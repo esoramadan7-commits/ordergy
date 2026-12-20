@@ -53,7 +53,7 @@
 | 184 | script | ogVehPickJs | 10526 | 0 | 0 | 0 | close, chip, draw, T, esc, loadMan, find, label, toSel |
 | 186 | script | ogVehPickCourier | 1374 | 0 | 0 | 0 | fin, up |
 | 188 | script | ogVehPhotos53 | 618 | 0 | 0 | 0 | fill |
-| 190 | script | - | 18718 | 1 | 0 | 0 | T, esc, model, firstOrder, stopName, stopPhone, tagOf, phHtml, ring, bar, embedCard, missN |
+| 190 | script | - | 19056 | 1 | 0 | 0 | T, esc, model, firstOrder, stopName, stopPhone, tagOf, phHtml, ring, bar, embedCard, missN |
 | 195 | script | og645 | 4237 | 1 | 1 | 0 | run |
 | 197 | script | og646gear_js | 1536 | 0 | 0 | 0 | ntOn |
 | 199 | script | og688tcjs | 294 | 1 | 0 | 0 |  |
@@ -146,3 +146,4 @@
 | 891 | script | ogRtDock26js | 1735 | 1 | 0 | 0 | rect, navTop, run |
 | 903 | script | ogCode4Js | 425 | 0 | 0 | 0 |  |
 | 904 | script | ogTpLogosJs | 558 | 1 | 1 | 0 | fill |
+| 905 | script | ogWaitCtJs | 488 | 1 | 0 | 0 | tick |
