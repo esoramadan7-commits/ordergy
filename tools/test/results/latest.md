@@ -1,6 +1,6 @@
 # نتيجة الاختبارات
 
-الوقت: 2026-12-20T17:53:13.288Z · المدة: 191 ث · ناجح 31/31
+الوقت: 2026-12-20T18:01:39.518Z · المدة: 193 ث · ناجح 31/31
 
 ## ✅ home: boots with no JS errors and renders new sections
 - ✅ no uncaught JS errors []
@@ -84,8 +84,8 @@
 
 ## ✅ banner carousel: wrap last->first is as smooth as a normal step
 - ✅ no step has a burst of style/class changes (max 14, median 11)
-- ✅ carousel advances on every 4s step, including the wrap (8,14,11,11,11)
-- info: `{"slides":4,"mutations_per_4s_step":[8,14,11,11,11]}`
+- ✅ carousel advances on every 4s step, including the wrap (8,11,14,11,11)
+- info: `{"slides":4,"mutations_per_4s_step":[8,11,14,11,11]}`
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ trip: route screen opens, shows destination card and primary button
@@ -120,7 +120,7 @@
 
 ## ✅ location: home opens without location permission; accept is disabled with an enable button
 - ✅ no blocking permissions screen
-- ✅ home sections rendered (676ms)
+- ✅ home sections rendered (822ms)
 - ✅ enable-location card + button shown
 - ✅ accept blocked without location
 - دوال سيرفر بدون بيانات تجريبية: ogRtAuth
@@ -147,7 +147,7 @@
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierRatingsLog
 
 ## ✅ banner: loops through all slides in order, wrapping to the first without flashing another slide
-- ✅ slides 4 seq [["g",0],["r",4360],["t",8329],["l",12297],["g",16267],["r",20355]]
+- ✅ slides 4 seq [["g",0],["r",4365],["t",8333],["l",12304],["g",16272],["r",20360]]
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ notifications: tapping a row marks it read (stays read, even after a reload from the server), lowers the counter, and jumps to the order
@@ -156,7 +156,7 @@
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth, courierNotifMarkRead
 
 ## ✅ trips live tab: the route page is docked inside it (same page as the design), and closes when leaving the live tab
-- ✅ route page docked under the section tabs: {"shown":true,"dk":true,"below":true,"h":666}
+- ✅ route page docked under the section tabs: {"shown":true,"dk":true,"below":true,"h":660}
 - ✅ route page closes when leaving the live tab: none
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
@@ -174,7 +174,7 @@
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierRatingsLog
 
 ## ✅ perf: timers/observers live count and idle callbacks
-- ✅ {"intervals_live":58,"observers_live":25,"interval_cb_per_s":69.375,"observer_cb_per_s":10.25}
+- ✅ {"intervals_live":58,"observers_live":25,"interval_cb_per_s":69.25,"observer_cb_per_s":10.5}
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ visual: home
@@ -192,26 +192,26 @@
  "runs": 3,
  "intervals_live": 58,
  "observers_live": 25,
- "interval_cb_per_s": 69.375,
- "observer_cb_per_s": 10.25,
+ "interval_cb_per_s": 69.25,
+ "observer_cb_per_s": 10.5,
  "all": [
   {
    "intervals_live": 58,
    "observers_live": 25,
-   "interval_cb_per_s": 69.375,
-   "observer_cb_per_s": 9.375
+   "interval_cb_per_s": 69.25,
+   "observer_cb_per_s": 10.375
   },
   {
    "intervals_live": 58,
    "observers_live": 25,
    "interval_cb_per_s": 69.375,
-   "observer_cb_per_s": 10.25
+   "observer_cb_per_s": 10.5
   },
   {
    "intervals_live": 58,
    "observers_live": 25,
-   "interval_cb_per_s": 69.375,
-   "observer_cb_per_s": 10.25
+   "interval_cb_per_s": 69.25,
+   "observer_cb_per_s": 10.5
   }
  ]
 }
