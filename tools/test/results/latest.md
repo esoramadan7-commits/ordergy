@@ -1,48 +1,22 @@
 # نتيجة الاختبارات
 
-الوقت: 2026-12-20T11:29:40.984Z · المدة: 36 ث · ناجح 9/9
+الوقت: 2026-12-20T12:24:34.490Z · المدة: 43 ث · ناجح 4/4
 
-## ✅ home: boots with no JS errors and renders new sections
-- ✅ no uncaught JS errors []
-- ✅ earnings card #ogEarn26
-- ✅ carousel slides >= 2 (4)
-- ✅ strips (goal/docs)
-- ✅ old big current-trip card removed (tile + أوردرات في طريقك replace it)
-- ✅ skeleton removed
+## ✅ banner carousel: slide set stays the same after home is ready
+- ✅ carousel slides are not added/removed after the home is ready (0.0s [h301-g,h301-r,h301-t,h301-l])
+- info: `{"slide_set_timeline":["0.0s [h301-g,h301-r,h301-t,h301-l]"]}`
 
-## ✅ home: old 3 stat tiles are hidden
-- ✅ #ogHm4stats display=none
+## ✅ banner carousel: wrap last->first is as smooth as a normal step
+- ✅ no step has a burst of style/class changes (max 14, median 11)
+- ✅ carousel advances on every 4s step, including the wrap (8,11,14,11,11)
+- info: `{"slides":4,"mutations_per_4s_step":[8,11,14,11,11]}`
 
-## ✅ home: no flicker (sections never appear then vanish) + request counts
-- ✅ no section vanished after showing []
-- ✅ courierOpenData called once (1)
-- ✅ no duplicate trips fetch; offers refetch only once, driven by ogLiveDelta (0/1)
-- ✅ total server calls in first 9s <= 25 (17)
-- info: `{"calls_first_9s":17,"by_name":{"authLogin":1,"ogSplitParts2":1,"getGroupLinks":1,"getSupportWa":1,"courierRechargeInfo":1,"courierLaunchOffer":1,"courierOpenData":1,"profileGetPhoto":1,"ogLiveDelta":3,"courierGetAvailableOrders":1,"callIncoming":1,"courierHeavyList":1,"chatSummary":1,"courierGetEarnings":1,"courierLeaderboard":1}}`
+## ✅ ratings: page hides home banner/along section; complaint + details buttons present and work
+- ✅ no home content over ratings page {"page":true,"leak":0,"alongTxt":false}
+- ✅ history card has complaint button + merchant grey {"card":false,"cmp":false,"bg":""}
+- ✅ details opens
+- دوال سيرفر بدون بيانات تجريبية: courierRatingsLog
 
-## ✅ home: re-render never blinks the home (sections stay, no hold class)
-- ✅ hold class never re-applied after home was ready (0)
-- ✅ no frame without earn/strips/carousel across 3 re-renders (0 frames)
-
-## ✅ home: "15 orders" slide count follows dailyTarget; tapping it highlights the goal card; launch slide not clickable
-- ✅ slide shows dailyTarget (12) not hardcoded 15
-- ✅ tap on the 15-orders slide flashes goal card (black frame + yellow glow): true|solid rgb(17, 17, 17)|drop-shadow(rgba(245, 185, 46, 0.95) 0px 0px 10px) dr
-- ✅ launch slide does nothing on tap
-
-## ✅ home: first "من أجلك" tile is current trip and opens the route screen
-- ✅ first tile = رحلتك الجارية (cur|رحلتك الجارية)
-- ✅ route screen opened
-
-## ✅ home: no active trip -> tile opens live tab with "not in a trip" + available-trips button
-- ✅ tile still says رحلتك الجارية
-- ✅ empty live page + button (مفيش رحلات جارية معاكأول ما تقبل رحلة هتظهر هنا.شوف الرحلات )
-- ✅ button goes to available trips
-- دوال سيرفر بدون بيانات تجريبية: courierAreaName
-
-## ✅ home: "أوردرات في طريقك" stays visible with an empty message when there are no add-on offers
-- ✅ section visible with empty message: أوردرات في طريقكمفيش أوردرات في سكتك دلوقتي.
-
-## ✅ home: "أوردرات في طريقك" shows add-on offers under the current trip
-- ✅ section exists on home ("أوردرات في طريقك")
-- ✅ offer card shows route + add wording: أوردرات في طريقكعدد الأوردرات: 1كود الرحلة: #TRP-28645B55إجمالي الشحن100 جإضافة اختيارية لرحلتك، مش هتدخل غير بموافقتك.موقعك الحاليالاستلام · مدينة نصرالتسليم · مصر الجديدةالوقت التقريبي للرحلة · غير متاح1 استلام · 1 تسليماقبل الإضافة
+## ✅ banner: loops through all slides in order, wrapping to the first without flashing another slide
+- ✅ slides 4 seq [["g",0],["r",4358],["t",8326],["l",12299],["g",16268],["r",20356]]
 

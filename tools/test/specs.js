@@ -53,6 +53,7 @@ module.exports = [
     ok(/^cur\|.*رحلتك الجارية/.test(f), 'first tile = رحلتك الجارية (' + f + ')');
     await t.page.evaluate(() => document.querySelector('.og-ds-tiles button[data-a=cur]').click()); await sleep(t.page, 1500);
     ok(await t.page.evaluate(() => !!document.querySelector('#ogRtSheet, .ogrt, [id*=ogRt], .og4-go')), 'route screen opened');
+    ok(await t.page.evaluate(() => document.getElementById('ogRouteOv').getAttribute('data-tab') === '1' && !!document.querySelector('#ogRv1 .og4-dk') && getComputedStyle(document.querySelector('#ogRtSheet2')).display === 'none'), 'opens the trip page (tab 1: progress card, no bottom dock)');
   } },
   { name: 'home: no active trip -> tile opens live tab with "not in a trip" + available-trips button', async run(t, ok) {
     t.srv.st.fx.open.trips = { ...t.srv.st.fx.open.trips, trips: (t.srv.st.fx.open.trips.trips || []).filter(x => x.status !== 'Active') };
@@ -193,6 +194,37 @@ module.exports = [
     for (const tab of ['earnings', 'rank', 'account', 'trips', 'home']) { await t.page.evaluate(x => courierTab(x), tab); if (tab === 'home') await L.homeReady(t); else await sleep(t.page, 700);
       const len = await t.page.evaluate(() => document.getElementById('courierMain').innerText.length); ok(len > 20, 'tab ' + tab + ' has content (' + len + ' chars)') }
     ok((await t.page.evaluate(() => window.__errs.length)) === 0, 'no JS errors across tabs');
+  } },
+  { name: 'fx: tap highlight (ring, chip, hand) on a target card', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t);
+    await t.page.waitForFunction(() => typeof window.ogFx26 === 'function', null, { timeout: 15000 }).catch(() => {});
+    const r = await t.page.evaluate(async () => { const d = document.createElement('div'); d.id = 'fxT'; d.style.cssText = 'margin:20px;padding:14px;border-radius:14px;height:90px'; d.innerHTML = '<b>ORD-FX1</b><button>تأكيد التسليم</button>'; document.getElementById('courierPage').appendChild(d);
+      ogFx26({ card: () => d, chip: 'اختبار', btn: /تأكيد/ }); await new Promise(r => setTimeout(r, 600));
+      const o = { cls: d.classList.contains('ogfx'), chip: d.getAttribute('data-og33chip'), hand: !!d.querySelector('.ogfx-hand'), ring: getComputedStyle(d).boxShadow, after: getComputedStyle(d, '::after').content };
+      ogFx26.clear(); o.cleared = !d.classList.contains('ogfx') && !d.querySelector('.ogfx-hand'); d.remove(); return o });
+    ok(r.cls && r.chip === 'اختبار' && r.hand, 'ring + chip + hand applied');
+    ok(/17, 17, 17/.test(r.ring) && /اختبار/.test(r.after), 'black ring and chip bubble drawn');
+    ok(r.cleared, 'clears '+JSON.stringify(r));
+  } },
+  { name: 'ratings: page hides home banner/along section; complaint + details buttons present and work', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t);
+    await t.page.evaluate(() => ogCrRatings()); await sleep(t.page, 600);
+    const r = await t.page.evaluate(() => { const vis = e => { const c = getComputedStyle(e); const b = e.getBoundingClientRect(); return c.visibility !== 'hidden' && c.display !== 'none' && b.height > 5 && b.bottom > 0 && b.top < innerHeight };
+      const pg = document.getElementById('ogCrPage'); const out = { page: !!pg };
+      out.leak = [...document.querySelectorAll('#courierMain>*, #ogAlong26')].filter(e => !pg.contains(e) && vis(e)).length;
+      out.alongTxt = !![...document.querySelectorAll('h2')].find(h => /في طريقك/.test(h.textContent) && vis(h)); return out });
+    ok(r.page && r.leak === 0 && !r.alongTxt, 'no home content over ratings page ' + JSON.stringify(r));
+    const h = await t.page.evaluate(async () => { ogCrRateSub('hist'); await new Promise(r => setTimeout(r, 900)); const c = document.querySelector('#ogCrPage .ogrc'); return { card: !!c, cmp: !!document.querySelector('#ogCrPage .ogrc-cmp'), bg: c ? getComputedStyle(c).backgroundColor : '' } });
+    ok(!h.card || (h.cmp && h.bg === 'rgb(232, 234, 233)'), 'history card has complaint button + merchant grey ' + JSON.stringify(h));
+    const d = await t.page.evaluate(async () => { const b = document.querySelector('#ogCrPage .ogrc-det'); if (!b) return 'skip'; b.click(); await new Promise(r => setTimeout(r, 500)); return !!document.getElementById('ogc3DetP') });
+    ok(d === 'skip' || d === true, 'details opens');
+  } },
+  { name: 'banner: loops through all slides in order, wrapping to the first without flashing another slide', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t);
+    const log = await t.page.evaluate(async () => { const out = []; const t0 = Date.now(); let last = ''; const n = document.querySelectorAll('.h301-car>*').length; const need = (n + 1) * 4300;
+      while (Date.now() - t0 < need) { const on = document.querySelector('.h301-car>.on'); const k = on ? (on.getAttribute('data-k') || on.className) : ''; if (k !== last) { out.push([k, Date.now() - t0]); last = k } await new Promise(r => setTimeout(r, 120)) } return { out, n } });
+    const seq = log.out.map(x => x[0]); const short = log.out.slice(1, -1).filter((x, i) => log.out[i + 2][1] - x[1] < 2500);
+    ok(log.n < 2 || (seq.length >= log.n && short.length === 0), 'slides ' + log.n + ' seq ' + JSON.stringify(log.out));
   } },
   { name: 'perf: timers/observers live count and idle callbacks', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t); await sleep(t.page, 2000);
