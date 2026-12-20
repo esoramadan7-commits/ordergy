@@ -27,7 +27,7 @@
 | 121 | script | ogHome301 | 159149 | 1 | 0 | 28 | mount1, cards26, card, strip, TG, GF, f, LL, go, build, show, run, attn |
 | 138 | style | ogGoalFlash | 296 | 0 | 0 | 3 |  |
 | 139 | script | ogSupportWa | 247 | 1 | 0 | 0 | g |
-| 141 | script | rch2js | 18984 | 2 | 0 | 0 | E, mn, m2, pad, when, ob, $, call, bgcall, frame, ringTime, screenForm, rchRecreate, headC |
+| 141 | script | rch2js | 18820 | 2 | 0 | 0 | E, mn, m2, pad, when, ob, $, call, bgcall, frame, ringTime, screenForm, rchRecreate, headC |
 | 143 | script | ogTrip313 | 9373 | 0 | 0 | 1 | addCss, areaOf |
 | 145 | script | ogDocs301 | 14079 | 1 | 0 | 2 | stop, close, pickType, start, up, T, E, vh, list, render, send |
 | 147 | style | ogDocs26css | 2793 | 0 | 0 | 1 |  |
@@ -113,7 +113,7 @@
 | 627 | style | ogFx26css | 1916 | 0 | 0 | 31 |  |
 | 628 | script | ogFx26js | 2154 | 0 | 0 | 0 | clear, apply, look |
 | 634 | script | ogTop26 | 2173 | 1 | 0 | 15 | bd, close, open |
-| 646 | script | ogWal26 | 3092 | 1 | 0 | 0 | hide, apply |
+| 646 | script | ogWal26 | 2924 | 1 | 0 | 0 | hide, apply |
 | 665 | script | ogRank26 | 6005 | 0 | 0 | 0 |  |
 | 710 | script | ogTodo26 | 9942 | 1 | 0 | 8 | items, P, paint |
 | 739 | script | ogBeepW | 793 | 1 | 0 | 0 | cnt, tick |
