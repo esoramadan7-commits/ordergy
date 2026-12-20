@@ -2207,8 +2207,11 @@ function updateRowWhere_(sheetName, predicate, changes) {
   sheet.getRange(found + 1, 1, 1, headers.length).setValues([row]);
 }
 
+// Drop the 12 s live-snapshot cache so the next poll of every role sees an order change (accept, status, new order) right away.
+function ogLiveBust_() { try { CacheService.getScriptCache().removeAll(['LV3_courier', 'LV3_merchant', 'LV3_personal', 'LV3_admin', 'LV3_']); } catch (e) {} }
 function updateOrder_(orderID, changes) {
   updateRowWhere_(APP.SHEETS.ORDERS, o => String(o.OrderID) === String(orderID), changes);
+  ogLiveBust_();
 }
 
 function getOrder_(orderID) {
@@ -3918,6 +3921,7 @@ function merchantCreateOrder(data) {
       CourierRated: false
     }, shippingPayer === "merchant" ? {ShippingPayer: "merchant"} : {}, (inspectFlag || partialFlag) ? {Inspect: inspectFlag, PartialDelivery: partialFlag, PiecesJSON: piecesJson} : {}, {SenderPhone: senderPhoneSnapshot, ClientRequestID: reqId, OrderMode: orderMode, GoodsPayer: goodsPayer, GoodsPrepaidAt: orderMode === "receive" ? new Date().toISOString() : ""}, bool_(user.IsDemo) ? {IsDemo: true} : {});
     appendStrict_(APP.SHEETS.ORDERS, newRow);
+    ogLiveBust_();
     if (vipOrder_) { try { PropertiesService.getScriptProperties().setProperty('VIP_' + orderID, new Date().toISOString()); } catch (e) {} }
     return {success: true, orderID: orderID, order: orderReceiptView_(newRow)};
   });

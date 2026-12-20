@@ -124,8 +124,8 @@
 | 746 | script | ogacCJs | 16629 | 2 | 1 | 0 | ogacNorm, ogacWords, esc, rich, timeRow, render, scrollDown, setTk, push, ask, aiAsk, end, |
 | 748 | script | ogacCName | 748 | 0 | 0 | 0 | fix |
 | 749 | style | ogCurTrip26css | 1046 | 0 | 0 | 8 |  |
-| 750 | style | ogAlong0css | 622 | 0 | 0 | 0 |  |
-| 750 | script | ogCurTrip26js | 1155 | 1 | 0 | 0 | along |
+| 750 | style | ogAlong0css | 887 | 0 | 0 | 0 |  |
+| 750 | script | ogCurTrip26js | 1251 | 1 | 0 | 0 | along |
 | 753 | script | ogRtDrag26 | 499 | 0 | 0 | 0 |  |
 | 754 | style | ogEarnGoal26 | 3170 | 0 | 0 | 40 |  |
 | 755 | style | ogHold26css | 80 | 0 | 0 | 1 |  |
@@ -140,3 +140,5 @@
 | 815 | style | ogRtLight26css | 4929 | 0 | 0 | 3 |  |
 | 861 | script | ogRtLight26js | 279 | 0 | 0 | 0 |  |
 | 862 | style | ogBtnBlack26css | 255 | 0 | 0 | 6 |  |
+| 867 | style | ogRt3Tab26css | 6176 | 0 | 0 | 11 |  |
+| 921 | script | ogRt3Tab26js | 1949 | 1 | 0 | 0 | run |
