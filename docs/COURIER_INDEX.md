@@ -109,7 +109,7 @@
 | 465 | style | ogn-pro26 | 2354 | 0 | 0 | 0 |  |
 | 485 | style | ogn-css | 2236 | 0 | 0 | 5 |  |
 | 485 | script | ogCrPro26 | 18747 | 4 | 0 | 0 | esc, call, ico, when, dayName, skel, empty, close, sheet, store, load, avOn, avPaint, avCl |
-| 557 | script | ogDs26 | 22264 | 1 | 0 | 215 | tiles, bot, cnt, htabs, pill |
+| 557 | script | ogDs26 | 22370 | 1 | 0 | 215 | tiles, bot, cnt, htabs, pill |
 | 620 | style | ogFx26css | 1916 | 0 | 0 | 31 |  |
 | 621 | script | ogFx26js | 2154 | 0 | 0 | 0 | clear, apply, look |
 | 627 | script | ogTop26 | 2173 | 1 | 0 | 15 | bd, close, open |
@@ -126,7 +126,7 @@
 | 743 | style | ogAlong0css | 132 | 0 | 0 | 0 |  |
 | 743 | script | ogCurTrip26js | 1155 | 1 | 0 | 0 | along |
 | 746 | script | ogRtDrag26 | 499 | 0 | 0 | 0 |  |
-| 747 | style | ogEarnGoal26 | 985 | 0 | 0 | 6 |  |
+| 747 | style | ogEarnGoal26 | 1022 | 0 | 0 | 6 |  |
 | 748 | style | ogHold26css | 80 | 0 | 0 | 1 |  |
 | 749 | script | ogHold26js | 626 | 1 | 0 | 0 |  |
 | 750 | style | ogE26css | 2513 | 0 | 0 | 2 |  |
