@@ -413,7 +413,7 @@ function ogFinePayCredit_(req, trf, merchant, rechargeID, transferID, actor) {
 }
 
 /* ===== Partial delivery (item 49): delivered pieces count as a normal delivery, rejected pieces go back as a return leg.
- * Money: the courier collects only the received pieces (+ shipping if the customer pays it). The return fee 60 is paid by the merchant
+ * Money: the courier collects only the received pieces (+ shipping if the customer pays it). The return fee 75 is paid by the merchant
  * directly (50 courier / 10 platform). The platform 10 is taken from the courier's balance at merchant confirmation with the existing
  * RETURNFEE ledger type. No netting. Demo orders only until approved live. ===== */
 var PARTIAL_COLS_ = ["PieceResults", "CollectedAmount", "PartialReturnState", "PartialReturnFeeLedgerID", "OriginalTotalAmount"];
