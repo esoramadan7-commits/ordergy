@@ -350,3 +350,27 @@ function adminComplaintFile(data) {
   if (String(blob.getContentType()).indexOf("image/") !== 0) throw new Error("\u0645\u0644\u0641 \u063a\u064a\u0631 \u0645\u062f\u0639\u0648\u0645.");
   return {success: true, dataUrl: "data:" + blob.getContentType() + ";base64," + Utilities.base64Encode(blob.getBytes())};
 }
+
+/** Daily bonus list for the admin panel "المكافآت > البونص اليومي" (read only + per-courier approval). */
+function adminPanelBonusList(data) {
+  authRequireSession_((data || {}).token, "admin");
+  const users = usersById_();
+  const rows = readTable_(APP.SHEETS.BONUS).filter(b => b.CourierID).map(b => {
+    const u = users[String(b.CourierID)] || {};
+    return {date: String(b.Date).slice(0, 10), courierID: String(b.CourierID), name: String(u.Name || "مندوب"), phone: String(u.Phone || ""),
+      delivered: num_(b.DeliveredOrders), amount: num_(b.BonusAmount), status: String(b.Status || ""), approvedAt: String(b.ApprovedAt || "")};
+  }).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).slice(0, 200);
+  return {success: true, amount: APP.DAILY_BONUS, min: APP.BONUS_MIN_ORDERS, rows: rows};
+}
+function adminPanelBonusApprove(data) {
+  data = data || {};
+  authRequireSession_(data.token, "admin");
+  const date = String(data.date || "").slice(0, 10), cid = String(data.courierID || "");
+  if (!date || !cid) throw new Error("بيانات ناقصة.");
+  return withLock_(() => {
+    const hit = readTable_(APP.SHEETS.BONUS).find(b => String(b.Date).slice(0, 10) === date && String(b.CourierID) === cid && b.Status === "PendingApproval");
+    if (!hit) throw new Error("المكافأة دي اتقفلت قبل كده.");
+    updateRowWhere_(APP.SHEETS.BONUS, b => String(b.Date).slice(0, 10) === date && String(b.CourierID) === cid, {Status: "Approved", ApprovedAt: authNow_()});
+    return {success: true};
+  });
+}
