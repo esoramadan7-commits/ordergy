@@ -17,7 +17,6 @@ html body #ogRouteOv .og4-pg .og4-bar i.d,html body #ogRouteOv .og4-pg .og4-bar 
 html body #ogRouteOv .og4-nav{background:#F3F4F6;border:1px solid #E8EAEE;border-radius:14px;padding:4px;margin:0 14px;height:50px}
 html body #ogRouteOv .og4-nav div{font:800 12.5px Cairo,sans-serif;color:#374151;border-radius:11px;white-space:nowrap;border:1px solid transparent}
 html body #ogRouteOv .og4-nav div.on{background:#D9DDE5;border-color:#C6CBD6;color:#111}
-html body #ogRouteOv[data-tab="4"] .og4-dock,html body #ogRouteOv[data-tab="4"] #ogRtSheet3{display:none!important}
 html body #ogRouteOv #ogRv4.on{position:static!important;inset:auto!important;flex:1;display:block;overflow:auto;background:#fff;padding:6px 14px 24px;margin-top:6px}
 html body #ogRouteOv #ogRv4 .og4-tr{display:flex;gap:12px;align-items:stretch;margin:0;padding:0}
 html body #ogRouteOv #ogRv4 .og4-bc{display:flex;flex-direction:column;align-items:center;flex:none;width:40px;padding-top:12px}
@@ -39,15 +38,6 @@ html body #ogRouteOv #ogRv4 .og4-c3 span:first-child{grid-area:tp;display:inline
 html body #ogRouteOv #ogRv4 .og4-c3 span:first-child.dl{color:#D97706}
 html body #ogRouteOv #ogRv4 .og4-c3 span:first-child.rt{color:#DC2626}
 html body #ogRouteOv #ogRv4 .og4-c3 span:last-child{grid-area:id;justify-self:end;font:700 12px Cairo,sans-serif;color:#6B7280;direction:ltr}
-html body #ogRouteOv .og4-sheet .og4-tg{background:#EEF0F3;color:#111;border-radius:10px;padding:5px 13px;font:800 12.5px Cairo,sans-serif}
-html body #ogRouteOv .og4-r1 small{display:none}
-html body #ogRouteOv .og4-r1{justify-content:flex-start;margin:0 0 6px}
-html body #ogRouteOv .og4-etab b{font:800 26px/1.1 Cairo,sans-serif}
-html body #ogRouteOv .og4-card{background:#fff;border:0;border-top:1px solid #F0F1F3;border-radius:0;padding:10px 0}
-html body #ogRouteOv .og4-bt .og4-ch{width:42px;height:42px;border-radius:50%;padding:0;font-size:0;background:#fff;border:1px solid #E5E7EB;display:grid;place-items:center;position:relative}
-html body #ogRouteOv .og4-bt .og4-ch::before{content:"";width:20px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z'/%3E%3C/svg%3E") center/contain no-repeat}
-html body #ogRouteOv .og4-bt .og4-car{width:42px;height:42px;border-radius:50%}
-html body #ogRouteOv .og4-sheet .og4-all{width:auto;margin:10px auto 0;display:block;background:#fff;border:1.5px solid #111;border-radius:999px;color:#111;font:800 12.5px Cairo,sans-serif;padding:7px 18px}
 html body #courierPage .og-ttabs button svg{display:none!important}
 </style>
 <script id="ogRt3Tab26js">!function(){if(window.__ogRt3)return;window.__ogRt3=1;
@@ -57,8 +47,7 @@ var hd=ov.querySelector(".og4-hd"),id=document.getElementById("ogRtTripId");
 if(hd&&id){var tx=id.textContent||"";var nt=tx.replace(/^#/,"")+"#";if(tx!==nt&&!/#$/.test(tx))id.textContent=nt;
 if(!hd.querySelector(".ogRtCp")){var b=document.createElement("button");b.type="button";b.className="ogRtCp";b.setAttribute("aria-label","نسخ رقم الرحلة");b.innerHTML=CP;b.onclick=function(){var v=(id.textContent||"").replace(/#/g,"");try{navigator.clipboard&&navigator.clipboard.writeText(v)}catch(e){}try{window.courierToastMessage&&courierToastMessage((window.ogT||String)("تم نسخ رقم الرحلة"))}catch(e){}};id.parentNode.insertBefore(b,id)}}
 var L={ogRtTab2:"الوجهة التالية",ogRtTab3:"مسار الرحلة بالكامل",ogRtTab4:"ملخص الرحلة"};Object.keys(L).forEach(function(k){var e=document.getElementById(k),t=(window.ogT||String)(L[k]);e&&e.textContent!==t&&(e.textContent=t)});
-[].forEach.call(ov.querySelectorAll("#ogRv4 .og4-c3 span:first-child"),function(e){var t=(e.textContent||"").trim();e.classList.toggle("dl",/تسليم/.test(t));e.classList.toggle("rt",/مرتجع/.test(t))});
-[].forEach.call(ov.querySelectorAll(".og4-sheet .og4-all"),function(b){var sh=b.closest(".og4-sheet"),mo=sh&&sh.querySelector(".og4-mo span"),oid=mo?(mo.textContent||"").trim():"";if(oid&&b.getAttribute("data-oid")!==oid){b.setAttribute("data-oid",oid);b.textContent=(window.ogT||String)("تفاصيل الأوردر");b.onclick=function(){try{window.ogc3Det?ogc3Det(oid):ogRouteTab(4)}catch(e){ogRouteTab(4)}}}})}catch(e){}}
+[].forEach.call(ov.querySelectorAll("#ogRv4 .og4-c3 span:first-child"),function(e){var t=(e.textContent||"").trim();e.classList.toggle("dl",/تسليم/.test(t));e.classList.toggle("rt",/مرتجع/.test(t))});}catch(e){}}
 setInterval(run,500);window.ogCallHook_&&ogCallHook_({re:/^courierAcceptTrip$/,ok:function(r){try{if(r&&r.tripID&&window.ogRouteOpen)setTimeout(function(){var ov=document.getElementById("ogRouteOv");if(r.added&&ov&&ov.style.display==="flex"&&window.ogRtReload)ogRtReload();else ogRouteOpen(r.tripID,2)},700)}catch(e){}}})}();</script>
 
 <style id="ogRt3Map26css">html body #ogRouteOv .og4-pinm{background:#F5B92E!important;border:2px solid #fff!important;color:#111!important;font-weight:800!important;box-shadow:0 2px 8px rgba(0,0,0,.25)!important}html body #ogRouteOv .og4-pinm.dn{background:#E8F6EC!important;border-color:#16A34A!important;color:#1E7B3C!important}html body #ogRouteOv .og4-pinm.cur{background:#F5B92E!important;border:2px solid #fff!important;width:38px;height:38px;box-shadow:0 0 0 7px rgba(245,185,46,.3)!important}html body #ogRouteOv .og4-mem .og4-bl{background:#2F80ED!important;border:3px solid #fff!important}</style><style id="ogRtDock26css">html body #ogRouteOv.og-dk{z-index:20!important;border-radius:0}html body #ogRouteOv.og-dk .og4-x{display:none!important}html body #ogRouteOv.og-dk .og4-sheet{padding-bottom:96px}html body #ogRouteOv.og-dk #ogRv4{padding-bottom:100px}html body #ogRouteOv.og-dk .og4-hd{padding-inline-end:16px}</style>
