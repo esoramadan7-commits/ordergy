@@ -3257,7 +3257,46 @@ function geoRoute_(from, to) {
 
 // Road route through 2 or more points in the given order (motorcycle). Costs one request-credit per leg.
 // Returns {minutes, legs: [minutes per leg], line} or null when there is no trusted numeric answer.
+/** Road route from Google's built-in Maps service (no key; Apps Script quota). Used only when Geoapify has no answer. Never throws. */
+function geoPolylineDecode_(str) {
+  const out = []; let i = 0, lat = 0, lng = 0;
+  while (i < str.length) {
+    let b, shift = 0, res = 0;
+    do { b = str.charCodeAt(i++) - 63; res |= (b & 31) << shift; shift += 5; } while (b >= 32);
+    lat += (res & 1) ? ~(res >> 1) : (res >> 1);
+    shift = 0; res = 0;
+    do { b = str.charCodeAt(i++) - 63; res |= (b & 31) << shift; shift += 5; } while (b >= 32);
+    lng += (res & 1) ? ~(res >> 1) : (res >> 1);
+    out.push([lat / 1e5, lng / 1e5]);
+  }
+  return out;
+}
+function geoRouteGoogle_(points) {
+  try {
+    if (!Array.isArray(points) || points.length < 2 || points.length > 25) return null;
+    const last = points[points.length - 1];
+    const f = Maps.newDirectionFinder().setLanguage("ar").setRegion("eg").setMode(Maps.DirectionFinder.Mode.DRIVING)
+      .setOrigin(points[0].lat, points[0].lng).setDestination(last.lat, last.lng);
+    for (let i = 1; i < points.length - 1; i++) f.addWaypoint(points[i].lat + "," + points[i].lng);
+    const d = f.getDirections();
+    const r = d && d.status === "OK" && d.routes && d.routes[0];
+    if (!r || !r.legs || !r.legs.length || !r.overview_polyline || !r.overview_polyline.points) return null;
+    const legSeconds = r.legs.map(l => Number(l && l.duration && l.duration.value));
+    if (legSeconds.some(x => !isFinite(x) || x < 0)) return null;
+    const sec = legSeconds.reduce((t, x) => t + x, 0);
+    const all = geoPolylineDecode_(r.overview_polyline.points);
+    const step = Math.max(1, Math.ceil(all.length / 120)), line = [];
+    for (let n = 0; n < all.length; n += step) line.push([Number(all[n][0].toFixed(5)), Number(all[n][1].toFixed(5))]);
+    const e = all[all.length - 1]; if (e) line.push([Number(e[0].toFixed(5)), Number(e[1].toFixed(5))]);
+    return {minutes: Math.max(1, Math.round(sec / 60)), legs: legSeconds.map(x => Math.max(1, Math.round(x / 60))), line: line, seconds: sec, legSeconds: legSeconds};
+  } catch (e) { Logger.log("google route: " + e); return null; }
+}
 function geoRoutePoints_(points) {
+  const r = geoRoutePointsGeo_(points);
+  if (r) return r;
+  return geoRouteGoogle_(points);
+}
+function geoRoutePointsGeo_(points) {
   if (!geoKey_() || !Array.isArray(points) || points.length < 2 || points.length > SPV.ROUTE_MAX_STOPS + 1) return null;
   if (!geoSpend_(points.length - 1, "route")) return null;
   // Long routes are asked in pieces of up to 9 points; each piece starts at the last point of the previous one.
