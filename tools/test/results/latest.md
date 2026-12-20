@@ -1,6 +1,6 @@
 # نتيجة الاختبارات
 
-الوقت: 2026-12-20T15:46:04.703Z · المدة: 191 ث · ناجح 31/31
+الوقت: 2026-12-20T15:52:03.453Z · المدة: 191 ث · ناجح 31/31
 
 ## ✅ home: boots with no JS errors and renders new sections
 - ✅ no uncaught JS errors []
@@ -84,14 +84,14 @@
 
 ## ✅ banner carousel: wrap last->first is as smooth as a normal step
 - ✅ no step has a burst of style/class changes (max 14, median 11)
-- ✅ carousel advances on every 4s step, including the wrap (8,14,11,11,11)
-- info: `{"slides":4,"mutations_per_4s_step":[8,14,11,11,11]}`
+- ✅ carousel advances on every 4s step, including the wrap (8,11,14,11,11)
+- info: `{"slides":4,"mutations_per_4s_step":[8,11,14,11,11]}`
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ trip: route screen opens, shows destination card and primary button
 - ✅ destination card
 - ✅ primary button
-- ✅ tabs (7)
+- ✅ tabs (5)
 - ✅ no JS errors
 - ✅ courierTripRoute called <= 2
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName
@@ -120,7 +120,7 @@
 
 ## ✅ location: home opens without location permission; accept is disabled with an enable button
 - ✅ no blocking permissions screen
-- ✅ home sections rendered (680ms)
+- ✅ home sections rendered (766ms)
 - ✅ enable-location card + button shown
 - ✅ accept blocked without location
 - دوال سيرفر بدون بيانات تجريبية: ogRtAuth
@@ -129,7 +129,7 @@
 - ✅ tab earnings has content (255 chars)
 - ✅ tab rank has content (252 chars)
 - ✅ tab account has content (459 chars)
-- ✅ tab trips has content (851 chars)
+- ✅ tab trips has content (1102 chars)
 - ✅ tab home has content (249 chars)
 - ✅ no JS errors across tabs
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
@@ -147,7 +147,7 @@
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierRatingsLog
 
 ## ✅ banner: loops through all slides in order, wrapping to the first without flashing another slide
-- ✅ slides 4 seq [["g",0],["r",4268],["t",8355],["l",12327],["g",16294],["r",20262]]
+- ✅ slides 4 seq [["g",0],["r",4349],["t",8317],["l",12405],["g",16373],["r",20342]]
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ notifications: tapping a row marks it read (stays read, even after a reload from the server), lowers the counter, and jumps to the order
@@ -161,7 +161,7 @@
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ route page: three tabs (next stop / full route / summary), copy button, summary rows, tab 1 hidden
-- ✅ three tabs in order, old tab hidden: {"tabs":["الوجهة التالية","مسار الرحلة بالكامل","ملخص الرحلة"],"t1":false,"rows":3,"back":false,"prog":true,"cp":true}
+- ✅ three tabs in order, old tab deleted: {"tabs":["الوجهة التالية","مسار الرحلة بالكامل","ملخص الرحلة"],"t1":false,"rows":3,"back":false,"prog":true,"cp":true}
 - ✅ summary shows stops with progress card and no back button, copy button present: {"tabs":["الوجهة التالية","مسار الرحلة بالكامل","ملخص الرحلة"],"t1":false,"rows":3,"back":false,"prog":true,"cp":true}
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName
 
@@ -174,7 +174,7 @@
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, courierRatingsLog
 
 ## ✅ perf: timers/observers live count and idle callbacks
-- ✅ {"intervals_live":59,"observers_live":25,"interval_cb_per_s":71.375,"observer_cb_per_s":9.875}
+- ✅ {"intervals_live":59,"observers_live":25,"interval_cb_per_s":71.25,"observer_cb_per_s":10.5}
 - دوال سيرفر بدون بيانات تجريبية: courierAreaName, ogRtAuth
 
 ## ✅ visual: home
@@ -192,26 +192,26 @@
  "runs": 3,
  "intervals_live": 59,
  "observers_live": 25,
- "interval_cb_per_s": 71.375,
- "observer_cb_per_s": 9.875,
+ "interval_cb_per_s": 71.25,
+ "observer_cb_per_s": 10.5,
  "all": [
   {
    "intervals_live": 59,
    "observers_live": 25,
    "interval_cb_per_s": 71.25,
-   "observer_cb_per_s": 9.625
-  },
-  {
-   "intervals_live": 59,
-   "observers_live": 25,
-   "interval_cb_per_s": 71.375,
    "observer_cb_per_s": 10.375
   },
   {
    "intervals_live": 59,
    "observers_live": 25,
    "interval_cb_per_s": 71.375,
-   "observer_cb_per_s": 9.875
+   "observer_cb_per_s": 10.5
+  },
+  {
+   "intervals_live": 59,
+   "observers_live": 25,
+   "interval_cb_per_s": 71.25,
+   "observer_cb_per_s": 10.5
   }
  ]
 }

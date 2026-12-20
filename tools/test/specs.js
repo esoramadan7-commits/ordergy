@@ -250,8 +250,8 @@ module.exports = [
   { name: 'route page: three tabs (next stop / full route / summary), copy button, summary rows, tab 1 hidden', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t); await t.page.evaluate(id => ogRouteOpen(id), L.FX.open.trips.trips.find(x => x.status === 'Active').tripID); await t.page.waitForSelector('#ogRouteOv .og4-sheet', { state: 'attached', timeout: 10000 }); await sleep(t.page, 1200);
     const r = await t.page.evaluate(() => { const vis = e => !!e && getComputedStyle(e).display !== 'none'; const tabs = ['ogRtTab2','ogRtTab3','ogRtTab4'].map(i => { const e = document.getElementById(i); return vis(e) ? e.textContent.trim() : null });
-      const t1 = vis(document.getElementById('ogRtTab1')); ogRouteTab(4); const rows = document.querySelectorAll('#ogRv4 .og4-tr').length, back = vis(document.getElementById('ogRtBack')), prog = vis(document.querySelector('#ogRtPg2 .og4-pg')); return { tabs, t1, rows, back, prog, cp: !!document.querySelector('#ogRouteOv .ogRtCp') } });
-    ok(JSON.stringify(r.tabs) === JSON.stringify(['الوجهة التالية', 'مسار الرحلة بالكامل', 'ملخص الرحلة']) && !r.t1, 'three tabs in order, old tab hidden: ' + JSON.stringify(r));
+      const t1 = !!document.getElementById('ogRtTab1') || !!document.getElementById('ogRv1'); ogRouteTab(4); const rows = document.querySelectorAll('#ogRv4 .og4-tr').length, back = !!document.getElementById('ogRtBack'), prog = vis(document.querySelector('#ogRtPg2 .og4-pg')); return { tabs, t1, rows, back, prog, cp: !!document.querySelector('#ogRouteOv .ogRtCp') } });
+    ok(JSON.stringify(r.tabs) === JSON.stringify(['الوجهة التالية', 'مسار الرحلة بالكامل', 'ملخص الرحلة']) && !r.t1, 'three tabs in order, old tab deleted: ' + JSON.stringify(r));
     ok(r.rows >= 1 && !r.back && r.prog && r.cp, 'summary shows stops with progress card and no back button, copy button present: ' + JSON.stringify(r));
   } },
   { name: 'home: tapping "تحتاج إجراء" shows the actions card at once (no raw card flash, no re-layout)', async run(t, ok) {
