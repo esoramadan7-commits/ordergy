@@ -4817,7 +4817,7 @@ function merchantMarkLinkSent(data) {
 // Money goes from the courier straight to the merchant: InstaPay or an e-wallet (Vodafone Cash and similar).
 const COURIER_METHODS = ["instapay", "wallet"];
 // advance = proof of transfer before pickup. delivery = transfer when the customer receives, proof right after.
-const COURIER_TIMINGS = ["advance", "delivery"];
+const COURIER_TIMINGS = ["advance", "delivery", "cash"];
 
 function courierGate_(orders, courierID) {
   const mine = orders.filter(o => String(o.CourierID) === String(courierID));
@@ -5627,6 +5627,49 @@ function doorWaitSeconds_(order) {
 }
 
 function courierUpdateOrderStatus(data) {
+  const res = courierUpdateOrderStatusCore_(data);
+  try {
+    if (res && res.success !== false && String((data || {}).status || "") === "PickedUp") {
+      const o = getOrder_((data || {}).orderID);
+      if (o && String(o.SettlementTiming) === "cash" && String(o.SettlementStatus || "") === "") {
+        updateOrder_(o.OrderID, {SettlementStatus: "CashAsk"});
+        try { const nr = sn234Row_(String(o.MerchantID), "admin_broadcast", "", authNow_(), "cash" + o.OrderID, "المندوب أكّد استلام الأوردر " + o.OrderID + " — استلمت فلوس الأوردر؟ افتح التطبيق وجاوب."); if (nr) appendStrict_(SN225_TABLE_, nr); } catch (e2) {}
+        sendPush_({eventId: "cash-" + String(o.OrderID) + "-" + Date.now(), userID: String(o.MerchantID), orderRef: String(o.OrderID), orderId: String(o.OrderID), stage: "general", occurredAt: Date.now(), title: "المندوب أكّد الاستلام", body: "استلمت فلوس الأوردر؟ افتح التطبيق وجاوب."});
+      }
+    }
+  } catch (e) {}
+  return res;
+}
+/** Merchant answers the cash question after the courier confirmed pickup. yes -> settled; no -> automatic complaint. */
+function merchantCashAnswer(data) {
+  data = data || {};
+  const user = authRequireSession_(data.token, "merchant");
+  return withLock_(() => {
+    const o = getOrder_(data.orderID);
+    if (!o || String(o.MerchantID) !== String(user.UserID)) throw new Error("الأوردر غير موجود.");
+    if (String(o.SettlementTiming) !== "cash" || String(o.SettlementStatus) !== "CashAsk") throw new Error("مفيش سؤال معلّق على الأوردر ده.");
+    const now = authNow_();
+    if (data.received === true || String(data.received) === "true") {
+      updateOrder_(o.OrderID, {SettlementStatus: "Settled", SettlementConfirmedAt: now, MerchantSettlementConfirmed: true});
+      return {success: true, settled: true};
+    }
+    const users = usersById_(), cu = users[String(o.CourierID)] || {}, mu = users[String(o.MerchantID)] || {};
+    const complaintID = newID_("CMP");
+    ensureColumns_(APP.SHEETS.COMPLAINTS, ["RatingID", "TargetID", "TargetName", "AttachmentURLs"]);
+    const desc = "التاجر أكّد إنه لم يستلم فلوس الأوردر كاش بعد ما المندوب أكّد الاستلام.\n" +
+      "رقم الأوردر: " + o.OrderID + "\nرقم الرحلة: " + (o.TripID || "—") + "\nالمبلغ: " + (o.TotalAmount || 0) + " ج\n" +
+      "المندوب: " + (cu.Name || "—") + " | هاتف: " + (cu.Phone || "—") + " | كود: " + (o.CourierID || "—") + "\n" +
+      "التاجر: " + (mu.StoreName || mu.Name || "—") + " | هاتف: " + (mu.Phone || "—") + " | كود: " + (o.MerchantID || "—") + "\nوقت البلاغ: " + now;
+    appendStrict_(APP.SHEETS.COMPLAINTS, {
+      ComplaintID: complaintID, UserID: String(user.UserID), Category: "تسوية مالية",
+      Reason: "لم أستلم فلوس الأوردر كاش", OrderID: String(o.OrderID), RatingID: "", TargetID: String(o.CourierID || ""),
+      TargetName: String(cu.Name || ""), Description: desc, AttachmentURLs: "", Status: "Open", AdminReply: "", CreatedAt: now, UpdatedAt: now
+    });
+    updateOrder_(o.OrderID, {SettlementStatus: "Disputed"});
+    return {success: true, settled: false, complaintID: complaintID};
+  });
+}
+function courierUpdateOrderStatusCore_(data) {
   data = data || {};
   const user = authRequireSession_(data.token, "courier");
   const next = String(data.status || "");
@@ -8132,7 +8175,7 @@ function courierChoosePickupSettlement(data){
     if(res&&res.success){
       const ids=(data.orderIDs||[data.orderID]).map(String),o=readTable_(APP.SHEETS.ORDERS).find(x=>ids.includes(String(x.OrderID)));
       if(o&&o.MerchantID){
-        const adv=String(data.timing)==='advance',body=adv?'المندوب اختار يستلم منك بعد ما يحوّل لك مقدم. استنى التحويل وتأكده.':'المندوب اختار التحويل اللحظي عند تسليم كل أوردر. هيحوّل لك أول ما يسلّم.';
+        const tm=String(data.timing),adv=tm==='advance',body=tm==='cash'?'المندوب اختار يدفع لك كاش عند الاستلام. هيظهر لك سؤال لما يأكد الاستلام.':adv?'المندوب اختار يستلم منك بعد ما يحوّل لك مقدم. استنى التحويل وتأكده.':'المندوب اختار التحويل اللحظي عند تسليم كل أوردر. هيحوّل لك أول ما يسلّم.';
         sendPush_({eventId:'stl-'+String(o.OrderID)+'-'+Date.now(),userID:String(o.MerchantID),orderRef:String(o.OrderID),orderId:String(o.OrderID),stage:'general',occurredAt:Date.now(),title:'المندوب اختار طريقة التسوية',body:body});
       }
     }
