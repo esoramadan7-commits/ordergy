@@ -10,7 +10,7 @@
 | 11 | script | - | 183011 | 7 | 0 | 11 | courierEsc, courierMoneyHtml_, ogPl_, ogTripName_, courierMoney, courierToastMessage, cour |
 | 13 | script | - | 1964 | 0 | 1 | 0 | toast, legacy, add, sch |
 | 15 | script | - | 1423 | 0 | 0 | 0 | courierRecordNotice_, courierRecordUpload_ |
-| 17 | script | - | 2855 | 0 | 0 | 0 | courierPickupSettlement_, courierResumePickupSettlement_ |
+| 17 | script | - | 3307 | 0 | 0 | 0 | courierPickupSettlement_, courierResumePickupSettlement_ |
 | 19 | script | - | 1582 | 0 | 0 | 0 | courierHomeHeader215_, courierBellOpen215_ |
 | 21 | script | - | 4824 | 0 | 0 | 0 | courierTripMapHtml226_, courierTripNextCard226_, courierTripMaps226_ |
 | 23 | script | - | 975 | 0 | 0 | 0 | courierDemoOffers227_ |
@@ -53,7 +53,7 @@
 | 184 | script | ogVehPickJs | 10526 | 0 | 0 | 0 | close, chip, draw, T, esc, loadMan, find, label, toSel |
 | 186 | script | ogVehPickCourier | 1374 | 0 | 0 | 0 | fin, up |
 | 188 | script | ogVehPhotos53 | 618 | 0 | 0 | 0 | fill |
-| 190 | script | - | 23957 | 1 | 0 | 0 | T, esc, model, firstOrder, stopName, stopPhone, tagOf, phHtml, ring, bar, embedCard, missN |
+| 190 | script | - | 24167 | 1 | 0 | 0 | T, esc, model, firstOrder, stopName, stopPhone, tagOf, phHtml, ring, bar, embedCard, missN |
 | 195 | script | og645 | 4237 | 1 | 1 | 0 | run |
 | 197 | script | og646gear_js | 1536 | 0 | 0 | 0 | ntOn |
 | 199 | script | og688tcjs | 294 | 1 | 0 | 0 |  |
@@ -93,13 +93,13 @@
 | 325 | script | ogTripRoutePop318 | 562 | 0 | 0 | 0 | ogTripKey318_, ogTripIdx318_ |
 | 345 | script | ogLogout26c | 1025 | 0 | 0 | 0 |  |
 | 349 | style | ogChatC26 | 0 | 0 | 0 | 0 |  |
-| 350 | style | ogChatRefCssC | 5576 | 0 | 0 | 54 |  |
+| 350 | style | ogChatRefCssC | 5648 | 0 | 0 | 55 |  |
 | 351 | style | ogct1749C | 662 | 0 | 0 | 6 |  |
 | 352 | style | ogPro26ecssC | 153 | 0 | 0 | 0 |  |
 | 355 | style | ogct26bC | 476 | 0 | 0 | 5 |  |
 | 356 | style | ogct-sav-css | 969 | 0 | 0 | 5 |  |
 | 357 | style | ogct-top-css | 997 | 0 | 0 | 3 |  |
-| 358 | script | ogChatRefCJs | 12874 | 1 | 0 | 0 | esc, hhmm, close, meta, top, sav, ocard, offApp, topAll, bubbles, paint, send, CK, load, s |
+| 358 | script | ogChatRefCJs | 13607 | 1 | 0 | 0 | esc, hhmm, close, meta, top, sav, ocard, offApp, topAll, bubbles, paint, send, CK, load, s |
 | 360 | style | ogChatC26b | 61 | 0 | 0 | 1 |  |
 | 361 | style | ogHdrIc26 | 1303 | 0 | 0 | 27 |  |
 | 362 | script | ogRateFastC26 | 1327 | 0 | 0 | 0 | T, go |
@@ -115,7 +115,7 @@
 | 634 | script | ogTop26 | 2173 | 1 | 0 | 15 | bd, close, open |
 | 646 | script | ogWal26 | 3098 | 1 | 0 | 0 | hide, apply |
 | 664 | script | ogRank26 | 6005 | 0 | 0 | 0 |  |
-| 709 | script | ogTodo26 | 9942 | 1 | 0 | 8 | items, P, paint |
+| 709 | script | ogTodo26 | 10023 | 1 | 0 | 9 | items, P, paint |
 | 738 | script | ogBeepW | 793 | 1 | 0 | 0 | cnt, tick |
 | 742 | style | ogacCov | 578 | 0 | 0 | 9 |  |
 | 743 | style | ogacCSug | 5769 | 0 | 0 | 13 |  |
@@ -141,9 +141,9 @@
 | 835 | style | ogBtnBlack26css | 62 | 0 | 0 | 2 |  |
 | 838 | style | ogRt3Tab26css | 2287 | 0 | 0 | 5 |  |
 | 860 | script | ogRt3Tab26js | 1461 | 1 | 0 | 0 | run |
-| 870 | style | ogRt3Map26css | 739 | 0 | 0 | 12 |  |
+| 870 | style | ogRt3Map26css | 883 | 0 | 0 | 13 |  |
 | 870 | style | ogRtDock26css | 293 | 0 | 0 | 2 |  |
-| 871 | script | ogRtDock26js | 1735 | 1 | 0 | 0 | rect, navTop, run |
+| 871 | script | ogRtDock26js | 2127 | 1 | 0 | 0 | rect, navTop, run |
 | 883 | script | ogCode4Js | 425 | 0 | 0 | 0 |  |
 | 884 | script | ogTpLogosJs | 558 | 1 | 1 | 0 | fill |
 | 885 | script | ogWaitCtJs | 488 | 1 | 0 | 0 | tick |
