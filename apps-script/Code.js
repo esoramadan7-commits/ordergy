@@ -4624,6 +4624,7 @@ function publicTrackGetStatus(data) {
   const token = String((data || {}).token || "").trim();
   const orders=readTable_(APP.SHEETS.ORDERS);
   const order=publicTrackFindOrder_(token,orders);
+  try { const vk = "CUSTOMER:" + String(order.OrderID); if (!chatPeerReadAt_(vk, String(order.OrderID) + ":V")) chatStampSet_(vk, String(order.OrderID) + ":V", true); } catch (e) {}
   const reputations=reputationIndex_(orders,readTable_(APP.SHEETS.RATINGS));
   const st = String(order.Status);
   const merchant = authFindUserByID_(order.MerchantID) || {};
@@ -8376,6 +8377,18 @@ function publicTrackChatList(data) {
   const ps = chatCustPeerStamps_(order, to);
   return { success: true, open: chatIsOpen_(order), peer: to === "owner" ? "صاحب الأوردر" : "المندوب", to: to, peers: publicTrackPeers_(order), peerReadAt: ps.read, peerReceivedAt: ps.received, messages: publicTrackChatView_(rows, to) };
 }
+function publicTrackChatPhoto(data) {
+  const order = publicTrackOrderByToken_(data);
+  const id = String((data || {}).id || "");
+  if (!/^[\w-]{10,}$/.test(id)) throw new Error("صورة غير موجودة.");
+  const c = CacheService.getScriptCache(), hit = c.get("ogcp:" + id);
+  if (hit) return {success: true, photo: hit};
+  const file = DriveApp.getFileById(id);
+  if (String(file.getName()).indexOf("chat_" + String(order.OrderID) + "_") !== 0) throw new Error("صورة غير موجودة.");
+  const out = "data:image/jpeg;base64," + Utilities.base64Encode(file.getBlob().getBytes());
+  try { if (out.length < 100000) c.put("ogcp:" + id, out, 21600); } catch (e) {}
+  return {success: true, photo: out};
+}
 function publicTrackChatSend(data) {
   const order = publicTrackOrderByToken_(data);
   const to = publicTrackTo_(data);
@@ -8409,7 +8422,9 @@ function chatCustListRaw_(data) {
   const order = getOrder_(data.orderID);
   const side = chatSide_(user, order);
   if (!data.peek) { try { chatStampSet_(user.UserID, order.OrderID + ":C", true); } catch (e) {} }
-  return { success: true, open: chatIsOpen_(order), peer: "العميل", messages: chatCustView_(chatRows_(order.OrderID), side) };
+  let custSeen = false;
+  try { custSeen = !!chatPeerReadAt_("CUSTOMER:" + String(order.OrderID), String(order.OrderID) + ":V") || !!chatPeerReadAt_(chatCustKey_(order, side === "merchant" ? "owner" : "courier"), String(order.OrderID) + ":C"); } catch (e) {}
+  return { success: true, open: chatIsOpen_(order), peer: "العميل", custSeen: custSeen, messages: chatCustView_(chatRows_(order.OrderID), side) };
 }
 function chatCustSend(data) {
   data = data || {};
