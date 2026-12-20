@@ -112,7 +112,7 @@
 | 619 | script | ogRank26 | 6005 | 0 | 0 | 0 |  |
 | 664 | script | ogTodo26 | 8941 | 1 | 0 | 8 | items, P, paint |
 | 693 | script | ogBeepW | 793 | 1 | 0 | 0 | cnt, tick |
-| 697 | style | ogacCov | 247 | 0 | 0 | 0 |  |
+| 697 | style | ogacCov | 582 | 0 | 0 | 9 |  |
 | 698 | style | ogacCSug | 5769 | 0 | 0 | 13 |  |
 | 699 | style | ogacCLook | 381 | 0 | 0 | 6 |  |
 | 700 | script | ogacCJs | 16629 | 2 | 1 | 0 | ogacNorm, ogacWords, esc, rich, timeRow, render, scrollDown, setTk, push, ask, aiAsk, end, |
