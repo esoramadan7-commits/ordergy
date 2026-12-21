@@ -5983,18 +5983,46 @@ function courierSubmitTopup(data) {
 function courierLeaderboard(data) {
   const user = authRequireSession_((data || {}).token, "courier");
   finalizeBonuses_();
+  const kind = String((data || {}).kind || "daily");
   const orders = readTable_(APP.SHEETS.ORDERS).filter(o => bool_(o.IsDemo) === bool_(user.IsDemo));
   const users = usersById_();
   const today = cairoDay_(new Date().toISOString());
-  const ranking = rankFromCounts_(dayCounts_(orders, today, true), users);
+  const me = String(user.UserID);
+  let counts, history;
+  if (kind === "weekly" || kind === "monthly") {
+    const r = contestRange_(kind, new Date().toISOString());
+    counts = {};
+    orders.forEach(o => courierCreditEvents_(o, true).forEach(e => {
+      const d = cairoDay_(e.at);
+      if (d && d >= r.start && d <= r.end) counts[e.id] = (counts[e.id] || 0) + 1;
+    }));
+  } else {
+    counts = dayCounts_(orders, today, true);
+  }
+  const ranking = rankFromCounts_(counts, users);
   const top = ranking[0];
   const tie = ranking.length > 1 && ranking[0].delivered === ranking[1].delivered;
+  const mine = ranking.find(r => String(r.courierID) === me);
+  if (kind === "history") {
+    const per = {};
+    orders.forEach(o => courierCreditEvents_(o, true).forEach(e => {
+      if (e.id !== me) return;
+      const d = cairoDay_(e.at);
+      if (d) per[d] = (per[d] || 0) + 1;
+    }));
+    history = Object.keys(per).sort().reverse().slice(0, 14).map(d => ({day: d, label: d, delivered: per[d]}));
+  }
   return {
     success: true,
+    kind: kind,
     leaderboard: ranking.slice(0, 10).map(r => ({
       rank: r.rank, name: r.name, delivered: r.delivered,
-      isMe: String(r.courierID) === String(user.UserID)
+      isMe: String(r.courierID) === me
     })),
+    myDelivered: mine ? mine.delivered : 0,
+    myRank: mine ? mine.rank : 0,
+    total: ranking.length,
+    history: history || [],
     threshold: APP.BONUS_MIN_ORDERS,
     bonusAmount: APP.DAILY_BONUS,
     tieForFirst: !!tie,
