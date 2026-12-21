@@ -113,7 +113,7 @@
 | 670 | script | ogFx26js | 2154 | 0 | 0 | 0 | clear, apply, look |
 | 676 | script | ogTop26 | 2173 | 1 | 0 | 15 | bd, close, open |
 | 688 | script | ogWal26 | 3143 | 1 | 0 | 0 | hide, apply |
-| 706 | style | ogRank26css | 7181 | 0 | 0 | 2 |  |
+| 706 | style | ogRank26css | 7169 | 0 | 0 | 2 |  |
 | 772 | script | ogRank26 | 30470 | 0 | 0 | 0 | head, tabsH, dayLbl, monLbl |
 | 800 | script | ogTodo26 | 10467 | 1 | 0 | 9 | items, P, paint |
 | 829 | script | ogBeepW | 793 | 1 | 0 | 0 | cnt, tick |
