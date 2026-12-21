@@ -5420,7 +5420,7 @@ function courierGetAvailableOrdersCore_(data) {
   const add=(list,plan,tripID)=>{
     if(!plan||active+list.length>tripMax_)return;
     const goods=round2_(list.reduce((s,o)=>s+num_(o.TotalAmount),0)),methods=dispatchPayoutMethods_(list,users);let blocked='';
-    if(gate.proof.length)blocked='ارفع إثبات التحويل للأوردرات المستحقة الأول.';
+    if(gate.proof.length)blocked='ارفع إثبات التحويل الأول علشان تضيف أوردر أو تفتح رحلة جديدة. تقدر تكمّل رحلتك الحالية.';
     else if(gate.open.length)blocked='فيه اعتراض من التاجر، وبانتظار قرار الإدارة قبل شغل جديد.';
     else if(ogDebtBlockedReason233_(user))blocked=ogDebtBlockedReason233_(user);
 // Missing ratings remain reminders, not work gates.
@@ -5484,7 +5484,7 @@ function courierAcceptTripCore_(data) {
     const users = usersById_();
 
     const gate = courierGate_(orders, user.UserID);
-    if (gate.proof.length) throw new Error("ارفع إثبات التحويل للأوردرات اللي عليها تحويل للتاجر أولًا.");
+    if (gate.proof.length) throw new Error("ارفع إثبات التحويل الأول علشان تقدر تضيف أوردر أو تفتح رحلة جديدة. تقدر تكمّل رحلتك الحالية عادي.");
     if (gate.open.length) throw new Error("رحلتك الجاية مقفولة لأن التاجر اعترض على إثبات تحويل عندك. بانتظار قرار الإدارة.");
 // Missing ratings remain reminders, not work gates.
 
