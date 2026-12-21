@@ -1306,4 +1306,32 @@ html body #ogMsgsSheet#ogMsgsSheet .ogp-av{font:800 14px Cairo,sans-serif}
 #ogTrDet .og-td-o .nm b{font-size:15px;font-weight:800}
 #ogTrDet .og-td-h b{font-size:16px;font-weight:800}
 #ogChatSheet.ogct-offmode .ogct-seen{display:none!important}
+
+#courierPage .og-hx{position:relative;display:grid;grid-template-columns:82px minmax(0,1fr) auto;column-gap:10px;row-gap:5px;direction:rtl;background:#F3F5F8;border:1px solid #D3D8DE;border-radius:12px;padding:10px;margin:0 0 10px;font-family:Cairo,sans-serif;color:#111;box-sizing:border-box}
+#courierPage .og-hx .hx-map{grid-column:1;grid-row:1/4;width:82px;height:80px;border-radius:10px;overflow:hidden}
+#courierPage .og-hx .hx-map svg{display:block;width:100%;height:100%}
+#courierPage .og-hx .hx-ft{grid-column:2;grid-row:1;align-self:center;display:flex;align-items:center;gap:6px;min-width:0;font:800 14px/20px Cairo,sans-serif;color:#111;white-space:nowrap}
+#courierPage .og-hx .hx-ft span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#courierPage .og-hx .hx-ft svg{flex:none;width:14px;height:14px}
+#courierPage .og-hx .hx-n{grid-column:2;grid-row:2;justify-self:start;display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;background:#E3EEFF;color:#1746B5;font:800 12.5px Cairo,sans-serif;white-space:nowrap}
+#courierPage .og-hx .hx-sd{grid-column:3;grid-row:1/3;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#courierPage .og-hx .hx-id{display:flex;flex-direction:row-reverse;align-items:center;gap:6px;direction:ltr;font:700 11px Cairo,sans-serif;color:#59616D}
+#courierPage .og-hx .hx-id button{border:0;background:none;padding:0;margin:0;min-height:0;width:auto;display:grid;place-items:center;color:#59616D;cursor:pointer}
+#courierPage .og-hx .hx-st{display:inline-flex;align-items:center;gap:5px;height:21px;padding:0 8px;border-radius:7px;background:#E6F7EC;border:1px solid #A4DDB7;color:#19753D;font:800 11px Cairo,sans-serif;white-space:nowrap}
+#courierPage .og-hx .hx-st.bad{background:#FDECEA;border-color:#F2B8B2;color:#B42318}
+#courierPage .og-hx .hx-tm{grid-column:2/4;grid-row:3;display:flex;align-items:center;gap:8px;min-width:0;font:600 11px Cairo,sans-serif;color:#777;white-space:nowrap}
+#courierPage .og-hx .hx-tm svg{flex:none;color:#111}
+#courierPage .og-hx .hx-tm bdi{color:#111;font-weight:800}
+#courierPage .og-hx .hx-tm i{width:1px;height:11px;background:#D5D9DE;flex:none}
+#courierPage .og-hx .hx-tm em{font-style:normal;margin-inline-start:auto;background:#E9EBEF;color:#333;border-radius:999px;padding:2px 9px;font:700 11px Cairo,sans-serif}
+#courierPage .og-hx .hx-c{grid-column:1/4;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #E2E5E9;margin-top:0;padding-top:8px}
+#courierPage .og-hx .hx-m{display:flex;align-items:center;justify-content:space-between;width:42%;height:28px;box-sizing:border-box;padding:0 8px;border-radius:8px;border:1px solid #A4DDB7;background:#E7F8EC}
+#courierPage .og-hx .hx-m small{font:700 11px Cairo,sans-serif;color:#4D565B;white-space:nowrap}
+#courierPage .og-hx .hx-m b,#courierPage .og-hx .hx-m b .og-currency-value{font:900 16px Cairo,sans-serif!important;color:#086B38!important;white-space:nowrap}
+#courierPage .og-hx .hx-go{display:flex;align-items:center;justify-content:center;gap:7px;width:32%;height:28px;border:0;border-radius:8px;background:#111;color:#fff;font:800 12.5px Cairo,sans-serif;padding:0;margin:0;min-height:0;cursor:pointer;white-space:nowrap}
+#courierPage .og-hx>*{min-width:0}
+#courierPage .og-hx .hx-tm{overflow:hidden}
+@media(max-width:350px){#courierPage .og-hx{grid-template-columns:68px minmax(0,1fr) auto;column-gap:8px;padding:9px}#courierPage .og-hx .hx-map{width:68px;height:68px}#courierPage .og-hx .hx-tm{gap:5px;font-size:10.5px}#courierPage .og-hx .hx-tm em{padding:2px 7px}#courierPage .og-hx .hx-n{font-size:12px}}
+#courierPage .og-hx .hx-go{min-width:max-content;padding:0 9px}
+@media(max-width:350px){#courierPage .og-hx .hx-go{font-size:12px;gap:5px}#courierPage .og-hx .hx-m{padding:0 6px}#courierPage .og-hx .hx-m small{font-size:10.5px}#courierPage .og-hx .hx-m b,#courierPage .og-hx .hx-m b .og-currency-value{font-size:15px!important}}
 </style>
