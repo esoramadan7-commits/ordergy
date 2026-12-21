@@ -8153,11 +8153,55 @@ function adminRejectProfileRequest(requestID, note) {
 // Read-only history for the authenticated courier. No submission or admin effects.
 function courierGetComplaintHistory(data) {
   const user = authRequireSession_((data || {}).token, "courier");
+  ensureColumns_(APP.SHEETS.COMPLAINTS, ["AttachmentURLs", "ThreadJSON"]);
   const complaints = readTable_(APP.SHEETS.COMPLAINTS)
     .filter(c => String(c.UserID) === String(user.UserID))
     .sort((a,b) => String(b.CreatedAt).localeCompare(String(a.CreatedAt)))
-    .map(c => ({ComplaintID:c.ComplaintID,Category:c.Category,Reason:c.Reason,OrderID:c.OrderID,Description:c.Description,Status:c.Status,AdminReply:c.AdminReply,CreatedAt:c.CreatedAt,Decision:c.Decision||"",DecisionNote:c.DecisionNote||""}));
-  return {success:true,complaints:complaints};
+    .map(c => {
+      let thread = []; try { thread = JSON.parse(String(c.ThreadJSON || "[]")) || []; } catch (e) {}
+      const st = String(c.Status || "Open"), closed = st === "Closed" || st === "Resolved";
+      return {ComplaintID:c.ComplaintID,Category:c.Category,Reason:c.Reason,Title:String(c.Reason || c.Category || ""),OrderID:c.OrderID,Description:c.Description,Status:st,AdminReply:c.AdminReply,CreatedAt:c.CreatedAt,UpdatedAt:c.UpdatedAt||"",Decision:c.Decision||"",DecisionNote:c.DecisionNote||"",
+        state: closed ? "done" : (String(c.AdminReply || "").trim() || thread.some(t => t.who === "a") ? "progress" : "review"),
+        files: String(c.AttachmentURLs || "").split(/[\n,]+/).filter(Boolean).length, thread: thread};
+    });
+  let orders = [];
+  if (!(data || {}).noOrders) orders = readTable_(APP.SHEETS.ORDERS).filter(o => String(o.CourierID) === String(user.UserID))
+    .sort((a,b) => String(b.CreatedAt || "").localeCompare(String(a.CreatedAt || ""))).slice(0, 30)
+    .map(o => ({id: String(o.OrderID), label: String(o.OrderID)}));
+  return {success:true,complaints:complaints,orders:orders};
+}
+
+function courierComplaintReply(data) {
+  data = data || {};
+  const user = authRequireSession_(data.token, "courier");
+  const text = cleanText_(data.text, 500);
+  if (!text) throw new Error("اكتب ردك.");
+  ensureColumns_(APP.SHEETS.COMPLAINTS, ["ThreadJSON"]);
+  return withLock_(() => {
+    const c = readTable_(APP.SHEETS.COMPLAINTS).find(x => String(x.ComplaintID) === String(data.complaintID) && String(x.UserID) === String(user.UserID));
+    if (!c) throw new Error("الشكوى غير موجودة.");
+    let th = []; try { th = JSON.parse(String(c.ThreadJSON || "[]")) || []; } catch (e) {}
+    const now = authNow_();
+    th.push({who: "c", text: text, at: now});
+    updateRowWhere_(APP.SHEETS.COMPLAINTS, x => String(x.ComplaintID) === String(c.ComplaintID), {
+      ThreadJSON: JSON.stringify(th.slice(-30)), Status: "Open",
+      Description: cleanText_(String(c.Description || "") + "\n— رد المندوب: " + text, 1000), UpdatedAt: now
+    });
+    return {success: true, thread: th};
+  });
+}
+
+function courierComplaintFile(data) {
+  data = data || {};
+  const user = authRequireSession_(data.token, "courier");
+  const c = readTable_(APP.SHEETS.COMPLAINTS).find(x => String(x.ComplaintID) === String(data.complaintID) && String(x.UserID) === String(user.UserID));
+  if (!c) throw new Error("الشكوى غير موجودة.");
+  const ids = String(c.AttachmentURLs || "").split(/[\n,]+/).map(u => { const m = String(u).match(/\/d\/([A-Za-z0-9_-]{10,})/); return m ? m[1] : ""; }).filter(Boolean);
+  const id = ids[Number(data.index) || 0];
+  if (!id) throw new Error("مفيش مرفق.");
+  const blob = DriveApp.getFileById(id).getBlob();
+  if (String(blob.getContentType()).indexOf("image/") !== 0) throw new Error("ملف غير مدعوم.");
+  return {success: true, dataUrl: "data:" + blob.getContentType() + ";base64," + Utilities.base64Encode(blob.getBytes())};
 }
 
 // Shared courier vehicle dossier. Private helpers only.
@@ -8430,8 +8474,10 @@ function sendPush_(ev){
 function courierSubmitComplaint(data) {
   data = data || {};
   const user = authRequireSession_(data.token, "courier");
-  const cats = ["تاجر", "تسوية مالية", "عميل", "رحلة", "حساب", "التطبيق", "أخرى"];
+  const cats = ["مشكلة في الأوردر", "مشكلة مع التاجر", "مشكلة مع العميل", "المحفظة والمستحقات", "العمولات والغرامات", "المكافآت والمسابقات", "مشكلة تقنية", "أخرى",
+    "تاجر", "تسوية مالية", "عميل", "رحلة", "حساب", "التطبيق"];
   const category = String(data.category || "").trim();
+  const title = cleanText_(data.title, 100);
   const description = cleanText_(data.description, 1000);
   const orderID = String(data.orderID || "").trim();
   if (!cats.includes(category)) throw new Error("نوع الشكوى غير صحيح.");
@@ -8442,9 +8488,12 @@ function courierSubmitComplaint(data) {
   }
   const now = authNow_();
   const complaintID = newID_("CMP");
+  ensureColumns_(APP.SHEETS.COMPLAINTS, ["AttachmentURLs", "ThreadJSON"]);
+  const savedFiles = complaintAttachmentsSave_(data.attachments, user.UserID);
+  const attachmentURLs = savedFiles.map(function (f) { return "https://drive.google.com/file/d/" + f.id + "/view"; }).join("\n");
   appendStrict_(APP.SHEETS.COMPLAINTS, {
     ComplaintID: complaintID, UserID: user.UserID, Category: category,
-    Reason: category, OrderID: orderID, Description: description,
+    Reason: title || category, OrderID: orderID, Description: description, AttachmentURLs: attachmentURLs,
     Status: "Open", AdminReply: "", CreatedAt: now, UpdatedAt: now
   });
   return {success: true, complaintID: complaintID};
