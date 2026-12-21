@@ -7,7 +7,7 @@
 | 5 | script | - | 68410 | 0 | 0 | 0 | el, unlock |
 | 7 | script | - | 449 | 0 | 0 | 0 |  |
 | 9 | script | - | 1438 | 0 | 1 | 0 | start, one, scan |
-| 11 | script | - | 194841 | 8 | 0 | 11 | courierEsc, courierMoneyHtml_, ogPl_, ogTripName_, courierMoney, courierToastMessage, cour |
+| 11 | script | - | 194874 | 8 | 0 | 11 | courierEsc, courierMoneyHtml_, ogPl_, ogTripName_, courierMoney, courierToastMessage, cour |
 | 13 | script | - | 1964 | 0 | 1 | 0 | toast, legacy, add, sch |
 | 15 | script | - | 1423 | 0 | 0 | 0 | courierRecordNotice_, courierRecordUpload_ |
 | 17 | script | - | 3646 | 0 | 0 | 0 | courierPickupSettlement_, courierResumePickupSettlement_ |
@@ -84,7 +84,7 @@
 | 285 | script | ogFormVal1175js | 4052 | 0 | 0 | 0 | check, paint, onBlur, onInput |
 | 287 | script | ogIdCam1180 | 4758 | 0 | 0 | 0 | T, docFor, note, closeBox, upload, picker |
 | 289 | script | ogLogoutLast9 | 605 | 0 | 1 | 0 | fix, start |
-| 291 | script | ogBusyGuard | 3219 | 1 | 0 | 0 | nuke, say, show, hide, ready |
+| 291 | script | ogBusyGuard | 3252 | 1 | 0 | 0 | nuke, say, show, hide, ready |
 | 293 | script | ogTicks3 | 1997 | 1 | 0 | 0 | fix, hook |
 | 295 | script | ogCourierOutcomes | 10068 | 0 | 0 | 0 | E, injectCss, findOrder, chips, chipVal, outcomeOf |
 | 298 | script | ogNotifServer300 | 4101 | 1 | 0 | 0 | ukey, storeKey, save, pfList, feed, skeletonOn |
@@ -155,3 +155,4 @@
 | 1093 | script | ogGoalGo | 593 | 0 | 0 | 0 |  |
 | 1094 | script | ogSiteSync | 1058 | 1 | 0 | 0 | pull |
 | 1095 | script | ogDemoOffers | 1412 | 0 | 0 | 0 | mk |
+| 1099 | script | ogIdleBg | 247 | 0 | 0 | 0 |  |
