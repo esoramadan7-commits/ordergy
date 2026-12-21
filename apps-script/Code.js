@@ -8252,6 +8252,7 @@ function courierSaveVehiclePick(data){data=data||{};const u=authRequireSession_(
     const prevKind=String(d.vehicle.kind||''),prevMk=String(d.vehicle.modelKey||'');
     d.vehicle.kind=kind;d.vehicle.modelKey=kind==='walk'?'':mk;d.vehicle.colorKey=kind==='walk'?'':ck;
     if(kind!=='walk'){const b=clean(data.brandAr),m=clean(data.modelAr),c=clean(data.colorAr);if(b)d.vehicle.brand=b;if(m)d.vehicle.model=m;if(c)d.vehicle.color=c;}
+    if(kind!=='walk'){const yy=String(data.year||'').trim(),pp=String(data.plate||'').replace(/\s+/g,' ').trim();if(/^(19|20)\d\d$/.test(yy))d.vehicle.year=yy;if(pp&&/^[\u0621-\u064A0-9 ]{1,24}$/.test(pp))d.vehicle.plate=pp;}
     if(d.vehicle.docs&&(prevKind!==kind||prevMk!==String(d.vehicle.modelKey||''))){['vehicleFront','vehicleBack'].forEach(function(k){const oid=d.vehicle.docs[k];if(oid){try{DriveApp.getFileById(String(oid)).setTrashed(true)}catch(e){}delete d.vehicle.docs[k];}});}
     PropertiesService.getScriptProperties().setProperty(courierDossierKey_(u.UserID),JSON.stringify(d));
     return {vehicle:courierVehicleView_(authFindUserByID_(u.UserID)||u)};});
