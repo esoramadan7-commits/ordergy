@@ -6065,7 +6065,18 @@ function courierLeaderboard(data) {
   if (kind === "history") {
     history = readTable_(APP.SHEETS.BONUS).filter(r => String(r.CourierID) === me).map(r => ({
       day: String(r.Date).slice(0, 10), label: String(r.Date).slice(0, 10), delivered: num_(r.DeliveredOrders), amount: num_(r.BonusAmount), status: String(r.Status || "")
-    })).sort((x, y) => x.day < y.day ? 1 : x.day > y.day ? -1 : 0).slice(0, 120);
+    }));
+    try {
+      const rg = {};
+      readTable_(APP.SHEETS.REFERRALS).filter(r => String(r.ReferrerID) === me).forEach(r => {
+        const d = String(r.CreatedAt || "").slice(0, 10); if (!d) return;
+        const k = d + "|" + (String(r.Status) === "Paid" ? "P" : "A");
+        const g = rg[k] || (rg[k] = {day: d, label: d, kind: "ref", delivered: 0, amount: 0, status: String(r.Status) === "Paid" ? "Approved" : "PendingApproval"});
+        g.delivered += 1; g.amount += num_(r.Amount);
+      });
+      Object.keys(rg).forEach(k => history.push(rg[k]));
+    } catch (e) {}
+    history.sort((x, y) => x.day < y.day ? 1 : x.day > y.day ? -1 : 0).splice(120);
   }
   return {
     success: true,
