@@ -8728,7 +8728,9 @@ function chatCustListRaw_(data) {
   if (!data.peek) { try { chatStampSet_(user.UserID, order.OrderID + ":C", true); } catch (e) {} }
   let custSeen = false;
   try { custSeen = !!chatPeerReadAt_("CUSTOMER:" + String(order.OrderID), String(order.OrderID) + ":V") || !!chatPeerReadAt_(chatCustKey_(order, side === "merchant" ? "owner" : "courier"), String(order.OrderID) + ":C"); } catch (e) {}
-  return { success: true, open: chatIsOpen_(order), peer: "العميل", custSeen: custSeen, messages: chatCustView_(chatRows_(order.OrderID), side) };
+  let ord = null;
+  try { if (side === "courier" && String(order.CourierID) === String(user.UserID)) { const us = {}, mu = authFindUserByID_(order.MerchantID); if (mu) us[String(order.MerchantID)] = mu; ord = courierOrderView_(order, us, null, user.UserID); } } catch (e) { ord = null; }
+  return { success: true, open: chatIsOpen_(order), peer: "العميل", custSeen: custSeen, ord: ord, messages: chatCustView_(chatRows_(order.OrderID), side) };
 }
 function chatCustSend(data) {
   data = data || {};
