@@ -86,7 +86,7 @@
 | 295 | script | ogLogoutLast9 | 605 | 0 | 1 | 0 | fix, start |
 | 297 | script | ogBusyGuard | 3252 | 1 | 0 | 0 | nuke, say, show, hide, ready |
 | 299 | script | ogTicks3 | 1997 | 1 | 0 | 0 | fix, hook |
-| 301 | script | ogCourierOutcomes | 10068 | 0 | 0 | 0 | E, injectCss, findOrder, chips, chipVal, outcomeOf |
+| 301 | script | ogCourierOutcomes | 11960 | 0 | 0 | 2 | head, E, injectCss, findOrder, chips, chipVal, outcomeOf |
 | 304 | script | ogNotifServer300 | 4101 | 1 | 0 | 0 | ukey, storeKey, save, pfList, feed, skeletonOn |
 | 306 | script | ogNotifMark246 | 5879 | 2 | 0 | 0 | ukey, sk, load, save, esc, money, label, hdr, badge, markOne, findOrder, closeD, goTrips |
 | 353 | script | ogTripRoutePop318 | 562 | 0 | 0 | 0 | ogTripKey318_, ogTripIdx318_ |
