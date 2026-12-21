@@ -370,6 +370,7 @@ function adminPanelBonusApprove(data) {
   return withLock_(() => {
     const hit = readTable_(APP.SHEETS.BONUS).find(b => String(b.Date).slice(0, 10) === date && String(b.CourierID) === cid && b.Status === "PendingApproval");
     if (!hit) throw new Error("المكافأة دي اتقفلت قبل كده.");
+    bonusCreditToBalance_(cid, date, hit.BonusAmount);
     updateRowWhere_(APP.SHEETS.BONUS, b => String(b.Date).slice(0, 10) === date && String(b.CourierID) === cid, {Status: "Approved", ApprovedAt: authNow_()});
     return {success: true};
   });

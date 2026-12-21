@@ -215,7 +215,7 @@ function ogRefMask_(info) {
 function ogRefPayoutView_(user) {
   var p = ogRefReqGet_(String(user.UserID));
   var hold = p ? String(p.holder || "") : (PropertiesService.getScriptProperties().getProperty("REFWNAME_" + user.UserID) || String(user.Name || ""));
-  return {min: OG_REF_MIN_PAYOUT_, pending: p ? Number(p.amount) : 0, holder: hold, payTail: ogRefMask_(p ? {method: p.method, account: p.account} : ogRefPayoutInfo_(user))};
+  return {min: OG_REF_MIN_PAYOUT_, step: OG_REF_MIN_PAYOUT_, pending: p ? Number(p.amount) : 0, holder: hold, payTail: ogRefMask_(p ? {method: p.method, account: p.account} : ogRefPayoutInfo_(user))};
 }
 function referralPayoutRequest(data) {
   data = data || {};
@@ -227,6 +227,7 @@ function referralPayoutRequest(data) {
     var rows = readTable_(APP.SHEETS.REFERRALS).filter(function (r) { return String(r.ReferrerID) === uid && r.Status === "Accrued"; });
     var amt = round2_(rows.reduce(function (t, r) { return t + num_(r.Amount); }, 0));
     if (amt < OG_REF_MIN_PAYOUT_) throw new Error("أقل مبلغ لطلب الصرف " + OG_REF_MIN_PAYOUT_ + " ج. باقي " + round2_(OG_REF_MIN_PAYOUT_ - amt) + " ج.");
+    amt = Math.floor(amt / OG_REF_MIN_PAYOUT_) * OG_REF_MIN_PAYOUT_; // payouts come in whole hundreds: 100, 200, 300...
     var info = ogRefPayoutInfo_(user);
     if (!info) {
       var n = rchNormPhone_(data.wallet);
