@@ -103,7 +103,7 @@
 | 348 | style | ogHdrIc26 | 1303 | 0 | 0 | 27 |  |
 | 349 | script | ogRateFastC26 | 1327 | 0 | 0 | 0 | T, go |
 | 359 | style | ogCrRateCss | 10644 | 0 | 0 | 39 |  |
-| 462 | script | ogCrRateJs | 10920 | 0 | 0 | 0 | T, esc, dash, unrated, when, dayLbl, merchantName, copyBtn, tmOnly, card, load, html, draw |
+| 462 | script | ogCrRateJs | 10594 | 0 | 0 | 0 | T, esc, dash, unrated, when, dayLbl, merchantName, copyBtn, tmOnly, card, load, html, draw |
 | 507 | style | ogn-pro26 | 2526 | 0 | 0 | 1 |  |
 | 527 | style | ogn-css | 2238 | 0 | 0 | 5 |  |
 | 527 | script | ogCrPro26 | 19333 | 4 | 0 | 0 | esc, call, ico, when, dayName, skel, empty, close, sheet, store, load, avOn, avPaint, avCl |
@@ -114,37 +114,37 @@
 | 676 | script | ogTop26 | 2173 | 1 | 0 | 15 | bd, close, open |
 | 688 | script | ogWal26 | 3143 | 1 | 0 | 0 | hide, apply |
 | 706 | style | ogRank26css | 7169 | 0 | 0 | 2 |  |
-| 772 | script | ogRank26 | 30470 | 0 | 0 | 0 | head, tabsH, dayLbl, monLbl |
-| 800 | script | ogTodo26 | 10467 | 1 | 0 | 9 | items, P, paint |
-| 829 | script | ogBeepW | 793 | 1 | 0 | 0 | cnt, tick |
-| 833 | style | ogacCov | 578 | 0 | 0 | 9 |  |
-| 834 | style | ogacCSug | 5775 | 0 | 0 | 13 |  |
-| 835 | style | ogacCLook | 381 | 0 | 0 | 6 |  |
-| 836 | script | ogacCJs | 16629 | 2 | 1 | 0 | ogacNorm, ogacWords, esc, rich, timeRow, render, scrollDown, setTk, push, ask, aiAsk, end, |
-| 838 | script | ogacCName | 748 | 0 | 0 | 0 | fix |
-| 839 | style | ogCurTrip26css | 1044 | 0 | 0 | 8 |  |
-| 840 | style | ogAlong0css | 889 | 0 | 0 | 0 |  |
-| 840 | script | ogCurTrip26js | 1297 | 1 | 0 | 0 | along |
-| 843 | script | ogRtDrag26 | 499 | 0 | 0 | 0 |  |
-| 844 | style | ogEarnGoal26 | 3162 | 0 | 0 | 40 |  |
-| 845 | style | ogHold26css | 149 | 0 | 0 | 4 |  |
-| 846 | script | ogHold26js | 626 | 1 | 0 | 0 |  |
-| 847 | style | ogE26css | 2513 | 0 | 0 | 2 |  |
-| 868 | script | ogE26js | 4341 | 2 | 1 | 0 | money, build, skel, run |
-| 881 | style | ogTripPg1css | 0 | 0 | 0 | 0 |  |
-| 881 | script | ogBn26js | 44739 | 1 | 1 | 0 | put, run |
-| 893 | style | ogEmb26css | 1244 | 0 | 0 | 1 |  |
-| 903 | style | ogMiss26css | 184 | 0 | 0 | 0 |  |
-| 904 | style | ogCar26css | 277 | 0 | 0 | 3 |  |
-| 905 | style | ogRtLight26css | 1791 | 0 | 0 | 1 |  |
-| 925 | script | ogRtLight26js | 279 | 0 | 0 | 0 |  |
-| 926 | style | ogBtnBlack26css | 62 | 0 | 0 | 2 |  |
-| 929 | style | ogRt3Tab26css | 2285 | 0 | 0 | 5 |  |
-| 951 | script | ogRt3Tab26js | 1461 | 1 | 0 | 0 | run |
-| 961 | style | ogRt3Map26css | 885 | 0 | 0 | 13 |  |
-| 961 | style | ogRtDock26css | 391 | 0 | 0 | 3 |  |
-| 962 | script | ogRtDock26js | 2127 | 1 | 0 | 0 | rect, navTop, run |
-| 974 | script | ogTpLogosJs | 558 | 1 | 1 | 0 | fill |
-| 975 | script | ogWaitCtJs | 794 | 1 | 0 | 0 | tick |
-| 976 | script | ogTopupGateJs | 1821 | 1 | 0 | 0 | paint |
-| 979 | script | ogRewardJs | 3827 | 0 | 0 | 2 |  |
+| 772 | script | ogRank26 | 30976 | 0 | 0 | 0 | head, tabsH, dayLbl, monLbl, waOpen, waPre |
+| 802 | script | ogTodo26 | 10467 | 1 | 0 | 9 | items, P, paint |
+| 831 | script | ogBeepW | 793 | 1 | 0 | 0 | cnt, tick |
+| 835 | style | ogacCov | 578 | 0 | 0 | 9 |  |
+| 836 | style | ogacCSug | 5775 | 0 | 0 | 13 |  |
+| 837 | style | ogacCLook | 381 | 0 | 0 | 6 |  |
+| 838 | script | ogacCJs | 16629 | 2 | 1 | 0 | ogacNorm, ogacWords, esc, rich, timeRow, render, scrollDown, setTk, push, ask, aiAsk, end, |
+| 840 | script | ogacCName | 748 | 0 | 0 | 0 | fix |
+| 841 | style | ogCurTrip26css | 1044 | 0 | 0 | 8 |  |
+| 842 | style | ogAlong0css | 889 | 0 | 0 | 0 |  |
+| 842 | script | ogCurTrip26js | 1297 | 1 | 0 | 0 | along |
+| 845 | script | ogRtDrag26 | 499 | 0 | 0 | 0 |  |
+| 846 | style | ogEarnGoal26 | 3162 | 0 | 0 | 40 |  |
+| 847 | style | ogHold26css | 149 | 0 | 0 | 4 |  |
+| 848 | script | ogHold26js | 626 | 1 | 0 | 0 |  |
+| 849 | style | ogE26css | 2513 | 0 | 0 | 2 |  |
+| 870 | script | ogE26js | 4341 | 2 | 1 | 0 | money, build, skel, run |
+| 883 | style | ogTripPg1css | 0 | 0 | 0 | 0 |  |
+| 883 | script | ogBn26js | 44739 | 1 | 1 | 0 | put, run |
+| 895 | style | ogEmb26css | 1244 | 0 | 0 | 1 |  |
+| 905 | style | ogMiss26css | 184 | 0 | 0 | 0 |  |
+| 906 | style | ogCar26css | 277 | 0 | 0 | 3 |  |
+| 907 | style | ogRtLight26css | 1791 | 0 | 0 | 1 |  |
+| 927 | script | ogRtLight26js | 279 | 0 | 0 | 0 |  |
+| 928 | style | ogBtnBlack26css | 62 | 0 | 0 | 2 |  |
+| 931 | style | ogRt3Tab26css | 2285 | 0 | 0 | 5 |  |
+| 953 | script | ogRt3Tab26js | 1461 | 1 | 0 | 0 | run |
+| 963 | style | ogRt3Map26css | 885 | 0 | 0 | 13 |  |
+| 963 | style | ogRtDock26css | 391 | 0 | 0 | 3 |  |
+| 964 | script | ogRtDock26js | 2127 | 1 | 0 | 0 | rect, navTop, run |
+| 976 | script | ogTpLogosJs | 558 | 1 | 1 | 0 | fill |
+| 977 | script | ogWaitCtJs | 794 | 1 | 0 | 0 | tick |
+| 978 | script | ogTopupGateJs | 1821 | 1 | 0 | 0 | paint |
+| 981 | script | ogRewardJs | 3827 | 0 | 0 | 2 |  |
