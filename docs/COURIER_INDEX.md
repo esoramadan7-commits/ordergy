@@ -116,7 +116,7 @@
 | 746 | script | ogWal26 | 3143 | 1 | 0 | 0 | hide, apply |
 | 764 | style | ogRank26css | 7169 | 0 | 0 | 2 |  |
 | 830 | script | ogRank26 | 31091 | 0 | 0 | 0 | head, tabsH, dayLbl, monLbl, waOpen, waPre |
-| 860 | script | ogTodo26 | 10467 | 1 | 0 | 9 | items, P, paint |
+| 860 | script | ogTodo26 | 10469 | 1 | 0 | 9 | items, P, paint |
 | 889 | script | ogBeepW | 793 | 1 | 0 | 0 | cnt, tick |
 | 893 | style | ogacCov | 578 | 0 | 0 | 9 |  |
 | 894 | style | ogacCSug | 5775 | 0 | 0 | 13 |  |
@@ -154,6 +154,6 @@
 | 1063 | script | ogComplaintsJs | 19124 | 0 | 0 | 0 | dtl, tm, badge, shell, closeX, paintList, thumbs |
 | 1093 | script | ogGoalGo | 593 | 0 | 0 | 0 |  |
 | 1094 | script | ogSiteSync | 1058 | 1 | 0 | 0 | pull |
-| 1095 | script | ogDemoOffers | 1412 | 0 | 0 | 0 | mk |
-| 1099 | script | ogIdleBg | 247 | 0 | 0 | 0 |  |
-| 1100 | script | ogPickPrefetch | 930 | 1 | 0 | 0 | tripOf |
+| 1095 | script | ogDemoOffers | 3432 | 0 | 0 | 1 | mk, demoExtra |
+| 1101 | script | ogIdleBg | 247 | 0 | 0 | 0 |  |
+| 1102 | script | ogPickPrefetch | 930 | 1 | 0 | 0 | tripOf |
