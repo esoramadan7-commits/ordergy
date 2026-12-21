@@ -24,7 +24,7 @@
 | 49 | script | ogTrips26 | 6560 | 1 | 0 | 0 | fix, top3 |
 | 62 | style | ogCrPro26css | 7021 | 0 | 0 | 0 |  |
 | 119 | script | og290c | 1080 | 1 | 0 | 0 | P |
-| 121 | script | ogHome301 | 160115 | 1 | 0 | 28 | mount1, cards26, card, strip, TG, GF, f, LL, go, build, show, run, attn |
+| 121 | script | ogHome301 | 159242 | 1 | 0 | 28 | mount1, cards26, card, strip, TG, GF, f, LL, go, build, show, run, attn |
 | 138 | style | ogGoalFlash | 296 | 0 | 0 | 3 |  |
 | 139 | script | ogSupportWa | 247 | 1 | 0 | 0 | g |
 | 141 | script | rch2js | 20638 | 2 | 0 | 0 | E, mn, m2, pad, when, ob, $, call, bgcall, frame, ringTime, screenForm, rchRecreate, headC |
@@ -123,8 +123,8 @@
 | 838 | script | ogacCJs | 16629 | 2 | 1 | 0 | ogacNorm, ogacWords, esc, rich, timeRow, render, scrollDown, setTk, push, ask, aiAsk, end, |
 | 840 | script | ogacCName | 748 | 0 | 0 | 0 | fix |
 | 841 | style | ogCurTrip26css | 1044 | 0 | 0 | 8 |  |
-| 842 | style | ogAlong0css | 889 | 0 | 0 | 0 |  |
-| 842 | script | ogCurTrip26js | 1297 | 1 | 0 | 0 | along |
+| 842 | style | ogAlong0css | 497 | 0 | 0 | 0 |  |
+| 842 | script | ogCurTrip26js | 2359 | 1 | 0 | 0 | along |
 | 845 | script | ogRtDrag26 | 499 | 0 | 0 | 0 |  |
 | 846 | style | ogEarnGoal26 | 3162 | 0 | 0 | 40 |  |
 | 847 | style | ogHold26css | 149 | 0 | 0 | 4 |  |
