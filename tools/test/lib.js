@@ -46,7 +46,7 @@ function makeServer(over = {}) {
     if (!h) { st.unmocked.add(name); return { success: true } }
     try { return await h(args, st) } catch (e) { return { __throw: String(e.message || e) } }
   };
-  return { st, call: async (name, args) => {
+  return { st, setHandler: (n, f) => { handlers[n] = f }, call: async (name, args) => {
     await new Promise(r => setTimeout(r, st.delay));
     if (name === 'ogBatch') { const out = []; for (const c of (args[0] || [])) { const r = await run(c.n, c.a || [], true); out.push(r && r.__throw ? { ok: 0, e: r.__throw } : { ok: 1, r }) } st.batches = (st.batches || 0) + 1; return JSON.stringify(out) }
     return run(name, args, false);

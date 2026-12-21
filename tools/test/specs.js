@@ -156,6 +156,25 @@ module.exports = [
     const names = t.srv.st.calls.map(c => c.name), called = names.some(n => /courierMarkArrived|courierArrivedAtDoor|courierUpdateOrderStatus/.test(n));
     ok(called, 'status server call made after arriving', { known: !hasOid && !called });
   } },
+  { name: 'live events: a signal alerts at once (new trip, status, chat), also when idle; own changes stay silent', opts: { handlers: { ogRtAuth: () => ({ ok: true, sig: 'ME', config: {} }) } }, async run(t, ok) {
+    await t.page.evaluate(() => { const L = window.__fb = {}; const db = { ref: p => ({ on: (e, f) => { L[p] = f; f({ val: () => p === '.info/connected' ? true : null }) }, off() { delete L[p] } }) };
+      window.firebase = { apps: [], initializeApp: () => ({}), app: () => ({}), database: () => db } });
+    await L.loginCourier(t); await L.homeReady(t);
+    await t.page.waitForFunction(() => window.__fb['sig/ME'] && window.__fb['sig/offers'] && window.courierState.stSnap && !courierState.polling, null, { timeout: 12000 });
+    await sleep(t.page, 1500);
+    await t.page.evaluate(() => { window.__al = []; const o = window.courierNotifLog240_; window.courierNotifLog240_ = function (k) { __al.push(k); return o.apply(this, arguments) }; const c = window.courierToastMessage; window.courierToastMessage = function (m) { __al.push('toast:' + m); return c.apply(this, arguments) } });
+    const fire = async (node, own, want) => { await t.page.evaluate(() => { __al.length = 0; ogLive_.state.act = 0 }); const t0 = Date.now(); await t.page.evaluate(([n, s]) => __fb[n]({ val: () => ({ ts: Date.now(), s }) }), [node, own]);
+      return t.page.waitForFunction(w => __al.some(x => x.indexOf(w) === 0), want, { timeout: own ? 2000 : 6000, polling: 20 }).then(() => Date.now() - t0, () => -1) };
+    await t.page.evaluate(() => ogPollNow_('offers')); await sleep(t.page, 900); await t.page.evaluate(() => { __al.length = 0 });
+    const fx = t.srv.st.fx.open, of = JSON.parse(JSON.stringify((fx.offers.offers || [])[0] || { orderIDs: [], deliveryAddresses: [], methods: [] })); of.orderIDs = ['ORD-NEWLIVE1']; of.offerKey = 'ORD-NEWLIVE1|'; fx.offers.offers = [of].concat(fx.offers.offers || []);
+    const a = await fire('sig/offers', 0, 'new'); ok(a >= 0 && a < 1500, 'new trip alert after the signal, page idle > 5 min: ' + a + 'ms');
+    const o = (fx.trips.trips || []).flatMap(x => x.orders || [])[0]; const s0 = o.Status; o.Status = s0 === 'Cancelled' ? 'Delivered' : 'Cancelled';
+    const b = await fire('sig/ME', 0, 'status'); ok(b >= 0 && b < 1500, 'status alert after the signal: ' + b + 'ms');
+    o.Status = s0; const c = await fire('sig/ME', 1, 'status'); ok(c === -1, 'own change: no alert');
+    const ex = t.srv.st; ex.chatNew = 1; t.srv.setHandler('ogLiveDelta', () => ({ ok: 1, since: new Date().toISOString(), unread: 0, orders: [], offers: null, loc: null, chats: [{ id: o.OrderID, at: new Date().toISOString(), text: 'x', from: 'peer', role: 'customer', to: '' }] }));
+    const d = await fire('sig/ME', 0, 'toast:'); ok(d >= 0 && d < 1500, 'chat alert after the signal: ' + d + 'ms');
+    ok((await t.page.evaluate(() => window.__errs.length)) === 0, 'no JS errors'); t.info = { ms: { offer: a, status: b, chat: d } };
+  } },
   { name: 'chat: opens once, shows messages; sender avatars + customer order card', async run(t, ok) {
     t.srv.st.messages = [{ id: 'M1', mine: false, role: 'merchant', text: 'مرحبا', at: new Date().toISOString() }, { id: 'M2', mine: true, role: 'courier', text: 'تمام', at: new Date().toISOString() }];
     await L.loginCourier(t); await L.homeReady(t);

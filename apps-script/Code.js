@@ -1828,6 +1828,7 @@ function authRequireSession_(token, role) {
   if (!user || user.AccountStatus !== "Active" || String(user.Verified).toLowerCase() !== "true") throw new Error("الحساب غير نشط أو يحتاج موافقة الإدارة.");
   // A session never retains access from a previous live account role.
   if (String(user.Role) !== String(session.role)) { props.deleteProperty(authSessionKey_(token)); throw new Error("نوع الحساب اتغير. سجل الدخول مرة أخرى."); }
+  OG_ACTOR_ = String(user.UserID);
   return user;
 }
 
@@ -2023,10 +2024,13 @@ function adminGuard_() {
 function withLock_(fn) {
   const lock = LockService.getScriptLock();
   lock.waitLock(25000);
+  OG_LOCK_DEPTH_++;
   try {
     return fn();
   } finally {
+    OG_LOCK_DEPTH_--;
     lock.releaseLock();
+    if (!OG_LOCK_DEPTH_) ogAfterWrite_();   // live signals and pushes go out once, after the data is saved and the lock is free
   }
 }
 
@@ -2152,7 +2156,7 @@ function appendStrict_(sheetName, record) {
   // One header read instead of two (requireColumns_ then appendRecord_ each read row 1). Same checks, same row.
   const headers = requireColumns_(sheetName, Object.keys(record));
   getDB_().getSheetByName(sheetName).appendRow(headers.map(h => record[h] ?? ""));
-  if (sheetName === "OrderChat") { try { og58Del_(record.OrderID); } catch (e) {} }
+  if (sheetName === "OrderChat") { try { og58Del_(record.OrderID); } catch (e) {} try { ogChatAdded_(record); } catch (e) {} }
   return record;
 }
 
@@ -2210,9 +2214,10 @@ function updateRowWhere_(sheetName, predicate, changes) {
 // Drop the 12 s live-snapshot cache so the next poll of every role sees an order change (accept, status, new order) right away.
 function ogLiveBust_() { try { CacheService.getScriptCache().removeAll(['LV3_courier', 'LV3_merchant', 'LV3_personal', 'LV3_admin', 'LV3_']); } catch (e) {} }
 function updateOrder_(orderID, changes) {
-  updateRowWhere_(APP.SHEETS.ORDERS, o => String(o.OrderID) === String(orderID), changes);
+  let before = null;
+  updateRowWhere_(APP.SHEETS.ORDERS, o => { const hit = String(o.OrderID) === String(orderID); if (hit) before = Object.assign({}, o); return hit; }, changes);
   ogLiveBust_();
-  if (ogRtOn_()) { try { ogSigOrder_(Object.assign({}, getOrder_(orderID) || {}, changes || {})); } catch (e) {} }
+  try { ogOrderChanged_(before || {}, Object.assign({}, before || {OrderID: orderID}, changes || {})); } catch (e) {}
 }
 
 function getOrder_(orderID) {
@@ -4010,7 +4015,7 @@ function merchantCreateOrder(data) {
     }, shippingPayer === "merchant" ? {ShippingPayer: "merchant"} : {}, (inspectFlag || partialFlag) ? {Inspect: inspectFlag, PartialDelivery: partialFlag, PiecesJSON: piecesJson} : {}, {SenderPhone: senderPhoneSnapshot, ClientRequestID: reqId, OrderMode: orderMode, GoodsPayer: goodsPayer, GoodsPrepaidAt: orderMode === "receive" ? new Date().toISOString() : ""}, bool_(user.IsDemo) ? {IsDemo: true} : {});
     appendStrict_(APP.SHEETS.ORDERS, newRow);
     ogLiveBust_();
-    try { ogSigOrder_(newRow); } catch (e) {}
+    try { ogOrderChanged_({}, newRow); } catch (e) {}
     if (vipOrder_) { try { PropertiesService.getScriptProperties().setProperty('VIP_' + orderID, new Date().toISOString()); } catch (e) {} }
     return {success: true, orderID: orderID, order: orderReceiptView_(newRow)};
   });
@@ -8461,7 +8466,7 @@ function sendPush_(ev){
   if(Number(data.expiry)<=Date.now()) return {skipped:'expired'};
   var reqs=[], rows=[];
   for(var i=1;i<vals.length;i++){
-    if(String(vals[i][1])!==String(ev.userID) || vals[i][6]!==true) continue;
+    if((ev.userIDs?ev.userIDs.indexOf(String(vals[i][1]))<0:String(vals[i][1])!==String(ev.userID)) || vals[i][6]!==true) continue;
     reqs.push({url:'https://fcm.googleapis.com/v1/projects/'+PUSH.PROJECT+'/messages:send', method:'post', contentType:'application/json', muteHttpExceptions:true,
       headers:{Authorization:'Bearer '+ScriptApp.getOAuthToken()}, payload:JSON.stringify(pushBody_(String(vals[i][3]), data))});
     rows.push(i);
@@ -10226,7 +10231,6 @@ function merchantChangeCourier(data) {
     try { pushOwnerStage_(String(o.OrderID), "courier_changed"); } catch (e) {}
     try { sn225RecordCourierChanged_(String(o.OrderID), true); } catch (e) {}
     try { pushCourierChangedCustomer_(String(o.OrderID), String(target.UserID)); } catch (e) {}
-    try { pushCourierNewTrip_(String(o.OrderID), String(target.UserID)); } catch (e) {}
     return {
       success: true,
       courierID: String(target.UserID),
@@ -10568,7 +10572,7 @@ function ogLiveSnap234_(role) {
     var id = String(o.OrderID || '');
     if (!id) return;
     var st = String(o.Status || '');
-    map[id] = [st, String(o.UpdatedAt || o.DeliveredAt || o.PickedUpAt || o.AssignedAt || o.CreatedAt || ''), String(o.MerchantID || ''), String(o.CourierID || '')];
+    map[id] = [st, [o.UpdatedAt, o.CancelledAt, o.ReturnConfirmedAt, o.SettlementConfirmedAt, o.DeliveredAt, o.PickedUpAt, o.AssignedAt, o.CreatedAt].map(function (x) { return String(x || ''); }).sort().pop(), String(o.MerchantID || ''), String(o.CourierID || '')];
     if (st === 'New' && !String(o.CourierID || '')) { offers.n++; if (id > offers.last) offers.last = id; }
   });
   var chat = {};
@@ -10614,7 +10618,7 @@ function ogLiveDelta_(data) {
       if (c) {
         var ct = Date.parse(String(c[0])) || 0;
         if (ct > since && out.chats.length < OG_LIVE_234.MAX_ITEMS)
-          out.chats.push({id: id, at: c[0], text: c[1], from: String(c[2]) === uid ? 'me' : 'peer', role: c[3]});
+          out.chats.push({id: id, at: c[0], text: c[1], from: String(c[2]) === uid ? 'me' : 'peer', role: c[3], to: /:OWNER$/.test(String(c[2])) ? 'owner' : ''});
       }
     }
     if (role === 'courier') {

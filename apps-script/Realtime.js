@@ -183,7 +183,7 @@ function ogRtAuth(data) {
   try { return rtAuth_(data || {}); } catch (e) { return { ok: false, reason: String((e && e.message) || e) }; }
 }
 
-var OG_RT_ON_ = null, OG_RT_LAST_ = {};
+var OG_RT_ON_ = null;
 function ogRtOn_() {
   if (OG_RT_ON_ === null) {
     try { OG_RT_ON_ = !!(rtProp_(OG_RTS.P_URL) && rtProp_(OG_RTS.P_CFG)); } catch (e) { OG_RT_ON_ = false; }
@@ -192,20 +192,112 @@ function ogRtOn_() {
 }
 
 /**
- * One tiny write per order change: wakes every available courier ("offers"), the merchant/sender and the courier of that order.
- * The page then asks the normal live-delta call, so no order data ever goes through Firebase.
+ * Live events. Writers only queue; ogAfterWrite_ sends everything once when the outer withLock_ is released:
+ * one Firebase write for all signals, then the pushes. Outside a lock they go out right away.
+ * Signal node: {ts, s}. s = 1 for the person who made the change, so their own page does not alert them.
  */
-function ogSigOrder_(o) {
-  try {
-    if (!ogRtOn_() || !o) return false;
-    var ts = Date.now(), body = { offers: { ts: ts } }, key = 'offers';
-    [o.MerchantID, o.CourierID, o.SenderID, o.OwnerID].forEach(function (id) {
-      id = String(id || '');
-      if (id) { body[rtSigToken_(id)] = { ts: ts }; key += '|' + id; }
+var OG_LOCK_DEPTH_ = 0, OG_ACTOR_ = '', OG_SIGQ_ = null, OG_PUSHQ_ = [];
+
+function ogSigQueue_(ids, offers) {
+  if (!ogRtOn_()) return;
+  OG_SIGQ_ = OG_SIGQ_ || {};
+  if (offers) OG_SIGQ_.offers = 1;
+  (ids || []).forEach(function (id) { id = String(id || ''); if (id) OG_SIGQ_['u:' + id] = 1; });
+}
+function ogPushQueue_(fn) { if (pushEnabled_()) OG_PUSHQ_.push(fn); }
+
+/** Never throws: a failed signal or push must not break the write that caused it. The poll covers what is missed. */
+function ogAfterWrite_() {
+  var sig = OG_SIGQ_, pushes = OG_PUSHQ_;
+  if (!sig && !pushes.length) return;
+  OG_SIGQ_ = null; OG_PUSHQ_ = [];
+  try { SpreadsheetApp.flush(); } catch (e) {}
+  if (sig) {
+    try {
+      var ts = Date.now(), body = {};
+      Object.keys(sig).forEach(function (k) {
+        if (k === 'offers') { body.offers = { ts: ts }; return; }
+        var id = k.slice(2);
+        body[rtSigToken_(id)] = id === OG_ACTOR_ ? { ts: ts, s: 1 } : { ts: ts, s: 0 };
+      });
+      rtPatch_('sig', body);
+    } catch (e) { console.warn('rt: signal failed - ' + (e && e.message)); }
+  }
+  pushes.forEach(function (f) { try { f(); } catch (e) { console.warn('push failed - ' + (e && e.message)); } });
+}
+
+function ogInPool_(o) {
+  return !!o && !String(o.CourierID || '') && String(o.Status) === 'New';
+}
+
+/** Called after every order write. before = {} for a new order. */
+function ogOrderChanged_(before, after) {
+  var pool = ogInPool_(before) !== ogInPool_(after), was = String(before.CourierID || ''), now = String(after.CourierID || '');
+  var ids = [after.MerchantID, was, now, after.ReturnCarrierID];
+  if (String(after.ReturnTransferJSON || '') !== String(before.ReturnTransferJSON || '')) {   // a return moving between couriers is an offer too
+    var rt = returnTransferRecord_(after) || {};
+    ids.push(rt.sourceID, rt.targetID); pool = true;
+  }
+  ogSigQueue_(ids, pool);
+  if (pushEnabled_()) {
+    var ref = String(after.OrderID), to = now, title = '', body = '';
+    var turned = function (k, v) { return String(after[k] || '') === v && String(before[k] || '') !== v; };
+    if (was && was !== now) ogPushCourier_(was, ref, 'moved', 'الأوردر اتنقل منك', 'الأوردر ' + ref + ' اتنقل لمندوب تاني.');
+    if (now && was !== now && now !== OG_ACTOR_) ogPushQueue_(function () { pushCourierNewTrip_(ref, now); });
+    if (turned('Status', 'Cancelled')) { title = 'الأوردر اتلغى'; body = 'الأوردر ' + ref + ' اتلغى. راجع رحلتك.'; }
+    else if (bool_(after.MerchantReturnConfirmed) && !bool_(before.MerchantReturnConfirmed)) { title = 'التاجر أكد استلام المرتجع'; body = 'مرتجع الأوردر ' + ref + ' اتقفل.'; to = String(after.ReturnCarrierID || now); }
+    else if (turned('SettlementStatus', 'Settled')) { title = 'التاجر أكد التسوية'; body = 'تسوية الأوردر ' + ref + ' اتأكدت.'; }
+    else if (turned('SettlementStatus', 'Disputed')) { title = 'اعتراض على التسوية'; body = 'فيه اعتراض على تسوية الأوردر ' + ref + '. افتح الأوردر وراجعه.'; }
+    if (title) ogPushCourier_(to, ref, title, title, body);
+    if (ogInPool_(after) && !ogInPool_(before)) ogPushQueue_(function () { pushNewOffer_(after); });
+  }
+  if (!OG_LOCK_DEPTH_) ogAfterWrite_();
+}
+
+/** Push to one courier about something another person did. */
+function ogPushCourier_(courierID, orderID, key, title, body) {
+  courierID = String(courierID || '');
+  if (!courierID || courierID === OG_ACTOR_) return;
+  ogPushQueue_(function () {
+    sendPush_({ eventId: 'cst-' + orderID + '-' + key + '-' + courierID, userID: courierID, orderRef: orderID, orderId: orderID,
+      open: 'order_trip', stage: 'general', occurredAt: Date.now(), title: title, body: body });
+  });
+}
+
+/** "New trip available" to daily couriers who are on duty with nothing in hand. At most one per courier per minute. */
+function pushNewOffer_(o) {
+  if (!isDue_(o) || !hoursClock_().open) return;
+  var busy = {}, cache = CacheService.getScriptCache();
+  readTable_(APP.SHEETS.ORDERS).forEach(function (x) { if (x.CourierID && ['Assigned', 'PickedUp'].indexOf(String(x.Status)) >= 0) busy[String(x.CourierID)] = 1; });
+  var ids = readTable_(APP.SHEETS.USERS).filter(function (u) {
+    return String(u.Role) === 'courier' && String(u.AccountStatus) === 'Active' && bool_(u.Available) && bool_(u.IsDemo) === bool_(o.IsDemo) &&
+      courierWorkMode_(u) === 'daily' && !busy[String(u.UserID)];
+  }).map(function (u) { return String(u.UserID); });
+  if (!ids.length) return;
+  var hit = cache.getAll(ids.map(function (id) { return 'OFP_' + id; })) || {}, mark = {};
+  ids = ids.filter(function (id) { return !hit['OFP_' + id]; });
+  if (!ids.length) return;
+  ids.forEach(function (id) { mark['OFP_' + id] = '1'; });
+  cache.putAll(mark, 60);
+  sendPush_({ eventId: 'offer-' + String(o.OrderID), userIDs: ids, orderRef: '', open: 'home', stage: 'general', occurredAt: Date.now(),
+    title: 'رحلة جديدة متاحة', body: 'فيه رحلة جديدة متاحة دلوقتي. افتح أوردرجي وشوفها.' });
+}
+
+/** A chat row was saved: wake the other side now (the 12 s live snapshot is dropped too). */
+function ogChatAdded_(r) {
+  ogLiveBust_();
+  var role = String(r.SenderRole || '');
+  if (role === 'merchant-cust' || role === 'courier-cust') return;   // to the customer, who has no account
+  var o = getOrder_(r.OrderID);
+  if (!o) return;
+  var ownerThread = /:OWNER$/.test(String(r.SenderID || ''));
+  var to = role === 'customer' ? (ownerThread ? o.MerchantID : o.CourierID) : (role === 'courier' ? o.MerchantID : o.CourierID);
+  ogSigQueue_([to]);
+  if (role === 'customer' && !ownerThread && o.CourierID) {
+    ogPushQueue_(function () {
+      sendPush_({ eventId: 'custchat-' + String(r.MessageID), userID: String(o.CourierID), orderRef: String(o.OrderID), stage: 'general', occurredAt: Date.now(),
+        soundGroupId: 'chat-' + String(o.OrderID), title: 'رسالة من العميل', body: chatPreview_(r.Body).replace(/\s+/g, ' ').trim().slice(0, 100) || 'عندك رسالة جديدة' });
     });
-    if (OG_RT_LAST_[key] && ts - OG_RT_LAST_[key] < 1500) return false;
-    OG_RT_LAST_[key] = ts;
-    rtPatch_('sig', body);
-    return true;
-  } catch (e) { console.warn('rt: order signal failed - ' + (e && e.message)); return false; }
+  }
+  if (!OG_LOCK_DEPTH_) ogAfterWrite_();
 }
