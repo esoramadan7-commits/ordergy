@@ -7,7 +7,7 @@
 | 5 | script | - | 68410 | 0 | 0 | 0 | el, unlock |
 | 7 | script | - | 449 | 0 | 0 | 0 |  |
 | 9 | script | - | 1438 | 0 | 1 | 0 | start, one, scan |
-| 11 | script | - | 194912 | 8 | 0 | 11 | courierEsc, courierMoneyHtml_, ogPl_, ogTripName_, courierMoney, courierToastMessage, cour |
+| 11 | script | - | 194766 | 8 | 0 | 11 | courierEsc, courierMoneyHtml_, ogPl_, ogTripName_, courierMoney, courierToastMessage, cour |
 | 13 | script | - | 1964 | 0 | 1 | 0 | toast, legacy, add, sch |
 | 15 | script | - | 1423 | 0 | 0 | 0 | courierRecordNotice_, courierRecordUpload_ |
 | 17 | script | - | 3646 | 0 | 0 | 0 | courierPickupSettlement_, courierResumePickupSettlement_ |
