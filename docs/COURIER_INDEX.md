@@ -148,6 +148,6 @@
 | 977 | script | ogWaitCtJs | 794 | 1 | 0 | 0 | tick |
 | 978 | script | ogTopupGateJs | 1821 | 1 | 0 | 0 | paint |
 | 981 | script | ogRewardJs | 3827 | 0 | 0 | 2 |  |
-| 988 | script | ogPaySheetJs | 12221 | 0 | 0 | 1 | paint |
+| 988 | script | ogPaySheetJs | 12220 | 0 | 0 | 1 | paint |
 | 1000 | script | ogDataSheetJs | 2696 | 0 | 0 | 0 | nx |
-| 1005 | script | ogComplaintsJs | 19125 | 0 | 0 | 0 | dtl, tm, badge, shell, closeX, paintList, thumbs |
+| 1005 | script | ogComplaintsJs | 19124 | 0 | 0 | 0 | dtl, tm, badge, shell, closeX, paintList, thumbs |
