@@ -7,7 +7,7 @@
 | 5 | script | - | 68410 | 0 | 0 | 0 | el, unlock |
 | 7 | script | - | 449 | 0 | 0 | 0 |  |
 | 9 | script | - | 1438 | 0 | 1 | 0 | start, one, scan |
-| 11 | script | - | 192558 | 7 | 0 | 11 | courierEsc, courierMoneyHtml_, ogPl_, ogTripName_, courierMoney, courierToastMessage, cour |
+| 11 | script | - | 191755 | 7 | 0 | 11 | courierEsc, courierMoneyHtml_, ogPl_, ogTripName_, courierMoney, courierToastMessage, cour |
 | 13 | script | - | 1964 | 0 | 1 | 0 | toast, legacy, add, sch |
 | 15 | script | - | 1423 | 0 | 0 | 0 | courierRecordNotice_, courierRecordUpload_ |
 | 17 | script | - | 3142 | 0 | 0 | 0 | courierPickupSettlement_, courierResumePickupSettlement_ |
@@ -40,7 +40,7 @@
 | 159 | script | ogIns31 | 391 | 0 | 0 | 0 |  |
 | 161 | script | ogNL433js | 315 | 1 | 0 | 0 |  |
 | 163 | script | ogTrk434 | 458 | 1 | 0 | 0 |  |
-| 165 | script | ogPdJs434 | 7006 | 0 | 0 | 0 | $, E, pieces, money, collected, paint |
+| 165 | script | ogPdJs434 | 6698 | 0 | 0 | 0 | $, E, pieces, money, collected, paint |
 | 167 | script | ogPdClean439 | 736 | 0 | 1 | 0 | clean, init |
 | 169 | script | og115 | 1619 | 1 | 0 | 0 |  |
 | 171 | script | ogPinFix2 | 2132 | 0 | 0 | 0 |  |
@@ -143,7 +143,6 @@
 | 868 | style | ogRt3Map26css | 885 | 0 | 0 | 13 |  |
 | 868 | style | ogRtDock26css | 391 | 0 | 0 | 3 |  |
 | 869 | script | ogRtDock26js | 2127 | 1 | 0 | 0 | rect, navTop, run |
-| 881 | script | ogCode4Js | 425 | 0 | 0 | 0 |  |
-| 882 | script | ogTpLogosJs | 558 | 1 | 1 | 0 | fill |
-| 883 | script | ogWaitCtJs | 794 | 1 | 0 | 0 | tick |
-| 884 | script | ogTopupGateJs | 1821 | 1 | 0 | 0 | paint |
+| 881 | script | ogTpLogosJs | 558 | 1 | 1 | 0 | fill |
+| 882 | script | ogWaitCtJs | 794 | 1 | 0 | 0 | tick |
+| 883 | script | ogTopupGateJs | 1821 | 1 | 0 | 0 | paint |

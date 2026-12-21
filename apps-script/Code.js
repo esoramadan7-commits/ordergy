@@ -4579,7 +4579,7 @@ function merchantGetCourierLocation(data) {
     courierID: String(trackCourierID), courierName: courier ? courier.Name : "",
     // Shown on the merchant's tracking card above the tracking link: the order receipt code while the order is on its way
     // to the customer, or the return receipt code while a return is heading back to the merchant.
-    deliveryCode: (st === "PickedUp") ? String(order.DeliveryCode || "") : "",
+    deliveryCode: "",
     returnCode: (isRet && !bool_(order.MerchantReturnConfirmed) && !order.ReturnHandedOverAt && num_(order.ReturnOTPAttempts) < RETURN_OTP_MAX_ATTEMPTS_) ? String(order.ReturnOTP || "") : "",
     returnHandedOver: !!(isRet && order.ReturnHandedOverAt && !bool_(order.MerchantReturnConfirmed)),
     location: null, ageSeconds: null,
@@ -4708,7 +4708,7 @@ function publicTrackGetStatus(data) {
     courierName: courier && (st === "Assigned" || st === "PickedUp" || st === "Delivered" || isRet) ? String(courier.Name || "").trim().split(/\s+/)[0] : "",
     scheduledDate: !!order.ScheduledFor && !isDue_(order) ? schedParts_(order).date : "",
     scheduledTime: !!order.ScheduledFor && !isDue_(order) ? schedParts_(order).time : "",
-    deliveryCode: (st === "PickedUp") ? String(order.DeliveryCode || "") : "",
+    deliveryCode: "",
     deliveredAt: st === "Delivered" ? String(order.DeliveredAt || "") : "",
     customerRated: st === "Delivered" ? ogCustRated26_(order.OrderID) : false,
     merchantReputation: reputationFor_(reputations,order.MerchantID),
@@ -4795,10 +4795,10 @@ function markLinkSent_(orderID, by) {
     if (["Delivered", "Returned", "Cancelled"].includes(String(order.Status))) throw new Error("الأوردر منتهي، مفيش داعي للرابط.");
     if (!order.TrackToken) throw new Error("الأوردر ليس له رابط تتبع.");
     requireColumns_(APP.SHEETS.ORDERS, ["LinkSentAt", "LinkSentBy"]);
-    if (order.LinkSentAt) return {success: true, alreadySent: true, sentAt: order.LinkSentAt, sentBy: order.LinkSentBy, deliveryCode: String(order.DeliveryCode || "")};
+    if (order.LinkSentAt) return {success: true, alreadySent: true, sentAt: order.LinkSentAt, sentBy: order.LinkSentBy, deliveryCode: ""};
     const now = authNow_();
     updateOrder_(order.OrderID, {LinkSentAt: now, LinkSentBy: by});
-    return {success: true, alreadySent: false, sentAt: now, sentBy: by, deliveryCode: String(order.DeliveryCode || "")};
+    return {success: true, alreadySent: false, sentAt: now, sentBy: by, deliveryCode: ""};
   });
 }
 
@@ -5738,17 +5738,7 @@ function courierUpdateOrderStatusCore_(data) {
       if (!order.DoorArrivedAt) throw new Error("اضغط \"وصلت\" عند عنوان العميل الأول.");
       const door = doorProof_(order, data, user);
       door.DoorWaitSeconds = doorWaitSeconds_(order);
-      // The customer must give the courier the delivery code shown on their tracking page.
-      const attempts = num_(order.CodeAttempts);
-      if (attempts >= CODE_MAX_ATTEMPTS) {
-        throw new Error("تم إيقاف إدخال الكود بعد محاولات خاطئة كتير. تواصل مع الإدارة.");
-      }
-      const given = String(data.deliveryCode || "").trim();
-      if (!/^\d{4}$/.test(given)) throw new Error("اكتب كود التسليم (4 أرقام) اللي عند العميل.");
-      if (!order.DeliveryCode || given !== String(order.DeliveryCode)) {
-        updateOrder_(order.OrderID, {CodeAttempts: attempts + 1});
-        throw new Error("كود التسليم غير صحيح. باقي " + (CODE_MAX_ATTEMPTS - attempts - 1) + " محاولات.");
-      }
+      // No customer delivery code any more: the courier confirms delivery at the door (arrival + position are still verified).
       const goods = num_(order.TotalAmount);
       const timing = String(order.SettlementTiming || "delivery");
       let st;
