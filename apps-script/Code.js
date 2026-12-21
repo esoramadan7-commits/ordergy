@@ -5628,7 +5628,17 @@ function doorWaitSeconds_(order) {
   return isFinite(t) ? Math.max(0, Math.round((Date.now() - t) / 1000)) : 0;
 }
 
+/** Instant transfer: while a delivered transfer order still has no proof, the courier cannot move on to anything else in the trip. */
+function courierProofLockCheck_(data) {
+  data = data || {};
+  const u = authRequireSession_(data.token, "courier");
+  const stuck = readTable_(APP.SHEETS.ORDERS).filter(o => String(o.CourierID) === String(u.UserID) && String(o.Status) === "Delivered" &&
+    String(o.SettlementStatus) === "AwaitingProof" && String(o.SettlementTiming) === "delivery" && num_(o.TotalAmount) > 0 &&
+    String(o.OrderID) !== String(data.orderID || ""))[0];
+  if (stuck) throw new Error("ارفع إثبات تحويل الأوردر " + stuck.OrderID + " الأول. التحويل لحظي عند التسليم.");
+}
 function courierUpdateOrderStatus(data) {
+  courierProofLockCheck_(data);
   const res = courierUpdateOrderStatusCore_(data);
   try {
     if (res && res.success !== false && String((data || {}).status || "") === "PickedUp") {
@@ -8992,11 +9002,13 @@ function courierAcceptTrip(data) {
   return res;
 }
 function courierArrivedAtDoor(data) {
+  courierProofLockCheck_(data);
   const res = courierArrivedAtDoorCore_(data);
   if (res && res.success && !res.already) pushOwnerStage_(String(data.orderID), "door_arrived");
   return res;
 }
 function courierMarkArrived(data) {
+  courierProofLockCheck_(data);
   const res = courierMarkArrivedCore_(data);
   try {
     if (res && res.success) {
