@@ -5639,6 +5639,11 @@ function courierUpdateOrderStatus(data) {
         sendPush_({eventId: "cash-" + String(o.OrderID) + "-" + Date.now(), userID: String(o.MerchantID), orderRef: String(o.OrderID), orderId: String(o.OrderID), stage: "general", occurredAt: Date.now(), title: "المندوب أكّد الاستلام", body: "استلمت فلوس الأوردر؟ افتح التطبيق وجاوب."});
       }
     }
+    if (res && res.success !== false && String((data || {}).status || "") === "Delivered") {
+      const od = getOrder_((data || {}).orderID);
+      if (od && od.MerchantID) sendPush_({eventId: "dlv-" + String(od.OrderID) + "-" + Date.now(), userID: String(od.MerchantID), orderRef: String(od.OrderID), orderId: String(od.OrderID), stage: "general", occurredAt: Date.now(), title: "تم تسليم الأوردر", body: "الأوردر " + String(od.OrderID) + " اتسلّم للعميل."});
+      if (od && od.CourierID && String(od.SettlementStatus) === "AwaitingProof") sendPush_({eventId: "prf-" + String(od.OrderID) + "-" + Date.now(), userID: String(od.CourierID), orderRef: String(od.OrderID), orderId: String(od.OrderID), stage: "general", occurredAt: Date.now(), title: "إثبات التحويل مطلوب", body: "ارفع إثبات تحويل الأوردر " + String(od.OrderID) + " عشان تكمّل رحلتك."});
+    }
   } catch (e) {}
   return res;
 }
