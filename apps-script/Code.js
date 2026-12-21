@@ -2336,7 +2336,7 @@ function balanceMove_(userID, kind, amount, orderID, tripID, reference) {
   let balance = round2_(user.Balance);
   let held = round2_(user.HeldBalance);
 
-  if (kind === "TOPUP") {
+  if (kind === "TOPUP" || kind === "BONUS") {
     balance += amount;
   } else if (kind === "HOLD") {
     if (balance + creditInfo_(user).allowance < amount) throw new Error("الرصيد غير كافٍ لحجز العمولة.");
@@ -2738,9 +2738,10 @@ function courierCreditEvents_(o, deliveredOnly) {
   }
   return ev;
 }
-function dayCounts_(orders, day, deliveredOnly) {
+function dayCounts_(orders, day, deliveredOnly, excludeFree) {
   const counts = {};
   orders.forEach(o => {
+    if (excludeFree && bool_(o.CommissionFree)) return; // launch-offer (free) orders never count toward the daily bonus
     courierCreditEvents_(o, deliveredOnly).forEach(e => {
       if (cairoDay_(e.at) === day) counts[e.id] = (counts[e.id] || 0) + 1;
     });
@@ -2770,7 +2771,7 @@ function rankFromCounts_(counts, users) {
 function bonusLaunchCounts_(orders,day,launchAt) {
   const counts={};
   orders.forEach(o=>{
-    if(bool_(o.IsDemo)||!o.CourierID)return;
+    if(bool_(o.IsDemo)||!o.CourierID||bool_(o.CommissionFree))return;
     courierCreditEvents_(o,true).forEach(e=>{
       const at=Date.parse(e.at);
       if(!Number.isFinite(at)||at<launchAt||cairoDay_(e.at)!==day)return;
@@ -2780,6 +2781,47 @@ function bonusLaunchCounts_(orders,day,launchAt) {
   return counts;
 }
 function bonusTargetForDay220_(day){return String(day)<"2026-11-25"?20:APP.BONUS_MIN_ORDERS;}
+/** Payout wallet the bonus / referral money goes to (shown to the courier for confirmation). */
+function courierPayWalletView_(user) {
+  const info = ogRefPayoutInfo_(user);
+  let holder = PropertiesService.getScriptProperties().getProperty("REFWNAME_" + user.UserID) || "";
+  if (!holder) { try { const d = courierDossierRead_(user.UserID); holder = String((d && d.payoutRecipientName) || ""); } catch (e) {} }
+  if (!holder) holder = String(user.Name || "");
+  return info ? {method: info.method, account: info.account, holder: holder} : null;
+}
+/** Approved daily bonus goes straight into the courier's in-app balance (idempotent per courier + day). */
+function bonusCreditToBalance_(courierID, date, amount) {
+  const ref = "daily-bonus-" + String(date).slice(0, 10);
+  if (readTable_(APP.SHEETS.LEDGER).some(l => String(l.UserID) === String(courierID) && String(l.Reference) === ref)) return;
+  balanceMove_(String(courierID), "BONUS", num_(amount), "", "", ref);
+}
+/** What the courier's "request your bonus" button needs on the home card and wallet. */
+function bonusClaimView_(user, orders, myToday) {
+  const today = cairoDay_(new Date().toISOString());
+  const rows = readTable_(APP.SHEETS.BONUS).filter(b => String(b.CourierID) === String(user.UserID));
+  const todayRow = rows.find(b => String(b.Date).slice(0, 10) === today);
+  return {
+    eligible: Number(myToday) >= APP.BONUS_MIN_ORDERS && !todayRow,
+    requested: !!todayRow, status: todayRow ? String(todayRow.Status) : "",
+    count: Number(myToday) || 0,
+    amount: APP.DAILY_BONUS, target: APP.BONUS_MIN_ORDERS,
+    history: rows.slice(-8).reverse().map(b => ({date: String(b.Date).slice(0, 10), amount: num_(b.BonusAmount), status: String(b.Status)}))
+  };
+}
+/** The courier asks for today's daily bonus after reaching the target; the admin approves it from the rewards group. */
+function courierRequestBonus(data) {
+  data = data || {};
+  const user = authRequireSession_(data.token, "courier");
+  return withLock_(() => {
+    const today = cairoDay_(new Date().toISOString());
+    const orders = readTable_(APP.SHEETS.ORDERS);
+    const n = dayCounts_(orders, today, true, true)[user.UserID] || 0;
+    if (n < APP.BONUS_MIN_ORDERS) throw new Error("لسه باقي " + (APP.BONUS_MIN_ORDERS - n) + " أوردر على الهدف.");
+    if (readTable_(APP.SHEETS.BONUS).some(b => String(b.CourierID) === String(user.UserID) && String(b.Date).slice(0, 10) === today)) throw new Error("طلبت مكافأة النهارده بالفعل.");
+    appendStrict_(APP.SHEETS.BONUS, {Date: today, CourierID: String(user.UserID), DeliveredOrders: n, BonusAmount: APP.DAILY_BONUS, Status: "PendingApproval", ApprovedAt: ""});
+    return {success: true, amount: APP.DAILY_BONUS};
+  });
+}
 function finalizeBonuses_() {
   const activation=Number(PropertiesService.getScriptProperties().getProperty("DAILY_BONUS_LAUNCH_AT_MS"));
   if(!Number.isFinite(activation)||activation<=0)return;
@@ -5110,6 +5152,7 @@ function courierDashboardInner_(user) {
     credit: creditInfo_(user, orders),
     launch: launchInfo_(user.UserID, orders),
     referral: referralSummary_(user, Object.keys(users).map(id => users[id])),
+    bonusClaim: bonusClaimView_(user, orders, dayCounts_(orders, today, true, true)[user.UserID] || 0),
     exposure: summary.exposure,
     stats: {
       todayDelivered: myToday,
@@ -5919,6 +5962,7 @@ function courierGetEarnings(data) {
     returnEarnings: returnEarnings,
     deliveryEarnings: deliveryEarnings,
     approvedBonus: approvedBonus,
+    bonusClaim: bonusClaimView_(user, orders, dayCounts_(orders, cairoDay_(new Date().toISOString()), true, true)[user.UserID] || 0),
     pendingBonus: pendingBonus,
     totalApproved: deliveryEarnings + approvedBonus,
     balance: {available: round2_(user.Balance), held: round2_(user.HeldBalance)},
@@ -6324,6 +6368,7 @@ function adminApproveBonus(date) {
   return withLock_(() => {
     const rows = readTable_(APP.SHEETS.BONUS).filter(b => String(b.Date).slice(0, 10) === String(date) && b.Status === "PendingApproval");
     if (!rows.length) throw new Error("لا توجد مكافأة قيد الاعتماد لهذا اليوم.");
+    rows.forEach(r => bonusCreditToBalance_(r.CourierID, date, r.BonusAmount));
     rows.forEach(r => updateRowWhere_(APP.SHEETS.BONUS,
       b => String(b.Date).slice(0, 10) === String(date) && String(b.CourierID) === String(r.CourierID),
       {Status: "Approved", ApprovedAt: authNow_()}));
