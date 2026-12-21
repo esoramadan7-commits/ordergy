@@ -10,7 +10,7 @@
 | 11 | script | - | 191755 | 7 | 0 | 11 | courierEsc, courierMoneyHtml_, ogPl_, ogTripName_, courierMoney, courierToastMessage, cour |
 | 13 | script | - | 1964 | 0 | 1 | 0 | toast, legacy, add, sch |
 | 15 | script | - | 1423 | 0 | 0 | 0 | courierRecordNotice_, courierRecordUpload_ |
-| 17 | script | - | 3142 | 0 | 0 | 0 | courierPickupSettlement_, courierResumePickupSettlement_ |
+| 17 | script | - | 3470 | 0 | 0 | 0 | courierPickupSettlement_, courierResumePickupSettlement_ |
 | 19 | script | - | 1582 | 0 | 0 | 0 | courierHomeHeader215_, courierBellOpen215_ |
 | 21 | script | - | 4824 | 0 | 0 | 0 | courierTripMapHtml226_, courierTripNextCard226_, courierTripMaps226_ |
 | 23 | script | - | 975 | 0 | 0 | 0 | courierDemoOffers227_ |
@@ -48,7 +48,7 @@
 | 175 | script | og8g | 479 | 1 | 0 | 0 |  |
 | 177 | script | og123cj | 643 | 0 | 0 | 0 |  |
 | 179 | script | og598rateJs | 1682 | 0 | 0 | 0 | lb |
-| 181 | script | ogc3js | 9661 | 0 | 0 | 0 | E, Q, M, ini, det, add, boot |
+| 181 | script | ogc3js | 10122 | 0 | 0 | 0 | E, Q, M, ini, det, add, boot |
 | 183 | script | ogBuild554 | 25 | 0 | 0 | 0 |  |
 | 184 | script | ogVehPickJs | 10542 | 0 | 0 | 0 | close, chip, draw, T, esc, loadMan, find, label, toSel |
 | 186 | script | ogVehPickCourier | 1374 | 0 | 0 | 0 | fin, up |
