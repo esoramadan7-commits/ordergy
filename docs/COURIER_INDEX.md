@@ -21,7 +21,7 @@
 | 32 | script | ogCh7Home | 33169 | 0 | 0 | 222 | sc, el, ch8Cards, ch7Sync |
 | 34 | style | ogCH26 | 1595 | 0 | 0 | 3 |  |
 | 48 | style | ogTrips26 | 6569 | 0 | 0 | 3 |  |
-| 49 | script | ogTrips26 | 6560 | 1 | 0 | 0 | fix, top3 |
+| 49 | script | ogTrips26 | 6638 | 1 | 0 | 0 | fix, top3 |
 | 62 | style | ogCrPro26css | 7021 | 0 | 0 | 0 |  |
 | 119 | script | og290c | 1080 | 1 | 0 | 0 | P |
 | 121 | script | ogHome301 | 159242 | 1 | 0 | 28 | mount1, cards26, card, strip, TG, GF, f, LL, go, build, show, run, attn |
@@ -107,7 +107,7 @@
 | 520 | script | ogCrRateJs | 10594 | 0 | 0 | 0 | T, esc, dash, unrated, when, dayLbl, merchantName, copyBtn, tmOnly, card, load, html, draw |
 | 565 | style | ogn-pro26 | 2526 | 0 | 0 | 1 |  |
 | 585 | style | ogn-css | 2238 | 0 | 0 | 5 |  |
-| 585 | script | ogCrPro26 | 19766 | 4 | 0 | 0 | esc, call, ico, when, dayName, skel, empty, close, sheet, store, load, avOn, avPaint, avCl |
+| 585 | script | ogCrPro26 | 19822 | 4 | 0 | 0 | esc, call, ico, when, dayName, skel, empty, close, sheet, store, load, avOn, avPaint, avCl |
 | 657 | script | ogHdrAddr26js | 1945 | 1 | 0 | 0 | paint |
 | 664 | script | ogDs26 | 22310 | 1 | 0 | 215 | tiles, bot, cnt, htabs, pill |
 | 727 | style | ogFx26css | 1916 | 0 | 0 | 31 |  |
@@ -154,3 +154,4 @@
 | 1063 | script | ogComplaintsJs | 19124 | 0 | 0 | 0 | dtl, tm, badge, shell, closeX, paintList, thumbs |
 | 1093 | script | ogGoalGo | 593 | 0 | 0 | 0 |  |
 | 1094 | script | ogSiteSync | 1058 | 1 | 0 | 0 | pull |
+| 1095 | script | ogDemoOffers | 1412 | 0 | 0 | 0 | mk |
