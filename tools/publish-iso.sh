@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Publish without blocking edits: commits the current changes, runs the FULL suite on a snapshot of that commit
-# in /tmp (so you can keep editing/building meanwhile), and publishes to main only if it passes 31/31.
+# in /tmp (so you can keep editing/building meanwhile), and publishes to main only if it passes every check (N/N).
 # Usage: tools/publish-iso.sh "commit message"          (run it in the background; result in /tmp/og-iso.txt)
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -14,12 +14,12 @@ sha=$(git rev-parse HEAD)
 rm -rf /tmp/og-iso && mkdir -p /tmp/og-iso && git archive "$sha" | tar -x -C /tmp/og-iso
 (cd /tmp/og-iso && OG_SPLIT=1 tools/test/run.sh --update-baseline 2>&1 | grep "ناجح") > /tmp/og-iso.txt
 cat /tmp/og-iso.txt
-if grep -q "31/31" /tmp/og-iso.txt; then
+if grep -Eq "ناجح ([1-9][0-9]+)/\1( |$)" /tmp/og-iso.txt; then
   git push -q -u origin claude/fix-flicker && git fetch -q origin main || exit 1
   rm -rf /tmp/og-pub; git worktree prune; git worktree add -q --detach /tmp/og-pub origin/main || exit 1
   (cd /tmp/og-pub && git merge -q "$sha" -m "Merge claude/fix-flicker" && git push -q origin HEAD:main) && echo "PUBLISHED $sha" || echo "MERGE/PUSH FAILED"
   git worktree remove --force /tmp/og-pub 2>/dev/null
   sleep 55; gh run list --branch main --workflow "Apps Script - deploy" --limit 1
 else
-  echo "NOT PUBLISHED (suite not 31/31)"
+  echo "NOT PUBLISHED (suite not all green)"
 fi
