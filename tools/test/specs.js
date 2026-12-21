@@ -172,11 +172,11 @@ module.exports = [
     ok(/كلّم العميل اللي هيستلم الأوردر/.test(top.link), 'top-of-chat link: ' + top.link);
     ok(!top.oldSw && top.od, 'header: no "رسائل العميل" button, details line under last-seen, no big card');
     await t.page.evaluate(() => document.querySelector('#ogChatSheet .ogct-cl').click()); await sleep(t.page, 1500);
-    ok(await t.page.evaluate(() => !!document.querySelector('#ogChatSheet .ogct-oc')), 'customer chat shows order card');
-    const off = await t.page.evaluate(() => { const e = document.querySelector('#ogChatSheet .ogct-off'); return e ? e.textContent + '|' + [...e.querySelectorAll('a')].map(a => a.getAttribute('href')).join(',') : '' });
-    ok(/مش موجود على التطبيق/.test(off) && /wa\.me\/20/.test(off) && /tel:/.test(off), 'customer not on app -> whatsapp + call buttons: ' + off.slice(0, 90));
+    ok(await t.page.evaluate(() => !!document.querySelector('#ogChatSheet .ogct-sm')), 'customer chat shows order card');
+    const off = await t.page.evaluate(() => { const e = document.querySelector('#ogChatSheet .ogct-offc'); return e ? e.textContent + '|' + [...e.querySelectorAll('a')].map(a => a.getAttribute('href')).join(',') : '' });
+    ok(/ما حمّلش التطبيق/.test(off) && /wa\.me\/20/.test(off) && /tel:/.test(off), 'customer not on app -> whatsapp + call buttons: ' + off.slice(0, 90));
     ok(await t.page.evaluate(() => { const b = document.querySelector('#ogChatSheet .ogct-bar'); return !!b && getComputedStyle(b).display === 'none' }), 'customer not on app -> send bar hidden');
-    ok(await t.page.evaluate(() => { const l = document.querySelector('#ogChatSheet .ogct-cl'); return !!l && !!l.closest('#ogctTop') && !l.closest('#ogctBody') }), 'top link lives outside the re-rendered message list');
+    ok(await t.page.evaluate(() => { const l = document.querySelector('#ogChatSheet .ogct-bk'); return !!l && !!l.closest('#ogctTop') && !l.closest('#ogctBody') }), 'top link lives outside the re-rendered message list');
   } },
   { name: 'location: home opens without location permission; accept is disabled with an enable button', opts: { noGeo: true }, async run(t, ok) {
     const t0 = Date.now(); await L.loginCourier(t); await L.homeReady(t);
