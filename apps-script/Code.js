@@ -6063,13 +6063,9 @@ function courierLeaderboard(data) {
   const tie = ranking.length > 1 && ranking[0].delivered === ranking[1].delivered;
   const mine = ranking.find(r => String(r.courierID) === me);
   if (kind === "history") {
-    const per = {};
-    orders.forEach(o => courierCreditEvents_(o, true).forEach(e => {
-      if (e.id !== me) return;
-      const d = cairoDay_(e.at);
-      if (d) per[d] = (per[d] || 0) + 1;
-    }));
-    history = Object.keys(per).sort().reverse().slice(0, 14).map(d => ({day: d, label: d, delivered: per[d]}));
+    history = readTable_(APP.SHEETS.BONUS).filter(r => String(r.CourierID) === me).map(r => ({
+      day: String(r.Date).slice(0, 10), label: String(r.Date).slice(0, 10), delivered: num_(r.DeliveredOrders), amount: num_(r.BonusAmount), status: String(r.Status || "")
+    })).sort((x, y) => x.day < y.day ? 1 : x.day > y.day ? -1 : 0).slice(0, 120);
   }
   return {
     success: true,
