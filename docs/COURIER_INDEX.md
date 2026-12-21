@@ -53,7 +53,7 @@
 | 184 | script | ogVehPickJs | 10627 | 0 | 0 | 0 | close, chip, draw, T, esc, loadMan, find, label, toSel |
 | 186 | script | ogVehPickCourier | 10129 | 0 | 0 | 0 | brands, mkBrand, opt, draw, plate, rd, colors |
 | 223 | script | ogVehPhotos53 | 622 | 0 | 0 | 0 | fill |
-| 225 | script | - | 28848 | 1 | 0 | 0 | T, esc, model, firstOrder, stopName, stopPhone, tagOf, phHtml, ring, bar, embedCard, missN |
+| 225 | script | - | 28878 | 1 | 0 | 0 | T, esc, model, firstOrder, stopName, stopPhone, tagOf, phHtml, ring, bar, embedCard, missN |
 | 230 | script | og645 | 4237 | 1 | 1 | 0 | run |
 | 232 | script | og646gear_js | 1536 | 0 | 0 | 0 | ntOn |
 | 234 | script | ogHvC | 4740 | 1 | 0 | 0 | toast, call, refresh, inject, paint |
