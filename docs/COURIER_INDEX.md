@@ -107,14 +107,14 @@
 | 507 | style | ogn-pro26 | 2526 | 0 | 0 | 1 |  |
 | 527 | style | ogn-css | 2238 | 0 | 0 | 5 |  |
 | 527 | script | ogCrPro26 | 19333 | 4 | 0 | 0 | esc, call, ico, when, dayName, skel, empty, close, sheet, store, load, avOn, avPaint, avCl |
-| 599 | script | ogHdrAddr26js | 1894 | 1 | 0 | 0 | paint |
+| 599 | script | ogHdrAddr26js | 1945 | 1 | 0 | 0 | paint |
 | 606 | script | ogDs26 | 22310 | 1 | 0 | 215 | tiles, bot, cnt, htabs, pill |
 | 669 | style | ogFx26css | 1916 | 0 | 0 | 31 |  |
 | 670 | script | ogFx26js | 2154 | 0 | 0 | 0 | clear, apply, look |
 | 676 | script | ogTop26 | 2173 | 1 | 0 | 15 | bd, close, open |
 | 688 | script | ogWal26 | 3143 | 1 | 0 | 0 | hide, apply |
 | 706 | style | ogRank26css | 7169 | 0 | 0 | 2 |  |
-| 772 | script | ogRank26 | 30976 | 0 | 0 | 0 | head, tabsH, dayLbl, monLbl, waOpen, waPre |
+| 772 | script | ogRank26 | 31091 | 0 | 0 | 0 | head, tabsH, dayLbl, monLbl, waOpen, waPre |
 | 802 | script | ogTodo26 | 10467 | 1 | 0 | 9 | items, P, paint |
 | 831 | script | ogBeepW | 793 | 1 | 0 | 0 | cnt, tick |
 | 835 | style | ogacCov | 578 | 0 | 0 | 9 |  |
