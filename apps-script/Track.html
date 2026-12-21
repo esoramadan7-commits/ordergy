@@ -38,7 +38,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo',Arial,sa
 </div>
 <div class="wrap">
 <div class="card"><div class="muted" id="store"></div><div id="ogPublicReputations" class="og-public-reputations"></div><div class="status" id="status"><span class="og-wrap" role="status" aria-live="polite"><span class="og-ring" style="--s:40px"><i></i><i></i><i></i></span><span class="og-t"></span></span></div><div class="muted" id="sub"></div><div id="map" style="display:none!important"></div></div>
-<div class="card" id="codeCard" style="display:none"><div class="muted">لما المندوب يوصلك، قوله الكود ده علشان يقدر يأكد التسليم. ماتديهوش لحد غيره.</div><div class="code"><span>كود التسليم</span><b id="code"></b></div></div>
+
 <div class="foot">الصفحة بتتحدث تلقائيًا كل 20 ثانية</div>
 </div>
 <style>.og-wrap{display:inline-flex;align-items:center;justify-content:center;gap:10px;direction:ltr;vertical-align:middle}.og-wrap>:not(.og-ring){direction:rtl;unicode-bidi:plaintext}.og-ring{--c:#F2B632;display:inline-block;flex:none;width:var(--s);height:var(--s)}.og-m{transform-origin:50px 50px;animation:ogSpin 1.1s linear infinite}.og-ring{display:inline-flex!important;align-items:center;justify-content:center;gap:calc(var(--s)*.16)}.og-ring i{display:block;flex:none;width:calc(var(--s)*.3);height:calc(var(--s)*.3);border-radius:50%;background:var(--c);opacity:.22;animation:ogDot3 1.2s ease-in-out infinite}.og-ring i:nth-child(2){animation-delay:.2s}.og-ring i:nth-child(3){animation-delay:.4s}@keyframes ogDot3{0%,100%{opacity:.22;transform:scale(.8)}25%,45%{opacity:1;transform:scale(1.1)}70%{opacity:.22;transform:scale(.8)}}.og-wrap.og-s .og-ring{--s:26px;--c:currentColor}.og-ring svg{display:block;width:100%;height:100%;overflow:visible}.og-ring svg circle,.og-ring svg g{stroke:var(--c)}.og-ring svg .og-f{fill:var(--c);stroke:none}.og-wrap.og-s{gap:8px}.og-wrap.og-s .og-ring{--c:currentColor}.og-t{font-weight:800}.og-c{text-align:center;padding:18px 8px}.og-c .og-wrap{flex-direction:column;gap:4px}@keyframes ogSpin{to{transform:rotate(360deg)}}</style><script>function ogEM(m){return String(m==null?'':m).replace(/^\s*(Error|Exception)\s*:\s*/i,'')}</script>
@@ -64,7 +64,6 @@ function ogTiles(r){
     '<div class="ogt-steps"><i id="ogtS1"></i><i id="ogtS2"></i><i id="ogtS3"></i></div>'+
     '<div class="ogt-stl"><span>الاستلام</span><span>استلم الأوردر</span><span>التسليم</span></div>'+
     '<div class="ogt-tiles"><div class="ogt-tile"><small>رقم الأوردر</small><b id="ogtT0" dir="ltr">--</b></div>'+'<div class="ogt-tile"><small>المسافة المتبقية</small><b id="ogtT4">--</b></div>'+
-    '<div class="ogt-tile ogt-tcode"><small>كود التسليم</small><b id="ogtT2" dir="ltr">--</b></div>'+
     '<div class="ogt-tile"><small>تقييم المندوب</small><b id="ogtT3">--</b></div></div>'+
     '<div class="ogt-note" id="ogtNote"></div>';
     var live=sh.querySelector('.ogt-live');sh.insertBefore(box,live);}
@@ -80,7 +79,6 @@ function ogTiles(r){
   if(_stEl)_stEl.innerHTML='<b style="font:800 15px Cairo,sans-serif">'+_hdr+'</b>'+(_wh?'<span style="font:600 12px Cairo,sans-serif;color:#6b706d;margin-inline-start:8px">'+_wh+'</span>':'');
   (function(){var _o=document.getElementById('ogtT0');if(_o)_o.textContent=String(r.orderID||r.id||'--');var _d=document.getElementById('ogtT4');if(_d){var _k=null;try{_k=(typeof remainKm==='function')?remainKm(r):null}catch(e){_k=null}_d.innerHTML=(_k==null)?'--':(_k<1?Math.max(50,Math.round(_k*1000/10)*10)+'<span>م</span>':_k.toFixed(1)+'<span>كم</span>')}})();
   var _t1=document.getElementById('ogtT1');if(_t1)_t1.textContent=(r.etaMinutes!=null)?((r.approxLocation?'\u2248 ':'')+Math.max(1,Math.round(Number(r.etaMinutes)))+' دقيقة'):'--';
-  var cd=document.getElementById('ogtT2');cd.textContent=r.deliveryCode||'--';
   var cr=r.courierReputation;document.getElementById('ogtT3').innerHTML=(cr&&cr.hasRatings)?('★ <bdi dir="ltr">'+Number(cr.stars).toFixed(1)+'</bdi>'):'لسه مفيش تقييم';
   var n='';if(pk&&!r.location)n='موقع المندوب لسه ماوصلش.';else if(!pk)n=r.scheduledDate?('ميعاد استلام المندوب من المرسل: '+r.scheduledDate+' | '+ogTime12(r.scheduledTime)):(_st==='Assigned'?'المندوب في الطريق لاستلام الأوردر من المرسل.':'الأوردر مستني مندوب.');
   else if(r.ageSeconds!=null)n='آخر تحديث للموقع من '+(r.ageSeconds<90?r.ageSeconds+' ثانية':Math.round(r.ageSeconds/60)+' دقيقة')+'.';
@@ -138,8 +136,6 @@ function render(r){window.ogLastR=r;
   if(r.location&&r.ageSeconds!=null)sub+='آخر تحديث للموقع من '+(r.ageSeconds<90?r.ageSeconds+' ثانية':Math.round(r.ageSeconds/60)+' دقيقة')+'.';
   var subEl=document.getElementById('sub');subEl.textContent='';if(r.scheduledDate){var stamp=document.createElement('b');stamp.textContent='متوسط ميعاد استلام المندوب من المرسل: '+r.scheduledDate+' | '+ogTime12(r.scheduledTime)+'. ';subEl.appendChild(stamp)}subEl.appendChild(document.createTextNode(sub));
   var cc=document.getElementById('codeCard');
-  cc.style.display=r.deliveryCode?'block':'none';
-  if(r.deliveryCode)document.getElementById('code').textContent=r.deliveryCode;
   var activeMap=(r.status==='PickedUp'||r.status==='Assigned')&&window.OGTrack;var wrapEl=document.querySelector('.wrap');if(wrapEl)wrapEl.style.display=activeMap?'none':'';
   var ts=document.getElementById('trackScreen');
   if(activeMap){
@@ -442,7 +438,7 @@ function build(sh){if(el('og25card'))return true;sh.classList.add('og1007');
  c.innerHTML='<div class="hd"><div class="hdt"><h1 class="status" id="og7st"></h1><p class="where" id="og7wh"></p></div><span class="live" id="og7live"><span class="dot"></span>نشط الآن</span></div>'
  +'<div class="bars"><div class="bar" id="og7tbar"><span class="bl">رقم الرحلة</span><bdi dir="ltr" class="bv" id="og7trip"></bdi><button class="mini" id="og7cpt" type="button" aria-label="نسخ">'+ICON.copy+'</button></div>'
  +'<div class="bar"><span class="bl">رقم الأوردر</span><bdi dir="ltr" class="bv" id="og7ord"></bdi><button class="mini" id="og7cpo" type="button" aria-label="نسخ">'+ICON.copy+'</button></div>'
- +'<div class="bar full" id="og7cbar" style="display:none"><span class="bl">كود التسليم</span><bdi dir="ltr" class="bv" id="og7code"></bdi></div></div>'
+ +'</div>'
  +'<div class="tiles"><div class="tile"><span class="tl">المسافة المتبقية</span><span class="tv big" id="og7km">--</span></div>'
  +'<div class="tile"><span class="tl">الوصول المتوقع</span><span class="tv big" id="og7eta">--</span></div></div>'
  +'<div class="stepper" id="og7sp"></div>'
@@ -489,7 +485,7 @@ function render(r){try{
  var _ofull=String(r.orderID||r.id||'');el('og7ord').setAttribute('data-full',_ofull);el('og7ord').textContent=_ofull?_ofull.replace(/^ORD-/i,''):'\u2014';var _lk=el('og7lk');if(_lk)_lk.style.display='';try{var _ob=el('og7ord').closest('.bar');if(_ob)_ob.style.display=''}catch(e){}
  var km=remainKm(r);el('og7km').innerHTML=km==null?'--':(km<1?Math.max(50,Math.round(km*1000/10)*10)+'<span>م</span>':km.toFixed(1)+'<span>كم</span>');
  el('og7sp').innerHTML=steps(r.trackEnded===true?4:(pk?2:1));
- var cb=el('og7cbar');if(r.deliveryCode){cb.style.display='';el('og7code').innerHTML=String(r.deliveryCode).split('').map(function(d){return '<i>'+E(d)+'</i>'}).join('')}else cb.style.display='none';
+ 
  var nm=String(r.courierName||'').trim();el('og7nm').textContent=nm;
  var av=el('og7av'),ap=String(r.courierPhoto||'');if(av)av.innerHTML=ap?'<img src="'+E(ap)+'" alt="">':PERSONICON;
  var rp=r.courierReputation||null,mt=[];
