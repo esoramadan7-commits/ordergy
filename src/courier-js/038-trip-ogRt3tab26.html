@@ -42,4 +42,4 @@ if(!mine){mine=1;ov.classList.add("og-dk");open||ogRouteOpen(act.tripID,2)}
 if(mine){ov.style.inset="0px";var cb=ov.getBoundingClientRect(),T=tb.bottom+4,L=pgr.left,R=pgr.right,B=Math.min(pgr.bottom,innerHeight,window.__ogNavB?window.__ogNavB+10:innerHeight);ov.style.setProperty("--ognb",Math.max(60,Math.round(B-nb+8))+"px");ov.style.inset=Math.round(T-cb.top)+"px "+Math.round(cb.right-R)+"px "+Math.round(cb.bottom-B)+"px "+Math.round(L-cb.left)+"px"}}
 else if(mine){mine=0;ov.classList.remove("og-dk");ov.style.inset="";open&&window.ogRouteClose&&ogRouteClose()}
 }catch(e){}}
-window.ogDockRun=run;document.addEventListener("click",function(e){e.target.closest&&e.target.closest(".og-ttabs button, #courierNav *")&&(setTimeout(run,0),setTimeout(run,120),setTimeout(run,300))},!0);setInterval(run,200)}();</script>
+window.ogDockRun=run;window.ogAfterRender_&&ogAfterRender_(run);document.addEventListener("click",function(e){e.target.closest&&e.target.closest(".og-ttabs button, #courierNav *")&&(setTimeout(run,0),setTimeout(run,120),setTimeout(run,300))},!0);setInterval(run,200)}();</script>
