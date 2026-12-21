@@ -375,3 +375,58 @@ function adminPanelBonusApprove(data) {
     return {success: true};
   });
 }
+
+/* =====================================================================
+ * لوحة بيانات الأدمن: one place for the site links, the receiving wallet (number + name), the support
+ * number and any extra data. Saved once; every app (courier, merchant, personal) reads it from ogSiteData().
+ * The wallet part goes through the same validated save as the recharge settings, so top-ups follow it at once.
+ * ===================================================================== */
+var OG_SITE_DEFAULTS_ = {
+  facebook: "https://www.facebook.com/profile.php?id=61596889226497",
+  instagram: "https://www.instagram.com/ordergy",
+  tiktok: "https://www.tiktok.com/@ordergy",
+  website: "https://esoramadan7-commits.github.io/ordergy/"
+};
+function ogSiteRead_() {
+  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty("OG_SITE_JSON") || "{}") || {}; } catch (e) { return {}; }
+}
+function ogSiteUrl_(v) {
+  v = String(v == null ? "" : v).trim();
+  if (!v) return "";
+  if (!/^https?:\/\//i.test(v)) v = "https://" + v;
+  if (!/^https:\/\/[^\s<>"']+$/i.test(v) || v.length > 300) throw new Error("لينك غير صالح: " + v.slice(0, 40));
+  return v;
+}
+function ogSiteView_() {
+  var s = ogSiteRead_(), L = s.links || {}, a = rchAccounts_(), st = rchSettingsStatus_();
+  var links = {};
+  Object.keys(OG_SITE_DEFAULTS_).forEach(function (k) { links[k] = L[k] || OG_SITE_DEFAULTS_[k]; });
+  return {
+    links: links,
+    wallet: {vodafone: (a.vodafone && a.vodafone.id) || "", instapay: (a.instapay && a.instapay.id) || "", name: (a.vodafone && a.vodafone.name) || (a.instapay && a.instapay.name) || ""},
+    supportWa: st.supportWa || "",
+    extras: (s.extras || []).slice(0, 20)
+  };
+}
+/** Public (no login): what the apps show. The wallet is already shown to couriers on the top-up screen. */
+function ogSiteData() { var v = ogSiteView_(); return {success: true, links: v.links, wallet: v.wallet, extras: v.extras, wa: v.supportWa}; }
+function adminPanelGetSiteData(data) { rchAsAdmin_(data); var v = ogSiteView_(); return {success: true, links: v.links, wallet: v.wallet, supportWa: v.supportWa, extras: v.extras, defaults: OG_SITE_DEFAULTS_}; }
+function adminPanelSaveSiteData(data) {
+  rchAsAdmin_(data); data = data || {};
+  var links = {}, inL = data.links || {};
+  Object.keys(OG_SITE_DEFAULTS_).forEach(function (k) { var u = ogSiteUrl_(inL[k]); if (u) links[k] = u; });
+  var extras = (Array.isArray(data.extras) ? data.extras : []).slice(0, 20).map(function (x) {
+    return {label: String((x && x.label) || "").trim().slice(0, 60), value: String((x && x.value) || "").trim().slice(0, 300)};
+  }).filter(function (x) { return x.label || x.value; });
+  var w = data.wallet || {};
+  if (w.vodafone || w.name || data.supportWa) {
+    var cur = ogSiteView_();
+    adminRechargeSettingsSave_({vodafone: w.vodafone || cur.wallet.vodafone, instapay: w.instapay != null ? w.instapay : cur.wallet.instapay, accountName: w.name || cur.wallet.name, supportWa: data.supportWa || cur.supportWa});
+    var P = PropertiesService.getScriptProperties(), vf = rchNormPhone_(w.vodafone || cur.wallet.vodafone);
+    if (vf) P.setProperty("PLATFORM_WALLET", vf);
+  }
+  PropertiesService.getScriptProperties().setProperty("OG_SITE_JSON", JSON.stringify({links: links, extras: extras, at: authNow_()}));
+  try { rchAudit_("admin", "site-data-saved", "", "", "links+wallet+extras updated"); } catch (e) {}
+  var v = ogSiteView_();
+  return {success: true, links: v.links, wallet: v.wallet, supportWa: v.supportWa, extras: v.extras};
+}

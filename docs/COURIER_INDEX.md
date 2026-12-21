@@ -153,3 +153,4 @@
 | 1023 | script | ogDataSheetJs | 2696 | 0 | 0 | 0 | nx |
 | 1028 | script | ogComplaintsJs | 19124 | 0 | 0 | 0 | dtl, tm, badge, shell, closeX, paintList, thumbs |
 | 1058 | script | ogGoalGo | 593 | 0 | 0 | 0 |  |
+| 1059 | script | ogSiteSync | 1058 | 1 | 0 | 0 | pull |
