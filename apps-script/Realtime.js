@@ -262,6 +262,7 @@ function ogPushOwnerNews_(before, after, turned) {
   if (!owner || owner === OG_ACTOR_) return;
   if (turned('Status', 'PickedUp') && !(String(after.SettlementTiming) === 'cash' && Number(after.TotalAmount) > 0)) { key = 'picked'; title = 'المندوب استلم الأوردر'; body = 'الأوردر ' + ref + ' في الطريق للعميل.'; }
   else if (turned('Status', 'Returned')) { key = 'returned'; title = /^فشل التسليم/.test(String(after.ReturnReason || '')) ? 'فشل تسليم الأوردر' : 'الأوردر مرتجع'; body = 'الأوردر ' + ref + ' راجع لك مع المندوب.'; }
+  else if (turned('PartialReturnState', 'AwaitingHandoff')) { key = 'partial'; title = 'تسليم جزئي'; body = 'العميل استلم جزء من الأوردر ' + ref + ' والباقي راجع لك مع المندوب.'; }
   else if (turned('Status', 'New') && before.CourierID && !after.CourierID) { key = 'left-' + before.CourierID; title = 'المندوب ساب الأوردر'; body = 'الأوردر ' + ref + ' رجع متاح لمندوب تاني.'; }
   else if (turned('SettlementStatus', 'AwaitingMerchant')) { key = 'proof-' + String(after.SettlementSubmittedAt || ''); title = 'المندوب بعت إثبات التحويل'; body = 'راجع فلوس الأوردر ' + ref + ' وأكّد وصولها.'; }
   else if (after.ReturnHandedOverAt && !before.ReturnHandedOverAt) { key = 'back'; title = 'المندوب سلّمك المرتجع'; body = 'أكّد استلام مرتجع الأوردر ' + ref + '.'; }

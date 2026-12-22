@@ -48,6 +48,24 @@ const press = (name, ch, want, base) => { const o = Object.assign({ OrderID: 'P'
 press('accept', { Status: 'Assigned', CourierID: 'C1' }, '', { Status: 'New', CourierID: '' }); press('arrived at pickup', { PickupArrivedAt: 'x' }, '', { Status: 'Assigned' });
 press('settlement choice', { SettlementTiming: 'advance', SettlementStatus: 'AwaitingProof' }, '', { Status: 'Assigned', SettlementTiming: '' }); press('proof sent', { SettlementStatus: 'AwaitingMerchant', SettlementSubmittedAt: 'x' }, 'المندوب بعت إثبات التحويل');
 press('picked up', { Status: 'PickedUp' }, 'المندوب استلم الأوردر', { Status: 'Assigned' }); press('picked up, cash', { Status: 'PickedUp' }, '', { Status: 'Assigned', SettlementTiming: 'cash' });
-press('at the door', { DoorArrivedAt: 'x' }, ''); press('delivered', { Status: 'Delivered' }, ''); press('partial delivery', { PartialReturnState: 'AwaitingHandoff' }, '', { Status: 'Delivered' });
+press('at the door', { DoorArrivedAt: 'x' }, ''); press('delivered', { Status: 'Delivered' }, ''); press('partial delivery', { PartialReturnState: 'AwaitingHandoff' }, 'تسليم جزئي', { Status: 'Delivered' });
 press('full return', { Status: 'Returned', ReturnReason: 'العميل رفض' }, 'الأوردر مرتجع'); press('delivery failed', { Status: 'Returned', ReturnReason: 'فشل التسليم: مش موجود' }, 'فشل تسليم الأوردر');
 press('return handed back', { ReturnHandedOverAt: 'x' }, 'المندوب سلّمك المرتجع', { Status: 'Returned' }); press('left the pickup', { Status: 'New', CourierID: '' }, 'المندوب ساب الأوردر', { Status: 'Assigned' });
+
+// «ابدأ الملاحة» (real courierNavStarted) and the 10-minute wait fine that also counts when the order is picked up late.
+const M = Math.round; let role = 'C1'; Object.assign(ctx, { authRequireSession_: () => ({ UserID: role }), authNow_: () => new Date().toISOString(), ogEnsureOrderCols_: () => {}, pickupWaitKey_: o => o.MerchantID + '|' + o.PickupAddress, round2_: x => M(x * 100) / 100, num_: x => Number(x) || 0,
+  balanceMove_: (u, t, a, o, tr, ref) => { db.Ledger.push({ UserID: u, Type: t, Amount: a, OrderID: o, Reference: ref }); if (t === 'FINE') db.bal -= a }, appendStrict_: (n, r) => db[n].push(r), newID_: p => p + Math.random(), authFindUserByID_: () => ({ Balance: db.bal }), ogFinesTotal_: () => db.Fines.filter(f => f.Status === 'Active').reduce((t, f) => t + f.Amount, 0) });
+Object.assign(ctx.APP.SHEETS, { FINES: 'Fines', LEDGER: 'Ledger' }); ctx.APP.WAIT = { LEAVE_MINUTES: 10 }; ctx.APP.FINE = { MERCHANT_WAIT: 20, MERCHANT_WAIT_COURIER_SHARE: 15, MERCHANT_BLOCK_AT: 40, UNPAID_CAP: 40, CAP_MODE: 'TRIM' };
+vm.runInContext(['courierNavStarted', 'createFine_', 'pickupWaitFine_', 'pickupLateFine_'].map(grab).join('\n'), ctx);
+const O = (id, ch) => Object.assign({ OrderID: id, MerchantID: 'M', CourierID: 'C1', TripID: 'T', Status: 'Assigned', PickupAddress: 'x' }, ch);
+db.Orders = [O('N1'), O('N2'), O('N3', { PickupAddress: 'y' })];
+r = go('C1', () => ctx.courierNavStarted({ orderID: 'N1', leg: 'pickup' }));
+ok(r.sigs.length === 1 && r.sigs[0].M.s === 0 && db.Orders[0].NavPickupAt && db.Orders[1].NavPickupAt && !db.Orders[2].NavPickupAt && r.push.length === 1 && r.push[0].push === 'المندوب في الطريق ليك', 'start navigation: every order of that stop, one signal, one push');
+r = go('C1', () => ctx.courierNavStarted({ orderID: 'N1', leg: 'pickup' })); ok(!r.sigs.length && !r.push.length, 'start navigation again: nothing repeated');
+let threw = 0; role = 'C2'; try { ctx.courierNavStarted({ orderID: 'N1', leg: 'pickup' }) } catch (e) { threw = 1 } ok(threw, 'another courier cannot start it'); role = 'C1';
+const late = (min, bal, more) => { db.Fines = []; db.Ledger = []; db.bal = bal; const o = O('W', { PickupArrivedAt: new Date(Date.now() - min * 6e4).toISOString() }); db.Orders = [o].concat(more || []); let v; const g = go('C1', () => ctx.withLock_(() => { v = ctx.pickupLateFine_(o, { UserID: 'C1' }); ctx.pickupLateFine_(o, { UserID: 'C1' }) })); return { v, g, paid: db.Fines.filter(f => f.Status === 'Paid').reduce((t, f) => t + f.Amount, 0), due: ctx.ogFinesTotal_(), share: db.Ledger.filter(l => l.Type === 'TOPUP').reduce((t, l) => t + l.Amount, 0) } };
+let w = late(9, 100); ok(!w.v && !db.Fines.length, 'picked up after 9 minutes: no fine');
+w = late(11, 100); ok(w.paid === 20 && !w.due && w.share === 15 && w.g.push.length === 1, 'picked up after 11 minutes: 20 from the wallet, once, 15 to the courier, one push');
+w = late(11, 0); ok(!w.paid && w.due === 20, 'no balance: 20 stays as a debt');
+w = late(11, 5); ok(w.paid === 5 && w.due === 15, 'part balance: 5 taken, 15 owed');
+w = late(11, 0, [O('W2', { Status: 'PickedUp', PickedUpAt: new Date().toISOString() })]); ok(!w.v, 'a second order at the same stop is not fined again');

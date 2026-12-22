@@ -452,6 +452,7 @@ function courierPartialDeliver(data) {
       PieceResults: JSON.stringify(res), CollectedAmount: collected, PartialReturnState: "AwaitingHandoff",
       ReturnReason: "تسليم جزئي", ReturnFee: APP.RETURN_FEE, ReturnCourierShare: APP.RETURN_COURIER_SHARE, ReturnPlatformShare: APP.RETURN_PLATFORM_SHARE
     }));
+    refreshTripStatus_(o.TripID);   // the pieces go back to the merchant, so the trip is not over yet
     return {success: true, collected: collected, rejected: nRej, received: nRec, returnFee: APP.RETURN_FEE};
   });
 }

@@ -48,4 +48,15 @@ vm.runInContext('this.__R={dispatchRouteOrder_}', ctx); {
   ok(k(me, null, v).split(' ').indexOf('dV') === 0, 'VIP parcel in hand is delivered before a normal order that is a detour: ' + k(me, null, v));
   ctx.vipMap_ = () => ({}); vm.runInContext('DISPATCH_VIPSET_=null', ctx);
   ok(k(me, null, v) === 'dM dN dV', 'without VIP the same stops go nearest first: ' + k(me, null, v));
+  // returns take their place by distance, and every kind of return makes a stop at the owner's pickup point
+  const q = [S('d1', 'delivery', 8, ['1']), S('r1', 'return', 3, ['R']), S('d2', 'delivery', 1, ['2'])];
+  ok(k(me, null, q) === 'd2 r1 d1', 'a return stop is ordered nearest first with the rest: ' + k(me, null, q));
+  vm.runInContext('this.__D={dispatchNodes_,dispatchPhysical_,refreshTripStatus_}', ctx); const Dn = ctx.__D;
+  const base = { MerchantID: 'M1', TripID: 'T1', PickupMapURL: 'https://maps.google.com/?q=29.96,31.25', DeliveryLat: 29.95, DeliveryLng: 31.26, MerchantReturnConfirmed: '', ReturnHandedOverAt: '' };
+  [['full return', { Status: 'Returned', ReturnReason: 'x' }], ['failed delivery', { Status: 'Returned', ReturnReason: 'فشل التسليم: x' }], ['partial delivery', { Status: 'Delivered', PartialReturnState: 'AwaitingHandoff' }]].forEach(([nm, ch]) => {
+    const o = Object.assign({ OrderID: 'X' }, base, ch), n = Dn.dispatchNodes_([o]).stops;
+    ok(Dn.dispatchPhysical_(o) && n.length === 1 && n[0].type === 'return' && n[0].lat === 29.96, nm + ': a return stop to the owner is drawn');
+    let st = ''; ctx.readTable_ = () => [o]; ctx.updateRowWhere_ = (a, b, c) => { st = c.Status }; Dn.refreshTripStatus_('T1'); ok(st === 'Active', nm + ': the trip stays open until the parcel is back');
+  });
+  ok(!Dn.dispatchPhysical_(Object.assign({ OrderID: 'X' }, base, { Status: 'Delivered' })), 'a normal delivery leaves no return stop');
 }

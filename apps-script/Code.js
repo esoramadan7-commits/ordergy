@@ -158,7 +158,7 @@ const APP = {
   DOOR_MAX_ACCURACY_M: 100,
   NOTIF_HISTORY_HOURS: 48,
   NOTIF_MAX_PER_SYNC: 25,
-  FAILED_DELIVERY_MIN_WAIT_MIN: 15,
+  FAILED_DELIVERY_MIN_WAIT_MIN: 10,
   BONUS_MIN_ORDERS: 15,
   DAILY_BONUS: 100,
   TIMEZONE: "Africa/Cairo",
@@ -2714,7 +2714,7 @@ function refreshTripStatus_(tripID) {
   let status = "Active";
   if (!orders.length) {
     status = "Cancelled";
-  } else if (orders.every(o => ["Delivered", "Cancelled"].includes(String(o.Status)) ||
+  } else if (orders.every(o => String(o.Status) === "Cancelled" || (String(o.Status) === "Delivered" && ["AwaitingHandoff", "AwaitingMerchantConfirm"].indexOf(String(o.PartialReturnState || "")) < 0) ||
       (String(o.Status) === "Returned" && (bool_(o.MerchantReturnConfirmed)||(returnTransferCommitted_(o)&&dispatchOrderTripID_(o)!==String(tripID)))))) {
     // A returned parcel keeps the trip open until the merchant confirms they got it back.
     status = "Completed";
@@ -2971,7 +2971,30 @@ function createFine_(userID, orderID, tripID, type, amount) {
       ReviewedAt: "", ReviewNote: ""
     });
   }
+  if (userID && (rest > 0 || covered > 0)) ogPushQueue_(() => sendPush_({eventId: "fine-" + (activeID || paidID), userID: String(userID), orderRef: String(orderID || ""), orderId: String(orderID || ""),
+    open: "order_details", stage: "general", occurredAt: Date.now(), title: "اتسجلت عليك غرامة " + round2_(covered + rest) + " ج",
+    body: (type === "WAIT_TIMEOUT" ? "المندوب استنى أكتر من " + APP.WAIT.LEAVE_MINUTES + " دقايق. " : "") + (covered > 0 ? "اتخصم " + covered + " ج من محفظتك. " : "") +
+      (rest > 0 ? "عليك " + rest + " ج. " : "") + "لو الغرامات غير المدفوعة وصلت " + APP.FINE.MERCHANT_BLOCK_AT + " ج مش هتقدر تضيف أوردرات."}));
   return activeID || paidID;
+}
+
+/** The 20 EGP pickup-wait fine on the owner, 15 of it to the courier who waited. Once per pickup stop of a trip. */
+function pickupWaitFine_(courierID, o) {
+  createFine_(String(o.MerchantID), o.OrderID, o.TripID, "WAIT_TIMEOUT", APP.FINE.MERCHANT_WAIT);
+  const ref = "merchant-wait-fee-share:" + String(o.TripID);
+  if (!readTable_(APP.SHEETS.LEDGER).some(l => String(l.OrderID) === String(o.OrderID) && String(l.Reference) === ref))
+    balanceMove_(courierID, "TOPUP", APP.FINE.MERCHANT_WAIT_COURIER_SHARE, o.OrderID, o.TripID, ref);
+}
+/** The wait fine also counts when the courier stayed and took the order after the 10 minutes. The first pickup at the stop decides. */
+function pickupLateFine_(o, user) {
+  const ms = Date.now() - Date.parse(String(o.PickupArrivedAt || ""));
+  if (!isFinite(ms) || ms < APP.WAIT.LEAVE_MINUTES * 60000) return false;
+  const key = pickupWaitKey_(o);
+  if (readTable_(APP.SHEETS.ORDERS).some(x => String(x.OrderID) !== String(o.OrderID) && String(x.TripID) === String(o.TripID) && x.PickedUpAt &&
+    pickupWaitKey_(x) === key)) return false;
+  if (readTable_(APP.SHEETS.FINES).some(f => String(f.OrderID) === String(o.OrderID) && String(f.TripID) === String(o.TripID) && String(f.Type) === "WAIT_TIMEOUT")) return false;
+  pickupWaitFine_(user.UserID, o);
+  return true;
 }
 
 /** Puts an assigned order back in the open pool and returns the held commission to the courier. */
@@ -2988,7 +3011,7 @@ function unassignOrder_(order, reason) {
   updateOrder_(order.OrderID, {
     Status: "New", CourierID: "", TripID: "", AssignedAt: "", SettlementMethod: "",
     SettlementTiming: "", SettlementStatus: "", CommissionHeld: "", CommissionStatus: "", CommissionFree: "",
-    PickupArrivedAt: "", PickupArrivedLat: "", PickupArrivedLng: "", PickupLeftAt: ""
+    PickupArrivedAt: "", PickupArrivedLat: "", PickupArrivedLng: "", PickupLeftAt: "", NavPickupAt: "", NavDoorAt: ""
   });
 }
 
@@ -3685,6 +3708,8 @@ function merchantPublicOrder_(o, couriers, trips) {
     ClaimWindowEndsAt: (String(o.Status) === "Returned" && o.ReturnConfirmedAt)
       ? new Date(Date.parse(String(o.ReturnConfirmedAt)) + APP.CLAIM_HOURS * 3600000).toISOString() : "",
     HasPickupPhoto: !!o.PickupPhotoFileID,
+    NavPickupAt: o.NavPickupAt || "",
+    NavDoorAt: o.NavDoorAt || "",
     DoorArrivedAt: o.DoorArrivedAt || "",
     DoorWaitSeconds: o.DoorWaitSeconds === "" || o.DoorWaitSeconds === undefined ? null : num_(o.DoorWaitSeconds),
     MerchantRated: bool_(o.MerchantRated)
@@ -3768,7 +3793,7 @@ function merchantDashboardForUser_(user, light) {
       if (k) unpaidFines[k] = round2_((unpaidFines[k] || 0) + num_(f.Amount));
     });
   } catch (e) {}
-  const chargedFines = {};
+  const chargedFines = {}, waitFines = {};
   try {
     readTable_(APP.SHEETS.FINES).forEach(f => {
       if (String(f.UserID) !== String(user.UserID)) return;
@@ -3776,11 +3801,12 @@ function merchantDashboardForUser_(user, light) {
       if (s !== "Active" && s !== "Paid") return;
       const k = String(f.OrderID || "");
       if (k) chargedFines[k] = round2_((chargedFines[k] || 0) + num_(f.Amount));
+      if (k && String(f.Type) === "WAIT_TIMEOUT") waitFines[k] = round2_((waitFines[k] || 0) + num_(f.Amount));
     });
   } catch (e) {}
   const orders = all
     .filter(o => String(o.MerchantID) === String(user.UserID))
-    .map(o => {const v=merchantPublicOrder_(o,couriers,trips);v.CourierReputation=reputationFor_(reputations,o.CourierID);v.ReturnCarrierReputation=returnTransferCommitted_(o)?reputationFor_(reputations,o.ReturnCarrierID):null;v.fineDismissed=!!o.FineDismissedAt;v.fineUnpaid=round2_(unpaidFines[String(o.OrderID)]||0);v.fineCharged=round2_(chargedFines[String(o.OrderID)]||0);return v;})
+    .map(o => {const v=merchantPublicOrder_(o,couriers,trips);v.CourierReputation=reputationFor_(reputations,o.CourierID);v.ReturnCarrierReputation=returnTransferCommitted_(o)?reputationFor_(reputations,o.ReturnCarrierID):null;v.fineDismissed=!!o.FineDismissedAt;v.fineUnpaid=round2_(unpaidFines[String(o.OrderID)]||0);v.fineCharged=round2_(chargedFines[String(o.OrderID)]||0);v.fineWait=round2_(waitFines[String(o.OrderID)]||0);return v;})
     .sort((a, b) => String(b.CreatedAt).localeCompare(String(a.CreatedAt)));
 
   const complaints = light ? [] : readTable_(APP.SHEETS.COMPLAINTS)
@@ -5221,7 +5247,9 @@ function dispatchPoint_(lat,lng) {
   return pickupInEgypt_(lat,lng)?{lat:lat,lng:lng}:null;
 }
 function dispatchPickup_(o){const p=coordsFromUrl_(o.PickupMapURL);return p&&dispatchPoint_(p.lat,p.lng);}
-function dispatchPhysical_(o){return ['Assigned','PickedUp'].includes(String(o.Status))||(courierCarriesReturn_(o)&&!o.ReturnHandedOverAt);}
+/** Partial delivery: the refused pieces are still with the courier until the merchant's code is entered. */
+function partialBack_(o){return String(o.Status)==='Delivered'&&String(o.PartialReturnState||'')==='AwaitingHandoff';}
+function dispatchPhysical_(o){return ['Assigned','PickedUp'].includes(String(o.Status))||(courierCarriesReturn_(o)&&!o.ReturnHandedOverAt)||partialBack_(o);}
 function dispatchNodeKey_(type,o,p){return type==='pickup'?'p:'+p.lat.toFixed(6)+','+p.lng.toFixed(6):type==='return'?'r:'+p.lat.toFixed(6)+','+p.lng.toFixed(6):'d:'+o.OrderID;}
 function dispatchNodes_(orders){
   const pickups=[],deliveries=[],returns=[],by={};let missing=0;
@@ -5235,7 +5263,7 @@ function dispatchNodes_(orders){
         by[pk].orderIDs.push(id);
       }
       deliveries.push({key:'d:'+id,type:'delivery',lat:d.lat,lng:d.lng,orderIDs:[id],requires:pk,address:String(o.DeliveryAddress||'')});
-    }else if(courierCarriesReturn_(o)&&!o.ReturnHandedOverAt){
+    }else if((courierCarriesReturn_(o)&&!o.ReturnHandedOverAt)||partialBack_(o)){
       if(!p){missing++;return;}
       const k=dispatchNodeKey_('return',o,p);
       if(!by[k]){by[k]={key:k,type:'return',lat:p.lat,lng:p.lng,orderIDs:[],address:String(o.PickupAddress||'')};returns.push(by[k]);}
@@ -5247,12 +5275,11 @@ function dispatchNodes_(orders){
 let DISPATCH_VIPSET_=null;
 function dispatchVipSet_(){if(!DISPATCH_VIPSET_)DISPATCH_VIPSET_=vipMap_();return DISPATCH_VIPSET_;}
 function dispatchValidSequence_(stops){
-  const seen={};let returned=false;
+  // A return is a stop like any other: it sits where the distance rule puts it, only after the parcel itself is in hand.
+  const seen={};
   for(const s of stops){
     if(!s||seen[s.key])return false;
-    if(s.type==='delivery'&&s.requires&&!seen[s.requires])return false;
-    if(s.type==='return')returned=true;
-    else if(returned)return false;
+    if(s.type!=='pickup'&&s.requires&&!seen[s.requires])return false;
     seen[s.key]=true;
   }
   // A VIP order is delivered first, softly: a normal order may be delivered before it only when that stop is right on the VIP's way
@@ -5293,8 +5320,8 @@ function dispatchGreedyOrder_(from,stops,vip){
   rem.forEach(s=>{if(s.type==='pickup')(s.orderIDs||[]).forEach(id=>pend.add(String(id)));});
   let cur=from;
   while(rem.length){
-    const ok=rem.filter(s=>s.type==='return'?!rem.some(x=>x.type!=='return'):(s.type!=='delivery'||(s.orderIDs||[]).every(id=>!pend.has(String(id)))));
-    const vipIn=vip&&ok.some(isVip),ok2=vipIn?ok.filter(s=>s.type!=='delivery'||isVip(s)):ok,pool=ok2.length?ok2:rem;let best=pool[0],bd=Infinity;
+    const ok=rem.filter(s=>s.type==='pickup'||(s.orderIDs||[]).every(id=>!pend.has(String(id))));
+    const vipIn=vip&&ok.some(isVip),ok2=vipIn?ok.filter(s=>s.type==='pickup'||isVip(s)):ok,pool=ok2.length?ok2:rem;let best=pool[0],bd=Infinity;
     pool.forEach(s=>{const d=haversineKm_(cur,s);if(d<bd){bd=d;best=s;}});
     rem.splice(rem.indexOf(best),1);out.push(best);
     if(best.type==='pickup')(best.orderIDs||[]).forEach(id=>pend.delete(String(id)));
@@ -5334,10 +5361,12 @@ function dispatchInsert_(base,order,here,route,backhaulOnly){
   const pickup=n.stops.find(s=>s.type==='pickup'),delivery=n.stops.find(s=>s.type==='delivery');
   const existingPickup=base.stops.find(s=>s.key===pickup.key);
   let start=0,end=base.stops.length;
-  const firstReturn=base.stops.findIndex(s=>s.type==='return');if(firstReturn>=0)end=firstReturn;
+  const firstReturn=base.stops.findIndex(s=>s.type==='return');
   if(backhaulOnly){
     if(firstReturn<0)return null;
+    end=firstReturn;
     for(let i=0;i<end;i++)if(base.stops[i].type==='delivery')start=i+1;
+    if(base.stops.slice(end).some(s=>s.type==='delivery'))return null;
   }
   const candidates=[];
   if(existingPickup){
@@ -5593,7 +5622,7 @@ function courierAcceptTripCore_(data) {
       appendStrict_(APP.SHEETS.TRIP_ORDERS, {TripID: tripID, OrderID: o.OrderID});
       sn225OrderTransition_(o, {
         Status: "Assigned", CourierID: user.UserID, TripID: tripID, AssignedAt: now,
-        PickupArrivedAt:"",PickupArrivedLat:"",PickupArrivedLng:"",PickupLeftAt:"",
+        PickupArrivedAt:"",PickupArrivedLat:"",PickupArrivedLng:"",PickupLeftAt:"",NavPickupAt:"",NavDoorAt:"",
         SettlementMethod: "", SettlementTiming: "",
         SettlementStatus: "ChoicePending",
         CommissionHeld: free ? 0 : orderPlatformFee_(o), CommissionStatus: free ? "Free" : "AwaitingHold", CommissionFree: free ? true : ""
@@ -5841,6 +5870,7 @@ function courierUpdateOrderStatusCore_(data) {
         if (ogHoldAttempt232_ > 0) ogCompensatePickupHold232_(user.UserID, order.OrderID, String(order.TripID || ""), ogPreHeld232_, ogPreBalance232_, ogPreNegativeSince232_, ogHoldAttempt232_, ogLedgerLen232_, err);
         throw err;
       }
+      try { pickupLateFine_(order, user); } catch (e) { console.warn("wait fine failed: " + (e && e.message)); }   // never blocks the pickup
     } else if (cur === "PickedUp" && next === "Delivered") {
       if (!order.DoorArrivedAt) throw new Error("اضغط \"وصلت\" عند عنوان العميل الأول.");
       const door = doorProof_(order, data, user);
@@ -5897,7 +5927,7 @@ function courierUpdateOrderStatusCore_(data) {
 /**
  * «فشل التسليم»: the customer is absent or not answering. It is the same return path as a door refusal, but the
  * reason is written with the "فشل التسليم: " prefix that the merchant and courier screens already read to label the
- * order «فشل التسليم للعميل» instead of «مرتجع كلي». No courier fine. Needs the 15-minute wait after «وصلت».
+ * order «فشل التسليم للعميل» instead of «مرتجع كلي». No courier fine. Needs the 10-minute wait after «وصلت».
  */
 function courierOutcomeFailedDelivery(data) {
   data = data || {};
@@ -6175,6 +6205,31 @@ function pickupWaitPosition_(data,order,user){
   return {lat:lat,lng:lng};
 }
 
+/**
+ * «ابدأ الملاحة»: the owner of the order hears it at once and gets the tracking button. leg = "pickup" or "door".
+ * A pickup stop can hold several orders of one owner: all are marked, one push is sent. Safe to repeat.
+ */
+function courierNavStarted(data) {
+  data = data || {};
+  const user = authRequireSession_(data.token, "courier"), door = String(data.leg) === "door", col = door ? "NavDoorAt" : "NavPickupAt";
+  return withLock_(() => {
+    const all = readTable_(APP.SHEETS.ORDERS), o = all.find(x => String(x.OrderID) === String(data.orderID));
+    if (!o || String(o.CourierID) !== String(user.UserID)) throw new Error("الأوردر غير موجود.");
+    if (String(o.Status) !== (door ? "PickedUp" : "Assigned")) return {success: true, skipped: true};
+    const group = (door ? [o] : all.filter(x => String(x.TripID) === String(o.TripID) && String(x.CourierID) === String(user.UserID) &&
+      String(x.Status) === "Assigned" && pickupWaitKey_(x) === pickupWaitKey_(o))).filter(x => !x[col]);
+    if (!group.length) return {success: true, already: true};
+    ogEnsureOrderCols_(["NavPickupAt", "NavDoorAt"]);
+    const now = authNow_(), ch = {};
+    ch[col] = now;
+    group.forEach(x => updateOrder_(x.OrderID, ch));
+    if (!door && o.MerchantID) ogPushQueue_(() => sendPush_({eventId: "nav-" + o.OrderID + "-" + now, userID: String(o.MerchantID), orderRef: String(o.OrderID),
+      orderId: String(o.OrderID), open: "order_details", stage: "general", occurredAt: Date.now(), title: "المندوب في الطريق ليك",
+      body: (group.length > 1 ? group.length + " أوردرات" : "الأوردر " + o.OrderID) + ": تقدر تتبع المندوب دلوقتي."}));
+    return {success: true, orderCount: group.length};
+  });
+}
+
 function courierMarkArrivedCore_(data) {
   data=data||{};const user=authRequireSession_(data.token,"courier");
   return withLock_(()=>{
@@ -6204,9 +6259,8 @@ function courierLeavePickup(data) {
     });
     requireColumns_(APP.SHEETS.ORDERS,PICKUP_WAIT_COLUMNS_);requireColumns_(APP.SHEETS.FINES,["FineID","UserID","Amount"]);
     // Every preflight above completes before any fine, release or order mutation.
-    const merchant=String(chosen[0].MerchantID);createFine_(merchant,chosen[0].OrderID,trip.TripID,"WAIT_TIMEOUT",APP.FINE.MERCHANT_WAIT);
     // Approved Nov 28: of the 20 EGP pickup-wait fine, 15 goes to the courier who waited and 5 stays with the platform. Once per trip stop.
-    {const shareRef_="merchant-wait-fee-share:"+String(trip.TripID);if(!readTable_(APP.SHEETS.LEDGER).some(l=>String(l.OrderID)===String(chosen[0].OrderID)&&String(l.Reference)===shareRef_))balanceMove_(user.UserID,"TOPUP",APP.FINE.MERCHANT_WAIT_COURIER_SHARE,chosen[0].OrderID,trip.TripID,shareRef_);}
+    pickupWaitFine_(user.UserID,chosen[0]);
     chosen.forEach(o=>unassignOrder_(o,"pickup-wait-timeout"));
     if(chosen.length===waiting.length)updateRowWhere_(APP.SHEETS.TRIPS,t=>String(t.TripID)===String(trip.TripID),{LeftAt:authNow_()});
     refreshTripStatus_(trip.TripID);return {success:true,released:chosen.length,fines:1};
@@ -6229,7 +6283,7 @@ function courierTripRoute(data) {
   const completedStops226=[],doneS_={},openS_=new Set(nodes.stops.map(s=>s.key));readTable_(APP.SHEETS.ORDERS).filter(o=>String(o.CourierID)===String(user.UserID)&&String(o.TripID)===String(trip.TripID)&&['Delivered','Returned'].includes(String(o.Status))).forEach(o=>{
     const add_=(type,p,address)=>{if(!p)return;const k=dispatchNodeKey_(type,o,p);if(openS_.has(k))return;if(!doneS_[k]){doneS_[k]={key:k,type:type,lat:p.lat,lng:p.lng,address:String(address||''),done226:true,orderIDs:[]};completedStops226.push(doneS_[k]);}doneS_[k].orderIDs.push(String(o.OrderID));};
     add_('delivery',dispatchPoint_(o.DeliveryLat,o.DeliveryLng),o.DeliveryAddress);
-    if(String(o.Status)==='Returned'&&o.ReturnHandedOverAt)add_('return',dispatchPickup_(o),o.PickupAddress);
+    if((String(o.Status)==='Returned'||o.PartialReturnState)&&o.ReturnHandedOverAt)add_('return',dispatchPickup_(o),o.PickupAddress);
   });
   const missingOrders226=orders.filter(o=>{const st=String(o.Status);return ['New','Assigned','PickedUp'].includes(st)&&(!dispatchPoint_(o.DeliveryLat,o.DeliveryLng)||((st==='New'||st==='Assigned')&&!dispatchPickup_(o)));}).map(o=>String(o.OrderID));
   const result={success:true,startAt:String(trip.AcceptedAt||trip.CreatedAt||""),doneAt:(nodes.stops.length?"":String(trip.CompletedAt||orders.reduce((m,o)=>{const t=String(o.DeliveredAt||o.ReturnedAt||o.EvDeliveredAt||"");return t>m?t:m;},""))),demoSkip:!!DEMO_ROUTE_ON_,stops:courierRoutePublicStops224_(nodes.stops),completedPickups226:completedPickups226,completedStops226:completedStops226,missingOrders226:missingOrders226,enabled:false,total:nodes.stops.length,line:[],minutes:null,legs:[],note:""};
@@ -9658,7 +9712,7 @@ function merchantHeavyAccept(data) {
     appendStrict_(APP.SHEETS.TRIPS, {TripID: tripID, CourierID: courier.UserID, Status: "Active", CreatedAt: now, AcceptedAt: now, CompletedAt: "", TripName: tripName, ArrivedAt: "", ArrivedLat: "", ArrivedLng: "", LeftAt: ""});
     appendStrict_(APP.SHEETS.TRIP_ORDERS, {TripID: tripID, OrderID: o.OrderID});
     sn225OrderTransition_(o, {Status: "Assigned", CourierID: courier.UserID, TripID: tripID, AssignedAt: now,
-      PickupArrivedAt: "", PickupArrivedLat: "", PickupArrivedLng: "", PickupLeftAt: "",
+      PickupArrivedAt: "", PickupArrivedLat: "", PickupArrivedLng: "", PickupLeftAt: "", NavPickupAt: "", NavDoorAt: "",
       SettlementMethod: "", SettlementTiming: "", SettlementStatus: "ChoicePending",
       DeliveryFee: price, CourierEarning: round2_(price - comm), PlatformFee: comm,
       CommissionHeld: comm, CommissionStatus: "AwaitingHold", CommissionFree: ""});
@@ -10653,7 +10707,7 @@ function ogLiveSnap234_(role) {
     var id = String(o.OrderID || '');
     if (!id) return;
     var st = String(o.Status || '');
-    map[id] = [st, [o.UpdatedAt, o.PickupArrivedAt, o.DoorArrivedAt, o.SettlementSubmittedAt, o.ReturnedAt, o.ReturnHandedOverAt, o.DisputeOpenedAt, o.CancelledAt, o.ReturnConfirmedAt, o.SettlementConfirmedAt, o.DeliveredAt, o.PickedUpAt, o.AssignedAt, o.CreatedAt].map(function (x) { return String(x || ''); }).sort().pop(), String(o.MerchantID || ''), String(o.CourierID || '')];
+    map[id] = [st, [o.UpdatedAt, o.NavPickupAt, o.NavDoorAt, o.PickupArrivedAt, o.DoorArrivedAt, o.SettlementSubmittedAt, o.ReturnedAt, o.ReturnHandedOverAt, o.DisputeOpenedAt, o.CancelledAt, o.ReturnConfirmedAt, o.SettlementConfirmedAt, o.DeliveredAt, o.PickedUpAt, o.AssignedAt, o.CreatedAt].map(function (x) { return String(x || ''); }).sort().pop(), String(o.MerchantID || ''), String(o.CourierID || '')];
     if (st === 'New' && !String(o.CourierID || '')) { offers.n++; if (id > offers.last) offers.last = id; }
   });
   var chat = {};
