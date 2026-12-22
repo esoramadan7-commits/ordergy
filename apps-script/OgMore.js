@@ -433,7 +433,8 @@ function courierPartialDeliver(data) {
   pieces.forEach(function (p, i) { if (res[i] === "received") { got += Number(p.price) || 0; nRec++; } else nRej++; });
   if (nRec < 1 || nRej < 1) throw new Error("لو العميل استلم كل القطع أو رفضها كلها، استخدم التسليم أو الرفض العادي.");
   got = round2_(got);
-  var shipCust = shippingPayer_(o0) === "merchant" ? 0 : round2_(num_(o0.DeliveryFee) || APP.SHIPPING_FEE);
+  var shipIn = customerShipInput_(o0, data.customerShip);   // an older open page does not send it: the whole fee, as before
+  var shipCust = shippingPayer_(o0) === "merchant" ? 0 : shipIn.CustomerShipPaid !== undefined ? shipIn.CustomerShipPaid : round2_(num_(o0.DeliveryFee) || APP.SHIPPING_FEE);
   var collected = round2_(got + shipCust);
   if (round2_(Number(data.collectedAmount)) !== collected) throw new Error("المبلغ المحصّل لازم يكون " + collected + " ج (القطع المستلمة" + (shipCust ? " + الشحن" : "") + ").");
   ogEnsureOrderCols_(PARTIAL_COLS_);
@@ -448,7 +449,7 @@ function courierPartialDeliver(data) {
   return withLock_(function () {
     returnHandoffColumnsReady_();
     var o = getOrder_(o0.OrderID);
-    updateOrder_(o.OrderID, Object.assign({}, newReturnHandoffFields_(o), {
+    updateOrder_(o.OrderID, Object.assign({}, newReturnHandoffFields_(o), shipIn, {
       PieceResults: JSON.stringify(res), CollectedAmount: collected, PartialReturnState: "AwaitingHandoff",
       ReturnReason: "تسليم جزئي", ReturnFee: APP.RETURN_FEE, ReturnCourierShare: APP.RETURN_COURIER_SHARE, ReturnPlatformShare: APP.RETURN_PLATFORM_SHARE
     }));

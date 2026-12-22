@@ -2126,8 +2126,31 @@ function shippingPayer_(o) {
   return String(o.ShippingPayer || "") === "merchant" ? "merchant" : "customer";
 }
 
+/** Shipping the customer really paid on a full / partial return, as the courier typed it. null = never asked (old orders, failed delivery, merchant pays). */
+function customerShipPaid_(o) {
+  const v = o.CustomerShipPaid;
+  return shippingPayer_(o) === "merchant" || v === "" || v === undefined || v === null ? null : round2_(num_(v));
+}
+/** What is left of the shipping fee for the merchant to pay when the order comes back. */
+function returnShipDue_(o) {
+  if (shippingPayer_(o) === "merchant") return 0;
+  const paid = customerShipPaid_(o);
+  if (o.PartialReturnState && paid === null) return 0;   // older partial deliveries always collected the whole fee at the door
+  return round2_(Math.max(0, (num_(o.DeliveryFee) || APP.SHIPPING_FEE) - (paid || 0)));
+}
+/** Validates the amount the courier typed. Returns {} when the question does not apply. */
+function customerShipInput_(o, v) {
+  if (shippingPayer_(o) === "merchant" || v === undefined || v === null) return {};
+  const fee = num_(o.DeliveryFee) || APP.SHIPPING_FEE, n = Number(v);
+  if (String(v).trim() === "" || !isFinite(n) || n < 0) throw new Error("اكتب العميل دفعلك شحن كام. لو مدفعش اكتب صفر.");
+  if (n > fee) throw new Error("الشحن اللي العميل دفعه مينفعش يزيد عن " + fee + " ج.");
+  ogEnsureOrderCols_(["CustomerShipPaid"]);
+  return {CustomerShipPaid: round2_(n)};
+}
+
 /** Cash the courier collects from the customer at the door. */
 function collectFromCustomer_(o) {
+  if (o.PartialReturnState && customerShipPaid_(o) !== null) return round2_(num_(o.TotalAmount) + customerShipPaid_(o));
   return round2_(num_(o.TotalAmount) + (shippingPayer_(o) === "merchant" ? 0 : (num_(o.DeliveryFee) || APP.SHIPPING_FEE)));
 }
 
@@ -2139,7 +2162,7 @@ function collectFromMerchantAtPickup_(o) {
 /** Shipping (unless the merchant already paid it at pickup) plus the return fee, owed by the merchant to the courier on a return. */
 function returnFeeDue_(o) {
   const transfer=returnTransferRecord_(o);if(transfer&&transfer.state==='Committed')return round2_(transfer.outboundDue+(num_(o.ReturnFee)||APP.RETURN_FEE));
-  return round2_((shippingPayer_(o) === "merchant" ? 0 : (num_(o.DeliveryFee) || APP.SHIPPING_FEE)) + (num_(o.ReturnFee) || APP.RETURN_FEE));
+  return round2_(returnShipDue_(o) + (num_(o.ReturnFee) || APP.RETURN_FEE));
 }
 
 /** Goods value the courier already transferred to the merchant in advance (proof on file); the merchant refunds it on a return. */
@@ -3697,6 +3720,8 @@ function merchantPublicOrder_(o, couriers, trips) {
     CollectedAmount: num_(o.CollectedAmount),
     GoodsPaidEarly: goodsPaidEarly_(o),
     PartialGoodsRefund: partialGoodsRefund_(o),
+    CustomerShipPaid: customerShipPaid_(o),
+    ReturnShipDue: returnShipDue_(o),
     PartialReturnOTP: "",
     ReturnCodeLocked: false,
     ReturnOTP: "",
@@ -4999,6 +5024,8 @@ function courierOrderView_(o, users, trip, viewerID) {
     CollectedAmount: num_(o.CollectedAmount),
     GoodsPaidEarly: goodsPaidEarly_(o),
     PartialGoodsRefund: partialGoodsRefund_(o),
+    CustomerShipPaid: customerShipPaid_(o),
+    ReturnShipDue: returnShipDue_(o),
     PartialReturnID: String(o.PartialReturnState||"")==="AwaitingHandoff" ? String(o.ReturnID || "") : "",
     ReturnReason: o.ReturnReason || "",
     ReturnCourierEarning: returnTransferEarning_(o,viewerID),
@@ -5888,7 +5915,7 @@ function courierUpdateOrderStatusCore_(data) {
       door.DoorWaitSeconds = doorWaitSeconds_(order);
       requireColumns_(APP.SHEETS.ORDERS, ["ReturnReason", "ReturnFee", "ReturnCourierShare", "ReturnPlatformShare", "DoorLat", "DoorLng", "DoorDistanceM", "DoorProofAt", "DoorArrivedAt", "DoorWaitSeconds"]);
       returnHandoffColumnsReady_();
-      updateOrder_(order.OrderID, Object.assign({}, door, newReturnHandoffFields_(order), {
+      updateOrder_(order.OrderID, Object.assign({}, door, newReturnHandoffFields_(order), customerShipInput_(order, data.customerShip), {
         Status: "Returned", ReturnedAt: now, ReturnReason: reason,
         ReturnFee: APP.RETURN_FEE, ReturnCourierShare: APP.RETURN_COURIER_SHARE, ReturnPlatformShare: APP.RETURN_PLATFORM_SHARE,
         SettlementStatus: String(order.SettlementStatus) === "AwaitingProof" ? "None" : order.SettlementStatus

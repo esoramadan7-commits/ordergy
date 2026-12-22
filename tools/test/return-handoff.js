@@ -27,3 +27,11 @@ ok(day([o({ Status: 'Returned', MerchantReturnConfirmed: true, ReturnConfirmedAt
 ok(day([o({ Status: 'Returned', ReturnHandedOverAt: D })]) === '{"earn":0,"done":0}', 'return not confirmed yet: nothing');
 ok(day([o({ Status: 'Delivered', DeliveredAt: D, PartialReturnState: 'Done', MerchantReturnConfirmed: true, ReturnConfirmedAt: D })]) === '{"earn":140,"done":1}', 'partial: 80 + 60, still one order');
 ok(day([o({ Status: 'Returned', CourierID: 'C2', MerchantReturnConfirmed: true, ReturnConfirmedAt: D })]) === '{"earn":0,"done":0}', "another courier's return is not mine");
+// Shipping the customer paid at the door on a full / partial return.
+vm.runInContext('APP.SHIPPING_FEE=100;APP.RETURN_FEE=75;function ogEnsureOrderCols_(){}\n' + ['shippingPayer_', 'collectFromCustomer_', 'customerShipPaid_', 'returnShipDue_', 'customerShipInput_', 'returnFeeDue_', 'goodsPaidEarly_', 'returnGoodsRefund_', 'returnOwedToCourier_'].map(n => grab(code, n)).join('\n'), ctx);
+const paid = { SettlementTiming: 'cash', SettlementStatus: 'Settled', TotalAmount: 500, DeliveryFee: 100, Status: 'Returned' }, ret = x => ctx.returnOwedToCourier_(Object.assign({}, paid, x));
+ok(ret({ CustomerShipPaid: 0 }) === 675 && ret({ CustomerShipPaid: 40 }) === 635 && ret({ CustomerShipPaid: 100 }) === 575, 'full return: merchant owes 675 / 635 / 575 when the customer paid 0 / 40 / 100 shipping');
+ok(ret({}) === 675 && ret({ ShippingPayer: 'merchant' }) === 575, 'never asked (failed delivery, old orders) = 0 paid; merchant-paid shipping is not owed again');
+const pt = { Status: 'Delivered', PartialReturnState: 'AwaitingHandoff', TotalAmount: 300, DeliveryFee: 100 };
+ok(ctx.collectFromCustomer_(Object.assign({ CustomerShipPaid: 40 }, pt)) === 340 && ctx.returnShipDue_(Object.assign({ CustomerShipPaid: 40 }, pt)) === 60 && ctx.returnShipDue_(pt) === 0 && ctx.collectFromCustomer_(pt) === 400, 'partial: collected = kept pieces + what he paid, the rest of the shipping is on the merchant; old partials unchanged');
+ok(['', 'abc', -1, 101].every(v => thr(() => ctx.customerShipInput_(paid, v))) && ctx.customerShipInput_(paid, 0).CustomerShipPaid === 0 && !('CustomerShipPaid' in ctx.customerShipInput_({ ShippingPayer: 'merchant' }, 5)), 'empty, text, negative and over-the-fee refused; 0 accepted; not asked when the merchant pays');

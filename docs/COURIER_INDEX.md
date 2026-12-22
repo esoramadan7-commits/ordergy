@@ -40,7 +40,7 @@
 | 172 | script | ogIns31 | 391 | 0 | 0 | 0 |  |
 | 174 | script | ogNL433js | 315 | 1 | 0 | 0 |  |
 | 176 | script | ogTrk434 | 458 | 1 | 0 | 0 |  |
-| 178 | script | ogPdJs434 | 7085 | 0 | 0 | 0 | $, E, pieces, money, collected, paint |
+| 178 | script | ogPdJs434 | 8370 | 0 | 0 | 0 | $, E, pieces, money, collected, paint |
 | 180 | script | ogPdClean439 | 736 | 0 | 1 | 0 | clean, init |
 | 182 | script | og115 | 1619 | 1 | 0 | 0 |  |
 | 184 | script | ogPinFix2 | 2132 | 0 | 0 | 0 |  |
@@ -53,7 +53,7 @@
 | 197 | script | ogVehPickJs | 10627 | 0 | 0 | 0 | close, chip, draw, T, esc, loadMan, find, label, toSel |
 | 199 | script | ogVehPickCourier | 10129 | 0 | 0 | 0 | brands, mkBrand, opt, draw, plate, rd, colors |
 | 236 | script | ogVehPhotos53 | 622 | 0 | 0 | 0 | fill |
-| 238 | script | - | 35304 | 1 | 0 | 0 | T, esc, pend_, model, firstOrder, ogRetGive_, stopName, stopPhone, tagOf, phHtml, ring, ba |
+| 238 | script | - | 35421 | 1 | 0 | 0 | T, esc, pend_, model, firstOrder, ogRetGive_, stopName, stopPhone, tagOf, phHtml, ring, ba |
 | 249 | script | og645 | 4237 | 1 | 1 | 0 | run |
 | 251 | script | og646gear_js | 1536 | 0 | 0 | 0 | ntOn |
 | 253 | script | ogHvC | 4740 | 1 | 0 | 0 | toast, call, refresh, inject, paint |
@@ -86,7 +86,7 @@
 | 308 | script | ogLogoutLast9 | 605 | 0 | 1 | 0 | fix, start |
 | 310 | script | ogBusyGuard | 3329 | 1 | 0 | 0 | nuke, say, show, hide, ready |
 | 312 | script | ogTicks3 | 1997 | 1 | 0 | 0 | fix, hook |
-| 314 | script | ogCourierOutcomes | 13461 | 0 | 0 | 3 | waitLeft_, deliver, head, E, injectCss, findOrder, chips, chipVal, outcomeOf |
+| 314 | script | ogCourierOutcomes | 15069 | 0 | 0 | 3 | waitLeft_, deliver, head, E, injectCss, findOrder, chips, chipVal, outcomeOf |
 | 319 | script | ogNotifServer300 | 4101 | 1 | 0 | 0 | ukey, storeKey, save, pfList, feed, skeletonOn |
 | 321 | script | ogNotifMark246 | 5879 | 2 | 0 | 0 | ukey, sk, load, save, esc, money, label, hdr, badge, markOne, findOrder, closeD, goTrips |
 | 368 | script | ogTripRoutePop318 | 562 | 0 | 0 | 0 | ogTripKey318_, ogTripIdx318_ |
