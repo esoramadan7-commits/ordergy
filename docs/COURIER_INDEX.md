@@ -151,9 +151,9 @@
 | 1083 | script | ogComplaintsJs | 19477 | 0 | 0 | 0 | dtl, tm, badge, shell, closeX, paintList, thumbs |
 | 1113 | script | ogGoalGo | 593 | 0 | 0 | 0 |  |
 | 1114 | script | ogSiteSync | 1058 | 1 | 0 | 0 | pull |
-| 1115 | script | ogDemoOffers | 2796 | 0 | 0 | 0 | mk, demoExtra |
+| 1115 | script | ogDemoOffers | 2830 | 0 | 0 | 0 | mk, demoExtra |
 | 1121 | script | ogIdleBg | 247 | 0 | 0 | 0 |  |
 | 1122 | script | ogPickPrefetch | 1329 | 1 | 0 | 0 | tripOf |
 | 1125 | script | ogLivePush | 1296 | 0 | 0 | 0 | run |
 | 1132 | script | ogSwitch | 24248 | 1 | 0 | 3 | css, mem, list, byId, fresh, old, exp, cur, step, left, trip, close, pill, draw, stops, er |
-| 1213 | script | ogOfferCard | 12821 | 0 | 0 | 29 |  |
+| 1213 | script | ogOfferCard | 12348 | 0 | 0 | 29 |  |
