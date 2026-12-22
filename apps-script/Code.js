@@ -2733,11 +2733,11 @@ function courierSummary_(user, orders, ratings) {
 
 function refreshTripStatus_(tripID) {
   if (!tripID) return;
-  const orders = readTable_(APP.SHEETS.ORDERS).filter(o => String(o.TripID) === String(tripID)||(String(o.Status)==='Returned'&&dispatchOrderTripID_(o)===String(tripID)));
+  const orders = readTable_(APP.SHEETS.ORDERS).filter(o => String(o.TripID) === String(tripID)||(returnLeg_(o)&&dispatchOrderTripID_(o)===String(tripID)));
   let status = "Active";
   if (!orders.length) {
     status = "Cancelled";
-  } else if (orders.every(o => String(o.Status) === "Cancelled" || (String(o.Status) === "Delivered" && ["AwaitingHandoff", "AwaitingMerchantConfirm"].indexOf(String(o.PartialReturnState || "")) < 0) ||
+  } else if (orders.every(o => String(o.Status) === "Cancelled" || (String(o.Status) === "Delivered" && (["AwaitingHandoff", "AwaitingMerchantConfirm"].indexOf(String(o.PartialReturnState || "")) < 0 || (returnTransferCommitted_(o)&&dispatchOrderTripID_(o)!==String(tripID)))) ||
       (String(o.Status) === "Returned" && (bool_(o.MerchantReturnConfirmed)||(returnTransferCommitted_(o)&&dispatchOrderTripID_(o)!==String(tripID)))))) {
     // A returned parcel keeps the trip open until the merchant confirms they got it back.
     status = "Completed";
@@ -3863,7 +3863,7 @@ function merchantDashboardForUser_(user, light) {
     finesTotal: round2_(fines.filter(f => f.Status === "Active").reduce((s, f) => s + f.Amount, 0)),
     rating: rating,
     reputation: reputationFor_(reputations,user.UserID),
-    config: {deliveryFee: APP.SHIPPING_FEE, weight: {baseKg: APP.WEIGHT_BASE_KG, maxKg: APP.WEIGHT_MAX_KG, baseFee: APP.SHIPPING_FEE, extraPerKg: APP.WEIGHT_EXTRA_FEE}, cancelFine: APP.FINE.MERCHANT_CANCEL, waitFine: APP.FINE.MERCHANT_WAIT,
+    config: {deliveryFee: APP.SHIPPING_FEE, weight: {vipFee: APP.VIP_FEE, baseKg: APP.WEIGHT_BASE_KG, maxKg: APP.WEIGHT_MAX_KG, baseFee: APP.SHIPPING_FEE, extraPerKg: APP.WEIGHT_EXTRA_FEE}, cancelFine: APP.FINE.MERCHANT_CANCEL, waitFine: APP.FINE.MERCHANT_WAIT,
       callMinutes: APP.WAIT.CALL_MINUTES, leaveMinutes: APP.WAIT.LEAVE_MINUTES}
   };
 }
@@ -4017,8 +4017,9 @@ function merchantCreateOrder(data) {
     if (shippingPayer !== "customer") throw new Error("التسليم الجزئي محتاج إجمالي تحصيل أكبر من 0.");
     const arr = Array.isArray(data.pieces) ? data.pieces : [];
     if (arr.length < 1 || arr.length > 20) throw new Error("عدد القطع لازم يكون من 1 إلى 20.");
+    if (arr.some(p => !p || String(p.price === undefined || p.price === null ? "" : p.price).trim() === "")) throw new Error("اكتب اسم وسعر كل قطعة.");
     const clean = arr.map(p => ({name: cleanText_(p && p.name, 60), price: round2_(Number(p && p.price))}));
-    if (clean.some(p => !p.name || !isFinite(p.price) || p.price < 0)) throw new Error("اكتب اسم وسعر كل قطعة.");
+    if (clean.some(p => !p.name || !isFinite(p.price) || p.price <= 0)) throw new Error("اكتب اسم وسعر كل قطعة.");
     const piecesSum = round2_(clean.reduce((t, p) => t + p.price, 0));
     if (piecesSum !== round2_(goodsValue)) throw new Error("مجموع القطع + الشحن لازم يساوي إجمالي المحصّل. راجع الإجمالي. لم يتم حفظ الأوردر.");
     piecesJson = JSON.stringify(clean);
@@ -5019,7 +5020,7 @@ function courierOrderView_(o, users, trip, viewerID) {
     Inspect: bool_(o.Inspect),
     PartialDelivery: bool_(o.PartialDelivery),
     PiecesJSON: bool_(o.PartialDelivery) ? String(o.PiecesJSON || "") : "",
-    PartialReturnState: String(o.PartialReturnState || ""),
+    PartialReturnState: transferred&&!isCarrier&&o.PartialReturnState ? "Done" : String(o.PartialReturnState || ""),   // handed to another courier: closed for the first one
     PieceResults: String(o.PieceResults || ""),
     CollectedAmount: num_(o.CollectedAmount),
     GoodsPaidEarly: goodsPaidEarly_(o),
@@ -5048,7 +5049,9 @@ function courierOrderView_(o, users, trip, viewerID) {
     ShippingFee: num_(o.DeliveryFee) || APP.SHIPPING_FEE,
     SettlementTiming: String(o.SettlementTiming || ""),
     CanDispute: canDispute_(o),
-    CourierProfit: courierDeliveryProfit227_(o),
+    CourierProfit: second&&String(o.Status)!=='Returned' ? courierReturnShare_(o) : courierDeliveryProfit227_(o),
+    ReturnShare: courierReturnShare_(o),
+    IsHeavy: bool_(o.IsHeavy),
     SettlementMethod: method,
     SettlementStatus: o.SettlementStatus || "",
     CourierRated: bool_(o.CourierRated),
@@ -5368,10 +5371,11 @@ function dispatchFits_(base,next){
   return Object.keys(base.etas).every(k=>typeof next.etas[k]==='number'&&next.etas[k]-base.etas[k]<=DISPATCH.MAX_ADDED_SECONDS+0.001);
 }
 function dispatchDistance_(here,stops){let d=0,p=here;stops.forEach(s=>{d+=haversineKm_(p,s);p=s;});return d;}
-function dispatchInsert_(base,order,here,route,backhaulOnly){
+function dispatchInsert_(base,order,here,route,backhaulOnly,tail){
   if(!base)return null;
   // An added order only has to sit inside the route corridor (pickup and delivery within ALONG_KM of the route); there is no added-time limit.
-  if(!dispatchNearRoute_(order,here,base.stops,DISPATCH_ALONG_KM))return null;
+  const onWay=dispatchNearRoute_(order,here,base.stops,DISPATCH_ALONG_KM);
+  if(!onWay&&!(tail&&dispatchNearRoute_(order,here,base.stops,DISPATCH_ALONG_KM,tail)))return null;
   const n=dispatchNodes_([Object.assign({},order,{Status:'New'})]);if(n.missing)return null;
   const pickup=n.stops.find(s=>s.type==='pickup'),delivery=n.stops.find(s=>s.type==='delivery');
   const existingPickup=base.stops.find(s=>s.key===pickup.key);
@@ -5379,7 +5383,7 @@ function dispatchInsert_(base,order,here,route,backhaulOnly){
   const firstReturn=base.stops.findIndex(s=>s.type==='return');
   if(backhaulOnly){
     if(firstReturn<0)return null;
-    end=firstReturn;
+    if(onWay)end=firstReturn;   // an order beyond the last stop may also come after the return
     for(let i=0;i<end;i++)if(base.stops[i].type==='delivery')start=i+1;
     if(base.stops.slice(end).some(s=>s.type==='delivery'))return null;
   }
@@ -5409,8 +5413,10 @@ function dispatchInsert_(base,order,here,route,backhaulOnly){
 }
 // "On your way": an added order must have BOTH its pickup and delivery within ALONG_KM of the courier's remaining route (here -> stops, straight segments).
 const DISPATCH_ALONG_KM=3;
+// ... or up to TAIL_KM beyond the last stop of a running trip (never used when grouping new trips).
+const DISPATCH_TAIL_KM=10;
 function dispatchSegKm_(p,a,b){const k=111.32,c=Math.cos(p.lat*Math.PI/180),px=p.lng*k*c,py=p.lat*k,ax=a.lng*k*c,ay=a.lat*k,bx=b.lng*k*c,by=b.lat*k,dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(ax+t*dx),py-(ay+t*dy));}
-function dispatchNearRoute_(order,here,stops,km){const pts=[here].concat(stops.map(s=>({lat:s.lat,lng:s.lng})));const near=p=>{if(!p)return false;if(pts.length<2)return haversineKm_(p,pts[0])<=km;for(let i=0;i<pts.length-1;i++)if(dispatchSegKm_(p,pts[i],pts[i+1])<=km)return true;return false;};return near(dispatchPickup_(order))&&near(dispatchPoint_(order.DeliveryLat,order.DeliveryLng));}
+function dispatchNearRoute_(order,here,stops,km,tail){const pts=[here].concat(stops.map(s=>({lat:s.lat,lng:s.lng})));const near=p=>{if(!p)return false;if(tail&&stops.length&&haversineKm_(p,pts[pts.length-1])<=tail)return true;if(pts.length<2)return haversineKm_(p,pts[0])<=km;for(let i=0;i<pts.length-1;i++)if(dispatchSegKm_(p,pts[i],pts[i+1])<=km)return true;return false;};return near(dispatchPickup_(order))&&near(dispatchPoint_(order.DeliveryLat,order.DeliveryLng));}
 function dispatchMerchantReady_(o,users){const u=users[String(o.MerchantID)];return !!(u&&COURIER_METHODS.includes(String(u.PayoutMethod))&&u.PayoutAccount);}
 function dispatchPayoutMethods_(list,users){return COURIER_METHODS.filter(m=>list.every(o=>{const u=users[String(o.MerchantID)];return u&&u.PayoutMethod===m&&u.PayoutAccount;}));}
 function dispatchGroups_(orders,users,route,cap){cap=cap||APP.TRIP_MAX_ORDERS;
@@ -5449,7 +5455,7 @@ function dispatchEligible_(orders,user){
   let here;let hereLoaded=false;
   return base.filter(o=>{const at=vm[String(o.OrderID)];if(!at)return true;if(!hereLoaded){here=dispatchFreshLocation_(user.UserID,300);hereLoaded=true;}if(!here)return false;const pk=dispatchPickup_(o);if(!pk)return false;return haversineKm_(here,pk)<=vipRadiusKm_(at);});
 }
-function dispatchPhysicalOrders_(orders,user){return orders.filter(o=>String(String(o.Status)==='Returned'?returnCarrierID_(o):o.CourierID)===String(user.UserID)&&dispatchPhysical_(o));}
+function dispatchPhysicalOrders_(orders,user){return orders.filter(o=>String(returnLeg_(o)?returnCarrierID_(o):o.CourierID)===String(user.UserID)&&dispatchPhysical_(o));}
 function dispatchProposal_(user,all,chosen,plan,tripID){
   const id=Utilities.getUuid(),p={id:id,userID:String(user.UserID),ids:chosen.map(o=>String(o.OrderID)).sort(),tripID:String(tripID||''),at:Date.now(),policy:DISPATCH.POLICY,route:plan,snapshot:dispatchSnapshot_(dispatchEligible_(all,user).concat(dispatchPhysicalOrders_(all,user)))};
   CacheService.getScriptCache().put('DP_'+id,JSON.stringify(p),DISPATCH.CACHE_SECONDS);return id;
@@ -5483,7 +5489,7 @@ function dispatchPrepareAccept_(user,data){
     if(base.stops.some(s=>s.type==='return')){
       const newID=String(chosen[0].OrderID),i=next.stops.findIndex(s=>s.type==='pickup'&&s.orderIDs.includes(newID));
       let last=-1;base.stops.forEach(s=>{if(s.type==='delivery')last=Math.max(last,next.stops.findIndex(n=>n.key===s.key));});
-      if(i<=last)throw new Error('إضافة الرجوع لازم تكون بعد آخر تسليم حالي وقبل مكان إرجاع الشحنة.');
+      if(i<=last)throw new Error('الأوردر الجديد لازم يكون بعد آخر تسليم حالي.');
     }
     p.route=next;
   }else{
@@ -5549,7 +5555,7 @@ function courierGetAvailableOrdersCore_(data) {
     else{
       const nodes=dispatchCommittedStops_(physical,trip),base=!nodes.missing?dispatchRoadPlan_(here,nodes.stops,dispatchRoadCached_):null;
       if(!base)note='تقدير الطريق مش متاح أو فيه موقع ناقص. كمّل الشغل الحالي، والإضافات متوقفة.';
-      else grouped.groups.filter(g=>g.orders.length===1&&dispatchNearRoute_(g.orders[0],here,base.stops,DISPATCH_ALONG_KM)).forEach(g=>{const p=dispatchInsert_(base,g.orders[0],here,dispatchRoadCached_,base.stops.some(s=>s.type==='return'));if(p)add(g.orders,p,String(trip.TripID));});
+      else grouped.groups.filter(g=>g.orders.length===1&&dispatchNearRoute_(g.orders[0],here,base.stops,DISPATCH_ALONG_KM,DISPATCH_TAIL_KM)).forEach(g=>{const p=dispatchInsert_(base,g.orders[0],here,dispatchRoadCached_,base.stops.some(s=>s.type==='return'),DISPATCH_TAIL_KM);if(p)add(g.orders,p,String(trip.TripID));});
     }
   }
   if(!grouped.complete&&!note){const p=PropertiesService.getScriptProperties(),day=Utilities.formatDate(new Date(),APP.TIMEZONE,'yyyyMMdd'),used=Number(p.getProperty('GEO_USED_'+day))||0,cap=Math.min(GEO.MAX_DAILY_CAP,Math.max(1,Math.floor(Number(p.getProperty('GEOAPIFY_DAILY_CAP'))||GEO.DEFAULT_DAILY_CAP)));note=used>=cap?'حساب مسارات جديدة متوقف مؤقتًا لوصوله للحد اليومي. الرحلات اللي طريقها متأكد منه بس هي اللي هتظهر.':'بعض الرحلات مش متاحة مؤقتًا. جرّب تحدّث الصفحة كمان شوية.';}
@@ -6295,10 +6301,11 @@ function courierTripRoute(data) {
   }catch(e){}}
   const done={},completedPickups226=[],pendingPickupKeys226=new Set(nodes.stops.filter(s=>s.type==='pickup').map(s=>s.key));readTable_(APP.SHEETS.ORDERS).filter(o=>String(o.CourierID)===String(user.UserID)&&String(o.TripID)===String(trip.TripID)&&o.PickedUpAt&&['PickedUp','Delivered','Returned'].includes(String(o.Status))).forEach(o=>{const p=dispatchPickup_(o);if(!p)return;const k=dispatchNodeKey_('pickup',o,p);if(pendingPickupKeys226.has(k))return;if(!done[k]){done[k]={key:k,type:'pickup',lat:p.lat,lng:p.lng,address:String(o.PickupAddress||''),done226:true,orderIDs:[]};completedPickups226.push(done[k]);}done[k].orderIDs.push(String(o.OrderID));});
   // Finished deliveries and returned parcels stay in the list as done, so "x of y stops" only goes up and y does not shrink.
-  const completedStops226=[],doneS_={},openS_=new Set(nodes.stops.map(s=>s.key));readTable_(APP.SHEETS.ORDERS).filter(o=>String(o.CourierID)===String(user.UserID)&&String(o.TripID)===String(trip.TripID)&&['Delivered','Returned'].includes(String(o.Status))).forEach(o=>{
+  const completedStops226=[],doneS_={},openS_=new Set(nodes.stops.map(s=>s.key));readTable_(APP.SHEETS.ORDERS).filter(o=>((String(o.CourierID)===String(user.UserID)&&String(o.TripID)===String(trip.TripID))||(returnTransferCurrent_(o,user.UserID)&&dispatchOrderTripID_(o)===String(trip.TripID)))&&['Delivered','Returned'].includes(String(o.Status))).forEach(o=>{
+    const mine_=String(o.CourierID)===String(user.UserID)&&String(o.TripID)===String(trip.TripID);
     const add_=(type,p,address)=>{if(!p)return;const k=dispatchNodeKey_(type,o,p);if(openS_.has(k))return;if(!doneS_[k]){doneS_[k]={key:k,type:type,lat:p.lat,lng:p.lng,address:String(address||''),done226:true,orderIDs:[]};completedStops226.push(doneS_[k]);}doneS_[k].orderIDs.push(String(o.OrderID));};
-    add_('delivery',dispatchPoint_(o.DeliveryLat,o.DeliveryLng),o.DeliveryAddress);
-    if((String(o.Status)==='Returned'||o.PartialReturnState)&&o.ReturnHandedOverAt)add_('return',dispatchPickup_(o),o.PickupAddress);
+    if(mine_)add_('delivery',dispatchPoint_(o.DeliveryLat,o.DeliveryLng),o.DeliveryAddress);
+    if(returnTransferCurrent_(o,user.UserID)&&o.ReturnHandedOverAt)add_('return',dispatchPickup_(o),o.PickupAddress);
   });
   const missingOrders226=orders.filter(o=>{const st=String(o.Status);return ['New','Assigned','PickedUp'].includes(st)&&(!dispatchPoint_(o.DeliveryLat,o.DeliveryLng)||((st==='New'||st==='Assigned')&&!dispatchPickup_(o)));}).map(o=>String(o.OrderID));
   const result={success:true,startAt:String(trip.AcceptedAt||trip.CreatedAt||""),doneAt:(nodes.stops.length?"":String(trip.CompletedAt||orders.reduce((m,o)=>{const t=String(o.DeliveredAt||o.ReturnedAt||o.EvDeliveredAt||"");return t>m?t:m;},""))),demoSkip:!!DEMO_ROUTE_ON_,stops:courierRoutePublicStops224_(nodes.stops),completedPickups226:completedPickups226,completedStops226:completedStops226,missingOrders226:missingOrders226,enabled:false,total:nodes.stops.length,line:[],minutes:null,legs:[],note:""};
@@ -7409,8 +7416,10 @@ function returnTransferRecord_(o) {
 }
 function returnTransferCommitted_(o) { const p=returnTransferRecord_(o); return !!(p&&p.state==='Committed'); }
 function returnCarrierID_(o) { return String(returnTransferCommitted_(o)?o.ReturnCarrierID:o.CourierID||''); }
-function dispatchOrderTripID_(o) { return String(String(o.Status)==='Returned'&&returnTransferCommitted_(o)?o.ReturnCarrierTripID:o.TripID||''); }
-function returnTransferCurrent_(o,id) { return String(o.Status)==='Returned'&&returnCarrierID_(o)===String(id); }
+/** The parcel (or its refused pieces) goes back to the merchant: full / failed return, or a partial delivery. */
+function returnLeg_(o) { return String(o.Status)==='Returned'||(String(o.Status)==='Delivered'&&!!String(o.PartialReturnState||'')); }
+function dispatchOrderTripID_(o) { return String(returnLeg_(o)&&returnTransferCommitted_(o)?o.ReturnCarrierTripID:o.TripID||''); }
+function returnTransferCurrent_(o,id) { return returnLeg_(o)&&returnCarrierID_(o)===String(id); }
 function returnTransferSave_(o,p,extra) { requireColumns_(APP.SHEETS.ORDERS,RT_COLUMNS_);updateOrder_(o.OrderID,Object.assign({},extra||{},{ReturnTransferJSON:JSON.stringify(p)})); }
 function returnTransferColumnsState_() {
   adminGuard_();const sheet=getDB_().getSheetByName(APP.SHEETS.ORDERS);if(!sheet)throw new Error('شيت Orders غير موجود.');
@@ -7431,7 +7440,8 @@ function returnTransferLocation_(id){
 }
 function courierUpdateReturnTransferLocation(data){data=data||{};const u=authRequireSession_(data.token,'courier');if(!bool_(u.Available)||!courierWorkMode_(u))throw new Error('اختار طريقة شغلك وشغّل حالة متاح الأول.');const p=returnTransferPoint_(data);CacheService.getScriptCache().put('RTL_'+u.UserID,JSON.stringify(p),RT.LOCATION_SECONDS);return {success:true};}
 function returnTransferAdvance_(o){
-  const goods=round2_(num_(o.TotalAmount)),proof=!!(o.SettlementProofRef||o.SettlementProofFileID);
+  const part=partialBack_(o);if(part&&!goodsPaidEarly_(o))return {amount:0,basis:'no-recorded-advance'};
+  const goods=part?partialGoodsRefund_(o):round2_(num_(o.TotalAmount)),proof=!!(o.SettlementProofRef||o.SettlementProofFileID);
   if(String(o.SettlementTiming)==='cash'&&goods>0){   // cash paid at pickup moves with the parcel, once the merchant confirmed it
     if(String(o.SettlementStatus)!=='Settled')throw new Error('التاجر لسه ما أكدش استلام الكاش. لازم يتأكد الأول قبل نقل عهدة بمبلغ.');
     return {amount:goods,basis:JSON.stringify([goods,'cash',String(o.SettlementConfirmedAt||'')])};
@@ -7440,7 +7450,7 @@ function returnTransferAdvance_(o){
   if(String(o.SettlementTiming)!=='advance'||String(o.SettlementStatus)!=='Settled'||!o.SettlementConfirmedAt)throw new Error('التحويل المقدم للتاجر لسه محتاج تأكيد أو حسم الاعتراض. لازم يتأكد الأول قبل نقل عهدة بمبلغ.');
   return {amount:goods,basis:JSON.stringify([goods,String(o.SettlementProofRef||''),String(o.SettlementProofFileID||''),String(o.SettlementConfirmedAt)])};
 }
-function returnTransferOpenOrder_(o){if(!o||String(o.Status)!=='Returned'||bool_(o.MerchantReturnConfirmed)||o.ReturnHandedOverAt)throw new Error('المرتجع ده مش متاح لنقل العهدة.');}
+function returnTransferOpenOrder_(o){if(!o||!(String(o.Status)==='Returned'||partialBack_(o))||bool_(o.MerchantReturnConfirmed)||o.ReturnHandedOverAt)throw new Error('المرتجع ده مش متاح لنقل العهدة.');}
 function returnTransferLive_(p){return p&&['Offered','Accepted'].includes(p.state)&&!p.cashReceivedAt&&Date.now()<=Number(p.expiresAt);}
 function returnTransferValidate_(o,p){
   returnTransferOpenOrder_(o);if(!p||String(o.CourierID)!==p.sourceID||returnTransferCommitted_(o))throw new Error('العهدة اتغيّرت. حدّث البيانات.');
@@ -7452,7 +7462,7 @@ function returnTransferMoney_(o){
     outboundDue:transferred?p.outboundDue:0,outboundPendingToSource:transferred&&!p.outboundReceivedAt?p.outboundDue:0,outboundPaid:!!(transferred&&p.outboundReceivedAt),
     returnCarrierID:transferred?p.targetID:String(o.CourierID||''),sourceID:transferred?p.sourceID:String(o.CourierID||'')};
 }
-function returnTransferPlan_(user,o,p,all,route){
+function returnTransferPlan_(user,o,p,all,route,fits){
   const here=returnTransferLocation_(user.UserID),physical=dispatchPhysicalOrders_(all,user);if(!here)return null;
   let trip=null,base={stops:[],seconds:0,etas:{},legs:[],line:[]};
   if(physical.length){
@@ -7471,7 +7481,7 @@ function returnTransferPlan_(user,o,p,all,route){
     if(dispatchValidSequence_(stops))candidates.push({stops:stops,score:dispatchDistance_(here,stops)});
   }
   candidates.sort((a,b)=>a.score-b.score);let best=null;
-  for(const x of candidates.slice(0,3)){const plan=dispatchRoadPlan_(here,x.stops,route||dispatchRoadCached_);if(plan&&(!physical.length||dispatchFits_(base,plan))&&(!best||plan.seconds<best.seconds))best=plan;}
+  for(const x of candidates.slice(0,3)){const plan=dispatchRoadPlan_(here,x.stops,route||dispatchRoadCached_);if(plan&&(!physical.length||(fits||dispatchFits_)(base,plan,here,dest))&&(!best||plan.seconds<best.seconds))best=plan;}
   return best?{plan:best,baseSeconds:base.seconds,addedMinutes:Math.ceil(Math.max(0,best.seconds-base.seconds)/60),tripID:trip?String(trip.TripID):'',physicalCount:physical.length}:null;
 }
 function returnTransferCanReceive_(u,o,all,summary,gate){
@@ -7484,21 +7494,22 @@ function returnTransferCanReceive_(u,o,all,summary,gate){
 }
 function returnTransferView_(o,viewerID,users){
   const p=returnTransferRecord_(o);if(!p)return null;
-  const source=String(viewerID)===p.sourceID,target=String(viewerID)===String(p.targetID||''),merchant=String(viewerID)===String(o.MerchantID);if(!source&&!target&&!merchant)return null;
-  const s=users&&users[p.sourceID]||{},r=users&&users[p.targetID]||{},m=returnTransferMoney_(o);
+  const source=String(viewerID)===p.sourceID,target=String(viewerID)===String(p.targetID||''),invited=!target&&p.state==='Offered'&&String(viewerID)===String(p.toID||''),merchant=String(viewerID)===String(o.MerchantID);if(!source&&!target&&!merchant&&!invited)return null;
+  const s=users&&users[p.sourceID]||{},r=users&&users[p.targetID||(merchant?'':p.toID)]||{},m=returnTransferMoney_(o);
   let state=p.state;if(!p.cashReceivedAt&&['Offered','Accepted'].includes(state)&&Date.now()>Number(p.expiresAt))state='Expired';if(o.ReturnHandedOverAt&&state!=='Committed')state='Closed';
   const v={id:p.id,orderID:String(o.OrderID),state:state,isSource:source,isTarget:target,advanceAmount:p.advanceAmount,handoffAmount:p.handoffAmount,feeMode:p.feeMode,goodsValue:num_(o.TotalAmount),outboundDue:m.transferred?m.outboundDue:p.outboundDue,outboundReported:!!p.outboundReportedAt,outboundReceived:!!p.outboundReceivedAt,
     sourceName:String(s.Name||'المندوب الأول'),targetName:String(r.Name||''),sourcePhone:source||target||merchant?(authStoredPhoneKey_(s.Phone)||String(s.Phone||'')):'',targetPhone:source||target||merchant?(authStoredPhoneKey_(r.Phone)||String(r.Phone||'')):'',
     ratedOutbound:!!p.ratedOutbound,ratedReturn:!!p.ratedReturn,cashReceived:!!p.cashReceivedAt,committedAt:p.committedAt||'',expiresAt:p.expiresAt,otpExpired:!!p.cashReceivedAt&&Date.now()>Number(p.otpExpiresAt),otpLocked:num_(p.attempts)>=RT.MAX_ATTEMPTS,
     merchantAddress:merchant?String(o.PickupAddress||''):'',pickupAddressHidden:!merchant,returnFee:m.returnFee,returnCourierShare:num_(o.ReturnCourierShare)||APP.RETURN_COURIER_SHARE};
-  if((source||target)&&p.meet&&p.meet.lat!=null){v.meetingMap=pickupUrl_(p.meet.lat,p.meet.lng);v.meetingLat=p.meet.lat;v.meetingLng=p.meet.lng;}
+  if(p.toID&&!merchant)Object.assign(v,ogSwView_(o,p,source?r:s,viewerID,invited,source));
+  if((source||target||invited)&&p.meet&&p.meet.lat!=null){v.meetingMap=pickupUrl_(p.meet.lat,p.meet.lng);v.meetingLat=p.meet.lat;v.meetingLng=p.meet.lng;}
   if(source&&p.cashReceivedAt&&p.state==='Accepted'&&!v.otpExpired&&!v.otpLocked)v.sourceOTP=String(p.otp||'');
   return v;
 }
-function returnTransferParticipantViews_(orders,user,users){return orders.filter(o=>{const p=returnTransferRecord_(o);return p&&(p.sourceID===String(user.UserID)||p.targetID===String(user.UserID));}).map(o=>{const v=returnTransferView_(o,user.UserID,users);v.physicalCount=dispatchPhysicalOrders_(orders,user).length;return v;});}
+function returnTransferParticipantViews_(orders,user,users){return orders.filter(o=>{const p=returnTransferRecord_(o);return p&&(p.sourceID===String(user.UserID)||p.targetID===String(user.UserID)||(p.state==='Offered'&&p.toID===String(user.UserID)));}).map(o=>{const v=returnTransferView_(o,user.UserID,users);v.physicalCount=dispatchPhysicalOrders_(orders,user).length;return v;});}
 function returnTransferOffers_(user,all,users,summary,gate){
   if(!RT_POLICY_APPROVED_)return {offers:[],note:''};const here=returnTransferLocation_(user.UserID);if(!here)return {offers:[],note:'حدّث موقعك الدقيق علشان نتحقق من عروض نقل المرتجعات بالطريق.'};
-  const candidates=all.filter(o=>{const p=returnTransferRecord_(o);return p&&p.state==='Offered'&&returnTransferLive_(p)&&String(o.Status)==='Returned'&&!o.ReturnHandedOverAt&&!bool_(o.MerchantReturnConfirmed)&&p.sourceID!==String(user.UserID)&&bool_(o.IsDemo)===bool_(user.IsDemo);}).map(o=>({o:o,p:returnTransferRecord_(o)}));
+  const candidates=all.filter(o=>{const p=returnTransferRecord_(o);return p&&!p.toID&&p.state==='Offered'&&returnTransferLive_(p)&&String(o.Status)==='Returned'&&!o.ReturnHandedOverAt&&!bool_(o.MerchantReturnConfirmed)&&p.sourceID!==String(user.UserID)&&bool_(o.IsDemo)===bool_(user.IsDemo);}).map(o=>({o:o,p:returnTransferRecord_(o)}));
   candidates.sort((a,b)=>haversineKm_(here,a.p.meet)-haversineKm_(here,b.p.meet));const offers=[];
   candidates.slice(0,3).forEach(x=>{let blocked=returnTransferCanReceive_(user,x.o,all,summary,gate),route=null;try{returnTransferValidate_(x.o,x.p);route=returnTransferPlan_(user,x.o,x.p,all);}catch(e){return;}if(!route)return;
     offers.push({id:x.p.id,orderID:String(x.o.OrderID),advanceAmount:x.p.advanceAmount,handoffAmount:x.p.handoffAmount,feeMode:x.p.feeMode,outboundAdvance:x.p.handoffAmount-x.p.advanceAmount,goodsValue:num_(x.o.TotalAmount),returnFee:num_(x.o.ReturnFee)||APP.RETURN_FEE,profit:num_(x.o.ReturnCourierShare)||APP.RETURN_COURIER_SHARE,merchantAddress:orderArea_(x.o,'pickup'),addedMinutes:route.addedMinutes,physicalCount:route.physicalCount,returnOnly:!route.tripID,blocked:blocked,vip:isVipOrder_(x.o)});});
@@ -7537,9 +7548,8 @@ function courierCommitReturnTransferCore_(data){data=data||{};const u=authRequir
   const point=returnTransferPoint_(data);if(!p.handoffPoint||haversineKm_(point,p.handoffPoint)*1000>RT.MEET_METERS)throw new Error('لازم تكون عند مكان تسليم العهدة بموقع دقيق.');
   if(data.parcelReceived!==true||data.safeCapacity!==true||round2_(data.handoffAmount)!==p.handoffAmount)throw new Error('أكد استلام الشحنة وسداد الإجمالي المعروض ومساحة النقل الآمنة.');
   CacheService.getScriptCache().put('RTL_'+u.UserID,JSON.stringify(point),RT.LOCATION_SECONDS);
-  const summary=courierSummary_(u,all,readTable_(APP.SHEETS.RATINGS)),blocked=returnTransferCanReceive_(u,o,all,summary,courierGate_(all,u.UserID));if(blocked)throw new Error(blocked);
-  const route=returnTransferPlan_(u,o,p,all);if(!route||Number(data.physicalCount)!==route.physicalCount)throw new Error('عدد العهدات أو الطريق اتغيّر. حدّث البيانات وأكد المساحة من جديد.');
-  if(!(data.photo&&data.photo.data))throw new Error('صوّر حالة الطرد وقت نقل العهدة.');const photoID=saveProofImage_(data.photo,'return_transfer_'+p.id);
+  // The money is already paid here, so nothing but the code and the place may block the handover.
+  const route=ogSwTrip_(u,all),photoID=data.photo&&data.photo.data?saveProofImage_(data.photo,'return_transfer_'+p.id):'';
   let tripID=route.tripID;if(!tripID){
     if(!p.reservedTripID){p.reservedTripID=newID_('TRP');p.receiptPhotoFileID=photoID;returnTransferSave_(o,p);}
     tripID=p.reservedTripID;const existingTrip=readTable_(APP.SHEETS.TRIPS).find(t=>String(t.TripID)===tripID);
@@ -7611,7 +7621,7 @@ function returnTransferFinalize_(o,data){
 function courierReturnProfit_(o,id){
   if(!bool_(o.MerchantReturnConfirmed))return 0;
   if(String(o.Status)==='Returned')return returnTransferEarning_(o,id);
-  if(String(o.Status)==='Delivered'&&String(o.PartialReturnState||'')==='Done'&&String(o.CourierID)===String(id))return (o.ReturnCourierShare===''||o.ReturnCourierShare===undefined)?APP.RETURN_COURIER_SHARE:num_(o.ReturnCourierShare);
+  if(String(o.Status)==='Delivered'&&String(o.PartialReturnState||'')==='Done'&&returnCarrierID_(o)===String(id))return (o.ReturnCourierShare===''||o.ReturnCourierShare===undefined)?APP.RETURN_COURIER_SHARE:num_(o.ReturnCourierShare);
   return 0;
 }
 /** One day's profit and finished orders of a courier: deliveries on their delivery day, returns on the day the merchant confirmed them. */
@@ -7620,10 +7630,11 @@ function courierDayProfit_(orders,id,day){
   orders.forEach(o=>{
     const mine=String(o.CourierID)===String(id);
     if(mine&&String(o.Status)==='Delivered'&&cairoDay_(o.DeliveredAt)===day){r.earn+=courierDeliveryProfit227_(o);r.done++;}
-    if(o.ReturnConfirmedAt&&cairoDay_(o.ReturnConfirmedAt)===day){const p=courierReturnProfit_(o,id);r.earn+=p;if(p>0&&String(o.Status)==='Returned')r.done++;}
+    if(o.ReturnConfirmedAt&&cairoDay_(o.ReturnConfirmedAt)===day){const p=courierReturnProfit_(o,id);r.earn+=p;if(p>0&&(String(o.Status)==='Returned'||!mine))r.done++;}
   });
   r.earn=round2_(r.earn);return r;
 }
+function courierReturnShare_(o){return (o.ReturnCourierShare===''||o.ReturnCourierShare===undefined)?APP.RETURN_COURIER_SHARE:num_(o.ReturnCourierShare);}
 function returnTransferEarning_(o,id){
   if(String(o.Status)!=='Returned')return 0;const p=returnTransferRecord_(o),carrier=returnCarrierID_(o);
   const delivery=courierDeliveryProfit227_(o),ret=(o.ReturnCourierShare===''||o.ReturnCourierShare===undefined)?APP.RETURN_COURIER_SHARE:num_(o.ReturnCourierShare);
@@ -9197,11 +9208,11 @@ function pushReturnTransferOwner_(orderID) {
     let name = "";
     try { const c = authFindUserByID_(String(o.ReturnCarrierID || "")); name = c ? (String(c.Name || "").trim().split(/\s+/)[0] || "") : ""; } catch (e) {}
     sendPush_({eventId: "return-transfer-" + String(o.OrderID), userID: String(o.MerchantID), orderRef: String(o.OrderID),
-               open: "order_track",
+               open: String(o.Status) === "Returned" ? "order_track" : "order_details",
                stage: "general", occurredAt: Date.now(),
-               title: "تم تغيير مندوب المرتجع",
-               body: name ? ("المندوب " + name + " استلم مرتجع الأوردر رقم " + String(o.OrderID) + ". تابع الرحلة من شاشة التتبع.")
-                          : ("مرتجع الأوردر رقم " + String(o.OrderID) + " اتنقل لمندوب تاني. تابع الرحلة من شاشة التتبع.")});
+               title: "المرتجع اتنقل لمندوب تاني",
+               body: name ? (name + " هو اللي هيرجّعلك أوردر " + String(o.OrderID) + ". المبلغ زي ما هو.")
+                          : ("مندوب تاني هو اللي هيرجّعلك أوردر " + String(o.OrderID) + ". المبلغ زي ما هو.")});
   } catch (e) { /* push is best-effort */ }
 }
 /** Merchant push when a heavy-load courier answers: accepts the sender's price or counters higher. Best-effort. */

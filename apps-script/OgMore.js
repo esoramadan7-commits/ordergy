@@ -463,7 +463,9 @@ function courierPartialReturnHandoff(data) {
   var user = authRequireSession_(data.token, "courier");
   return withLock_(function () {
     var o = getOrder_(data.orderID);
-    if (!o || String(o.CourierID) !== String(user.UserID)) throw new Error("الأوردر غير موجود.");
+    if (!o || returnCarrierID_(o) !== String(user.UserID)) throw new Error("الأوردر غير موجود.");
+    var tr = returnTransferRecord_(o);
+    if (tr && tr.cashReceivedAt && tr.state !== "Committed") throw new Error("استلمت فلوس النقل من المندوب التاني. كمّل النقل معاه بالكود.");
     if (String(o.PartialReturnState) !== "AwaitingHandoff") throw new Error("مفيش مرتجع جزئي مستني التسليم.");
     updateOrder_(o.OrderID, {PartialReturnState: "AwaitingMerchantConfirm", ReturnHandedOverAt: authNow_(), ReturnHandedOverBy: String(user.UserID), ReturnOTP: ""});
     return {success: true};
@@ -499,9 +501,10 @@ function merchantPartialReturnConfirm(data) {
     var o = getOrder_(data.orderID);
     if (!o || String(o.MerchantID) !== String(user.UserID)) throw new Error("الأوردر غير موجود.");
     if (String(o.PartialReturnState) !== "AwaitingMerchantConfirm") throw new Error("مفيش مرتجع جزئي مستني تأكيدك.");
-    var led = balanceMove_(o.CourierID, "RETURNFEE", num_(o.ReturnPlatformShare) || APP.RETURN_PLATFORM_SHARE, o.OrderID, o.TripID, "partial-return-fee");
+    var led = balanceMove_(returnCarrierID_(o), "RETURNFEE", num_(o.ReturnPlatformShare) || APP.RETURN_PLATFORM_SHARE, o.OrderID, dispatchOrderTripID_(o), "partial-return-fee");
     updateOrder_(o.OrderID, {PartialReturnState: "Done", PartialReturnFeeLedgerID: led, MerchantReturnConfirmed: true, ReturnConfirmedAt: authNow_()});
     refreshTripStatus_(o.TripID);
+    if (dispatchOrderTripID_(o) !== String(o.TripID)) refreshTripStatus_(dispatchOrderTripID_(o));
     return {success: true};
   });
 }

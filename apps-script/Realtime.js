@@ -236,7 +236,8 @@ function ogOrderChanged_(before, after) {
   var ids = [after.MerchantID, was, now, after.ReturnCarrierID];
   if (String(after.ReturnTransferJSON || '') !== String(before.ReturnTransferJSON || '')) {   // a return moving between couriers is an offer too
     var rt = returnTransferRecord_(after) || {};
-    ids.push(rt.sourceID, rt.targetID); pool = true;
+    ids.push(rt.sourceID, rt.targetID, rt.toID); pool = !rt.toID || pool;
+    if (rt.toID && pushEnabled_()) ogSwPush_(after, rt, returnTransferRecord_(before) || {});
   }
   ogSigQueue_(ids, pool);
   if (pushEnabled_()) {
@@ -269,6 +270,19 @@ function ogPushOwnerNews_(before, after, turned) {
   if (title) ogPushQueue_(function () {
     sendPush_({ eventId: 'own-' + ref + '-' + key, userID: owner, orderRef: ref, orderId: ref, open: 'order_details', stage: 'general', occurredAt: Date.now(), title: title, body: body });
   });
+}
+
+/** سويتش أوردر: each courier hears the other one's step. */
+function ogSwPush_(o, p, was) {
+  if (p.id === was.id && p.state === was.state && !!p.cashReceivedAt === !!was.cashReceivedAt) return;
+  var ref = String(o.OrderID), first = function (id) { var u = authFindUserByID_(id) || {}; return String(u.Name || '').trim().split(/\s+/)[0] || 'المندوب'; };
+  var say = function (to, t, b) { ogPushCourier_(to, ref, 'sw-' + p.id + '-' + p.state + (p.cashReceivedAt ? 'c' : ''), t, b); };
+  if (p.state === 'Offered') say(p.toID, 'مرتجع في طريقك', 'خده من ' + first(p.sourceID) + ' ورجّعه للتاجر. افتح العرض ورد خلال 5 دقايق.');
+  else if (p.state === 'Declined') say(p.sourceID, first(p.toID) + ' رفض المرتجع', 'كمّل رحلتك. لو فيه مندوب تاني هنقولك ونعرض عليه.');
+  else if (p.state === 'Cancelled') say(OG_ACTOR_ === p.sourceID ? p.targetID || p.toID : p.sourceID, 'نقل المرتجع اتلغى', 'المرتجع ' + ref + ' فضل مع المندوب الأول.');
+  else if (p.state === 'Accepted' && !p.cashReceivedAt) say(p.sourceID, first(p.targetID) + ' وافق ياخد المرتجع', 'روح نقطة المقابلة، واستلم فلوسك قبل ما تسلّم الطرد.');
+  else if (p.state === 'Accepted') say(p.targetID, first(p.sourceID) + ' استلم الفلوس', 'خد منه الكود واكتبه عشان المرتجع يبقى معاك.');
+  else if (p.state === 'Committed') say(p.sourceID, 'المرتجع بقى مع ' + first(p.targetID), 'مش مطلوب منك ترجع للتاجر. كمّل رحلتك.');
 }
 
 /** Push to one courier about something another person did. */

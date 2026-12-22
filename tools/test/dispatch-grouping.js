@@ -33,6 +33,17 @@ ok(N.dispatchNearRoute_(mk([29.9650, 31.2650], [29.9450, 31.2900]), here, stops,
 ok(!N.dispatchNearRoute_(mk([29.9650, 31.2650], [30.0900, 31.2900]), here, stops, N.DISPATCH_ALONG_KM), 'delivery ~14 km off the route is rejected');
 ok(!N.dispatchNearRoute_(mk([30.0500, 31.2650], [29.9450, 31.2900]), here, stops, N.DISPATCH_ALONG_KM), 'pickup ~10 km off the route is rejected');
 
+// --- beyond the last stop: up to 10 km, only for a running trip ---
+vm.runInContext('this.__T={dispatchInsert_,dispatchRoadPlan_,DISPATCH_TAIL_KM}', ctx); {
+  const T = ctx.__T, last = stops[1], up = k => [last.lat - k / 111.2, last.lng], from = [29.9650, 31.2650];
+  ok(T.DISPATCH_TAIL_KM === 10 && N.dispatchNearRoute_(mk(from, up(9)), here, stops, 3, 10), 'delivery 9 km beyond the last stop is accepted on a running trip');
+  ok(!N.dispatchNearRoute_(mk(from, up(11)), here, stops, 3, 10), 'delivery 11 km beyond the last stop is rejected');
+  ok(!N.dispatchNearRoute_(mk(from, up(9)), here, stops, 3), 'grouping of new trips still uses the 3 km corridor only');
+  const S2 = (k, type, p, id) => ({ key: k, type, lat: p.lat, lng: p.lng, orderIDs: [id] }), plan = T.dispatchRoadPlan_(here, [S2('d:1', 'delivery', stops[0], '1'), S2('r:1', 'return', last, '2')], route);
+  const got = T.dispatchInsert_(plan, order('Z', up(3.5), up(9)), here, route, true, 10);
+  ok(got && got.stops.map(s => s.type).join() === 'delivery,return,pickup,delivery', 'with a return on board, an order beyond it comes after the return: ' + (got && got.stops.map(s => s.type).join()));
+}
+
 // --- route order: nearest first from the courier, pickup before its own delivery ---
 vm.runInContext('this.__R={dispatchRouteOrder_}', ctx); {
   const me = { lat: 30, lng: 31 }, S = (key, type, km, ids) => ({ key, type, lat: 30, lng: 31 + km / 96, orderIDs: ids });

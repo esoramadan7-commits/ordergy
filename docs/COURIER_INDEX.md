@@ -7,7 +7,7 @@
 | 5 | script | - | 68410 | 0 | 0 | 0 | el, unlock |
 | 7 | script | - | 449 | 0 | 0 | 0 |  |
 | 9 | script | - | 1438 | 0 | 1 | 0 | start, one, scan |
-| 11 | script | - | 197368 | 8 | 0 | 11 | courierEsc, courierMoneyHtml_, ogPl_, ogTripName_, courierMoney, courierToastMessage, cour |
+| 11 | script | - | 197526 | 8 | 0 | 11 | courierEsc, courierMoneyHtml_, ogPl_, ogTripName_, courierMoney, courierToastMessage, cour |
 | 20 | script | - | 1964 | 0 | 1 | 0 | toast, legacy, add, sch |
 | 22 | script | - | 1423 | 0 | 0 | 0 | courierRecordNotice_, courierRecordUpload_ |
 | 24 | script | - | 6393 | 0 | 0 | 0 | ogStBody_, ogStTitle_, ogStGo_, courierPickupSettlement_, courierResumePickupSettlement_ |
@@ -28,7 +28,7 @@
 | 151 | style | ogGoalFlash | 296 | 0 | 0 | 3 |  |
 | 152 | script | ogSupportWa | 247 | 1 | 0 | 0 | g |
 | 154 | script | rch2js | 20638 | 2 | 0 | 0 | E, mn, m2, pad, when, ob, $, call, bgcall, frame, ringTime, screenForm, rchRecreate, headC |
-| 156 | script | ogTrip313 | 9385 | 0 | 0 | 1 | addCss, areaOf |
+| 156 | script | ogTrip313 | 9363 | 0 | 0 | 1 | addCss, areaOf |
 | 158 | script | ogDocs301 | 14083 | 1 | 0 | 2 | stop, close, pickType, start, up, T, E, vh, list, render, send |
 | 160 | style | ogDocs26css | 2793 | 0 | 0 | 1 |  |
 | 161 | style | ogDocs26css2 | 1747 | 0 | 0 | 1 |  |
@@ -40,7 +40,7 @@
 | 172 | script | ogIns31 | 391 | 0 | 0 | 0 |  |
 | 174 | script | ogNL433js | 315 | 1 | 0 | 0 |  |
 | 176 | script | ogTrk434 | 458 | 1 | 0 | 0 |  |
-| 178 | script | ogPdJs434 | 8370 | 0 | 0 | 0 | $, E, pieces, money, collected, paint |
+| 178 | script | ogPdJs434 | 8542 | 0 | 0 | 0 | $, E, pieces, money, collected, paint |
 | 180 | script | ogPdClean439 | 736 | 0 | 1 | 0 | clean, init |
 | 182 | script | og115 | 1619 | 1 | 0 | 0 |  |
 | 184 | script | ogPinFix2 | 2132 | 0 | 0 | 0 |  |
@@ -48,12 +48,12 @@
 | 188 | script | og8g | 479 | 1 | 0 | 0 |  |
 | 190 | script | og123cj | 643 | 0 | 0 | 0 |  |
 | 192 | script | og598rateJs | 1682 | 0 | 0 | 0 | lb |
-| 194 | script | ogc3js | 10451 | 0 | 0 | 0 | E, Q, M, ini, det, add, boot |
+| 194 | script | ogc3js | 10590 | 0 | 0 | 0 | E, Q, M, ini, det, add, boot |
 | 196 | script | ogBuild554 | 25 | 0 | 0 | 0 |  |
 | 197 | script | ogVehPickJs | 10627 | 0 | 0 | 0 | close, chip, draw, T, esc, loadMan, find, label, toSel |
 | 199 | script | ogVehPickCourier | 10129 | 0 | 0 | 0 | brands, mkBrand, opt, draw, plate, rd, colors |
 | 236 | script | ogVehPhotos53 | 622 | 0 | 0 | 0 | fill |
-| 238 | script | - | 35421 | 1 | 0 | 0 | T, esc, pend_, model, firstOrder, ogRetGive_, stopName, stopPhone, tagOf, phHtml, ring, ba |
+| 238 | script | - | 35380 | 1 | 0 | 0 | T, esc, pend_, model, firstOrder, ogRetGive_, stopName, stopPhone, tagOf, phHtml, ring, ba |
 | 249 | script | og645 | 4237 | 1 | 1 | 0 | run |
 | 251 | script | og646gear_js | 1536 | 0 | 0 | 0 | ntOn |
 | 253 | script | ogHvC | 4740 | 1 | 0 | 0 | toast, call, refresh, inject, paint |
@@ -62,7 +62,7 @@
 | 259 | script | ogU30cbtn | 1107 | 1 | 0 | 0 | addBtn |
 | 261 | script | ogP2Gate | 3321 | 1 | 0 | 0 | perm, dash, st, row, paint, click |
 | 263 | script | ogP1SliderHead | 800 | 1 | 0 | 0 | dec |
-| 265 | script | og42cjs | 6985 | 0 | 1 | 0 | area, stopsHtml, card |
+| 265 | script | og42cjs | 6965 | 0 | 1 | 0 | area, stopsHtml, card |
 | 267 | script | courierNotifHistory240 | 2722 | 0 | 0 | 0 | key, load, save, esc |
 | 269 | script | og1007cj | 1205 | 0 | 0 | 0 |  |
 | 271 | script | og1014cj | 500 | 0 | 0 | 0 |  |
@@ -80,13 +80,13 @@
 | 296 | script | ogNotif243 | 2288 | 0 | 0 | 0 | load, apply, wrap |
 | 298 | script | ogNotif244 | 1710 | 1 | 0 | 0 | key, scan |
 | 300 | script | ogNotif245 | 1548 | 2 | 0 | 2 | clean |
-| 302 | script | ogTransferHist1173 | 6104 | 0 | 0 | 0 | css, esc, money, dt, received |
+| 302 | script | ogTransferHist1173 | 6083 | 0 | 0 | 0 | css, esc, money, dt, received |
 | 304 | script | ogFormVal1175js | 4052 | 0 | 0 | 0 | check, paint, onBlur, onInput |
 | 306 | script | ogIdCam1180 | 4758 | 0 | 0 | 0 | T, docFor, note, closeBox, upload, picker |
 | 308 | script | ogLogoutLast9 | 605 | 0 | 1 | 0 | fix, start |
 | 310 | script | ogBusyGuard | 3329 | 1 | 0 | 0 | nuke, say, show, hide, ready |
 | 312 | script | ogTicks3 | 1997 | 1 | 0 | 0 | fix, hook |
-| 314 | script | ogCourierOutcomes | 15069 | 0 | 0 | 3 | waitLeft_, deliver, head, E, injectCss, findOrder, chips, chipVal, outcomeOf |
+| 314 | script | ogCourierOutcomes | 15199 | 0 | 0 | 3 | waitLeft_, deliver, head, E, injectCss, findOrder, chips, chipVal, outcomeOf |
 | 319 | script | ogNotifServer300 | 4101 | 1 | 0 | 0 | ukey, storeKey, save, pfList, feed, skeletonOn |
 | 321 | script | ogNotifMark246 | 5879 | 2 | 0 | 0 | ukey, sk, load, save, esc, money, label, hdr, badge, markOne, findOrder, closeD, goTrips |
 | 368 | script | ogTripRoutePop318 | 562 | 0 | 0 | 0 | ogTripKey318_, ogTripIdx318_ |
@@ -155,3 +155,4 @@
 | 1121 | script | ogIdleBg | 247 | 0 | 0 | 0 |  |
 | 1122 | script | ogPickPrefetch | 1329 | 1 | 0 | 0 | tripOf |
 | 1125 | script | ogLivePush | 1296 | 0 | 0 | 0 | run |
+| 1132 | script | ogSwitch | 24012 | 1 | 0 | 3 | css, mem, list, byId, fresh, exp, cur, step, left, trip, close, pill, draw, stops, err, se |
