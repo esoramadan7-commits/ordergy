@@ -236,7 +236,7 @@ function ogOrderChanged_(before, after) {
   var ids = [after.MerchantID, was, now, after.ReturnCarrierID];
   if (String(after.ReturnTransferJSON || '') !== String(before.ReturnTransferJSON || '')) {   // a return moving between couriers is an offer too
     var rt = returnTransferRecord_(after) || {};
-    ids.push(rt.sourceID, rt.targetID, rt.toID); pool = !rt.toID || pool;
+    ids = ids.concat([rt.sourceID, rt.targetID], rt.toIDs || [rt.toID]); pool = !rt.toID || pool;
     if (rt.toID && pushEnabled_()) ogSwPush_(after, rt, returnTransferRecord_(before) || {});
   }
   ogSigQueue_(ids, pool);
@@ -277,10 +277,15 @@ function ogSwPush_(o, p, was) {
   if (p.id === was.id && p.state === was.state && !!p.cashReceivedAt === !!was.cashReceivedAt) return;
   var ref = String(o.OrderID), first = function (id) { var u = authFindUserByID_(id) || {}; return String(u.Name || '').trim().split(/\s+/)[0] || 'المندوب'; };
   var say = function (to, t, b) { ogPushCourier_(to, ref, 'sw-' + p.id + '-' + p.state + (p.cashReceivedAt ? 'c' : ''), t, b); };
-  if (p.state === 'Offered') say(p.toID, 'مرتجع في طريقك', 'خده من ' + first(p.sourceID) + ' ورجّعه للتاجر. افتح العرض ورد خلال 5 دقايق.');
-  else if (p.state === 'Declined') say(p.sourceID, first(p.toID) + ' رفض المرتجع', 'كمّل رحلتك. لو فيه مندوب تاني هنقولك ونعرض عليه.');
-  else if (p.state === 'Cancelled') say(OG_ACTOR_ === p.sourceID ? p.targetID || p.toID : p.sourceID, 'نقل المرتجع اتلغى', 'المرتجع ' + ref + ' فضل مع المندوب الأول.');
-  else if (p.state === 'Accepted' && !p.cashReceivedAt) say(p.sourceID, first(p.targetID) + ' وافق ياخد المرتجع', 'روح نقطة المقابلة، واستلم فلوسك قبل ما تسلّم الطرد.');
+  var asked = p.toIDs ? p.toIDs.filter(function (id) { return ogSwInvited_(p, id); }) : [p.toID];
+  if (p.state === 'Offered') asked.forEach(function (id) { say(id, 'مرتجع في طريقك', 'خده من ' + first(p.sourceID) + ' ورجّعه للتاجر. افتح العرض ورد خلال 5 دقايق.'); });
+  else if (p.state === 'Declined' && p.toIDs) say(p.sourceID, 'مفيش حد قبل المرتجع', 'كمّل رحلتك والمرتجع معاك. لو ظهر مندوب تاني هنقولك.');
+  else if (p.state === 'Declined') say(p.sourceID, first(p.toID) + ' رفض المرتجع', 'هنعرضه على كل المناديب القريبين منك، ولو حد وافق هنبعتلك.');
+  else if (p.state === 'Cancelled') (OG_ACTOR_ === p.sourceID ? (p.targetID ? [p.targetID] : asked) : [p.sourceID]).forEach(function (id) { say(id, 'نقل المرتجع اتلغى', 'المرتجع ' + ref + ' فضل مع المندوب الأول.'); });
+  else if (p.state === 'Accepted' && !p.cashReceivedAt) {
+    say(p.sourceID, first(p.targetID) + ' وافق ياخد المرتجع', 'روح نقطة المقابلة، واستلم فلوسك قبل ما تسلّم الطرد.');
+    if (p.toIDs) asked.forEach(function (id) { if (id !== p.targetID) say(id, 'المرتجع اتاخد', 'مندوب تاني قبله قبلك. هنبعتلك أول ما يظهر غيره.'); });
+  }
   else if (p.state === 'Accepted') say(p.targetID, first(p.sourceID) + ' استلم الفلوس', 'خد منه الكود واكتبه عشان المرتجع يبقى معاك.');
   else if (p.state === 'Committed') say(p.sourceID, 'المرتجع بقى مع ' + first(p.targetID), 'مش مطلوب منك ترجع للتاجر. كمّل رحلتك.');
 }
@@ -298,6 +303,7 @@ function ogPushCourier_(courierID, orderID, key, title, body) {
 /** "New trip available" to daily couriers who are on duty with nothing in hand. At most one per courier per minute. */
 function pushNewOffer_(o) {
   if (!isDue_(o) || !hoursClock_().open) return;
+  try { pushOnWayOffer_(o); } catch (e) { console.warn('on-way push failed - ' + (e && e.message)); }
   var busy = {}, cache = CacheService.getScriptCache();
   readTable_(APP.SHEETS.ORDERS).forEach(function (x) { if (x.CourierID && ['Assigned', 'PickedUp'].indexOf(String(x.Status)) >= 0) busy[String(x.CourierID)] = 1; });
   var ids = readTable_(APP.SHEETS.USERS).filter(function (u) {
@@ -312,6 +318,27 @@ function pushNewOffer_(o) {
   cache.putAll(mark, 60);
   sendPush_({ eventId: 'offer-' + String(o.OrderID), userIDs: ids, orderRef: '', open: 'home', stage: 'general', occurredAt: Date.now(),
     title: 'رحلة جديدة متاحة', body: 'فيه رحلة جديدة متاحة دلوقتي. افتح أوردرجي وشوفها.' });
+}
+
+/** A courier in the middle of a trip hears about a new order only when it is on his way (same rule as the available trips list), fits his vehicle and he may take it. */
+function pushOnWayOffer_(o) {
+  if (bool_(o.IsHeavy)) return;
+  var all = readTable_(APP.SHEETS.ORDERS), trips = readTable_(APP.SHEETS.TRIPS), cache = CacheService.getScriptCache(), ids = [];
+  readTable_(APP.SHEETS.USERS).forEach(function (u) {
+    var id = String(u.UserID);
+    if (String(u.Role) !== 'courier' || String(u.AccountStatus) !== 'Active' || !bool_(u.Available) || !courierWorkMode_(u) || cache.get('OFW_' + id)) return;
+    var mine = dispatchPhysicalOrders_(all, u);
+    if (!mine.length || courierActiveCount_(all, id) >= ogTripMax_(u) || !dispatchEligible_([o], u).length) return;
+    var tripID = dispatchOrderTripID_(mine[0]), here = dispatchFreshLocation_(id, 600);
+    if (!here || mine.some(function (x) { return dispatchOrderTripID_(x) !== tripID; })) return;
+    var trip = trips.find(function (t) { return String(t.TripID) === tripID && String(t.CourierID) === id && String(t.Status) === 'Active'; }), max = ogVehicleMaxKg_(u), gate = courierGate_(all, id);
+    if (!trip || (max && ogTripKg_([o], mine) > max) || gate.proof.length || gate.open.length || ogDebtBlockedReason233_(u)) return;
+    var n = dispatchCommittedStops_(mine, trip);
+    if (n.missing || !dispatchNearRoute_(o, here, n.stops, DISPATCH_ALONG_KM, DISPATCH_TAIL_KM)) return;
+    ids.push(id); cache.put('OFW_' + id, '1', 60);
+  });
+  if (ids.length) sendPush_({ eventId: 'onway-' + String(o.OrderID), userIDs: ids, orderRef: '', open: 'home', stage: 'general', occurredAt: Date.now(),
+    title: 'أوردر متاح في طريقك', body: 'من ' + orderArea_(o, 'pickup') + ' لـ ' + orderArea_(o, 'delivery') + '. مكسبك ' + (Number(o.CourierEarning) || APP.COURIER_PROFIT) + ' ج. افتح الرحلات المتاحة وشوفه.' });
 }
 
 /** A chat row was saved: wake the other side now (the 12 s live snapshot is dropped too). */

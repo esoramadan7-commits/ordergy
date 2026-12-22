@@ -16,7 +16,7 @@ var OG_AI_ = {
   URL: "https://generativelanguage.googleapis.com/v1beta/models/"
 };
 
-var OG_AI_FAQ_ = "س: إزاي أعمل أوردر؟\nج: افتح «إضافة أوردر جديد» واملا اسم العميل ورقمه، وعنوان الاستلام والتسليم، ومبلغ التحصيل وميعاد الاستلام المتوقع. بعد كده راجع دبوس المستلم واضغط «المكان صحيح»، وبعدين احفظ. حفظ الطلب مش معناه إن مندوب قبله لسه.\n\nس: إزاي يتحدد مكان المستلم؟\nج: اكتب عنوان المستلم، وراجع المكان اللي التطبيق اقترحه على الخريطة. لو صح اضغط «المكان صحيح». لو مش واضح أو فيه كذا نتيجة، حرّك الدبوس للمكان الصح بنفسك. ولو غيّرت العنوان بعد التأكيد، أكّد الدبوس من جديد.\n\nس: زرار «موقعي الحالي» بيعمل إيه؟\nج: «موقعي الحالي» بيجيب مكان الاستلام من جهازك، وبيحاول يكتب العنوان. راجع العنوان والدبوس قبل الحفظ. الزرار ده للاستلام بس، مش عنوان المستلم. لو إذن الموقع مقفول، تقدر تحدد المكان يدوي.\n\nس: سعر التوصيل كام؟\nج: @@WEIGHT@@ اختار وزن الشحنة في صفحة الأوردر قبل التأكيد.\n\nس: رقم المرسل بيظهر للمندوب إمتى؟\nج: رقم المرسل بيظهر للمندوب أول ما يقبل الأوردر، لأن الإلغاء من وقتها بيبقى بغرامة. وبيختفي لما الأوردر يخلص.\n\nس: إزاي التسوية والتأكيد؟\nج: رفع صورة التحويل مش معناه إن الفلوس وصلت. راجع الاستلام بنفسك الأول، وبعدين أكّد من التطبيق. لو الفلوس موصلتش أو فيه اختلاف، سجّل اعتراض عشان يتراجع.\n\nس: رابط تتبع العميل بيظهر إمتى؟\nج: بعد قبول المندوب هتلاقي زر نسخ رابط التتبع وزر واتساب في الأوردر. الرابط ثابت لنفس الأوردر، وإنت اللي بتبعته للعميل، مش بيتبعت لوحده. العميل بيشوف الحالة، وموقع المندوب بيظهر بعد الاستلام وهو في الطريق إليه. ابعته للعميل بس.\n\nس: كلمني الدعم\nج: اضغط زر واتساب اللي تحت وهتتجهّز رسالة من غير بياناتك الخاصة. راجعها واكتب المشكلة، وإنت اللي تضغط إرسال.\n\nس: سؤال تاني مش موجود هنا\nج: لو سؤالك مش موجود، اكتب تفاصيل أكتر أو كلم الدعم على واتساب من الزر اللي تحت. مفيش أي تغيير بيحصل في أوردراتك من مجرد السؤال.";
+var OG_AI_FAQ_ = "س: إزاي أعمل أوردر؟\nج: افتح «إضافة أوردر جديد» واملا اسم العميل ورقمه، وعنوان الاستلام والتسليم، ومبلغ التحصيل وميعاد الاستلام المتوقع. بعد كده راجع دبوس المستلم واضغط «المكان صحيح»، وبعدين احفظ. حفظ الطلب مش معناه إن مندوب قبله لسه.\n\nس: إزاي يتحدد مكان المستلم؟\nج: اكتب عنوان المستلم، وراجع المكان اللي التطبيق اقترحه على الخريطة. لو صح اضغط «المكان صحيح». لو مش واضح أو فيه كذا نتيجة، حرّك الدبوس للمكان الصح بنفسك. ولو غيّرت العنوان بعد التأكيد، أكّد الدبوس من جديد.\n\nس: زرار «موقعي الحالي» بيعمل إيه؟\nج: «موقعي الحالي» بيجيب مكان الاستلام من جهازك، وبيحاول يكتب العنوان. راجع العنوان والدبوس قبل الحفظ. الزرار ده للاستلام بس، مش عنوان المستلم. لو إذن الموقع مقفول، تقدر تحدد المكان يدوي.\n\nس: سعر التوصيل كام؟\nج: @@WEIGHT@@ اختار وزن الشحنة في صفحة الأوردر قبل التأكيد.\n\nس: رقم المرسل بيظهر للمندوب إمتى؟\nج: رقم المرسل بيظهر للمندوب أول ما يقبل الأوردر، لأن الإلغاء من وقتها بيبقى بغرامة. وبيختفي لما الأوردر يخلص.\n\nس: إزاي التسوية والتأكيد؟\nج: رفع صورة التحويل مش معناه إن الفلوس وصلت. راجع الاستلام بنفسك الأول، وبعدين أكّد من التطبيق. لو الفلوس موصلتش أو فيه اختلاف، سجّل اعتراض عشان يتراجع.\n\nس: رابط تتبع العميل بيظهر إمتى؟\nج: بعد قبول المندوب هتلاقي زر نسخ رابط التتبع وزر واتساب في الأوردر. الرابط ثابت لنفس الأوردر، وإنت اللي بتبعته للعميل، مش بيتبعت لوحده. العميل بيشوف الحالة، وموقع المندوب بيظهر بعد الاستلام وهو في الطريق إليه. ابعته للعميل بس.\n\nس: كلمني الدعم\nج: اضغط زر واتساب اللي تحت وهتتجهّز رسالة فيها اسمك والشاشة اللي إنت فيها. راجعها واكتب المشكلة، وإنت اللي تضغط إرسال.\n\nس: سؤال تاني مش موجود هنا\nج: لو سؤالك مش موجود، اكتب تفاصيل أكتر أو كلم الدعم على واتساب من الزر اللي تحت. مفيش أي تغيير بيحصل في أوردراتك من مجرد السؤال.";
 
 // The numbers below are read from the APP config in Code.js every time, so a price or limit changed there reaches the assistant by itself.
 function ogAiNum_(v, d) { var n = Number(v); return isFinite(n) && v !== null && v !== undefined ? n : d; }
@@ -31,6 +31,9 @@ function ogAiRules_() {
     var base = ogAiNum_(APP.SHIPPING_FEE, 100), kg = ogAiNum_(APP.WEIGHT_BASE_KG, 3), ex = ogAiNum_(APP.WEIGHT_EXTRA_FEE, 20);
     L.push("- الشحن العادي بيبدأ من " + base + " ج.م لحد " + kg + " كجم، وكل كيلو زيادة +" + ex + " ج.م (الحد الأقصى " + ogAiNum_(APP.WEIGHT_MAX_KG, 20) + " كجم).");
     L.push("- VIP: " + ogAiNum_(APP.VIP_FEE, 200) + " ج.م لحد " + kg + " كجم، وبعدها " + ex + " ج.م لكل كيلو زيادة.");
+    L.push("- مكسب المندوب من الأوردر العادي " + ogAiNum_(APP.COURIER_PROFIT, 80) + " ج.م، ومن الـ VIP " + ogAiNum_(APP.VIP_COURIER, 160) + " ج.م، وكل كيلو زيادة +" + ogAiNum_(APP.WEIGHT_EXTRA_COURIER, 15) + " ج.م. وعمولة المنصة " + ogAiNum_(APP.PLATFORM_FEE, 20) + " ج.م للعادي و" + ogAiNum_(APP.VIP_PLATFORM, 40) + " ج.م للـ VIP.");
+    var fn = APP.FINE || {}, wt = APP.WAIT || {};
+    L.push("- غرامة إلغاء التاجر بعد قبول المندوب " + ogAiNum_(fn.MERCHANT_CANCEL, 20) + " ج.م، وغرامة تأخير التاجر في التسليم للمندوب بعد " + ogAiNum_(wt.LEAVE_MINUTES, 10) + " دقايق انتظار " + ogAiNum_(fn.MERCHANT_WAIT, 20) + " ج.م. ولو الغرامات غير المدفوعة وصلت " + ogAiNum_(fn.MERCHANT_BLOCK_AT, 40) + " ج.م مش هينفع يضيف أوردر جديد غير لما يسدد.");
     L.push("- رسوم المرتجع " + ogAiNum_(APP.RETURN_FEE, 75) + " ج.م.");
     L.push("- أول " + ogAiNum_(APP.LAUNCH_FREE_ORDERS, 5) + " أوردرات للتاجر بدون عمولة (عرض الإطلاق).");
     L.push("- بونص يومي " + ogAiNum_(APP.DAILY_BONUS, 100) + " ج.م للمندوب لما يسلّم " + ogAiNum_(APP.BONUS_MIN_ORDERS, 15) + " أوردر في اليوم.");
@@ -43,6 +46,51 @@ function ogAiRules_() {
   }
   L.push("- مبلغ التحصيل يا إما 0، يا إما مبلغ يغطي الشحن على الأقل.");
   return L;
+}
+
+/** Working hours, from the same setting the orders use. */
+function ogAiHours_() {
+  var h = typeof OPERATING_HOURS_ === "object" && OPERATING_HOURS_ || {}, f = function (n) { return (n % 12 || 12) + (n < 12 ? " الصبح" : " بالليل"); };
+  return "من " + f(ogAiNum_(h.openHour, 8)) + " لـ " + f(ogAiNum_(h.deliveryTargetHour, 23));
+}
+
+/** The chat's ready buttons: their numbers come from here, so a change in the config shows there too. */
+function ogAssistantInfo() {
+  var n = ogAiNum_;
+  return {success: true, info: {
+    price: ogAiWeightText_() + " والـ VIP بـ " + n(APP.VIP_FEE, 200) + " ج لحد " + n(APP.WEIGHT_BASE_KG, 3) + " كجم.",
+    send: "اختار «هترسل» أو «هتستلم»، وبعدين بيانات الطرفين والعنوان والوزن ومبلغ التحصيل. مواعيد الاستلام " + ogAiHours_() + ".",
+    wallet: "المحفظة فيها رصيدك وتسوياتك وغراماتك. «إضافة رصيد» بفودافون كاش، ولو الغرامات غير المدفوعة وصلت " + n(APP.FINE && APP.FINE.MERCHANT_BLOCK_AT, 40) + " ج مش هتقدر تضيف أوردر جديد غير لما تسدد.",
+    goal: "هدفك " + n(APP.BONUS_MIN_ORDERS, 15) + " أوردر في اليوم، ولما توصلهم بينزلك بونص " + n(APP.DAILY_BONUS, 100) + " ج بعد موافقة الإدارة.",
+    earn: "مكسبك من الأوردر العادي " + n(APP.COURIER_PROFIT, 80) + " ج ومن الـ VIP " + n(APP.VIP_COURIER, 160) + " ج، وكل كيلو زيادة +" + n(APP.WEIGHT_EXTRA_COURIER, 15) + " ج. عمولة المنصة (" + n(APP.PLATFORM_FEE, 20) + " ج للعادي) بتتحجز أول ما تستلم الأوردر من التاجر."
+  }};
+}
+
+function ogAiWords_(s) {
+  return String(s || "").toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[^\u0621-\u064Aa-z0-9\s-]/g, " ").split(/\s+/)
+    .map(function (w) { return w.length > 4 ? w.replace(/^(وال|بال|لل|ال)/, "") : w; })
+    .filter(function (w) { return w.length > 2 && " علي اللي ايه ازاي عايز عاوز ممكن هو هي دي ده لما بعد قبل كام انا انت عشان مين فين ليه امتي حاجه يعني كده لحد".indexOf(" " + w) < 0; });
+}
+
+/** Answer without the model (free limit used up, model down, or no key): the person's own orders, then the same rules and questions the model reads, all from the live config. "" when nothing fits. */
+function ogAiLocal_(q, ctx) {
+  var ids = String(q).match(/ORD-[A-Za-z0-9-]+/gi) || [], rows = String(ctx || "").split("\n").filter(function (l) { return /^- /.test(l); });
+  if (ids.length) {
+    var hit = rows.filter(function (l) { return ids.some(function (i) { return l.toUpperCase().indexOf("- " + i.toUpperCase() + " ") === 0; }); });
+    if (hit.length) return hit.join("\n");
+  }
+  var t = ogAiWords_(q).join(" ");
+  if (/اوردراتي|طلباتي|شحناتي|(اوردري|طلبي|شحنتي)|(فين|حاله|وصل|متاخر|اخر).*(اوردر|طلب|شحن)|(اوردر|طلب|شحن).*(وصل|متاخر|بتاعي|عندي)/.test(t) && !/سعر|غرام/.test(t)) return rows.length ? "دي آخر أوردراتك:\n" + rows.slice(0, 3).join("\n") : "مفيش أوردرات في حسابك لسه.";
+  var best = "", top = 0, w = t.split(" ").filter(String);
+  var score = function (head, body, text) {
+    var h = ogAiWords_(head), b = ogAiWords_(body), s = 0;
+    var has = function (L, x) { return L.some(function (y) { return y === x || (x.length > 3 && y.length > 3 && y.slice(0, 4) === x.slice(0, 4)); }); };
+    w.forEach(function (x) { if (has(h, x)) s += /^(شحن|غرام|مرتجع|vip|بونص|عمول|مكسب|رصيد|وزن|سعر|مواعيد|تسوي|تتبع|تحصيل|اعتراض)/.test(x) ? 4 : 3; else if (has(b, x)) s += 1; });
+    if (s > top) { top = s; best = text; }
+  };
+  ogAiRules_().concat(["- مواعيد التوصيل والشغل " + ogAiHours_() + " بتوقيت مصر."]).forEach(function (l) { score(l, "", l.replace(/^- /, "")); });
+  ogAiFaq_().split("\n\n").forEach(function (x) { var m = /^س: ([\s\S]*?)\nج: ([\s\S]*)$/.exec(x); if (m && !/سؤال تاني/.test(m[1])) score(m[1], m[2], m[2]); });
+  return top >= Math.min(4, 3 * Math.max(1, w.length)) ? best : "";
 }
 
 function ogAiSystem_(role) {
@@ -76,7 +124,7 @@ function ogAiSystem_(role) {
     "",
     "قواعد ثابتة في أوردرجي:",
     ogAiRules_().join("\n"),
-    "- مواعيد التوصيل من 8 الصبح لـ 11 بالليل بتوقيت مصر.",
+    "- مواعيد التوصيل " + ogAiHours_() + " بتوقيت مصر.",
     "- الشحن من وإلى الإسكندرية متوقف مؤقتًا.",
     "- لازم الموقع يكون شغال عشان تعمل أوردر.",
     "",
@@ -135,7 +183,7 @@ function ogAssistantAsk(data) {
   data = data || {};
   var key = "";
   try { key = String(PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY") || "").trim(); } catch (e) {}
-  if (!key) return {ok: false, off: true};
+  if (!key && data.image) return {ok: false};
   var T0 = Date.now();
   var user = authRequireSession_(data.token);
   console.log("ogAI auth " + (Date.now() - T0) + "ms");
@@ -147,6 +195,8 @@ function ogAssistantAsk(data) {
   if (!q) return {ok: false};
   if (!pic) try { var quick = ogAiQuick_(q); if (quick) return {ok: true, text: quick, quick: true}; } catch (e) {}
   var cache = CacheService.getScriptCache(), ck = "ogAiN:" + user.UserID, n = Number(cache.get(ck) || 0);
+  var info = function () { try { var a = pic ? "" : ogAiLocal_(q, ctx); return a ? {ok: true, text: a, info: true} : {ok: false}; } catch (e) { console.warn("ogAI info: " + e); return {ok: false}; } };
+  if (n >= OG_AI_.PER_HOUR && !pic) { var known = ogAiLocal_(q, cache.get("ogAiCtx:" + user.UserID) || ""); if (known) return {ok: true, text: known, info: true}; }
   if (n >= OG_AI_.PER_HOUR) return {ok: true, text: "إنت النهارده نشيط أوي 😄 استنى شوية وارجعلي، ولو مستعجل كلّم الدعم من زرار «تواصل مع الدعم»."};
   cache.put(ck, String(n + 1), 3600);
 
@@ -155,6 +205,8 @@ function ogAssistantAsk(data) {
   if (!ctx) try { ctx = ogAiOrdersText_(user); cache.put("ogAiCtx:" + user.UserID, ctx.slice(0, 90000), 120); } catch (e) { ctx = "بيانات الأوردرات مش متاحة دلوقتي."; } finally { ogReadScope211_ = prev; }
   console.log("ogAI orders " + (Date.now() - T0) + "ms");
 
+  // No key, or the free limit was hit a moment ago: answer from the app's own information at once.
+  if (!key || cache.get("ogAiFull")) return info();
   // History from the page: alternating user/assistant text only, last 12 turns, each trimmed.
   var hist = [], h = Array.isArray(data.history) ? data.history.slice(-12) : [];
   h.forEach(function (m) {
@@ -177,6 +229,7 @@ function ogAssistantAsk(data) {
     generationConfig: {maxOutputTokens: OG_AI_.MAX_TOKENS, temperature: 0.8, thinkingConfig: {thinkingLevel: "minimal"}}
   };
   var plainCfg = {maxOutputTokens: OG_AI_.MAX_TOKENS, temperature: 0.8};
+  var full = 0;
   for (var i = 0; i < OG_AI_.MODELS.length; i++) {
     var res;
     try {
@@ -197,6 +250,7 @@ function ogAssistantAsk(data) {
     var code = res.getResponseCode(), j = null;
     console.log("ogAI " + OG_AI_.MODELS[i] + " HTTP " + code + " at " + (Date.now() - T0) + "ms");
     try { j = JSON.parse(res.getContentText()); } catch (e) {}
+    if (code === 429) full++;
     if (code !== 200 || !j) { console.warn("ogAssistantAsk " + OG_AI_.MODELS[i] + " HTTP " + code + ": " + String(res.getContentText()).slice(0, 300)); continue; }
     var c = j.candidates && j.candidates[0];
     var text = (c && c.content && c.content.parts || []).map(function (p) { return p && !p.thought && p.text || ""; }).join("").trim();
@@ -207,7 +261,8 @@ function ogAssistantAsk(data) {
     text = text.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#{1,6}\s+/gm, "").replace(/^\s*\*\s+/gm, "- ");
     return {ok: true, text: text};
   }
-  return {ok: false};
+  if (full === OG_AI_.MODELS.length) cache.put("ogAiFull", "1", 120);
+  return info();
 }
 
 // Admin panel: the owner pastes the Gemini key here instead of the Script Properties screen.

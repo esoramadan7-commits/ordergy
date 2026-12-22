@@ -61,7 +61,7 @@ function runner(ok,bad,u,hasU){return new Proxy({},{get:function(_,n){
   if(!ALLOW[n])return direct(c);
   try{c.key=JSON.stringify(a)}catch(e){return direct(c)}
   var k=n+'|'+c.key,h=RECENT[k];
-  if(!NOCACHE[n]){
+  if(!NOCACHE[n]&&!(a[0]&&a[0].ogFresh)){
    if(h&&h.done&&Date.now()-h.t<KEEP){setTimeout(function(){if(h.ok){if(ok)ok(h.r,u)}else fail(c,h.e)},0);return}
    if(h&&!h.done){h.w.push(c);return}
    h=RECENT[k]={t:Date.now(),done:0,w:[]};var o0=ok,b0=bad;
@@ -870,7 +870,7 @@ html body .og-total-on-dark{color:#C62828!important;background:#fff3e9;border-ra
 #ogForgotHelp{text-align:center;font-size:12px;font-weight:700;color:#9AA09A;margin:10px 0 0}
 #ogForgotHelp b{color:#1E9E5A;font-weight:800;cursor:pointer}
 </style>
-<script id="ogHB_idxjs">!function(){var RN={merchant:"تاجر",personal:"شخصي",courier:"مندوب"};function vis(id){var e=document.getElementById(id);return!!e&&!e.classList.contains("hidden")}function fh(){var p=document.querySelector("#forgotPage>.body");if(p&&!document.getElementById("ogForgotHelp")){var d=document.createElement("p");d.id="ogForgotHelp",d.innerHTML=(window.ogT||String)("محتاج مساعدة؟")+' <b role="link" tabindex="0">'+(window.ogT||String)("كلمنا واتساب")+"</b>",d.querySelector("b").onclick=function(){ogSupportOpen()};var s=p.querySelector(".fgSafe");s?p.insertBefore(d,s):p.appendChild(d)}}window.ogDiffAcct_=function(chosen,actual){if(chosen&&actual&&chosen!==actual){var T=window.ogT||String,d=document.getElementById("ogDiffToast");d&&d.remove(),(d=document.createElement("div")).id="ogDiffToast",d.setAttribute("role","status"),d.textContent=T("ده حساب "+(RN[actual]||actual)+" مش حساب "+(RN[chosen]||chosen)+". دخلناك على حسابك الصح."),document.body.appendChild(d),setTimeout(function(){var e=document.getElementById("ogDiffToast");e&&e.remove()},6e3)}},window.ogSupportMsg_=function(){var role=RN[window.selectedRole]||"",acct=role?" بحساب "+role:"";return vis("forgotPage")?"السلام عليكم، محتاج مساعدة في استرجاع كلمة المرور في ORDERGY"+acct+".":vis("loginPage")?"السلام عليكم، محتاج مساعدة في تسجيل الدخول في ORDERGY"+acct+".":vis("registerPage")?"السلام عليكم، محتاج مساعدة في إنشاء حساب جديد في ORDERGY"+acct+".":vis("merchantPage")||vis("courierPage")?"السلام عليكم، محتاج مساعدة في ORDERGY"+acct+".":"السلام عليكم، محتاج مساعدة في ORDERGY."},"loading"===document.readyState?document.addEventListener("DOMContentLoaded",fh):fh()}();
+<script id="ogHB_idxjs">!function(){var RN={merchant:"تاجر",personal:"شخصي",courier:"مندوب"};function vis(id){var e=document.getElementById(id);return!!e&&!e.classList.contains("hidden")}function fh(){var p=document.querySelector("#forgotPage>.body");if(p&&!document.getElementById("ogForgotHelp")){var d=document.createElement("p");d.id="ogForgotHelp",d.innerHTML=(window.ogT||String)("محتاج مساعدة؟")+' <b role="link" tabindex="0">'+(window.ogT||String)("كلمنا واتساب")+"</b>",d.querySelector("b").onclick=function(){ogSupportOpen()};var s=p.querySelector(".fgSafe");s?p.insertBefore(d,s):p.appendChild(d)}}window.ogDiffAcct_=function(chosen,actual){if(chosen&&actual&&chosen!==actual){var T=window.ogT||String,d=document.getElementById("ogDiffToast");d&&d.remove(),(d=document.createElement("div")).id="ogDiffToast",d.setAttribute("role","status"),d.textContent=T("ده حساب "+(RN[actual]||actual)+" مش حساب "+(RN[chosen]||chosen)+". دخلناك على حسابك الصح."),document.body.appendChild(d),setTimeout(function(){var e=document.getElementById("ogDiffToast");e&&e.remove()},6e3)}},window.ogSupportMsg_=function(){var role=RN[window.selectedRole]||"",acct=role?" بحساب "+role:"";return vis("forgotPage")?"السلام عليكم، محتاج مساعدة في استرجاع كلمة المرور في ORDERGY"+acct+".":vis("loginPage")?"السلام عليكم، محتاج مساعدة في تسجيل الدخول في ORDERGY"+acct+".":vis("registerPage")?"السلام عليكم، محتاج مساعدة في إنشاء حساب جديد في ORDERGY"+acct+".":vis("merchantPage")||vis("courierPage")?ogSupWho_():"السلام عليكم، محتاج مساعدة في ORDERGY."},"loading"===document.readyState?document.addEventListener("DOMContentLoaded",fh):fh()}();
 </script>
 <style id="og428i">html,body,.page,main{scrollbar-width:none!important}html::-webkit-scrollbar,body::-webkit-scrollbar,.page::-webkit-scrollbar,main::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>
 
@@ -1379,6 +1379,15 @@ html body #ogacChat .og-currency-value,html body #ogacChat .og-currency-value *{
 #ogacChat .ogac-strip button{flex:none;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border:1px solid #E1E3E8;border-radius:16px;background:#fff;color:#111;font:800 12.5px Cairo,Arial,sans-serif;white-space:nowrap;cursor:pointer}#ogacChat .ogac-strip svg{width:22px;height:22px;flex:none}
 html body #ogacChat#ogacChat .ogac-input{border-top:0!important}
 </style>
+<script id="ogSupWho">
+/* The support message of a signed-in person: who he is, the screen (and window) he is on, and the order if one is open. He reads it and sends it himself. */
+window.ogSupWho_=function(){var D=document,cu=(window.courierState||{}).dash||{},ms=window.merchantState||{},c=!!D.querySelector("#courierPage:not(.hidden)"),u=(c?cu.user:ms.user)||{},r=c?"مندوب معاكم":"personal"===u.role?"عندي حساب شخصي معاكم":"تاجر معاكم",n=String(u.name||"").replace(/\[[^\]]*\]/g,"").trim(),pg=D.getElementById(c?"courierPage":"merchantPage"),win=null;
+function seen(e){var b=e.getBoundingClientRect();return b.width>0&&b.height>0}function txt(e){return String(e&&e.innerText||"").replace(/\s+/g," ").trim()}
+try{D.elementsFromPoint(innerWidth/2,innerHeight/2).concat(D.elementsFromPoint(innerWidth/2,innerHeight-90)).some(function(e){if(e.closest("#ogacOv"))return!1;for(var x=e;x&&x!==D.body&&x!==pg;x=x.parentElement)if("fixed"===getComputedStyle(x).position&&x.offsetHeight>200)return win=x,!0;return!1})}catch(e){}
+var b=[].filter.call(D.querySelectorAll(c?"#courierNav button.active":"#merchantNav button.active,.nav button.active"),seen)[0],at=[txt(b).replace(/[0-9+]+/g,"").trim()||"الرئيسية"],h=win&&[].filter.call(win.querySelectorAll("h1,h2,h3,h4,[class*=title],header b"),function(e){var t=txt(e);return seen(e)&&t.length>1&&t.length<45})[0];h&&at.push(txt(h));
+var ids=String((win||{}).innerText||"").match(/ORD-[A-Za-z0-9-]+/g)||[];ids=ids.filter(function(x,i){return ids.indexOf(x)===i});
+return"السلام عليكم، أنا "+(n?n+"، ":"")+r+".\nعندي مشكلة في: "+at.join("، ")+(1===ids.length?" (أوردر "+ids[0]+")":"")+"\nالمشكلة: "};
+</script>
 <script id="ogAsst27">
 /* ORDERGY assistant 2026-12: one chat for merchant, personal and courier accounts.
    A photo attached here is made small, read by the AI and answered; follow-up questions keep it for 3 turns. If the AI is off or fails, the person can pass it to support. */
@@ -1407,19 +1416,19 @@ var STATES="الحالات اللي بتظهر في طلباتك: جديد، م�
   {l:"التسويات",i:"wallet",q:"التسوية بتتم إزاي؟",a:"التسوية بتتم لما المندوب يحوّل مبلغ التحصيل. راجع وصول الفلوس بنفسك الأول وبعدين اضغط «المبلغ وصلني». لو مش وصلت، اضغط «المبلغ لم يصل» وبيتحوّل اعتراض للإدارة."},
   {l:"حالات الأوردر",i:"list",q:"إيه حالات الأوردر؟",a:STATES},SUP],
  personal:[
-  {l:"إرسال شحنة",i:"plus",q:"أرسل شحنة إزاي؟",a:"اختار «هترسل» أو «هتستلم»، وبعدين بيانات الطرفين والعنوان والوزن ومبلغ التحصيل. مواعيد الاستلام من 8 الصبح لـ 11 بالليل."},
+  {l:"إرسال شحنة",i:"plus",q:"أرسل شحنة إزاي؟",a:"اختار «هترسل» أو «هتستلم»، وبعدين بيانات الطرفين والعنوان والوزن ومبلغ التحصيل. مواعيد الاستلام بتظهرلك وإنت بتختار الميعاد.",f:"send"},
   {l:"تتبع الأوردر",i:"pin",q:"أتابع الأوردر إزاي؟",a:"افتح الطلب واضغط «تتبع». المندوب بيبان على الخريطة لايف من لحظة قبول الأوردر، والرابط بيفضل نفسه طول الأوردر."},
-  {l:"المحفظة",i:"wallet",q:"المحفظة فيها إيه؟",a:"المحفظة فيها رصيدك وتسوياتك وغراماتك. «إضافة رصيد» بفودافون كاش، ولو الغرامات وصلت 40 ج مش هتقدر تضيف أوردر جديد غير لما تسدد."},
+  {l:"المحفظة",i:"wallet",q:"المحفظة فيها إيه؟",a:"المحفظة فيها رصيدك وتسوياتك وغراماتك. «إضافة رصيد» بفودافون كاش، ولو الغرامات غير المدفوعة وصلت للحد المسموح مش هتقدر تضيف أوردر جديد غير لما تسدد.",f:"wallet"},
   {l:"حالات الأوردر",i:"list",q:"إيه حالات الأوردر؟",a:STATES},SUP],
  courier:[
   {l:"الرحلات المتاحة",i:"trip",q:"الرحلات المتاحة فين؟",a:"الرحلات المتاحة بتظهر في «رحلاتي» مرتبة من الأقرب ليك، وتقدر تقبل حتى لو أوردر واحد. تفاصيل العناوين بتظهر بعد القبول."},
-  {l:"هدف اليوم",i:"target",q:"هدف اليوم كام؟",k:"goal",a:"هدفك 15 أوردر في اليوم، ولما توصلهم بينزلك بونص 100 ج بعد موافقة الإدارة."},
-  {l:"أرباحي",i:"wallet",q:"أرباحي النهارده كام؟",k:"earn",a:"ليك 80% من شحن كل أوردر (الأوردر العادي 80 ج)، وعمولة المنصة 20% بتتحجز أول ما تستلم الأوردر من التاجر."},
+  {l:"هدف اليوم",i:"target",q:"هدف اليوم كام؟",k:"goal",a:"هدف اليوم والبونص بتاعه ظاهرين في الصفحة الرئيسية، والبونص بينزل بعد موافقة الإدارة.",f:"goal"},
+  {l:"أرباحي",i:"wallet",q:"أرباحي النهارده كام؟",k:"earn",a:"مكسبك من كل أوردر مكتوب في كارت الرحلة قبل ما تقبلها، وعمولة المنصة بتتحجز أول ما تستلم الأوردر من التاجر.",f:"earn"},
   {l:"مستنداتي",i:"doc",q:"المستندات المطلوبة إيه؟",a:"المستندات مطلوبة قبل أول قبول رحلة: صورتك، البطاقة، فيديو سيلفي، وصور المركبة والرخص."},SUP]},
  NO="معلش، مش لاقي إجابة للسؤال ده هنا. جرّب تسألني بطريقة تانية، أو كلّم فريق الدعم على واتساب.",
  STOP=" من الي علي في عن انا انت عايز عاوز ممكن ازاي ايه ده دي لو هو هي بس رقم ",
  PRICE=["سعر","السعر","اسعار","تكلفه","شحن","الشحن","توصيل","التوصيل","كيلو","وزن","رسوم","كام"];
-var LOG=[],who="",HIST=[],box=null;
+var INFO={},LOG=[],who="",HIST=[],box=null;
 function T(s){return window.ogT?window.ogT(s):s}
 function E(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function norm(s){return String(s||"").toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[^\u0621-\u064Aa-z0-9\s]/g," ").replace(/\s+/g," ").trim()}
@@ -1440,13 +1449,16 @@ function draw(m){var t='<div class="ogac-time">'+(m.me?'<span class="ogac-tk '+(
  return'<div class="ogac-msg '+(m.me?"me":"bot")+'">'+(m.h?"<h3>"+E(m.h)+"</h3>":"")+(m.pic?'<img class="ogac-pic" alt="" src="'+m.pic+'">':"")+(m.tx?"<div>"+E(m.tx).replace(/\n/g,"<br>")+"</div>":"")+t+(m.go?'<button type="button" class="ogac-go" data-ogac-go="'+m.go+'">'+T(m.go==="pic"?"ابعت الصورة للدعم":"كلّم الدعم على واتساب")+"</button>":"")+"</div>"}
 function paint(){if(!box||!box.isConnected)return;var l=box.querySelector(".ogac-body");l.innerHTML='<div class="ogac-day">'+T("اليوم")+"</div>"+LOG.map(draw).join("")+(LOG.wait?'<div class="ogac-typing">'+T("المساعد بيكتب…")+"</div>":"");l.scrollTop=l.scrollHeight}
 function push(m){m.at=now();LOG.push(m);LOG.length>60&&LOG.shift();paint();return m}
-function local(q){var r=role(),w=words(q),n=0,best=null,bs=0;PRICE.forEach(function(k){w.indexOf(k)>=0&&n++});if(n>=2||/بكام|تكلفه/.test(norm(q)))return r==="courier"?QK.courier[2].a:"الشحن 100 ج لحد 3 كجم. بعد كده كل كيلو زيادة +20 ج، والحد الأقصى 20 كجم.";
- QK[r].forEach(function(it){if(!it.a)return;var p=words(it.q+" "+it.a+" "+it.l),s=0;w.forEach(function(x){p.indexOf(x)>=0&&s++});s>bs&&(bs=s,best=it)});return bs>=2?best.a:""}
+function local(q){var r=role(),w=words(q),n=0,best=null,bs=0;PRICE.forEach(function(k){w.indexOf(k)>=0&&n++});if(n>=2||/بكام|تكلفه/.test(norm(q)))return r==="courier"?said(QK.courier[2]):INFO.price||"سعر الشحن بيتحسب من نوع الأوردر والوزن، وبيظهرلك في صفحة الأوردر قبل التأكيد.";
+ QK[r].forEach(function(it){if(!it.a)return;var p=words(it.q+" "+it.a+" "+it.l),s=0;w.forEach(function(x){p.indexOf(x)>=0&&s++});s>bs&&(bs=s,best=it)});return bs>=2?said(best):""}
+/* Prices and limits come from the server config (ogAssistantInfo), never from this page. */
+function said(it){return it.f&&INFO[it.f]||it.a}
+function info(){if(INFO.on||!(window.google&&google.script&&google.script.run))return;INFO.on=1;try{google.script.run.withSuccessHandler(function(r){r&&r.success?INFO=Object.assign({on:1},r.info):INFO.on=0}).withFailureHandler(function(){INFO.on=0}).ogAssistantInfo()}catch(e){INFO.on=0}}
 function maker(q){var t=norm(q);return!/(^| )(ال)?(اوردر|اوردرات|طلب|طلبات)( |$)/.test(t)&&/^(?=.*(مين|منو|اسم (ال)?(مصمم|مبرمج|مطور|اللي (عمل|عامل|صمم|برمج))|^من (الذي|اللي|صمم|عمل|صنع|برمج|طور)))(?=.*(عمل|عامل|صمم|مصمم|صنع|برمج|مبرمج|طور|مطور|بناك|اخترع|خلق))(?=.*(ابلكيشن|ابليكيشن|تطبيق|برنامج|اوردرجي|مساعد|عملك|عاملك|صممك|مصممك|صنعك|برمجك|مبرمجك|طورك|مطورك|بناك|اخترعك|خلقك|انت))/.test(t)||/\bwho\b.*\b(made|make|built|build|created?|designed?|developed?|programmed)\b.*\b(you|app|ordergy)\b|\bwho is your (creator|developer|designer|maker)\b|\bmeen\b.*(3amal|3amel|sammem|sameem|barmeg).*/i.test(String(q))}
 function kind(q){var t=norm(q);if(role()!=="courier"||/امبارح|شهر|اسبوع|ليه|ازاي|بتتحسب/.test(t))return"";return/(ارباح|كسبت|مكسب)/.test(t)?"earn":/هدف اليوم|مكاف[اا]ه اليوم|فاضل.*(هدف|بونص)/.test(t)?"goal":""}
 function reply(me,m,ms){LOG.wait=1;paint();setTimeout(function(){me.st="read";LOG.wait=0;push(m)},ms)}
 function ask(q,it){if(!it&&P64&&PN>0){PN--;return send(push({me:1,tx:q,st:"sent"}),q,P64)}var me=push({me:1,tx:q,st:"sent"}),k=it?it.k:kind(q),c=k&&card(k);
- if(c)return reply(me,{card:c},500);if(it)return reply(me,{tx:it.a},700);if(maker(q))return reply(me,{tx:T("البشمهندسة إسراء رمضان هي اللي صممتني وعملت أبلكيشن أوردرجي 👩‍💻")},500);
+ if(c)return reply(me,{card:c},500);if(it)return reply(me,{tx:said(it)},700);if(maker(q))return reply(me,{tx:T("البشمهندسة إسراء رمضان هي اللي صممتني وعملت أبلكيشن أوردرجي 👩‍💻")},500);
  var tok=window.currentToken||"",lc=local(q),gen=who;if(window.__ogAiOff||!tok||!(window.google&&google.script&&google.script.run))return reply(me,{tx:lc||NO,go:lc?"":"wa"},900);
  send(me,q,"",lc)}
 var P64="",PN=0;
@@ -1462,7 +1474,7 @@ function photo(cam){var f=document.createElement("input");f.type="file";f.accept
  first&&push({tx:"بقرا الصورة. ماتبعتش صور بطاقة أو فيزا أو باسورد."});LOG.wait=1;paint();small(x,function(s){P64=s;PN=s?3:0;s?send(me,q||"الصورة دي فيها إيه؟ وأعمل إيه؟",s):reply(me,{tx:PF,go:"pic"},300)})};f.click()}
 function wa(){window.ogSupportOpen&&window.ogSupportOpen()}
 function share(){try{var d={files:[pic],text:"محتاج مساعدة من دعم أوردرجي"};if(pic&&navigator.canShare&&navigator.canShare(d))return void navigator.share(d).catch(function(e){e&&e.name==="AbortError"||wa()})}catch(e){}wa()}
-window.ogChatOpen=function(){var o=document.getElementById("ogacOv");o&&o.remove();var k=role()+"|"+(window.currentToken||"");if(k!==who){who=k;LOG=[];HIST=[];P64="";PN=0}
+window.ogChatOpen=function(){info();var o=document.getElementById("ogacOv");o&&o.remove();var k=role()+"|"+(window.currentToken||"");if(k!==who){who=k;LOG=[];HIST=[];P64="";PN=0}
  if(!LOG.length){var n=name();LOG.push({h:(n?"أهلاً يا "+n:role()==="courier"?"أهلاً يا كابتن":"أهلاً بيك")+" 👋",tx:"أقدر أساعدك في إيه النهارده؟",at:now()})}
  o=document.createElement("div");o.id="ogacOv";o.innerHTML='<div id="ogacChat" role="dialog" aria-label="'+T("مساعد أوردرجي")+'"><div class="ogac-head"><span class="ogac-ava"><img alt="" src="'+robot()+'"></span><span class="ogac-ht"><b>'+T("مساعد أوردرجي")+"</b><small><i></i>"+T("متصل الآن")+'</small></span><button type="button" class="ogac-back" data-ogac-back aria-label="'+T("رجوع")+'">'+IC.back+'</button></div><div class="ogac-body" aria-live="polite"></div><div class="ogac-strip">'+QK[role()].map(function(q,i){return'<button type="button" data-ogac-q="'+i+'">'+IC[q.i]+"<span>"+T(q.l)+"</span></button>"}).join("")+'</div><form class="ogac-input"><input type="text" class="ogac-in" maxlength="500" autocomplete="off" placeholder="'+T("اكتب رسالتك...")+'"><button type="button" class="ogac-att" data-ogac-pic="file" aria-label="'+T("مرفقات")+'">'+IC.clip+'</button><button type="button" class="ogac-att" data-ogac-pic="cam" aria-label="'+T("كاميرا")+'">'+IC.cam+'</button><button type="submit" class="ogac-send" aria-label="'+T("إرسال")+'">'+IC.send+"</button></form></div>";
  document.body.appendChild(o);box=o.firstChild;paint();

@@ -3,7 +3,7 @@
 # Prints one line "ناجح X/N"; N is always every spec + every picture + every server test. A group that crashes counts as failed.
 cd "$(dirname "$0")/../.." && python3 tools/build-parts.py --check || exit 1
 export NODE_PATH=$(npm root -g); O=tools/test/results; mkdir -p $O; T=$(mktemp -d); t0=$SECONDS
-S="fee-rules switch-order return-handoff live-signals cash-settlement dispatch-grouping cash-reminder sender-phone"
+S="fee-rules switch-order return-handoff live-signals cash-settlement dispatch-grouping cash-reminder sender-phone assistant-photo heavy-offers"
 for i in 0 1 2; do node tools/test/run.js --shard $i/3 >$T/$i 2>&1 & done
 (for s in $S; do timeout 90 node tools/test/$s.js >$T/n-$s 2>&1 && ! grep -q '❌' $T/n-$s && grep -q '✅' $T/n-$s && echo ok || echo "bad $s"; done >$T/node
  node tools/test/run.js --visual-only "$@" >$T/v 2>&1) &

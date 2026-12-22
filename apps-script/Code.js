@@ -3671,6 +3671,7 @@ function merchantPublicOrder_(o, couriers, trips) {
   return {
     IsVip: !!((globalThis.__ogVipM || (globalThis.__ogVipM = vipMap_()))[String(o.OrderID)]),
     IsHeavy: bool_(o.IsHeavy),
+    HeavyOffer: heavyOfferSummary_(o),
     HeavyKg: Number(o.HeavyKg) || 0,
     ScheduledDate: schedParts_(o).date,
     ScheduledTime: schedParts_(o).time,
@@ -7493,7 +7494,8 @@ function returnTransferCanReceive_(u,o,all,summary,gate){
   return '';
 }
 function returnTransferView_(o,viewerID,users){
-  const p=returnTransferRecord_(o);if(!p)return null;
+  const p=ogSwFor_(returnTransferRecord_(o),viewerID);if(!p)return null;
+  if(p.lost)return {id:p.id,orderID:String(o.OrderID),sw:true,state:'Taken',isSource:false,isTarget:false,expiresAt:Date.parse(p.acceptedAt)};
   const source=String(viewerID)===p.sourceID,target=String(viewerID)===String(p.targetID||''),invited=!target&&p.state==='Offered'&&String(viewerID)===String(p.toID||''),merchant=String(viewerID)===String(o.MerchantID);if(!source&&!target&&!merchant&&!invited)return null;
   const s=users&&users[p.sourceID]||{},r=users&&users[p.targetID||(merchant?'':p.toID)]||{},m=returnTransferMoney_(o);
   let state=p.state;if(!p.cashReceivedAt&&['Offered','Accepted'].includes(state)&&Date.now()>Number(p.expiresAt))state='Expired';if(o.ReturnHandedOverAt&&state!=='Committed')state='Closed';
@@ -7506,7 +7508,7 @@ function returnTransferView_(o,viewerID,users){
   if(source&&p.cashReceivedAt&&p.state==='Accepted'&&!v.otpExpired&&!v.otpLocked)v.sourceOTP=String(p.otp||'');
   return v;
 }
-function returnTransferParticipantViews_(orders,user,users){return orders.filter(o=>{const p=returnTransferRecord_(o);return p&&(p.sourceID===String(user.UserID)||p.targetID===String(user.UserID)||(p.state==='Offered'&&p.toID===String(user.UserID)));}).map(o=>{const v=returnTransferView_(o,user.UserID,users);v.physicalCount=dispatchPhysicalOrders_(orders,user).length;return v;});}
+function returnTransferParticipantViews_(orders,user,users){return orders.filter(o=>{const p=returnTransferRecord_(o);return p&&(p.sourceID===String(user.UserID)||p.targetID===String(user.UserID)||(p.state==='Offered'&&ogSwInvited_(p,user.UserID))||ogSwLost_(p,user.UserID));}).map(o=>{const v=returnTransferView_(o,user.UserID,users);v.physicalCount=dispatchPhysicalOrders_(orders,user).length;return v;});}
 function returnTransferOffers_(user,all,users,summary,gate){
   if(!RT_POLICY_APPROVED_)return {offers:[],note:''};const here=returnTransferLocation_(user.UserID);if(!here)return {offers:[],note:'حدّث موقعك الدقيق علشان نتحقق من عروض نقل المرتجعات بالطريق.'};
   const candidates=all.filter(o=>{const p=returnTransferRecord_(o);return p&&!p.toID&&p.state==='Offered'&&returnTransferLive_(p)&&String(o.Status)==='Returned'&&!o.ReturnHandedOverAt&&!bool_(o.MerchantReturnConfirmed)&&p.sourceID!==String(user.UserID)&&bool_(o.IsDemo)===bool_(user.IsDemo);}).map(o=>({o:o,p:returnTransferRecord_(o)}));
@@ -9582,7 +9584,27 @@ function heavyEligible_(u) {
   if (!u || String(u.Role) !== "courier") return false;
   const d = courierDossierRead_(u.UserID) || {}, v = d.vehicle || {};
   const t = String(v.type || ""), k = String(v.kind || "");
-  return t === "truck" || t === "tricycle" || k === "tricycle" || k === "truck" || k === "quarter";
+  return !!heavyKindOf_(t, k);
+}
+function heavyKindOf_(t, k) { return t === "tricycle" || k === "tricycle" ? "tricycle" : t === "truck" || k === "truck" || k === "quarter" ? "truck" : ""; }
+/** A load is only for the vehicles its owner chose: a tricycle courier never sees, answers or gets a load that asked for a truck. */
+function heavyFits_(o, u) {
+  const v = (courierDossierRead_(u.UserID) || {}).vehicle || {}, k = heavyKindOf_(String(v.type || ""), String(v.kind || ""));
+  const want = String(o.HeavyVehicle || "").split(",").map(x => x.trim()).filter(Boolean);
+  return !!k && (!want.length || want.indexOf(k) >= 0);
+}
+/** Saves the offers and puts a short summary on the order row, so the owner's screen is woken and his card changes at once. Call inside withLock_. */
+function heavyOffersPut_(id, arr) {
+  heavySaveOffers_(id, arr);
+  const p = arr.filter(f => f.status === "Pending"), last = p[p.length - 1];
+  let name = "";
+  try { const c = last && authFindUserByID_(String(last.courierID)); name = c ? (String(c.Name || "").trim().split(/\s+/)[0] || "") : ""; } catch (e) {}
+  ogEnsureOrderCols_(["HeavyOffers"]);
+  updateOrder_(id, {HeavyOffers: last ? JSON.stringify({n: p.length, price: Number(last.price), kind: last.kind, name: name, id: last.id}) : ""});
+}
+function heavyOfferSummary_(o) {
+  if (!bool_(o.IsHeavy) || String(o.Status) !== "Offering" || !o.HeavyOffers) return null;
+  try { return JSON.parse(String(o.HeavyOffers)); } catch (e) { return null; }
 }
 function heavyOrderView_(o) {
   const p = coordsFromUrl_(o.PickupMapURL), d = {lat: Number(o.DeliveryLat), lng: Number(o.DeliveryLng)};
@@ -9705,7 +9727,7 @@ function merchantHeavyUpdate(data) {
     if (changedDeal) {
       const arr = heavyOffers_(o.OrderID);
       arr.forEach(function (f) { if (f.status === "Pending") { f.status = "Expired"; f.at = authNow_(); } });
-      heavySaveOffers_(o.OrderID, arr);
+      heavyOffersPut_(o.OrderID, arr);
     }
     return {success: true, orderID: o.OrderID, offersCleared: changedDeal};
   });
@@ -9730,7 +9752,7 @@ function merchantHeavyReject(data) {
     const arr = heavyOffers_(o.OrderID), f = arr.find(x => x.id === String(data.offerID) && x.status === "Pending");
     if (!f) throw new Error("العرض ده لم يعد متاحًا.");
     f.status = "Rejected"; f.at = authNow_();
-    heavySaveOffers_(o.OrderID, arr);
+    heavyOffersPut_(o.OrderID, arr);
     return {success: true};
   });
 }
@@ -9745,7 +9767,7 @@ function merchantHeavyAccept(data) {
     if (!f) throw new Error("العرض ده لم يعد متاحًا.");
     requireColumns_(APP.SHEETS.USERS, ["Balance", "HeldBalance"]);
     const courier = authFindUserByID_(f.courierID);
-    if (!courier || !heavyEligible_(courier) || !bool_(courier.Available)) throw new Error("المندوب ده مش متاح دلوقتي. اختار عرض تاني.");
+    if (!courier || !heavyEligible_(courier) || !heavyFits_(o, courier) || !bool_(courier.Available)) throw new Error("المندوب ده مش متاح دلوقتي. اختار عرض تاني.");
     const orders = readTable_(APP.SHEETS.ORDERS);
     if (courierActiveCount_(orders, courier.UserID) >= ogTripMax_(courier)) throw new Error("المندوب ده عنده أوردرات نشطة كتير. اختار عرض تاني.");
     const price = round2_(f.price), comm = heavyCommission_(price);
@@ -9771,7 +9793,7 @@ function courierHeavyList(data) {
   const user = authRequireSession_((data || {}).token, "courier");
   if (!heavyEligible_(user)) return {success: true, eligible: false, items: []};
   const all = readTable_(APP.SHEETS.ORDERS);
-  const items = all.filter(o => bool_(o.IsHeavy) && String(o.Status) === "Offering" && bool_(o.IsDemo) === bool_(user.IsDemo)).map(o => {
+  const items = all.filter(o => bool_(o.IsHeavy) && String(o.Status) === "Offering" && bool_(o.IsDemo) === bool_(user.IsDemo) && heavyFits_(o, user)).map(o => {
     const v = heavyOrderView_(o), mine = heavyOffers_(o.OrderID).filter(f => String(f.courierID) === String(user.UserID)).pop();
     v.mine = mine ? {id: mine.id, price: Number(mine.price), kind: mine.kind, status: mine.status} : null;
     return v;
@@ -9788,6 +9810,7 @@ function courierHeavyRespond(data) {
   const res = withLock_(() => {
     const o = getOrder_(data.orderID);
     if (!o || !bool_(o.IsHeavy) || String(o.Status) !== "Offering" || bool_(o.IsDemo) !== bool_(user.IsDemo)) throw new Error("الطلب ده لم يعد متاحًا.");
+    if (!heavyFits_(o, user)) throw new Error("الحمولة دي مطلوب لها نوع مركبة تاني.");
     const base = Number(o.DeliveryFee) || 0;
     let price = base, kind = "accept";
     if (data.price !== undefined && data.price !== null && data.price !== "") {
@@ -9802,7 +9825,7 @@ function courierHeavyRespond(data) {
     }
     const f = {id: newID_("HVF"), courierID: String(user.UserID), price: price, kind: kind, status: "Pending", at: authNow_()};
     arr.push(f);
-    heavySaveOffers_(o.OrderID, arr);
+    heavyOffersPut_(o.OrderID, arr);
     return {success: true, offerID: f.id, kind: kind, price: price, courierID: String(user.UserID)};
   });
   try { if (res && res.success) pushHeavyOfferOwner_(String(data.orderID), {id: res.offerID, courierID: res.courierID, price: res.price, kind: res.kind}); } catch (e) {}
