@@ -289,7 +289,7 @@ function send(id){
  run('adminPanelMarkLinkSent',{token:TOKEN,orderID:id},function(r){
   if(r.alreadySent&&!confirm('تم إرسال الرابط من قبل '+(r.sentBy==='admin'?'من الأدمن':'من التاجر')+'. هل يُرسل مرة أخرى؟')){if(w)w.close();load();return}
   var num='20'+String(o.customerPhone).replace(/^0/,'');
-  var msg=(function(code){var URL=ogTrackLink_(o.trackUrl);return ['أهلاً بحضرتك 👋','أوردرك خرج وفي الطريق ليك دلوقتي 🛵💛','ده لينك تتبع أوردرك من أوردرجي: '+URL,code?'ولما المندوب يوصلك، سلّمه الكود ده عشان يسلمك الأوردر: '+code:'ولما المندوب يوصلك، هتلاقي كود التسليم في صفحة التتبع وتسلمه للمندوب.','متشاركش الكود مع حد غير المندوب وقت الاستلام.','شكرًا لثقتك فينا 🌟','📘 https:\/\/www.facebook.com/profile.php?id=61596889226497'].join('\n')})(r.deliveryCode);
+  var msg=(function(code){var URL=ogTrackLink_(o.trackUrl);return ['أهلاً بحضرتك 👋','أوردرك خرج وفي الطريق ليك دلوقتي 🛵💛','ده لينك تتبع أوردرك من أوردرجي: '+URL,'شكرًا لثقتك فينا 🌟','📘 https:\/\/www.facebook.com/profile.php?id=61596889226497'].join('\n')})(r.deliveryCode);
   var url='https:\/\/wa.me/'+num+'?text='+encodeURIComponent(msg);
   if(w){w.location.href=url}else{var __a=document.createElement('a');__a.href=url;__a.target='_blank';__a.rel='noopener noreferrer';document.body.appendChild(__a);__a.click();__a.remove()}
   load();

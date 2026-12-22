@@ -330,6 +330,18 @@ module.exports = [
       const o = { hb: Math.round(hd.getBoundingClientRect().bottom), pt: Math.round(p.getBoundingClientRect().top) }; ogCrRateClose(); document.body.style.transform = ''; return o });
     ok(Math.abs(r.hb - r.pt) <= 2, 'overlay top ' + r.pt + ' vs header bottom ' + r.hb);
   } },
+  { name: 'outcome card: "delivered" confirms in one press with no customer code; an error keeps the card open', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t);
+    await t.page.evaluate(() => { const o = courierState.trips.trips[0].orders[0]; o.Status = 'PickedUp'; o.CollectTotal = 250; window.__upd = []; const c = courierCall;
+      courierCall = function (n, d, y, b) { if (n === 'courierUpdateOrderStatus') { __upd.push(d); return setTimeout(() => __upd.length === 1 ? b('x-error') : y({ success: true }), 30) } return c.apply(this, arguments) };
+      courierAskCode(o.OrderID) });
+    await sleep(t.page, 300);
+    const st = () => t.page.evaluate(() => ({ n: __upd.length, s: (__upd[0] || {}).status, code: __upd.some(d => 'deliveryCode' in d), otp: !!document.getElementById('ogocOtp'), open: document.getElementById('courierFormModal').classList.contains('show'), err: document.getElementById('courierFormErr').textContent }));
+    await t.page.click('.ogoc-o[data-k=delivered]'); await t.page.click('#courierFormOk'); await sleep(t.page, 400); const a = await st();
+    ok(a.n === 1 && a.s === 'Delivered' && !a.code && !a.otp && a.open && a.err === 'x-error', 'no code asked, error shown in the card: ' + JSON.stringify(a));
+    await t.page.click('#courierFormOk'); await sleep(t.page, 400); const b = await st();
+    ok(b.n === 2 && !b.open && !b.otp, 'second press delivers and closes: ' + JSON.stringify(b));
+  } },
   { name: 'perf: timers/observers live count and idle callbacks', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t); await sleep(t.page, 2000);
     const rd = () => t.page.evaluate(() => ({ iv: window.__ogM.ivLive.size, mo: window.__ogM.moLive.size, ivF: window.__ogM.ivFire, moF: window.__ogM.moFire }));

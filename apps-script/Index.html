@@ -1321,8 +1321,8 @@ var mo=null;new MutationObserver(function(){var s=document.getElementById("ogCha
 html body #ogChatSheet#ogChatSheet .ogct-bar,html body #ogacChat#ogacChat .ogac-input{position:relative;display:flex;align-items:center!important;gap:0!important;padding:10px 14px calc(12px + env(safe-area-inset-bottom))!important;background:#fff!important;border-top:1px solid #EFEFEF!important;flex:none!important;direction:rtl;margin:0!important}
 html body #ogChatSheet#ogChatSheet .ogct-bar::before,html body #ogacChat#ogacChat .ogac-input::before{content:"";position:absolute;top:10px;height:46px;right:14px;left:70px;box-sizing:border-box;border-radius:23px;background:#F3F4F6;border:1px solid #E4E6EA;pointer-events:none}
 html body #ogChatSheet#ogChatSheet .ogct-bar>*,html body #ogacChat#ogacChat .ogac-input>*{position:relative}
-html body #ogChatSheet#ogChatSheet .ogct-in,html body #ogacChat#ogacChat .ogac-in{order:1;flex:1 1 auto!important;width:auto!important;min-width:0!important;height:46px!important;margin:0!important;padding:0 18px 0 6px!important;border:0!important;border-radius:23px!important;background:transparent!important;box-shadow:none!important;outline:0!important;color:#111!important;font:600 14px/1.4 Cairo,Arial,sans-serif!important;text-align:right}
-html body #ogChatSheet#ogChatSheet .ogct-in::placeholder,html body #ogacChat#ogacChat .ogac-in::placeholder{color:#8A8F98;opacity:1}
+html body #ogChatSheet#ogChatSheet .ogct-in,html body #ogacChat#ogacChat .ogac-in{order:1;flex:1 1 auto!important;width:auto!important;min-width:0!important;height:46px!important;margin:0!important;padding:0 18px 0 6px!important;border:0!important;border-radius:23px!important;background:transparent!important;box-shadow:none!important;outline:0!important;color:#111!important;font:600 12.5px/1.4 Cairo,Arial,sans-serif!important;text-align:right}
+html body #ogChatSheet#ogChatSheet .ogct-in::placeholder,html body #ogacChat#ogacChat .ogac-in::placeholder{color:#8A9094;opacity:1}
 html body #ogChatSheet#ogChatSheet .ogct-att,html body #ogacChat#ogacChat .ogac-att{order:2;flex:none!important;width:38px!important;height:46px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#111!important;display:flex!important;align-items:center;justify-content:center;cursor:pointer}
 html body #ogChatSheet#ogChatSheet #ogctCam,html body #ogacChat#ogacChat [data-ogac-pic=cam]{order:3;margin-left:8px!important}
 html body #ogChatSheet#ogChatSheet .ogct-att svg,html body #ogacChat#ogacChat .ogac-att svg{width:21px!important;height:21px!important;fill:none!important;stroke:#111!important;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -1341,23 +1341,23 @@ html body #ogChatSheet#ogChatSheet .ogct-send svg,html body #ogacChat#ogacChat .
 #ogacChat .ogac-back svg{width:20px;height:20px;fill:none;stroke:#111;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #ogacChat .ogac-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px;display:flex;flex-direction:column;gap:12px}
 #ogacChat .ogac-body>*{flex:none}
-#ogacChat .ogac-day{align-self:center;background:#E1E4E9;color:#666;font-size:11px;font-weight:600;padding:4px 16px;border-radius:14px}
-#ogacChat .ogac-msg{max-width:82%;padding:12px 14px 9px;border-radius:18px;font-size:14px;font-weight:600;line-height:1.6;overflow-wrap:anywhere}
+#ogacChat .ogac-day{align-self:center;background:#E1E4E9;color:#777;font-size:11px;font-weight:600;padding:4px 16px;border-radius:14px}
+#ogacChat .ogac-msg{max-width:82%;padding:12px 14px 9px;border-radius:18px;font-size:12.5px;font-weight:600;line-height:1.7;overflow-wrap:anywhere}
 #ogacChat .ogac-msg.bot{align-self:flex-start;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.06)}#ogacChat .ogac-msg.me{align-self:flex-end;background:#1C1C1E;color:#fff}
-#ogacChat .ogac-msg h3{margin:0;font-size:16px;font-weight:800;line-height:1.5}
-#ogacChat .ogac-time{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:11px;font-weight:600;color:#8A8F98}#ogacChat .me .ogac-time{color:#CFCFD4;flex-direction:row-reverse;justify-content:flex-end}
+#ogacChat .ogac-msg h3{margin:0;font-size:14px;font-weight:800;line-height:1.5}
+#ogacChat .ogac-time{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:11px;font-weight:600;color:#8A9094}#ogacChat .me .ogac-time{color:#CFCFD4;flex-direction:row-reverse;justify-content:flex-end}
 #ogacChat .ogac-tk{display:inline-flex;color:#9AA0A4}#ogacChat .ogac-tk.read{color:#F5B92E}#ogacChat .ogac-tk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #ogacChat .ogac-pic{display:block;max-width:220px;max-height:260px;border-radius:12px;margin:-4px -6px 4px}
 #ogacChat .ogac-go{display:block;width:100%;min-height:44px;margin-top:10px;border:0;border-radius:14px;background:#111;color:#fff;font:800 14px Cairo,Arial,sans-serif;cursor:pointer}
 #ogacChat .ogac-typing{align-self:flex-start;background:#fff;border-radius:18px;padding:12px 16px;font-size:12.5px;font-weight:600;color:#777}
 #ogacChat .ogac-sum{align-self:flex-start;width:94%;background:#fff;border-radius:18px;padding:14px 16px 10px;border:1px solid #E6E8EC}
-#ogacChat .ogac-sh{display:flex;align-items:flex-start;gap:12px}#ogacChat .ogac-sh>div{flex:1}#ogacChat .ogac-sh b{display:block;font-size:16px;font-weight:800;line-height:1.5}
-#ogacChat .ogac-sh strong{display:block;font-size:32px;font-weight:900;line-height:1.3;color:#12853F}#ogacChat .ogac-sh strong small{font-size:16px;font-weight:800}
+#ogacChat .ogac-sh{display:flex;align-items:flex-start;gap:12px}#ogacChat .ogac-sh>div{flex:1}#ogacChat .ogac-sh b{display:block;font-size:14px;font-weight:800;line-height:1.5}
+#ogacChat .ogac-sh strong{display:block;font-size:32px;font-weight:900;line-height:1.3;color:#1E9E5A}#ogacChat .ogac-sh strong small{font-size:14px;font-weight:800}
 #ogacChat .ogac-sh>span{flex:none;width:52px;height:52px;border-radius:16px;background:#DDF3E5;display:flex;align-items:center;justify-content:center}#ogacChat .ogac-sh svg{width:28px;height:28px}
-#ogacChat .ogac-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #E6E8EC;font-size:14px;font-weight:600}#ogacChat .ogac-r b{font-weight:800;white-space:nowrap}
+#ogacChat .ogac-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #E6E8EC;font-size:12.5px;font-weight:600}#ogacChat .ogac-r b{font-weight:800;white-space:nowrap}
 #ogacChat .ogac-g{display:flex;align-items:center;gap:8px;padding:12px 0 8px;font-size:14px;font-weight:800}#ogacChat .ogac-g svg{width:26px;height:26px;flex:none}#ogacChat .ogac-g span{flex:1}
 #ogacChat .ogac-pr{height:12px;border-radius:6px;background:#E4E6EA;overflow:hidden}#ogacChat .ogac-pr i{display:block;height:100%;border-radius:6px;background:#F5B92E}
-#ogacChat .ogac-gt{margin-top:8px;font-size:14px;font-weight:600}#ogacChat .ogac-gt b{font-weight:800}
+#ogacChat .ogac-gt{margin-top:8px;font-size:12.5px;font-weight:600}#ogacChat .ogac-gt b{font-weight:800}
 #ogacChat .ogac-sum .ogac-time{justify-content:flex-end}
 html body #ogacChat .og-currency-value,html body #ogacChat .og-currency-value *{color:inherit!important;font:inherit!important;background:none!important}
 #ogacChat .ogac-strip{flex:none;display:flex;gap:10px;overflow-x:auto;padding:12px 14px 2px;background:#fff;scrollbar-width:none}#ogacChat .ogac-strip::-webkit-scrollbar{display:none}
