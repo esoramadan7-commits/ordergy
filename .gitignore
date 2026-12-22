@@ -1,2 +1,5 @@
 preview/
 tools/test/results/shots/
+tools/test/results/shard-*.md
+tools/test/results/perf.md
+tools/test/results/visual.md
