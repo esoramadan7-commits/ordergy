@@ -1,8 +1,9 @@
 /* ===== سويتش أوردر: a return (full, failed or the refused pieces of a partial delivery) handed to a nearby courier =====
-   Built on the return-transfer record in Code.js (ReturnTransferJSON). The offer goes to ONE courier (toID). Money: the second courier
+   Built on the return-transfer record in Code.js (ReturnTransferJSON). The first offer goes to ONE courier (toID);
+   after his no (or no answer) it goes to every nearby courier at once (toID '*', toIDs) and the first to accept takes it. Money: the second courier
    pays the first the goods money + the shipping the customer did not pay, and collects it with the return fee from the merchant.
    Custody moves only when the second courier enters the first one's 4-digit code. */
-const OGSW = {NEAR_KM: 5, LOC_S: 300, OFFER_MS: 5 * 60000, MEET_MS: 60 * 60000, TRY: 3, GAIN: 0.8, SKIP_S: 300};
+const OGSW = {NEAR_KM: 5, LOC_S: 300, OFFER_MS: 5 * 60000, MEET_MS: 60 * 60000, TRY: 3, ALL: 10, TOLD_MS: 15 * 60000, GAIN: 0.8, SKIP_S: 300};
 
 /** Where the two meet: the middle of the real road between them, so both arrive at about the same time. Under 300 m apart, or with no road answer, it is the first courier's own place. */
 function ogSwMeet_(a, b, route) {
@@ -47,8 +48,20 @@ function ogSwOpen_(o, user) {
   if (String(o.CourierID) !== String(user.UserID) || returnTransferCommitted_(o)) throw new Error("المرتجع مش معاك أو اتنقل بالفعل.");
   const old = returnTransferRecord_(o), no = ((old && old.declined) || []).slice();
   if (old && (old.cashReceivedAt || returnTransferLive_(old))) throw new Error("فيه نقل شغال للمرتجع ده بالفعل.");
-  if (old && old.toID && no.indexOf(old.toID) < 0) no.push(old.toID);
+  (!old ? [] : old.acceptedAt ? [old.targetID] : old.toIDs || (old.toID ? [old.toID] : [])).forEach(id => { if (no.indexOf(id) < 0) no.push(id); });
   return no;
+}
+
+/** Is this courier asked right now? */
+function ogSwInvited_(p, id) { id = String(id); return p.toIDs ? p.toIDs.indexOf(id) >= 0 && (p.declined || []).indexOf(id) < 0 : p.toID === id; }
+/** He was asked with the others and somebody else took it: he is told for 15 minutes. */
+function ogSwLost_(p, id) { return !!p.toIDs && !!p.acceptedAt && p.targetID !== String(id) && ogSwInvited_(p, id) && Date.now() - Date.parse(p.acceptedAt) < OGSW.TOLD_MS; }
+/** The record as one viewer sees it: each asked courier has his own meeting point and distance until one accepts. */
+function ogSwFor_(p, viewerID) {
+  if (!p || !p.toIDs) return p;
+  const id = String(viewerID);
+  if (p.state === "Offered" && ogSwInvited_(p, id)) return Object.assign({}, p, p.each[id] || {}, {toID: id});
+  return ogSwLost_(p, id) ? Object.assign({}, p, {lost: true}) : p;
 }
 
 /** On the second courier's way: the merchant is within 3 km of the route or up to 10 km beyond its last stop, and no stop he already has is delayed more than 10 minutes. */
@@ -90,7 +103,14 @@ function courierSwitchFind(data) {
   DEMO_ROUTE_ON_ = !!(DEMO.SKIP_DOOR_CHECK && bool_(user.IsDemo));
   let no, money;
   try { no = ogSwOpen_(o, user); money = ogSwMoney_(o); } catch (e) { return {success: true, found: false, note: e.message}; }
-  const here = returnTransferPoint_(data), near = [];
+  const here = returnTransferPoint_(data);
+  for (const x of ogSwNear_(o, user, here, no, all, OGSW.TRY, 1)) return {success: true, found: true, orderID: String(o.OrderID), to: ogSwCard_(x, all), money: money};
+  return {success: true, found: false};
+}
+
+/** Nearby couriers who fit, nearest first: at most `tries` are checked and `want` returned. */
+function ogSwNear_(o, user, here, no, all, tries, want) {
+  const near = [], fit = [];
   readTable_(APP.SHEETS.USERS).forEach(u => {
     if (String(u.Role) !== "courier" || String(u.UserID) === String(user.UserID) || no.indexOf(String(u.UserID)) >= 0 || !bool_(u.Available) || String(u.AccountStatus) !== "Active" || bool_(u.IsDemo) !== bool_(o.IsDemo)) return;
     const p = returnTransferLocation_(u.UserID) || dispatchFreshLocation_(u.UserID, OGSW.LOC_S);
@@ -98,14 +118,40 @@ function courierSwitchFind(data) {
   });
   near.sort((a, b) => a.km - b.km);
   const cache = CacheService.getScriptCache();
-  for (const n of near.slice(0, OGSW.TRY)) {
+  for (const n of near.slice(0, tries)) {
     const skip = "SWNO_" + String(o.OrderID) + "_" + String(n.u.UserID);   // did not fit a moment ago: no new road questions for 5 minutes
     if (cache.get(skip)) continue;
     const x = ogSwFit_(n.u, o, here, all);
-    if (x) return {success: true, found: true, orderID: String(o.OrderID), to: ogSwCard_(x, all), money: money};
-    cache.put(skip, "1", OGSW.SKIP_S);
+    if (x) { fit.push(x); if (fit.length >= want) break; } else cache.put(skip, "1", OGSW.SKIP_S);
   }
-  return {success: true, found: false};
+  return fit;
+}
+
+/** After the first no (or no answer): every nearby courier who fits is asked at the same moment, for 5 minutes. Roads are asked before the lock. */
+function ogSwSpread_(orderID, user, here) {
+  const all = readTable_(APP.SHEETS.ORDERS), o = all.find(x => String(x.OrderID) === String(orderID)), was = returnTransferRecord_(o);
+  if (!was || was.toIDs || was.acceptedAt || !(was.state === "Declined" || (was.state === "Offered" && !returnTransferLive_(was)))) return {success: true, found: false};
+  const fit = ogSwNear_(o, user, here, ogSwOpen_(o, user), all, OGSW.ALL, OGSW.ALL);
+  if (!fit.length) return {success: true, found: false};
+  const each = {};
+  fit.forEach(x => { each[String(x.user.UserID)] = {meet: {lat: x.meet.lat, lng: x.meet.lng}, meetPlace: ogSwPlace_(x.meet), km: round2_(x.km), addedMinutes: x.addedMinutes, addedKm: round2_(x.addedKm)}; });
+  return withLock_(() => {
+    const now = getOrder_(orderID), p0 = returnTransferRecord_(now);
+    if (!p0 || p0.id !== was.id || p0.state !== was.state) return {success: true, found: false};   // cancelled or changed meanwhile
+    const no = ogSwOpen_(now, user), a = returnTransferAdvance_(now), m = ogSwMoney_(now), ids = Object.keys(each);
+    const p = {version: 1, id: newID_("RTX"), sourceID: String(user.UserID), targetID: "", toID: "*", toIDs: ids, each: each, declined: no, firstID: String(was.toID), firstLate: was.state !== "Declined", state: "Offered", createdAt: authNow_(), expiresAt: Date.now() + OGSW.OFFER_MS,
+      meet: each[ids[0]].meet, advanceAmount: a.amount, advanceBasis: a.basis, outboundDue: m.ship, outboundReceivedAt: "", outboundReceivedBasis: "", attempts: 0, feeMode: RT_FEE_MODE_, handoffAmount: m.total};
+    returnTransferSave_(now, p);
+    return {success: true, found: true, count: ids.length};
+  });
+}
+
+/** The first courier's phone asks for the same thing when the server had no fresh position for him, or nobody answered. */
+function courierSwitchSpread(data) {
+  data = data || {};
+  const user = authRequireSession_(data.token, "courier");
+  DEMO_ROUTE_ON_ = !!(DEMO.SKIP_DOOR_CHECK && bool_(user.IsDemo));
+  return ogSwSpread_(data.orderID, user, returnTransferPoint_(data));
 }
 
 /** The first courier said yes: the offer goes to that one courier for 5 minutes. */
@@ -138,10 +184,12 @@ function courierSwitchAccept(data) {
     ogDebtAcceptGate233_(authFindUserByID_(user.UserID));
     const all = readTable_(APP.SHEETS.ORDERS), o = all.find(x => String(x.OrderID) === String(data.orderID)), p = returnTransferRecord_(o);
     if (p && p.id === String(data.transferID) && p.state === "Accepted" && p.targetID === String(user.UserID)) return {success: true};
-    if (!p || p.id !== String(data.transferID) || p.toID !== String(user.UserID) || p.state !== "Offered" || !returnTransferLive_(p)) throw new Error("العرض انتهى أو اتلغى.");
+    if (p && p.id === String(data.transferID) && ogSwLost_(p, user.UserID)) throw new Error("خلاص، مندوب تاني قبل المرتجع قبلك.");
+    if (!p || p.id !== String(data.transferID) || !ogSwInvited_(p, user.UserID) || p.state !== "Offered" || !returnTransferLive_(p)) throw new Error("العرض انتهى أو اتلغى.");
     returnTransferValidate_(o, p);
     const blocked = returnTransferCanReceive_(user, o, all, null, courierGate_(all, user.UserID));
     if (blocked) throw new Error(blocked);
+    if (p.toIDs) { Object.assign(p, p.each[String(user.UserID)]); p.toID = String(user.UserID); delete p.each; }
     p.state = "Accepted"; p.targetID = p.toID; p.acceptedAt = authNow_(); p.expiresAt = Date.now() + OGSW.MEET_MS;
     returnTransferSave_(o, p);
     return {success: true};
@@ -151,14 +199,25 @@ function courierSwitchAccept(data) {
 function courierSwitchDecline(data) {
   data = data || {};
   const user = authRequireSession_(data.token, "courier");
-  return withLock_(() => {
+  let first = "";
+  const done = withLock_(() => {
     const o = getOrder_(data.orderID), p = returnTransferRecord_(o);
-    if (!p || p.id !== String(data.transferID) || p.toID !== String(user.UserID)) throw new Error("العرض مش موجود.");
-    if (p.state !== "Offered") return {success: true};
-    p.state = "Declined"; p.declinedAt = authNow_(); p.declined = (p.declined || []).concat([p.toID]);
+    if (!p || p.id !== String(data.transferID)) throw new Error("العرض مش موجود.");
+    if (p.state !== "Offered" || (p.toIDs && !ogSwInvited_(p, user.UserID))) return {success: true};
+    if (!ogSwInvited_(p, user.UserID)) throw new Error("العرض مش موجود.");
+    p.declined = (p.declined || []).concat([String(user.UserID)]);
+    if (!p.toIDs || p.toIDs.every(id => p.declined.indexOf(id) >= 0)) { p.state = "Declined"; p.declinedAt = authNow_(); }
     returnTransferSave_(o, p);
+    if (!p.toIDs) first = p.sourceID;
     return {success: true};
   });
+  // The first no: ask everybody nearby at once, from the first courier's last position. Without one his phone asks by itself (courierSwitchSpread).
+  if (first) try {
+    const here = returnTransferLocation_(first) || dispatchFreshLocation_(first, OGSW.LOC_S), u = authFindUserByID_(first);
+    DEMO_ROUTE_ON_ = !!(DEMO.SKIP_DOOR_CHECK && u && bool_(u.IsDemo));
+    if (here && u) ogSwSpread_(data.orderID, u, here);
+  } catch (e) { console.warn("switch spread: " + (e && e.message)); }
+  return done;
 }
 
 /** While the two are on their way: saves my position, returns the other courier's real one, the meeting point and my road to it. Read-only on the sheets. */
@@ -194,7 +253,8 @@ function ogSwView_(o, p, peer, viewerID, invited, source) {
     try { const res = JSON.parse(o.PieceResults || "[]"); back = JSON.parse(o.PiecesJSON || "[]").filter((x, i) => String(res[i]) === "rejected").map(x => ({name: String(x.name || ""), price: num_(x.price)})); } catch (e) { back = []; }
   }
   const early = goodsPaidEarly_(o);
-  return {sw: true, isInvited: invited, wasAccepted: !!p.acceptedAt, otpExpiresAt: source && p.cashReceivedAt ? Number(p.otpExpiresAt) || 0 : 0, partial: !!o.PartialReturnState, pieces: back, goods: p.advanceAmount, ship: p.outboundDue, shipPaid: customerShipPaid_(o) || 0, paidMerchant: o.PartialReturnState ? early : 0, keptPrice: o.PartialReturnState && early ? num_(o.TotalAmount) : 0,
+  const firstUser = source && p.firstID ? authFindUserByID_(p.firstID) || {} : {};
+  return {sw: true, all: !!p.toIDs, askCount: source && p.toIDs ? p.toIDs.filter(id => ogSwInvited_(p, id)).length : 0, firstName: String(firstUser.Name || ""), firstLate: !!p.firstLate, isInvited: invited, wasAccepted: !!p.acceptedAt, otpExpiresAt: source && p.cashReceivedAt ? Number(p.otpExpiresAt) || 0 : 0, partial: !!o.PartialReturnState, pieces: back, goods: p.advanceAmount, ship: p.outboundDue, shipPaid: customerShipPaid_(o) || 0, paidMerchant: o.PartialReturnState ? early : 0, keptPrice: o.PartialReturnState && early ? num_(o.TotalAmount) : 0,
     merchantPays: round2_(p.advanceAmount + p.outboundDue + (num_(o.ReturnFee) || APP.RETURN_FEE)), platformShare: num_(o.ReturnPlatformShare) || APP.RETURN_PLATFORM_SHARE, myDelivery: source ? courierDeliveryProfit227_(o) : 0,
     peerName: String(peer.Name || ""), place: p.meetPlace || "", km: p.km, addedMinutes: p.addedMinutes, addedKm: p.addedKm, storeArea: orderArea_(o, "pickup")};
 }

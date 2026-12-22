@@ -15,7 +15,7 @@ set('getOrder_', id => J(db[S.ORDERS].find(o => o.OrderID === String(id)) || nul
 set('updateOrder_', (id, c) => { const o = db[S.ORDERS].find(x => x.OrderID === id), was = J(o); Object.assign(o, c); ctx.ogOrderChanged_(was, J(o)) });
 set('updateRowWhere_', (n, f, c) => db[n].filter(f).forEach(r => Object.assign(r, c))); set('appendStrict_', (n, r) => { db[n].push(r); return r });
 set('withLock_', f => f()); set('newID_', p => p + '-' + (++seq)); set('nextTripName_', () => 'T'); set('vipMap_', () => ({})); set('isVipOrder_', () => false);
-set('CacheService', { getScriptCache: () => ({ get: k => cache[k] === undefined ? null : cache[k], put: (k, v) => { cache[k] = v }, remove: k => { delete cache[k] } }) });
+set('CacheService', { getScriptCache: () => ({ getAll: () => ({}), putAll: () => {}, get: k => cache[k] === undefined ? null : cache[k], put: (k, v) => { cache[k] = v }, remove: k => { delete cache[k] } }) });
 set('Utilities', { getUuid: () => 'abcdef12-3456-7890-abcd-ef1234567890', formatDate: () => '20261222' }); set('ogSwPlace_', () => 'شارع الطيران');
 set('courierRequireDocuments_', () => {}); set('courierRequireDocsApproved_', () => {}); set('ogDebtAcceptGate233_', () => {}); set('courierGate_', () => ({ proof: [], open: [], unrated: [] })); set('ogVehicleMaxKg_', () => 0);
 set('courierLastLocation_', () => null); set('pushEnabled_', () => true); set('ogPushQueue_', f => f()); set('sendPush_', e => push.push(e)); set('ogSigQueue_', () => {}); set('ogAfterWrite_', () => {}); set('ogPushOwnerNews_', () => {});
@@ -70,7 +70,22 @@ ok(led.length === 1 && led[0][0] === 'C2' && led[0][2] === 15 && ctx.courierRetu
 
 // Refusal, prices by type and weight, heavy, far, and the 10 km rule.
 reset([ord({ OrderID: 'F', Status: 'Returned', CustomerShipPaid: 0 })]); at('C3', km(A, 3)); offer('F'); as('C2', 'courierSwitchDecline', { orderID: 'F', transferID: rec('F').id });
-ok(rec('F').state === 'Declined' && push.some(e => e.userID === 'C1' && /رفض/.test(e.title)), 'refused: the first courier is told and keeps the parcel'); ok(find('F').to.name === 'سيد فتحي', 'then the next nearby courier is offered, not the one who refused');
+ok(push.some(e => e.userID === 'C1' && /رفض/.test(e.title) && /كل المناديب/.test(e.body)), 'refused: the first courier hears it will go to everybody nearby');
+ok(rec('F').state === 'Offered' && rec('F').toIDs.join() === 'C3' && push.some(e => e.userID === 'C3' && /طريقك/.test(e.title)) && !view('F', 'C2'), 'the next offer leaves by itself, not to the one who refused');
+// Everybody at once: three more couriers nearby, the first to accept takes it, the others are told.
+const crowd = () => { reset([ord({ OrderID: 'F', Status: 'Returned', CustomerShipPaid: 0 })]); ['C4', 'C5'].forEach(c => db[S.USERS].push(user(c, 'مندوب ' + c))); at('C3', km(A, 3)); at('C4', km(A, 2.5)); at('C5', km(A, -20)); offer('F'); as('C2', 'courierSwitchDecline', { orderID: 'F', transferID: rec('F').id }); return rec('F') };
+let g = crowd(); ok(g.toIDs.slice().sort().join() === 'C3,C4' && ['C3', 'C4'].every(c => view('F', c).isInvited && push.some(e => e.userID === c && /طريقك/.test(e.title))), 'both nearby couriers are asked at the same moment, the far one is not');
+const src = view('F', 'C1'); ok(src.all && src.askCount === 2 && src.firstName === 'أحمد سمير' && !src.firstLate, 'the first courier sees who refused and that 2 are being asked');
+ok(Math.abs(view('F', 'C3').km - 3) < 0.1 && Math.abs(view('F', 'C4').km - 2.5) < 0.1 && view('F', 'C3').meetingLat > view('F', 'C4').meetingLat, 'each one has his own distance and meeting point');
+const gd = { orderID: 'F', transferID: g.id }; as('C4', 'courierSwitchAccept', gd);
+ok(rec('F').state === 'Accepted' && rec('F').targetID === 'C4' && Math.abs(rec('F').km - 2.5) < 0.1 && !rec('F').each && push.some(e => e.userID === 'C1' && /وافق/.test(e.title)), 'the first to accept takes it, with his meeting point');
+ok(/مندوب تاني قبل/.test(thr(() => as('C3', 'courierSwitchAccept', gd))) && view('F', 'C3').state === 'Taken' && !view('F', 'C3').sourcePhone && push.some(e => e.userID === 'C3' && /اتاخد/.test(e.title)) && !push.some(e => e.userID === 'C2' && /اتاخد/.test(e.title)), 'the other one is told it is taken; the one who refused is left alone');
+ok(ctx.returnTransferParticipantViews_(ctx.readTable_(S.ORDERS), { UserID: 'C3' }, ctx.usersById_()).length === 1, 'the taken card reaches his screen');
+g = crowd(); ['C3', 'C4'].forEach((c, k) => { as(c, 'courierSwitchDecline', { orderID: 'F', transferID: g.id }); ok(rec('F').state === (k ? 'Declined' : 'Offered'), k ? 'all refused: closed' : 'one of them refused: the other is still asked') }); ok(push.some(e => e.userID === 'C1' && /مفيش حد/.test(e.title)), 'and the first courier is told nobody took it');
+g = crowd(); as('C1', 'courierCancelReturnTransfer', { orderID: 'F', transferID: g.id }); ok(rec('F').state === 'Cancelled' && ['C3', 'C4'].every(c => push.some(e => e.userID === c && /اتلغى/.test(e.title))), 'the first courier cancels: everybody asked is told');
+reset([ord({ OrderID: 'F', Status: 'Returned', CustomerShipPaid: 0 })]); at('C3', km(A, 3)); offer('F'); const lt = rec('F'); lt.expiresAt = Date.now() - 1; row('F').ReturnTransferJSON = JSON.stringify(lt);
+ok(as('C1', 'courierSwitchSpread', Object.assign({ orderID: 'F' }, pos(A))).found && rec('F').firstLate && rec('F').toIDs.join() === 'C3', 'no answer in 5 minutes: same thing, everybody else is asked');
+reset([ord({ OrderID: 'F', Status: 'Returned', CustomerShipPaid: 0 })]); offer('F'); as('C2', 'courierSwitchDecline', { orderID: 'F', transferID: rec('F').id }); ok(rec('F').state === 'Declined' && !as('C1', 'courierSwitchSpread', Object.assign({ orderID: 'F' }, pos(A))).found, 'nobody else nearby: the parcel stays with him');
 reset([ord({ OrderID: 'V', Status: 'Returned', DeliveryFee: 240, CourierEarning: 192, CustomerShipPaid: 40 })]); ok(find('V').money.ship === 200, 'VIP with extra weight (shipping 240, customer paid 40): 200 left, from the order itself');
 reset([ord({ OrderID: 'H', Status: 'Returned', IsHeavy: true })]); ok(!find('H').found && thr(() => offer('H')), 'heavy transport is never offered');
 reset([ord({ OrderID: 'F', Status: 'Returned', SettlementStatus: 'CashAsk' })]); ok(!find('F').found, 'not offered while the merchant has not confirmed the cash');
@@ -79,3 +94,6 @@ const busy = (k, lng) => ({ OrderID: 'B', MerchantID: 'M2', CourierID: 'C2', Tri
 const withTrip = b => { reset([ord({ OrderID: 'F', Status: 'Returned' }), b]); db[S.TRIPS].push({ TripID: 'T2', CourierID: 'C2', Status: 'Active', RoutePlan: '[]' }); return find('F').found };
 ok(withTrip(busy(4)), 'second courier in a trip, merchant 4 km beyond his last stop: offered'); ok(withTrip(busy(12)), 'merchant on his line: offered'); ok(!withTrip(busy(-4)), 'last stop 12 km from the merchant, the other way: not offered');
 withTrip(busy(4)); offer('F'); run('F'); ok(row('F').ReturnCarrierTripID === 'T2' && JSON.parse(db[S.TRIPS].find(t => t.TripID === 'T2').RoutePlan).some(k => /^r:/.test(k)), 'the return joins his running trip as a stop');
+// A new order while a courier is in a trip.
+set('hoursClock_', () => ({ open: true })); const way = (lat, x) => { withTrip(busy(4)); push.length = 0; ctx.pushNewOffer_(Object.assign({ OrderID: 'N', Status: 'New', MerchantID: 'M2', PickupMapURL: `https://maps.google.com/?q=${km(A, 3)},${LNG}`, DeliveryLat: km(A, lat), DeliveryLng: LNG, CourierEarning: 95 }, x)); return push.filter(e => (e.userIDs || []).includes('C2') && /في طريقك/.test(e.title)) };
+let w = way(8); ok(w.length === 1 && /95 ج/.test(w[0].body), 'in a trip: a new order on his way sends a notification with his earning from the order'); ok(!way(40).length, 'an order off his way does not'); ok(!way(8, { IsHeavy: true }).length, 'heavy does not');

@@ -7493,7 +7493,8 @@ function returnTransferCanReceive_(u,o,all,summary,gate){
   return '';
 }
 function returnTransferView_(o,viewerID,users){
-  const p=returnTransferRecord_(o);if(!p)return null;
+  const p=ogSwFor_(returnTransferRecord_(o),viewerID);if(!p)return null;
+  if(p.lost)return {id:p.id,orderID:String(o.OrderID),sw:true,state:'Taken',isSource:false,isTarget:false,expiresAt:Date.parse(p.acceptedAt)};
   const source=String(viewerID)===p.sourceID,target=String(viewerID)===String(p.targetID||''),invited=!target&&p.state==='Offered'&&String(viewerID)===String(p.toID||''),merchant=String(viewerID)===String(o.MerchantID);if(!source&&!target&&!merchant&&!invited)return null;
   const s=users&&users[p.sourceID]||{},r=users&&users[p.targetID||(merchant?'':p.toID)]||{},m=returnTransferMoney_(o);
   let state=p.state;if(!p.cashReceivedAt&&['Offered','Accepted'].includes(state)&&Date.now()>Number(p.expiresAt))state='Expired';if(o.ReturnHandedOverAt&&state!=='Committed')state='Closed';
@@ -7506,7 +7507,7 @@ function returnTransferView_(o,viewerID,users){
   if(source&&p.cashReceivedAt&&p.state==='Accepted'&&!v.otpExpired&&!v.otpLocked)v.sourceOTP=String(p.otp||'');
   return v;
 }
-function returnTransferParticipantViews_(orders,user,users){return orders.filter(o=>{const p=returnTransferRecord_(o);return p&&(p.sourceID===String(user.UserID)||p.targetID===String(user.UserID)||(p.state==='Offered'&&p.toID===String(user.UserID)));}).map(o=>{const v=returnTransferView_(o,user.UserID,users);v.physicalCount=dispatchPhysicalOrders_(orders,user).length;return v;});}
+function returnTransferParticipantViews_(orders,user,users){return orders.filter(o=>{const p=returnTransferRecord_(o);return p&&(p.sourceID===String(user.UserID)||p.targetID===String(user.UserID)||(p.state==='Offered'&&ogSwInvited_(p,user.UserID))||ogSwLost_(p,user.UserID));}).map(o=>{const v=returnTransferView_(o,user.UserID,users);v.physicalCount=dispatchPhysicalOrders_(orders,user).length;return v;});}
 function returnTransferOffers_(user,all,users,summary,gate){
   if(!RT_POLICY_APPROVED_)return {offers:[],note:''};const here=returnTransferLocation_(user.UserID);if(!here)return {offers:[],note:'حدّث موقعك الدقيق علشان نتحقق من عروض نقل المرتجعات بالطريق.'};
   const candidates=all.filter(o=>{const p=returnTransferRecord_(o);return p&&!p.toID&&p.state==='Offered'&&returnTransferLive_(p)&&String(o.Status)==='Returned'&&!o.ReturnHandedOverAt&&!bool_(o.MerchantReturnConfirmed)&&p.sourceID!==String(user.UserID)&&bool_(o.IsDemo)===bool_(user.IsDemo);}).map(o=>({o:o,p:returnTransferRecord_(o)}));

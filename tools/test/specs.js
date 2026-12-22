@@ -107,6 +107,25 @@ module.exports = [
     ok(await p.evaluate(() => !!document.querySelector('#ogacChat [data-ogac-go=pic]')), 'no answer: a send-to-support button shows');
     await p.click('#ogacChat [data-ogac-back]'); ok(await p.evaluate(() => !document.getElementById('ogacOv')), 'back closes it');
   } },
+  { name: 'switch: everybody nearby is asked after the first no; support message; returned order details', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t); const p = t.page, spread = []; t.srv.setHandler('courierSwitchSpread', a => { spread.push(a[0]); return { success: true, found: false } });
+    const base = { id: 'X1', orderID: 'ORD-SW1', sw: true, isSource: true, handoffAmount: 560, firstName: 'أحمد سمير', peerName: '', expiresAt: Date.now() + 3e5 };
+    const put = v => p.evaluate(v => { const e = document.getElementById('ogSw'); e && e.remove(); courierState.trips = Object.assign({}, courierState.trips, { transfers: [v] }); courierRender() }, v);
+    const see = async () => { await sleep(p, 700); return p.evaluate(() => { const e = document.getElementById('ogSw'); return e ? { t: e.innerText.replace(/\s+/g, ' '), b: [...e.querySelectorAll('.bts button')].map(b => [b.innerText.trim(), Math.round(b.getBoundingClientRect().left), b.className]) } : { t: '', b: [] } }) };
+    await p.evaluate(() => courierTab('trips')); await sleep(p, 1500); await put(Object.assign({ state: 'Offered', all: true, askCount: 3 }, base)); let s = await see();
+    ok(/أحمد رفض المرتجع/.test(s.t) && /كل المناديب القريبين منك \(3\)/.test(s.t) && /هنبعتلك/.test(s.t), 'first courier: ' + s.t.slice(0, 120));
+    ok(s.b.length === 2 && s.b[0][0] === 'تمام' && s.b[0][1] < s.b[1][1] && s.b[1][0] === 'إلغاء النقل', 'black تمام on the left, cancel on the right: ' + JSON.stringify(s.b));
+    if (process.env.OG_SHOT) await p.screenshot({ path: process.env.OG_SHOT + '1.png' });
+    await put(Object.assign({}, base, { id: 'X2', state: 'Declined', peerName: 'أحمد سمير' })); await sleep(p, 900); s = await see();
+    ok(spread.length === 1 && spread[0].orderID === 'ORD-SW1' && /مفيش مندوب تاني قريب/.test(s.t), 'refused with no position on the server: this phone asks once, then says nobody is near');
+    await put({ id: 'X3', orderID: 'ORD-SW2', sw: true, state: 'Taken', isSource: false, expiresAt: Date.now() }); s = await see(); ok(/حد قبل المرتجع/.test(s.t) && s.b.length === 1, 'the others are told it is taken'); if (process.env.OG_SHOT) await p.screenshot({ path: process.env.OG_SHOT + '2.png' });
+    await p.evaluate(() => ogSwSeen_()); await sleep(p, 300);
+    let m = await p.evaluate(() => ogSupportMsg_()); ok(/أنا منصور سيد، مندوب معاكم/.test(m) && /عندي مشكلة في: رحلاتي/.test(m), 'support message: ' + m.replace(/\n/g, ' / '));
+    await p.evaluate(() => courierForm('الريسيت', '<div>أوردر ORD-77AB</div>', 'تمام', () => {})); await sleep(p, 500); m = await p.evaluate(() => ogSupportMsg_()); ok(/رحلاتي، الريسيت \(أوردر ORD-77AB\)/.test(m), 'with a window open: ' + m.replace(/\n/g, ' / '));
+    await p.evaluate(() => document.querySelector('#courierFormModal').classList.remove('show')); await p.evaluate(() => ogChatOpen()); await sleep(p, 600); m = await p.evaluate(() => { document.querySelector('[data-ogac-q="1"]').click(); return ogSupportMsg_() }); await sleep(p, 1200);
+    ok(/في: رحلاتي( \(|\n)/.test(m), 'from the assistant: the screen under it');
+    if (process.env.OG_SHOT) await p.screenshot({ path: process.env.OG_SHOT + '3.png' });
+  } },
   { name: 'notifications: grey unread rows, mark-all-read wording, full text, copy order id, details button on action items, repeated items grouped', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t);
     await t.page.evaluate(() => { const u = (courierState.dash || {}).user || {}, k = 'og_cnotif240_' + String(u.id || u.userID || u.UserID || u.phone || u.name || 'courier'), now = Date.now(); localStorage.setItem(k, JSON.stringify([

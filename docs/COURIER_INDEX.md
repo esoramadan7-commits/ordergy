@@ -7,7 +7,7 @@
 | 5 | script | - | 68410 | 0 | 0 | 0 | el, unlock |
 | 7 | script | - | 449 | 0 | 0 | 0 |  |
 | 9 | script | - | 1438 | 0 | 1 | 0 | start, one, scan |
-| 11 | script | - | 197878 | 8 | 0 | 11 | courierEsc, courierMoneyHtml_, ogPl_, ogTripName_, courierMoney, courierToastMessage, cour |
+| 11 | script | - | 197838 | 8 | 0 | 11 | courierEsc, courierMoneyHtml_, ogPl_, ogTripName_, courierMoney, courierToastMessage, cour |
 | 20 | script | - | 1964 | 0 | 1 | 0 | toast, legacy, add, sch |
 | 22 | script | - | 1423 | 0 | 0 | 0 | courierRecordNotice_, courierRecordUpload_ |
 | 24 | script | - | 6393 | 0 | 0 | 0 | ogStBody_, ogStTitle_, ogStGo_, courierPickupSettlement_, courierResumePickupSettlement_ |
@@ -42,7 +42,7 @@
 | 176 | script | ogTrk434 | 458 | 1 | 0 | 0 |  |
 | 178 | script | ogPdJs434 | 8542 | 0 | 0 | 0 | $, E, pieces, money, collected, paint |
 | 180 | script | ogPdClean439 | 736 | 0 | 1 | 0 | clean, init |
-| 182 | script | og115 | 1619 | 1 | 0 | 0 |  |
+| 182 | script | og115 | 1594 | 1 | 0 | 0 |  |
 | 184 | script | ogPinFix2 | 2132 | 0 | 0 | 0 |  |
 | 186 | script | og8cj | 285 | 1 | 0 | 0 |  |
 | 188 | script | og8g | 479 | 1 | 0 | 0 |  |
@@ -107,7 +107,7 @@
 | 541 | script | ogCrRateJs | 10594 | 0 | 0 | 0 | T, esc, dash, unrated, when, dayLbl, merchantName, copyBtn, tmOnly, card, load, html, draw |
 | 586 | style | ogn-pro26 | 2526 | 0 | 0 | 1 |  |
 | 606 | style | ogn-css | 2238 | 0 | 0 | 5 |  |
-| 606 | script | ogCrPro26 | 19858 | 4 | 0 | 0 | esc, call, ico, when, dayName, skel, empty, close, sheet, store, load, avOn, avPaint, avCl |
+| 606 | script | ogCrPro26 | 19818 | 4 | 0 | 0 | esc, call, ico, when, dayName, skel, empty, close, sheet, store, load, avOn, avPaint, avCl |
 | 678 | script | ogHdrAddr26js | 1945 | 1 | 0 | 0 | paint |
 | 685 | script | ogDs26 | 22310 | 1 | 0 | 215 | tiles, bot, cnt, htabs, pill |
 | 748 | style | ogFx26css | 1916 | 0 | 0 | 31 |  |
@@ -155,4 +155,4 @@
 | 1121 | script | ogIdleBg | 247 | 0 | 0 | 0 |  |
 | 1122 | script | ogPickPrefetch | 1329 | 1 | 0 | 0 | tripOf |
 | 1125 | script | ogLivePush | 1296 | 0 | 0 | 0 | run |
-| 1132 | script | ogSwitch | 24248 | 1 | 0 | 3 | css, mem, list, byId, fresh, old, exp, cur, step, left, trip, close, pill, draw, stops, er |
+| 1132 | script | ogSwitch | 26180 | 1 | 0 | 3 | css, mem, list, byId, fresh, old, exp, cur, step, left, trip, asking, spread, close, pill, |
