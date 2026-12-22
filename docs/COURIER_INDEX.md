@@ -24,11 +24,11 @@
 | 62 | script | ogTrips26 | 6674 | 1 | 0 | 0 | fix, top3 |
 | 75 | style | ogCrPro26css | 7021 | 0 | 0 | 0 |  |
 | 132 | script | og290c | 1080 | 1 | 0 | 0 | P |
-| 134 | script | ogHome301 | 159923 | 1 | 0 | 40 | mount1, cards26, card, strip, TG, GF, f, LL, go, build, show, run, attn |
+| 134 | script | ogHome301 | 159848 | 1 | 0 | 40 | mount1, cards26, card, strip, TG, GF, f, LL, go, build, show, run, attn |
 | 151 | style | ogGoalFlash | 296 | 0 | 0 | 3 |  |
 | 152 | script | ogSupportWa | 247 | 1 | 0 | 0 | g |
 | 154 | script | rch2js | 20638 | 2 | 0 | 0 | E, mn, m2, pad, when, ob, $, call, bgcall, frame, ringTime, screenForm, rchRecreate, headC |
-| 156 | script | ogTrip313 | 9363 | 0 | 0 | 1 | addCss, areaOf |
+| 156 | script | ogTrip313 | 9357 | 0 | 0 | 1 | addCss, areaOf |
 | 158 | script | ogDocs301 | 14083 | 1 | 0 | 2 | stop, close, pickType, start, up, T, E, vh, list, render, send |
 | 160 | style | ogDocs26css | 2793 | 0 | 0 | 1 |  |
 | 161 | style | ogDocs26css2 | 1747 | 0 | 0 | 1 |  |
@@ -151,8 +151,9 @@
 | 1083 | script | ogComplaintsJs | 19477 | 0 | 0 | 0 | dtl, tm, badge, shell, closeX, paintList, thumbs |
 | 1113 | script | ogGoalGo | 593 | 0 | 0 | 0 |  |
 | 1114 | script | ogSiteSync | 1058 | 1 | 0 | 0 | pull |
-| 1115 | script | ogDemoOffers | 3432 | 0 | 0 | 1 | mk, demoExtra |
+| 1115 | script | ogDemoOffers | 2796 | 0 | 0 | 0 | mk, demoExtra |
 | 1121 | script | ogIdleBg | 247 | 0 | 0 | 0 |  |
 | 1122 | script | ogPickPrefetch | 1329 | 1 | 0 | 0 | tripOf |
 | 1125 | script | ogLivePush | 1296 | 0 | 0 | 0 | run |
 | 1132 | script | ogSwitch | 24248 | 1 | 0 | 3 | css, mem, list, byId, fresh, old, exp, cur, step, left, trip, close, pill, draw, stops, er |
+| 1213 | script | ogOfferCard | 12821 | 0 | 0 | 29 |  |
