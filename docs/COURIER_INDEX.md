@@ -62,7 +62,7 @@
 | 259 | script | ogU30cbtn | 1107 | 1 | 0 | 0 | addBtn |
 | 261 | script | ogP2Gate | 3321 | 1 | 0 | 0 | perm, dash, st, row, paint, click |
 | 263 | script | ogP1SliderHead | 800 | 1 | 0 | 0 | dec |
-| 265 | script | og42cjs | 6965 | 0 | 1 | 0 | area, stopsHtml, card |
+| 265 | script | og42cjs | 6964 | 0 | 1 | 0 | area, stopsHtml, card |
 | 267 | script | courierNotifHistory240 | 2722 | 0 | 0 | 0 | key, load, save, esc |
 | 269 | script | og1007cj | 1205 | 0 | 0 | 0 |  |
 | 271 | script | og1014cj | 500 | 0 | 0 | 0 |  |
@@ -148,12 +148,12 @@
 | 1067 | script | ogRewardJs | 3827 | 0 | 0 | 2 |  |
 | 1074 | script | ogPaySheetJs | 12276 | 0 | 0 | 1 | paint |
 | 1086 | script | ogDataSheetJs | 2752 | 0 | 0 | 0 | nx |
-| 1091 | script | ogComplaintsJs | 20188 | 0 | 0 | 0 | dtl, tm, badge, shell, closeX, paintList, thumbs |
-| 1122 | script | ogGoalGo | 593 | 0 | 0 | 0 |  |
-| 1123 | script | ogSiteSync | 1058 | 1 | 0 | 0 | pull |
-| 1124 | script | ogDemoOffers | 2935 | 0 | 0 | 0 | mk, demoExtra |
-| 1130 | script | ogIdleBg | 247 | 0 | 0 | 0 |  |
-| 1131 | script | ogPickPrefetch | 1329 | 1 | 0 | 0 | tripOf |
-| 1134 | script | ogLivePush | 1296 | 0 | 0 | 0 | run |
-| 1141 | script | ogSwitch | 26180 | 1 | 0 | 3 | css, mem, list, byId, fresh, old, exp, cur, step, left, trip, asking, spread, close, pill, |
-| 1226 | script | ogOfferCard | 12872 | 0 | 0 | 38 |  |
+| 1091 | script | ogComplaintsJs | 23609 | 1 | 0 | 0 | dtl, tm, badge, shell, closeX, paintList, phKey, phGet, steps, thumbs |
+| 1128 | script | ogGoalGo | 593 | 0 | 0 | 0 |  |
+| 1129 | script | ogSiteSync | 1058 | 1 | 0 | 0 | pull |
+| 1130 | script | ogDemoOffers | 2935 | 0 | 0 | 0 | mk, demoExtra |
+| 1136 | script | ogIdleBg | 247 | 0 | 0 | 0 |  |
+| 1137 | script | ogPickPrefetch | 1329 | 1 | 0 | 0 | tripOf |
+| 1140 | script | ogLivePush | 1296 | 0 | 0 | 0 | run |
+| 1147 | script | ogSwitch | 26180 | 1 | 0 | 3 | css, mem, list, byId, fresh, old, exp, cur, step, left, trip, asking, spread, close, pill, |
+| 1232 | script | ogOfferCard | 12872 | 0 | 0 | 38 |  |

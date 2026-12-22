@@ -169,6 +169,7 @@ const APP = {
     OTP_RESEND_SECONDS: 60,
     PASSWORD_MIN_LENGTH: 8,
     SESSION_HOURS: 720,
+    ADMIN_SESSION_HOURS: 8760, // the admin stays in until signing out; the period restarts with every use
     HASH_ITERATIONS: 120000
   }
 };
@@ -1799,9 +1800,10 @@ function authCompleteRegistrationLocked_(data) {
   return {success: true, token: session.token, expiresAt: session.expiresAt, user: authPublicUser_(user)};
 }
 
+function authSessionMs_(role) { return (String(role) === "admin" ? APP.AUTH.ADMIN_SESSION_HOURS : APP.AUTH.SESSION_HOURS) * 60 * 60 * 1000; }
 function authCreateSession_(user) {
   const token = Utilities.getUuid().replace(/-/g, "") + Utilities.getUuid().replace(/-/g, "");
-  const expiresAt = Date.now() + APP.AUTH.SESSION_HOURS * 60 * 60 * 1000;
+  const expiresAt = Date.now() + authSessionMs_(user.Role);
   PropertiesService.getScriptProperties().setProperty(authSessionKey_(token), JSON.stringify({userID: user.UserID, role: user.Role, expiresAt: expiresAt}));
   return {token: token, expiresAt: new Date(expiresAt).toISOString()};
 }
@@ -1815,7 +1817,7 @@ function authRequireSession_(token, role) {
   const session = JSON.parse(raw);
   if (Date.now() > Number(session.expiresAt)) { props.deleteProperty(authSessionKey_(token)); throw new Error("انتهت جلسة الدخول. سجل الدخول مرة أخرى."); }
   // Sliding session: an active session renews itself, so a reload never signs the user out.
-  const sessionMs_ = APP.AUTH.SESSION_HOURS * 60 * 60 * 1000;
+  const sessionMs_ = authSessionMs_(session.role);
   if (Number(session.expiresAt) - Date.now() < sessionMs_ - 60 * 60 * 1000) {
     session.expiresAt = Date.now() + sessionMs_;
     try { props.setProperty(authSessionKey_(token), JSON.stringify(session)); } catch (e) {}
@@ -3777,6 +3779,7 @@ function merchantGetSecondary(data) {
       ComplaintID: c.ComplaintID, Category: c.Category, Reason: c.Reason,
       OrderID: c.OrderID, RatingID: c.RatingID || "", TargetName: c.TargetName || "", Description: c.Description, Status: c.Status,
       AdminReply: c.AdminReply, CreatedAt: c.CreatedAt,
+      SeenAt: c.SeenAt || "", RepliedAt: (complaintThread_(c).filter(t => t.who === "a").pop() || {}).at || "",
       Decision: c.Decision || "", DecisionNote: c.DecisionNote || ""
     }));
   const fines = readTable_(APP.SHEETS.FINES)
@@ -3842,6 +3845,7 @@ function merchantDashboardForUser_(user, light) {
       ComplaintID: c.ComplaintID, Category: c.Category, Reason: c.Reason,
       OrderID: c.OrderID, RatingID: c.RatingID || "", TargetName: c.TargetName || "", Description: c.Description, Status: c.Status,
       AdminReply: c.AdminReply, CreatedAt: c.CreatedAt,
+      SeenAt: c.SeenAt || "", RepliedAt: (complaintThread_(c).filter(t => t.who === "a").pop() || {}).at || "",
       Decision: c.Decision || "", DecisionNote: c.DecisionNote || ""
     }));
 
@@ -8331,14 +8335,14 @@ function adminRejectProfileRequest(requestID, note) {
 // Read-only history for the authenticated courier. No submission or admin effects.
 function courierGetComplaintHistory(data) {
   const user = authRequireSession_((data || {}).token, "courier");
-  ensureColumns_(APP.SHEETS.COMPLAINTS, ["AttachmentURLs", "ThreadJSON"]);
+  ensureColumns_(APP.SHEETS.COMPLAINTS, ["AttachmentURLs", "ThreadJSON", "SeenAt"]);
   const complaints = readTable_(APP.SHEETS.COMPLAINTS)
     .filter(c => String(c.UserID) === String(user.UserID))
     .sort((a,b) => String(b.CreatedAt).localeCompare(String(a.CreatedAt)))
     .map(c => {
-      let thread = []; try { thread = JSON.parse(String(c.ThreadJSON || "[]")) || []; } catch (e) {}
+      const thread = complaintThread_(c);
       const st = String(c.Status || "Open"), closed = st === "Closed" || st === "Resolved";
-      return {ComplaintID:c.ComplaintID,Category:c.Category,Reason:c.Reason,Title:String(c.Reason || c.Category || ""),OrderID:c.OrderID,Description:c.Description,Status:st,AdminReply:c.AdminReply,CreatedAt:c.CreatedAt,UpdatedAt:c.UpdatedAt||"",Decision:c.Decision||"",DecisionNote:c.DecisionNote||"",
+      return {ComplaintID:c.ComplaintID,Category:c.Category,Reason:c.Reason,Title:String(c.Reason || c.Category || ""),OrderID:c.OrderID,Description:c.Description,Status:st,AdminReply:c.AdminReply,CreatedAt:c.CreatedAt,UpdatedAt:c.UpdatedAt||"",SeenAt:c.SeenAt||"",Decision:c.Decision||"",DecisionNote:c.DecisionNote||"",
         state: closed ? "done" : (String(c.AdminReply || "").trim() || thread.some(t => t.who === "a") ? "progress" : "review"),
         files: String(c.AttachmentURLs || "").split(/[\n,]+/).filter(Boolean).length, thread: thread};
     });
@@ -8358,8 +8362,7 @@ function courierComplaintReply(data) {
   return withLock_(() => {
     const c = readTable_(APP.SHEETS.COMPLAINTS).find(x => String(x.ComplaintID) === String(data.complaintID) && String(x.UserID) === String(user.UserID));
     if (!c) throw new Error("الشكوى غير موجودة.");
-    let th = []; try { th = JSON.parse(String(c.ThreadJSON || "[]")) || []; } catch (e) {}
-    const now = authNow_();
+    const th = complaintThread_(c), now = authNow_();
     th.push({who: "c", text: text, at: now});
     updateRowWhere_(APP.SHEETS.COMPLAINTS, x => String(x.ComplaintID) === String(c.ComplaintID), {
       ThreadJSON: JSON.stringify(th.slice(-30)), Status: "Open",
@@ -8667,7 +8670,7 @@ function courierSubmitComplaint(data) {
   }
   const now = authNow_();
   const complaintID = newID_("CMP");
-  ensureColumns_(APP.SHEETS.COMPLAINTS, ["AttachmentURLs", "ThreadJSON"]);
+  ensureColumns_(APP.SHEETS.COMPLAINTS, ["AttachmentURLs", "ThreadJSON", "SeenAt"]);
   const savedFiles = complaintAttachmentsSave_(data.attachments, user.UserID);
   const attachmentURLs = savedFiles.map(function (f) { return "https://drive.google.com/file/d/" + f.id + "/view"; }).join("\n");
   appendStrict_(APP.SHEETS.COMPLAINTS, {

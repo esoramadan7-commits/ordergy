@@ -24,7 +24,7 @@ function adminPanelGetNav(data) {
   authRequireSession_((data || {}).token, "admin");
   var complaints = 0, recharge = 0;
   readTable_(APP.SHEETS.COMPLAINTS).forEach(function (c) {
-    if (["Open", "Pending", "New", ""].indexOf(String(c.Status || "")) >= 0) complaints++;
+    if (complaintWaits_(c)) complaints++;
   });
   try { readTable_(RCH.SHEETS.REQ).forEach(function (r) { if (String(r.Status) === "ManualReview") recharge++; }); } catch (e) { recharge = 0; }
   var joiners = 0; try { joiners = joinersList_().length; } catch (e) { joiners = 0; }
@@ -146,17 +146,72 @@ function adminPanelGetMerchants(data) {
   return {success: true, total: list.length, merchants: list.slice(0, 300)};
 }
 
+/** The messages of one complaint, oldest first. An old reply that was saved before the thread existed is added at the start. */
+function complaintThread_(c) {
+  var th = []; try { th = JSON.parse(String(c.ThreadJSON || "[]")) || []; } catch (e) {}
+  if (String(c.AdminReply || "").trim() && !th.some(function (t) { return t.who === "a"; })) th.unshift({who: "a", text: String(c.AdminReply), at: String(c.DecidedAt || c.UpdatedAt || c.CreatedAt || "")});
+  return th;
+}
+/** New = still open and the last word is the user's (no admin reply yet, or the user wrote again after it). */
+function complaintWaits_(c) {
+  if (["Open", "Pending", "New", ""].indexOf(String(c.Status || "")) < 0) return false;
+  var th = complaintThread_(c);
+  return !th.length || th[th.length - 1].who !== "a";
+}
+function complaintTell_(c, key, title, body) {
+  var uid = String(c.UserID || ""), id = String(c.ComplaintID);
+  if (!uid) return;
+  ogSigQueue_([uid]);
+  ogPushQueue_(function () { sendPush_({eventId: "cmp-" + id + "-" + key, userID: uid, orderRef: String(c.OrderID || ""), open: "home", stage: "general", occurredAt: Date.now(), title: title, body: body}); });
+}
+function complaintGet_(id) {
+  var c = readTable_(APP.SHEETS.COMPLAINTS).find(function (x) { return String(x.ComplaintID) === String(id || ""); });
+  if (!c) throw new Error("الشكوى غير موجودة.");
+  return c;
+}
+/** The admin opened a complaint: its owner sees "تمت المراجعة", even before any reply. The first opening counts. */
+function adminComplaintOpen(data) {
+  data = data || {};
+  authRequireSession_(data.token, "admin");
+  ensureColumns_(APP.SHEETS.COMPLAINTS, ["SeenAt", "ThreadJSON"]);
+  return withLock_(function () {
+    var c = complaintGet_(data.id);
+    if (c.SeenAt) return {success: true, seenAt: String(c.SeenAt)};
+    var now = authNow_();
+    updateRowWhere_(APP.SHEETS.COMPLAINTS, function (x) { return String(x.ComplaintID) === String(c.ComplaintID); }, {SeenAt: now});
+    complaintTell_(c, "seen", "الإدارة بتراجع شكوتك", "شكوتك وصلت للإدارة وبتتراجع دلوقتي. هنرد عليك في أقرب وقت.");
+    return {success: true, seenAt: now};
+  });
+}
+/** The admin reply from the dashboard. It lands in the complaint page of the courier or the merchant at once. close = also mark it solved. */
+function adminComplaintReply(data) {
+  data = data || {};
+  authRequireSession_(data.token, "admin");
+  var text = cleanText_(data.text, 500);
+  if (!text) throw new Error("اكتب الرد.");
+  ensureColumns_(APP.SHEETS.COMPLAINTS, ["SeenAt", "ThreadJSON"]);
+  return withLock_(function () {
+    var c = complaintGet_(data.id), now = authNow_(), th = complaintThread_(c), ch = {};
+    th.push({who: "a", text: text, at: now});
+    ch = {ThreadJSON: JSON.stringify(th.slice(-30)), AdminReply: text, SeenAt: String(c.SeenAt || now), UpdatedAt: now};
+    if (data.close === true) { ch.Status = "Closed"; ch.DecidedAt = now; }
+    updateRowWhere_(APP.SHEETS.COMPLAINTS, function (x) { return String(x.ComplaintID) === String(c.ComplaintID); }, ch);
+    complaintTell_(c, "r" + th.length, data.close === true ? "شكوتك اتحلّت" : "رد الإدارة على شكوتك", text);
+    return {success: true, thread: th, status: ch.Status || String(c.Status || "Open"), seenAt: ch.SeenAt};
+  });
+}
+
 function adminPanelGetComplaints(data) {
   authRequireSession_((data || {}).token, "admin");
   var users = usersById_();
   var rows = readTable_(APP.SHEETS.COMPLAINTS).map(function (c) {
     var u = users[String(c.UserID)] || {};
     return {id: String(c.ComplaintID), who: shellName_(u) || String(u.Name || ""), role: String(u.Role || ""), category: String(c.Category || ""), reason: String(c.Reason || ""),
-      orderID: String(c.OrderID || ""), targetName: String(c.TargetName || ""), attachments: String(c.AttachmentURLs || "").split(/[\n,]+/).map(function (u) { var m = String(u).match(/\/d\/([A-Za-z0-9_-]{10,})/); return m ? m[1] : ""; }).filter(function (x) { return !!x; }), description: String(c.Description || "").slice(0, 400), status: String(c.Status || ""), reply: String(c.AdminReply || "").slice(0, 300),
+      orderID: String(c.OrderID || ""), targetName: String(c.TargetName || ""), attachments: String(c.AttachmentURLs || "").split(/[\n,]+/).map(function (u) { var m = String(u).match(/\/d\/([A-Za-z0-9_-]{10,})/); return m ? m[1] : ""; }).filter(function (x) { return !!x; }), description: String(c.Description || "").split("\n— رد المندوب:")[0].slice(0, 1000), seenAt: String(c.SeenAt || ""), waits: complaintWaits_(c), thread: complaintThread_(c), status: String(c.Status || ""), reply: String(c.AdminReply || "").slice(0, 300),
       decision: String(c.Decision || ""), createdAt: String(c.CreatedAt || "")};
   }).sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); });
-  var open = rows.filter(function (r) { return ["Open", "Pending", "New", ""].indexOf(r.status) >= 0; }).length;
-  return {success: true, total: rows.length, open: open, complaints: rows.slice(0, 100)};
+  var wait = rows.filter(function (r) { return r.waits; });
+  return {success: true, total: rows.length, open: wait.length, complaints: wait.slice(0, 200).concat(rows.filter(function (r) { return !r.waits; }).slice(0, 150))};
 }
 
 function adminPanelGetContests(data) {
