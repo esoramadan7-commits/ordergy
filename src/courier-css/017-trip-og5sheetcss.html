@@ -59,7 +59,7 @@ html body .og4-bar i.c::after{content:"";position:absolute;top:0;bottom:0;right:
 .og7-it::before{content:"";position:absolute;top:30px;left:0;right:0;height:3px;background:#D9DCE1;z-index:0}
 .og7-it:first-child::before{left:0;right:50%}.og7-it:last-child::before{left:50%;right:0}.og7-it:only-child::before{display:none}
 .og7-nm{font:800 11px/1.3 Cairo,sans-serif;color:#111;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;padding:0 2px}
-.og7-c{position:relative;z-index:1;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 12.5px Cairo,sans-serif;border:2px solid #F0F1F3;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.og7-c{position:relative;z-index:2;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 12.5px Cairo,sans-serif;border:2px solid #F0F1F3;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .og7-c svg{width:14px;height:14px}
 .og7-it.pk .og7-c{background:#2563EB}.og7-it.dl .og7-c{background:#D97706}.og7-it.rt .og7-c{background:#DC2626}
 .og7-it.pk.dn::before{background:#2563EB}
@@ -74,8 +74,8 @@ html body .og4-bar i.c::after{content:"";position:absolute;top:0;bottom:0;right:
 #ogTl3{padding:4px 2px 4px;flex:none}
 .og7-top{display:flex;gap:6px;margin:0}.og7-top span{flex:1;text-align:center;background:#E4E5E4;border-radius:11px;padding:4px 2px;font:800 11px Cairo,sans-serif;color:#111}.og7-top span:nth-child(2){background:#2563EB;color:#fff}.og7-top span:nth-child(3){background:#D97706;color:#fff}
 @keyframes og7fill{0%{transform:scaleX(0);opacity:.9}70%{transform:scaleX(1);opacity:.9}100%{transform:scaleX(1);opacity:0}}
-.og7-it.cur:not(.dn)::after{content:"";position:absolute;top:30px;left:50%;right:0;height:3px;z-index:0;transform-origin:right center;animation:og7fill 1.6s ease-in-out infinite}
-.og7-it.cur:first-child::after,.og7-it.cur:only-child::after{display:none}
+.og7-it.cur:not(.dn)::after{content:"";position:absolute;top:30px;left:50%;right:-50%;height:3px;z-index:1;transform-origin:right center;animation:og7fill 1.6s ease-in-out infinite}
+.og7-it.cur:first-child:not(.dn)::after{left:-50%;right:50%}.og7-it.cur:only-child::after{display:none}
 .og7-it.pk.cur::after{background:#2563EB}.og7-it.dl.cur::after{background:#D97706}.og7-it.rt.cur::after{background:#DC2626}
 #ogRouteOv #ogRv3{flex-direction:column!important;overflow:hidden}
 #ogRouteOv #ogRv3 .og4-map{flex:1 1 auto!important;height:auto!important;min-height:40px}

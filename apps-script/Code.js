@@ -5165,6 +5165,7 @@ function courierDashboardInner_(user) {
       todayEarnings: orders.filter(o=>String(o.CourierID)===String(user.UserID)&&String(o.Status)==='Delivered'&&cairoDay_(o.DeliveredAt)===today).reduce((a,o)=>a+courierDeliveryProfit227_(o),0),
       inProgressEarnings: round2_(orders.filter(o=>String(o.CourierID)===String(user.UserID)&&(String(o.Status)==='Assigned'||String(o.Status)==='PickedUp')).reduce((a,o)=>a+courierDeliveryProfit227_(o),0)+orders.filter(o=>returnTransferCurrent_(o,user.UserID)&&courierCarriesReturn_(o)&&!o.ReturnHandedOverAt).reduce((a,o)=>a+(Number(returnTransferEarning_(o,user.UserID))||0),0)),
       yesterdayEarnings: orders.filter(o=>String(o.CourierID)===String(user.UserID)&&String(o.Status)==='Delivered'&&cairoDay_(o.DeliveredAt)===yesterday).reduce((a,o)=>a+courierDeliveryProfit227_(o),0),
+      ...(()=>{let ship=0,net=0;orders.forEach(o=>{if(String(o.CourierID)!==String(user.UserID)||String(o.Status)!=='Delivered'||cairoDay_(o.DeliveredAt)!==today)return;const p=courierDeliveryProfit227_(o);net+=p;ship+=Math.max(p,num_(o.DeliveryFee));});return {todayShipping:round2_(ship),todayFees:round2_(ship-net)};})(),
       dailyTarget: APP.BONUS_MIN_ORDERS,
       bonusAmount: APP.DAILY_BONUS
     },
@@ -8705,6 +8706,24 @@ function publicTrackChatPhoto(data) {
   const out = "data:image/jpeg;base64," + Utilities.base64Encode(file.getBlob().getBytes());
   try { if (out.length < 100000) c.put("ogcp:" + id, out, 21600); } catch (e) {}
   return {success: true, photo: out};
+}
+// The customer sends a photo from the tracking page: same private folder and size limit as the app's chats, at most 15 photos per order every 6 hours.
+function publicTrackChatUpload(data) {
+  const order = publicTrackOrderByToken_(data);
+  if (!order.CourierID) throw new Error("المحادثة بتفتح لما مندوب يقبل الأوردر.");
+  if (!chatIsOpen_(order)) throw new Error("المحادثة اتقفلت بعد انتهاء الأوردر. تقدر تقراها بس.");
+  const m = String((data || {}).photo || "").match(/^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/);
+  if (!m) throw new Error("صيغة الصورة غير مدعومة.");
+  const bytes = Utilities.base64Decode(m[1]);
+  if (bytes.length < 200 || bytes.length > CHAT_PHOTO_MAX_) throw new Error("حجم الصورة كبير.");
+  if ((bytes[0] & 255) !== 255 || (bytes[1] & 255) !== 216) throw new Error("صيغة الصورة غير مدعومة.");
+  const c = CacheService.getScriptCache(), k = "ogcpN:" + order.OrderID, n = Number(c.get(k) || 0);
+  if (n >= 15) throw new Error("بعت صور كتير. جرّب بعد شوية.");
+  c.put(k, String(n + 1), 21600);
+  const file = privateFolder_("CHAT_PHOTOS_FOLDER_ID", "ORDERGY - Chat Photos").createFile(Utilities.newBlob(bytes, "image/jpeg", "chat_" + String(order.OrderID) + "_CUSTOMER_" + Date.now() + ".jpg"));
+  file.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE);
+  try { c.put("ogcp:" + file.getId(), String(data.photo), 21600); } catch (e) {}
+  return publicTrackChatSend({token: data.token, to: data.to, text: "[[" + "img:" + file.getId() + "]]"});
 }
 function publicTrackChatSend(data) {
   const order = publicTrackOrderByToken_(data);

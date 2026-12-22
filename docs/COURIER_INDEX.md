@@ -118,43 +118,40 @@
 | 836 | script | ogRank26 | 31091 | 0 | 0 | 0 | head, tabsH, dayLbl, monLbl, waOpen, waPre |
 | 866 | script | ogTodo26 | 10469 | 1 | 0 | 9 | items, P, paint |
 | 895 | script | ogBeepW | 793 | 1 | 0 | 0 | cnt, tick |
-| 899 | style | ogacCov | 578 | 0 | 0 | 9 |  |
-| 900 | style | ogacCSug | 5775 | 0 | 0 | 13 |  |
-| 901 | style | ogacCLook | 381 | 0 | 0 | 6 |  |
-| 902 | script | ogacCJs | 16629 | 2 | 1 | 0 | ogacNorm, ogacWords, esc, rich, timeRow, render, scrollDown, setTk, push, ask, aiAsk, end, |
-| 904 | script | ogacCName | 748 | 0 | 0 | 0 | fix |
-| 905 | style | ogCurTrip26css | 1044 | 0 | 0 | 8 |  |
-| 906 | style | ogAlong0css | 497 | 0 | 0 | 0 |  |
-| 906 | script | ogCurTrip26js | 2359 | 1 | 0 | 0 | along |
-| 909 | script | ogRtDrag26 | 499 | 0 | 0 | 0 |  |
-| 910 | style | ogEarnGoal26 | 3162 | 0 | 0 | 40 |  |
-| 911 | style | ogHold26css | 149 | 0 | 0 | 4 |  |
-| 912 | script | ogHold26js | 626 | 1 | 0 | 0 |  |
-| 913 | style | ogE26css | 2513 | 0 | 0 | 2 |  |
-| 934 | script | ogE26js | 4341 | 2 | 1 | 0 | money, build, skel, run |
-| 947 | style | ogTripPg1css | 0 | 0 | 0 | 0 |  |
-| 947 | script | ogBn26js | 44739 | 1 | 1 | 0 | put, run |
-| 959 | style | ogEmb26css | 1244 | 0 | 0 | 1 |  |
-| 969 | style | ogMiss26css | 184 | 0 | 0 | 0 |  |
-| 970 | style | ogCar26css | 277 | 0 | 0 | 3 |  |
-| 971 | style | ogRtLight26css | 1791 | 0 | 0 | 1 |  |
-| 991 | script | ogRtLight26js | 279 | 0 | 0 | 0 |  |
-| 992 | style | ogBtnBlack26css | 62 | 0 | 0 | 2 |  |
-| 995 | style | ogRt3Tab26css | 2285 | 0 | 0 | 5 |  |
-| 1017 | script | ogRt3Tab26js | 1461 | 1 | 0 | 0 | run |
-| 1027 | style | ogRt3Map26css | 885 | 0 | 0 | 13 |  |
-| 1027 | style | ogRtDock26css | 391 | 0 | 0 | 3 |  |
-| 1028 | script | ogRtDock26js | 2709 | 1 | 0 | 0 | rect, navTop, run, navRest |
-| 1042 | script | ogTpLogosJs | 558 | 1 | 1 | 0 | fill |
-| 1043 | script | ogWaitCtJs | 794 | 1 | 0 | 0 | tick |
-| 1044 | script | ogTopupGateJs | 1821 | 1 | 0 | 0 | paint |
-| 1047 | script | ogRewardJs | 3827 | 0 | 0 | 2 |  |
-| 1054 | script | ogPaySheetJs | 12220 | 0 | 0 | 1 | paint |
-| 1066 | script | ogDataSheetJs | 2696 | 0 | 0 | 0 | nx |
-| 1071 | script | ogComplaintsJs | 19124 | 0 | 0 | 0 | dtl, tm, badge, shell, closeX, paintList, thumbs |
-| 1101 | script | ogGoalGo | 593 | 0 | 0 | 0 |  |
-| 1102 | script | ogSiteSync | 1058 | 1 | 0 | 0 | pull |
-| 1103 | script | ogDemoOffers | 3432 | 0 | 0 | 1 | mk, demoExtra |
-| 1109 | script | ogIdleBg | 247 | 0 | 0 | 0 |  |
-| 1110 | script | ogPickPrefetch | 1329 | 1 | 0 | 0 | tripOf |
-| 1113 | script | ogLivePush | 1296 | 0 | 0 | 0 | run |
+| 899 | style | ogSugC | 898 | 0 | 0 | 0 |  |
+| 900 | script | - | 399 | 1 | 0 | 0 |  |
+| 902 | style | ogCurTrip26css | 1044 | 0 | 0 | 8 |  |
+| 903 | style | ogAlong0css | 497 | 0 | 0 | 0 |  |
+| 903 | script | ogCurTrip26js | 2359 | 1 | 0 | 0 | along |
+| 906 | script | ogRtDrag26 | 499 | 0 | 0 | 0 |  |
+| 907 | style | ogEarnGoal26 | 3162 | 0 | 0 | 40 |  |
+| 908 | style | ogHold26css | 149 | 0 | 0 | 4 |  |
+| 909 | script | ogHold26js | 626 | 1 | 0 | 0 |  |
+| 910 | style | ogE26css | 2513 | 0 | 0 | 2 |  |
+| 931 | script | ogE26js | 4341 | 2 | 1 | 0 | money, build, skel, run |
+| 944 | style | ogTripPg1css | 0 | 0 | 0 | 0 |  |
+| 944 | script | ogBn26js | 44739 | 1 | 1 | 0 | put, run |
+| 956 | style | ogEmb26css | 1244 | 0 | 0 | 1 |  |
+| 966 | style | ogMiss26css | 184 | 0 | 0 | 0 |  |
+| 967 | style | ogCar26css | 277 | 0 | 0 | 3 |  |
+| 968 | style | ogRtLight26css | 1791 | 0 | 0 | 1 |  |
+| 988 | script | ogRtLight26js | 279 | 0 | 0 | 0 |  |
+| 989 | style | ogBtnBlack26css | 62 | 0 | 0 | 2 |  |
+| 992 | style | ogRt3Tab26css | 2285 | 0 | 0 | 5 |  |
+| 1014 | script | ogRt3Tab26js | 1461 | 1 | 0 | 0 | run |
+| 1024 | style | ogRt3Map26css | 885 | 0 | 0 | 13 |  |
+| 1024 | style | ogRtDock26css | 391 | 0 | 0 | 3 |  |
+| 1025 | script | ogRtDock26js | 2709 | 1 | 0 | 0 | rect, navTop, run, navRest |
+| 1039 | script | ogTpLogosJs | 558 | 1 | 1 | 0 | fill |
+| 1040 | script | ogWaitCtJs | 794 | 1 | 0 | 0 | tick |
+| 1041 | script | ogTopupGateJs | 1821 | 1 | 0 | 0 | paint |
+| 1044 | script | ogRewardJs | 3827 | 0 | 0 | 2 |  |
+| 1051 | script | ogPaySheetJs | 12220 | 0 | 0 | 1 | paint |
+| 1063 | script | ogDataSheetJs | 2696 | 0 | 0 | 0 | nx |
+| 1068 | script | ogComplaintsJs | 19124 | 0 | 0 | 0 | dtl, tm, badge, shell, closeX, paintList, thumbs |
+| 1098 | script | ogGoalGo | 593 | 0 | 0 | 0 |  |
+| 1099 | script | ogSiteSync | 1058 | 1 | 0 | 0 | pull |
+| 1100 | script | ogDemoOffers | 3432 | 0 | 0 | 1 | mk, demoExtra |
+| 1106 | script | ogIdleBg | 247 | 0 | 0 | 0 |  |
+| 1107 | script | ogPickPrefetch | 1329 | 1 | 0 | 0 | tripOf |
+| 1110 | script | ogLivePush | 1296 | 0 | 0 | 0 | run |

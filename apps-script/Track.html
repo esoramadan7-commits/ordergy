@@ -232,13 +232,13 @@ load();setInterval(load,20000);
 <div style="font-size:12px;color:#777;margin:10px 0 2px">الرسالة بتوصل للطرف اللي تختاره بس.</div></div>
 <div id="ogcHead" style="display:none;align-items:center;gap:10px;margin-bottom:8px"><span class="av" id="ogcAv">م</span><span style="flex:1"><b id="ogcWho" style="font-size:17px">المندوب</b><small id="ogcRole" style="display:block;color:#777;font-size:12px"></small></span><a id="ogcCall" href="#" style="text-decoration:none;background:#111;color:#fff;border-radius:10px;padding:7px 12px;font-weight:800;font-size:13px">اتصال</a><button type="button" id="ogcSwap" style="border:1px solid #ddd;background:#fff;border-radius:10px;padding:7px 10px;font-family:inherit;font-size:12px;cursor:pointer">غيّر الطرف</button></div>
 <div id="ogcList"></div>
-<div id="ogcForm"><input id="ogcIn" maxlength="500" autocomplete="off" placeholder="اكتب رسالة"><button type="button" id="ogcSend">إرسال</button></div>
+<div id="ogcForm"><input id="ogcIn" maxlength="500" autocomplete="off" placeholder="اكتب رسالتك..."><button type="button" class="ogcPicB" id="ogcClip" aria-label="مرفقات"><svg viewBox="0 0 24 24"><path d="M21 11.5 12.6 20a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button type="button" class="ogcPicB" id="ogcCam" aria-label="كاميرا"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button><button type="button" id="ogcSend" aria-label="إرسال"><svg viewBox="0 0 24 24"><path d="M21.5 2.5 11 13"/><path d="M21.5 2.5 14.5 21.5l-3.5-8.5-8.5-3.5z"/></svg></button></div>
 <p id="ogcNote" style="font-size:12px;min-height:16px;margin:6px 0 0;color:#888"></p>
 <button type="button" id="ogcClose">إغلاق</button>
 </div></div>
 <script>
 var ogcTimer=null;
-var ogcIMG={},ogcWAIT={};function ogcBody(x){x=String(x==null?'':x);var m=x.trim().match(/^\[\[img:([\w-]+)\]\]$/);if(m){if(ogcIMG[m[1]])return '<img class="ogcPh" alt="" src="'+ogcIMG[m[1]]+'" style="max-width:220px;max-height:260px;border-radius:12px;display:block">';if(!ogcWAIT[m[1]]){ogcWAIT[m[1]]=1;google.script.run.withSuccessHandler(function(r){if(r&&r.photo){ogcIMG[m[1]]=r.photo;try{var l=document.getElementById('ogcList');if(l){l.__s='';ogcLoad()}}catch(e){}}}).withFailureHandler(function(){setTimeout(function(){delete ogcWAIT[m[1]]},2e4)}).publicTrackChatPhoto({token:TOKEN,id:m[1]})}return '<span style="color:#777">⏳ صورة…</span>'}var q=x.trim().match(/^\[\[loc:(-?[\d.]+),(-?[\d.]+)\]\]$/);if(q)return '<a href="https://maps.google.com/?q='+q[1]+','+q[2]+'" target="_blank" rel="noopener" style="color:#111;font-weight:700">📍 الموقع الحالي</a>';return esc(x)}
+var ogcIMG={},ogcWAIT={};function ogcBody(x){x=String(x==null?'':x);var m=x.trim().match(/^\[\[img:([\w-]+)\]\]$/);if(m){if(ogcIMG[m[1]])return '<img class="ogcPh" alt="" src="'+ogcIMG[m[1]]+'" style="max-width:220px;max-height:260px;border-radius:12px;display:block">';if(!ogcWAIT[m[1]]){ogcWAIT[m[1]]=1;google.script.run.withSuccessHandler(function(r){if(r&&r.photo){ogcIMG[m[1]]=r.photo;try{var l=document.getElementById('ogcList');if(l){l.__s='';ogcLoad()}}catch(e){}}}).withFailureHandler(function(){setTimeout(function(){delete ogcWAIT[m[1]]},2e4)}).publicTrackChatPhoto({token:TOKEN,id:m[1]})}return '<span style="opacity:.7">⏳ صورة…</span>'}var q=x.trim().match(/^\[\[loc:(-?[\d.]+),(-?[\d.]+)\]\]$/);if(q)return '<a href="https://maps.google.com/?q='+q[1]+','+q[2]+'" target="_blank" rel="noopener" style="color:inherit;font-weight:700">📍 الموقع الحالي</a>';return esc(x)}
 function ogcPaint(r){var l=document.getElementById('ogcList');var near=l.scrollHeight-l.scrollTop-l.clientHeight<60;l.innerHTML=r.messages.length?r.messages.map(function(m){return '<div class="ogcMsg" style="align-self:'+(m.mine?'flex-start':'flex-end')+';background:'+(m.mine?'#f6b92b':'#eceeea')+';color:#111">'+ogcBody(m.text)+'</div>'}).join(''):'<div style="text-align:center;margin:auto;color:#999">لسه مفيش رسائل</div>';if(near||!l._p)l.scrollTop=l.scrollHeight;l._p=1;document.getElementById('ogcForm').style.display=r.open?'flex':'none';document.getElementById('ogcNote').textContent=r.open?'':'المحادثة اتقفلت بعد انتهاء الأوردر، للقراءة فقط.';}
 var ogcTo='';var ogcPeers={};
 function ogcShow(pick){document.getElementById('ogcPick').style.display=pick?'block':'none';['ogcHead','ogcList','ogcForm','ogcNote'].forEach(function(i){var e=document.getElementById(i);e.style.visibility=pick?'hidden':'visible';e.style.display=pick?'none':(i==='ogcNote'?'block':'flex')})}
@@ -588,9 +588,14 @@ window.ogcPaint=function(r){try{var l=document.getElementById('ogcList');var s=(
 #ogcList .ogcTm{font-size:10.5px!important;opacity:.62!important;display:flex!important;align-items:center!important;gap:4px!important;align-self:flex-end!important;direction:rtl!important;line-height:1!important}
 #ogcList .ogcTm svg{width:13px!important;height:13px!important;flex:none!important}
 #ogcList .ogcEmpty{text-align:center;margin:auto;color:#999;font-size:14px}
-#ogcForm{display:flex!important;align-items:center!important;gap:8px!important}
-#ogcSend{border-radius:50%!important;width:44px!important;height:44px!important;min-width:44px!important;padding:0!important;font-size:0!important;background:#F5B92E!important;display:flex!important;align-items:center!important;justify-content:center!important}
-#ogcSend::after{content:"\2191";font-size:20px;font-weight:900;color:#111;line-height:1}
+/* same writing bar as the app's chats */
+#ogcForm{position:relative;display:flex;align-items:center!important;gap:0!important;direction:rtl}
+#ogcForm::before{content:"";position:absolute;top:0;height:46px;right:0;left:56px;box-sizing:border-box;border-radius:23px;background:#F3F4F6;border:1px solid #E4E6EA;pointer-events:none}
+#ogcForm>*{position:relative}
+#ogcIn{flex:1 1 auto!important;min-width:0!important;height:46px!important;padding:0 18px 0 6px!important;border:0!important;background:transparent!important;outline:0;color:#111;font:600 14px/1.4 Cairo,Arial,sans-serif!important}
+#ogcForm .ogcPicB{flex:none;width:38px;height:46px;padding:0;margin:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}#ogcForm #ogcCam{margin-left:8px}
+#ogcForm svg{width:21px;height:21px;fill:none;stroke:#111;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#ogcSend{flex:none;width:46px!important;height:46px!important;margin:0 10px 0 0!important;padding:0!important;border-radius:50%!important;background:#111!important;display:flex!important;align-items:center;justify-content:center}#ogcForm #ogcSend svg{stroke:#fff}
 </style>
 <script id="og78js">(function(){
 if(window.__og78)return;window.__og78=1;
@@ -601,7 +606,7 @@ var CLOCK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-wid
 function ava(){var w=document.getElementById('ogcWho');var n=((w&&w.textContent)||'\u0645').trim();return (n.replace(/^[^\u0600-\u06FFA-Za-z0-9]+/,'').charAt(0)||'\u0645')}
 function rowHtml(m){
   var tm='<span class="ogcTm">'+fmt(m.at)+(m.mine?TICK:'')+'</span>';
-  var body='<div class="ogcB"><span>'+E(m.text)+'</span>'+tm+'</div>';
+  var body='<div class="ogcB"><span>'+ogcBody(m.text)+'</span>'+tm+'</div>';
   return m.mine?('<div class="ogcRow ogcMine">'+body+'</div>'):('<div class="ogcRow ogcThem"><span class="ogcAva">'+E(ava())+'</span>'+body+'</div>');
 }
 window.ogcPaint=function(r){
@@ -627,6 +632,16 @@ window.ogcSend=function(){
   try{google.script.run.withSuccessHandler(function(r){if(b)b.disabled=false;window.ogcPaint(r)}).withFailureHandler(function(err){if(b)b.disabled=false;tmp.querySelector('.ogcB').style.background='#C62828';var n=document.getElementById('ogcNote');if(n)n.textContent=(err&&err.message)||'\u062d\u0635\u0644 \u062e\u0637\u0623';}).publicTrackChatSend({token:TOKEN,text:v,to:ogcTo})}catch(e){if(b)b.disabled=false}
 };
 var btn=document.getElementById('ogcSend');if(btn)btn.onclick=window.ogcSend;
+function shrink(file,done){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){URL.revokeObjectURL(u);var best='';[[1080,.72],[960,.6],[800,.5],[640,.45]].some(function(s){var k=Math.min(1,s[0]/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);best=c.toDataURL('image/jpeg',s[1]);return best.length<100000});done(best.length<400000?best:'')};im.onerror=function(){URL.revokeObjectURL(u);done('')};im.src=u}
+var UPS=[],paint0=window.ogcPaint;
+function ups(){var l=document.getElementById('ogcList');UPS.forEach(function(d){if(d.to===ogcTo){if(d.el.parentNode!==l){var e=l.querySelector('.ogcEmpty');if(e)e.remove();l.appendChild(d.el);l.scrollTop=l.scrollHeight}}else d.el.remove()})}
+window.ogcPaint=function(r){paint0(r);ups()};
+function note(x){document.getElementById('ogcNote').textContent=x}
+function pick(cam){var f=document.createElement('input');f.type='file';f.accept='image/*';if(cam)f.setAttribute('capture','environment');f.onchange=function(){var x=f.files&&f.files[0];if(!x)return;var to=ogcTo;shrink(x,function(du){if(!du)return note('الصورة دي مينفعش تتبعت');
+ var el=document.createElement('div');el.className='ogcRow ogcMine';el.innerHTML='<div class="ogcB"><img alt="" style="max-width:220px;max-height:260px;border-radius:12px;display:block"><span class="ogcTm"></span></div>';el.querySelector('img').src=du;var s=el.querySelector('.ogcTm'),d={el:el,to:to},busy=0;UPS.push(d);
+ function go(){if(busy)return;busy=1;s.textContent='بتتبعت…';google.script.run.withSuccessHandler(function(r){UPS.splice(UPS.indexOf(d),1);el.remove();if(ogcTo===to)window.ogcPaint(r)}).withFailureHandler(function(e){busy=0;s.textContent='متبعتتش، دوس تجرّب تاني';note((e&&e.message)||'حصل خطأ')}).publicTrackChatUpload({token:TOKEN,to:to,photo:du})}
+ el.onclick=go;ups();go()})};f.click()}
+document.getElementById('ogcClip').onclick=function(){pick(false)};document.getElementById('ogcCam').onclick=function(){pick(true)};
 })();</script>
 
 
