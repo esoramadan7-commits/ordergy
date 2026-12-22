@@ -61,7 +61,7 @@ function runner(ok,bad,u,hasU){return new Proxy({},{get:function(_,n){
   if(!ALLOW[n])return direct(c);
   try{c.key=JSON.stringify(a)}catch(e){return direct(c)}
   var k=n+'|'+c.key,h=RECENT[k];
-  if(!NOCACHE[n]){
+  if(!NOCACHE[n]&&!(a[0]&&a[0].ogFresh)){
    if(h&&h.done&&Date.now()-h.t<KEEP){setTimeout(function(){if(h.ok){if(ok)ok(h.r,u)}else fail(c,h.e)},0);return}
    if(h&&!h.done){h.w.push(c);return}
    h=RECENT[k]={t:Date.now(),done:0,w:[]};var o0=ok,b0=bad;
