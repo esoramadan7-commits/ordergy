@@ -26,6 +26,8 @@ ok(r.push.length === 0, 'second new order inside a minute: no repeated push'); m
 r = go('C1', () => ctx.withLock_(() => ['A', 'B'].forEach(id => ctx.updateOrder_(id, { Status: 'Assigned', CourierID: 'C1' }))));
 ok(r.sigs.length === 1 && r.sigs[0].C1.s === 1 && r.sigs[0].M.s === 0 && r.sigs[0].offers, 'accepting two orders = one signal after both writes');
 ok(r.push.length === 0, 'the accepting courier gets no push about it');
+const hashSrc = code.slice(code.indexOf('function ogPollHash253_('), code.indexOf('\n}', code.indexOf('function ogPollHash253_(')) + 2);
+ctx.Utilities = { DigestAlgorithm: {}, Charset: {}, computeDigest: (a, t) => [...require('crypto').createHash('sha256').update(t).digest()] }; vm.runInContext(hashSrc, ctx);
 r = go('C1', () => ctx.withLock_(() => ctx.updateOrder_('A', { Status: 'PickedUp' })));
 ok(!r.sigs[0].offers, 'a pickup does not wake every courier');
 r = go('M', () => ctx.withLock_(() => ctx.updateOrder_('B', { Status: 'Cancelled' })));
@@ -38,3 +40,14 @@ r = go('', () => ctx.ogChatAdded_({ OrderID: 'A', SenderRole: 'customer', Sender
 ok(r.sigs[0].M && !r.sigs[0].C2 && !r.push.length, 'customer message to the owner does not reach the courier');
 r = go('C1', () => { try { ctx.withLock_(() => { throw Error('x') }) } catch (e) {} });
 ok(!r.sigs.length && !r.push.length, 'a failed write sends nothing');
+
+// Every courier press: the owner is signalled, his screen check sees a change, and his phone gets the right push.
+const press = (name, ch, want, base) => { const o = Object.assign({ OrderID: 'P', MerchantID: 'M', CourierID: 'C1', Status: 'PickedUp', TotalAmount: 100, SettlementTiming: 'delivery', PickupArrivedAt: '', DoorArrivedAt: '' }, base); db.Orders = [o];
+  const h0 = ctx.ogPollHash253_([o]), r = go('C1', () => ctx.withLock_(() => ctx.updateOrder_('P', ch))), t = r.push.filter(x => String(x.to) === 'M').map(x => x.push).join();
+  ok(r.sigs.length === 1 && r.sigs[0].M && r.sigs[0].M.s === 0 && ctx.ogPollHash253_([o]) !== h0 && t === want, 'courier press -> owner: ' + name + ' | ' + (t || 'push sent by its own action')) };
+press('accept', { Status: 'Assigned', CourierID: 'C1' }, '', { Status: 'New', CourierID: '' }); press('arrived at pickup', { PickupArrivedAt: 'x' }, '', { Status: 'Assigned' });
+press('settlement choice', { SettlementTiming: 'advance', SettlementStatus: 'AwaitingProof' }, '', { Status: 'Assigned', SettlementTiming: '' }); press('proof sent', { SettlementStatus: 'AwaitingMerchant', SettlementSubmittedAt: 'x' }, 'المندوب بعت إثبات التحويل');
+press('picked up', { Status: 'PickedUp' }, 'المندوب استلم الأوردر', { Status: 'Assigned' }); press('picked up, cash', { Status: 'PickedUp' }, '', { Status: 'Assigned', SettlementTiming: 'cash' });
+press('at the door', { DoorArrivedAt: 'x' }, ''); press('delivered', { Status: 'Delivered' }, ''); press('partial delivery', { PartialReturnState: 'AwaitingHandoff' }, '', { Status: 'Delivered' });
+press('full return', { Status: 'Returned', ReturnReason: 'العميل رفض' }, 'الأوردر مرتجع'); press('delivery failed', { Status: 'Returned', ReturnReason: 'فشل التسليم: مش موجود' }, 'فشل تسليم الأوردر');
+press('return handed back', { ReturnHandedOverAt: 'x' }, 'المندوب سلّمك المرتجع', { Status: 'Returned' }); press('left the pickup', { Status: 'New', CourierID: '' }, 'المندوب ساب الأوردر', { Status: 'Assigned' });

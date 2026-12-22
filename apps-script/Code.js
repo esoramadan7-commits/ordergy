@@ -3692,12 +3692,11 @@ function merchantPublicOrder_(o, couriers, trips) {
 }
 
 /** v253: cheap "did anything change?" signal for the merchant screen poll.
- *  Covers exactly the fields the polled handler reads (the merchant's own order rows). */
+ *  Covers every column of the merchant's own order rows, so no courier press (arrived, at the door, settlement choice,
+ *  partial return, return transfer...) can be missed. */
 function ogPollHash253_(rows) {
   const parts = (rows || []).map(function (o) {
-    return [o.OrderID, o.Status, o.CourierID, o.AssignedAt, o.PickedUpAt, o.DeliveredAt,
-      o.SettlementStatus, o.SettlementSubmittedAt, o.ReturnID, o.ReturnHandedOverAt,
-      o.ReturnCarrierID, o.ClaimStatus, o.FineDismissedAt, o.UpdatedAt].join("~");
+    return Object.keys(o).sort().map(function (k) { return k + "=" + String(o[k] === undefined || o[k] === null ? "" : o[k]); }).join("~");
   }).sort();
   const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, parts.join("\n"), Utilities.Charset.UTF_8);
   return digest.map(function (b) { return ("0" + ((b & 0xff).toString(16))).slice(-2); }).join("").slice(0, 20);
@@ -4949,53 +4948,17 @@ function courierLastLocation_(courierID) {
  * much longer than going straight there. Returns {carrying, ok, note}.
  */
 /**
- * Sender (merchant or personal account) phone privacy. The phone is NOT sent to the courier with the order.
- * It is released only for the courier's own active order, and only when the courier's road ETA to the
- * pickup is about 5 minutes or less. Fail closed: no fresh courier location, no pickup pin, no key, cap reached, any
- * routing failure or malformed answer all keep it hidden. Only a real Geoapify road route can unlock it; the OSRM
- * fallback and the straight-line estimate never do. A decision (open or closed) is reused for SPV.CACHE_S seconds so
- * polling does not spend routing requests. The customer's phone is separate and unchanged.
- * deps (tests only): {now, cache, route}.
+ * Sender (merchant or personal account) phone privacy. The phone is NOT shown on offers.
+ * It is released as soon as cancelling costs the merchant a fine, i.e. once a courier accepted the order (merchantCancelOrder:
+ * Assigned = fine), and stays until the order is delivered, returned or cancelled. Only the order's own courier on his active trip gets it.
+ * (Owner's rule, 2026-12-22; it replaced the "5 minutes away" rule.)
  */
-const SPV = {ROUTE_MAX_STOPS: 24, ETA_MINUTES: 5, MAX_LOCATION_AGE_S: 90, CACHE_S: 60};
-function senderPhoneVisible_(o, trip, deps) {
+const SPV = {ROUTE_MAX_STOPS: 24, MAX_LOCATION_AGE_S: 90};
+function senderPhoneVisible_(o, trip) {
   if (!trip || !trip.TripID || !o) return false;
   if (!["Assigned", "PickedUp"].includes(String(o.Status))) return false;
-  // Current authorization/state, checked on every disclosure: the order must belong to this trip and its courier, and the trip must be active.
-  if (String(trip.Status) !== "Active") return false;
-  if (String(o.TripID) !== String(trip.TripID)) return false;
-  if (!o.CourierID || String(o.CourierID) !== String(trip.CourierID)) return false;
-  deps = deps || {};
-  const now = deps.now ? deps.now() : Date.now();
-  const cache = deps.cache || CacheService.getScriptCache();
-  let loc;
-  try {
-    // Freshness is rechecked on every disclosure, even when the route decision below is reused.
-    const raw = cache.get(locationKey_(trip.TripID));
-    if (!raw) return false;
-    loc = JSON.parse(raw);
-    const age = (now - Date.parse(loc.at)) / 1000;
-    if (!isFinite(age) || age < 0 || age > SPV.MAX_LOCATION_AGE_S) return false;
-    if (!isFinite(Number(loc.lat)) || !isFinite(Number(loc.lng))) return false;
-  } catch (e) { return false; }
-  const pickup = coordsFromUrl_(o.PickupMapURL);
-  if (!pickup) return false;
-  // The saved decision is bound to this exact order, trip, courier and pickup pin, so it can never carry over to another state.
-  const ck = "SPV_" + o.OrderID + "_" + trip.TripID + "_" + trip.CourierID + "_" + pickup.lat.toFixed(5) + "_" + pickup.lng.toFixed(5);
-  try {
-    const hit = cache.get(ck);
-    if (hit) {
-      const h = JSON.parse(hit);
-      if (h && typeof h.at === "number" && now - h.at >= 0 && now - h.at < SPV.CACHE_S * 1000) return h.ok === true;
-    }
-  } catch (e) { /* recompute */ }
-  let ok = false;
-  try {
-    const m = (deps.route || geoRouteMinutes_)({lat: Number(loc.lat), lng: Number(loc.lng)}, pickup);
-    ok = typeof m === "number" && isFinite(m) && m <= SPV.ETA_MINUTES;
-  } catch (e) { ok = false; }
-  try { cache.put(ck, JSON.stringify({ok: ok, at: now}), SPV.CACHE_S * 2); } catch (e) { /* ignore */ }
-  return ok;
+  if (String(trip.Status) !== "Active" || String(o.TripID) !== String(trip.TripID)) return false;
+  return !!o.CourierID && String(o.CourierID) === String(trip.CourierID);
 }
 
 function courierOrderView_(o, users, trip, viewerID) {
@@ -10690,7 +10653,7 @@ function ogLiveSnap234_(role) {
     var id = String(o.OrderID || '');
     if (!id) return;
     var st = String(o.Status || '');
-    map[id] = [st, [o.UpdatedAt, o.CancelledAt, o.ReturnConfirmedAt, o.SettlementConfirmedAt, o.DeliveredAt, o.PickedUpAt, o.AssignedAt, o.CreatedAt].map(function (x) { return String(x || ''); }).sort().pop(), String(o.MerchantID || ''), String(o.CourierID || '')];
+    map[id] = [st, [o.UpdatedAt, o.PickupArrivedAt, o.DoorArrivedAt, o.SettlementSubmittedAt, o.ReturnedAt, o.ReturnHandedOverAt, o.DisputeOpenedAt, o.CancelledAt, o.ReturnConfirmedAt, o.SettlementConfirmedAt, o.DeliveredAt, o.PickedUpAt, o.AssignedAt, o.CreatedAt].map(function (x) { return String(x || ''); }).sort().pop(), String(o.MerchantID || ''), String(o.CourierID || '')];
     if (st === 'New' && !String(o.CourierID || '')) { offers.n++; if (id > offers.last) offers.last = id; }
   });
   var chat = {};

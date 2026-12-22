@@ -249,9 +249,25 @@ function ogOrderChanged_(before, after) {
     else if (turned('SettlementStatus', 'Settled')) { title = 'التاجر أكد التسوية'; body = 'تسوية الأوردر ' + ref + ' اتأكدت.'; }
     else if (turned('SettlementStatus', 'Disputed')) { title = 'اعتراض على التسوية'; body = 'فيه اعتراض على تسوية الأوردر ' + ref + '. افتح الأوردر وراجعه.'; }
     if (title) ogPushCourier_(to, ref, title, title, body);
+    ogPushOwnerNews_(before, after, turned);
     if (ogInPool_(after) && !ogInPool_(before)) ogPushQueue_(function () { pushNewOffer_(after); });
   }
   if (!OG_LOCK_DEPTH_) ogAfterWrite_();
+}
+
+/** The order owner's phone hears every courier press that has no push of its own.
+    (Accepted, arrived, at the door, settlement choice, cash question, delivered and return transfer already send theirs.) */
+function ogPushOwnerNews_(before, after, turned) {
+  var owner = String(after.MerchantID || ''), ref = String(after.OrderID), title = '', body = '', key = '';
+  if (!owner || owner === OG_ACTOR_) return;
+  if (turned('Status', 'PickedUp') && !(String(after.SettlementTiming) === 'cash' && Number(after.TotalAmount) > 0)) { key = 'picked'; title = 'المندوب استلم الأوردر'; body = 'الأوردر ' + ref + ' في الطريق للعميل.'; }
+  else if (turned('Status', 'Returned')) { key = 'returned'; title = /^فشل التسليم/.test(String(after.ReturnReason || '')) ? 'فشل تسليم الأوردر' : 'الأوردر مرتجع'; body = 'الأوردر ' + ref + ' راجع لك مع المندوب.'; }
+  else if (turned('Status', 'New') && before.CourierID && !after.CourierID) { key = 'left-' + before.CourierID; title = 'المندوب ساب الأوردر'; body = 'الأوردر ' + ref + ' رجع متاح لمندوب تاني.'; }
+  else if (turned('SettlementStatus', 'AwaitingMerchant')) { key = 'proof-' + String(after.SettlementSubmittedAt || ''); title = 'المندوب بعت إثبات التحويل'; body = 'راجع فلوس الأوردر ' + ref + ' وأكّد وصولها.'; }
+  else if (after.ReturnHandedOverAt && !before.ReturnHandedOverAt) { key = 'back'; title = 'المندوب سلّمك المرتجع'; body = 'أكّد استلام مرتجع الأوردر ' + ref + '.'; }
+  if (title) ogPushQueue_(function () {
+    sendPush_({ eventId: 'own-' + ref + '-' + key, userID: owner, orderRef: ref, orderId: ref, open: 'order_details', stage: 'general', occurredAt: Date.now(), title: title, body: body });
+  });
 }
 
 /** Push to one courier about something another person did. */

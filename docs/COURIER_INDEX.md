@@ -53,7 +53,7 @@
 | 197 | script | ogVehPickJs | 10627 | 0 | 0 | 0 | close, chip, draw, T, esc, loadMan, find, label, toSel |
 | 199 | script | ogVehPickCourier | 10129 | 0 | 0 | 0 | brands, mkBrand, opt, draw, plate, rd, colors |
 | 236 | script | ogVehPhotos53 | 622 | 0 | 0 | 0 | fill |
-| 238 | script | - | 31197 | 1 | 0 | 0 | T, esc, pend_, model, firstOrder, stopName, stopPhone, tagOf, phHtml, ring, bar, embedCard |
+| 238 | script | - | 31485 | 1 | 0 | 0 | T, esc, pend_, model, firstOrder, stopName, stopPhone, tagOf, phHtml, ring, bar, embedCard |
 | 247 | script | og645 | 4237 | 1 | 1 | 0 | run |
 | 249 | script | og646gear_js | 1536 | 0 | 0 | 0 | ntOn |
 | 251 | script | ogHvC | 4740 | 1 | 0 | 0 | toast, call, refresh, inject, paint |
@@ -143,7 +143,7 @@
 | 1037 | style | ogRtDock26css | 391 | 0 | 0 | 3 |  |
 | 1038 | script | ogRtDock26js | 2709 | 1 | 0 | 0 | rect, navTop, run, navRest |
 | 1052 | script | ogTpLogosJs | 558 | 1 | 1 | 0 | fill |
-| 1053 | script | ogWaitCtJs | 794 | 1 | 0 | 0 | tick |
+| 1053 | script | ogWaitCtJs | 837 | 1 | 0 | 0 | tick |
 | 1054 | script | ogTopupGateJs | 1821 | 1 | 0 | 0 | paint |
 | 1057 | script | ogRewardJs | 3827 | 0 | 0 | 2 |  |
 | 1064 | script | ogPaySheetJs | 12276 | 0 | 0 | 1 | paint |
