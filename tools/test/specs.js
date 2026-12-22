@@ -197,6 +197,22 @@ module.exports = [
     ok(await t.page.evaluate(() => { const b = document.querySelector('#ogChatSheet .ogct-bar'); return !!b && getComputedStyle(b).display === 'none' }), 'customer not on app -> send bar hidden');
     ok(await t.page.evaluate(() => { const l = document.querySelector('#ogChatSheet .ogct-bk'); return !!l && !!l.closest('#ogctTop') && !l.closest('#ogctBody') }), 'top link lives outside the re-rendered message list');
   } },
+  { name: 'chat: details button, summary and WhatsApp text for an order not stored on the phone', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t);
+    const ord = Object.assign({}, TRIP().orders[0], { OrderID: 'ORD-ZZZ999', CustomerName: 'سارة أحمد', MerchantName: 'متجر الاختبار', CollectTotal: 450, Status: 'PickedUp', CustomerPhone: '01000000009' });
+    t.srv.setHandler('chatCustList', () => ({ success: true, open: true, custSeen: false, ord, messages: [] }));
+    const tap = k => t.page.evaluate(k => document.querySelector('#ogChatSheet [data-ogct=' + k + ']').click(), k);
+    await t.page.evaluate(() => courierChatOpen('ORD-ZZZ999')); await t.page.waitForSelector('#ogChatSheet [data-ogct=ord]', { state: 'attached' }); await tap('ord'); await sleep(t.page, 900);
+    ok(await t.page.evaluate(() => { const d = document.getElementById('ogc3DetP'); return !!d && /ORD-ZZZ999/.test(d.textContent) }), 'details open');
+    await t.page.evaluate(() => document.getElementById('ogc3DetClose').click()); await tap('sw');
+    ok(await t.page.evaluate(() => !!document.querySelector('#ogChatSheet .ogct-sm')), 'summary shows at once');
+    const wa = decodeURIComponent(await t.page.evaluate(() => [...document.querySelectorAll('#ogChatSheet a')].map(a => a.href).find(h => /wa\.me/.test(h)) || ''));
+    ok(/text=أهلًا سارة/.test(wa) && /متجر الاختبار/.test(wa) && /450 جنيه/.test(wa), 'WhatsApp message ready');
+    t.srv.setHandler('chatCustList', () => ({ success: true, open: true, custSeen: true, ord: null, messages: [] }));
+    await t.page.evaluate(() => courierChatOpen('ORD-NONE')); await t.page.waitForSelector('#ogChatSheet [data-ogct=ord]', { state: 'attached' }); await tap('ord'); await sleep(t.page, 900);
+    ok(/مش متاحة/.test(await t.page.evaluate(() => document.querySelector('#ogChatSheet .ogct-ord').textContent)), 'missing order says so inside the chat');
+    ok((await t.page.evaluate(() => window.__errs.length)) === 0, 'no JS errors');
+  } },
   { name: 'location: home opens without location permission; accept is disabled with an enable button', opts: { noGeo: true }, async run(t, ok) {
     const t0 = Date.now(); await L.loginCourier(t); await L.homeReady(t);
     ok(!(await t.page.evaluate(() => !!document.getElementById('ogPerms'))), 'no blocking permissions screen');
