@@ -213,6 +213,19 @@ module.exports = [
     ok(/مش متاحة/.test(await t.page.evaluate(() => document.querySelector('#ogChatSheet .ogct-ord').textContent)), 'missing order says so inside the chat');
     ok((await t.page.evaluate(() => window.__errs.length)) === 0, 'no JS errors');
   } },
+  { name: 'chat: photo shows at once, a failed upload can be retried, then it is sent', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t); let n = 0;
+    t.srv.setHandler('chatUploadPhoto', () => { if (++n === 1) throw new Error('offline'); return { success: true, id: 'PHOTO12345678901234567890123456789' } });
+    await t.page.evaluate(id => courierChatOpen(id), TRIP().orders[0].OrderID); await t.page.waitForSelector('#ogctAtt'); await sleep(t.page, 900); await t.page.click('#ogctAtt');
+    const [fc] = await Promise.all([t.page.waitForEvent('filechooser'), t.page.click('#ogxM [data-k=p]')]);
+    const b64 = await t.page.evaluate(() => { const c = document.createElement('canvas'); c.width = 400; c.height = 300; c.getContext('2d').fillRect(0, 0, 200, 300); return c.toDataURL('image/jpeg').split(',')[1] });
+    await fc.setFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(b64, 'base64') });
+    await t.page.waitForSelector('#ogChatSheet .ogx-up img', { timeout: 4000 }); await sleep(t.page, 600);
+    ok(/متبعتتش/.test(await t.page.evaluate(() => document.querySelector('#ogChatSheet .ogx-st').textContent)), 'failure is shown on the photo');
+    await t.page.click('#ogChatSheet .ogx-up'); await sleep(t.page, 1500);
+    ok(await t.page.evaluate(() => { const i = document.querySelector('#ogChatSheet .ogx-img:not(.ogx-up) img'); return !!i && i.naturalWidth > 0 }), 'photo stays in the chat');
+    ok(t.srv.st.calls.some(c => c.name === 'chatSend'), 'message sent'); ok((await t.page.evaluate(() => window.__errs.length)) === 0, 'no JS errors');
+  } },
   { name: 'location: home opens without location permission; accept is disabled with an enable button', opts: { noGeo: true }, async run(t, ok) {
     const t0 = Date.now(); await L.loginCourier(t); await L.homeReady(t);
     ok(!(await t.page.evaluate(() => !!document.getElementById('ogPerms'))), 'no blocking permissions screen');
