@@ -2,7 +2,7 @@
 // Proves: pickups that are close AND deliveries that are close are grouped; anything adding > DISPATCH.MAX_ADDED_SECONDS detour is not.
 const vm = require('vm'), fs = require('fs'), path = require('path');
 const stub = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : stub, apply: () => stub, construct: () => stub });
-const base = { console, Math, Date, JSON, String, Number, Object, Array, Set, Map, isFinite, parseFloat, parseInt, RegExp, Error };
+const base = { console, Math, Date, JSON, String, Number, Object, Array, Set, Map, isFinite, parseFloat, parseInt, RegExp, Error, Infinity, NaN };
 const ctx = vm.createContext(new Proxy(base, { get: (t, k) => k in t ? t[k] : (typeof k === 'symbol' ? undefined : stub), has: () => true, set: (t, k, v) => { t[k] = v; return true } }));
 vm.runInContext(fs.readFileSync(path.join(process.env.OG_APPS_DIR || path.join(__dirname, '../../apps-script'), 'Code.js'), 'utf8') + '\n;this.__X={dispatchGroups_,haversineKm_,DISPATCH,COURIER_METHODS};', ctx);
 const X = ctx.__X; ctx.isVipOrder_ = () => false; ctx.vipMap_ = () => ({});
@@ -32,3 +32,14 @@ const mk = (p, d) => ({ PickupMapURL: `https://maps.google.com/?q=${p[0]},${p[1]
 ok(N.dispatchNearRoute_(mk([29.9650, 31.2650], [29.9450, 31.2900]), here, stops, N.DISPATCH_ALONG_KM), 'pickup+delivery within 3 km of the route are accepted');
 ok(!N.dispatchNearRoute_(mk([29.9650, 31.2650], [30.0900, 31.2900]), here, stops, N.DISPATCH_ALONG_KM), 'delivery ~14 km off the route is rejected');
 ok(!N.dispatchNearRoute_(mk([30.0500, 31.2650], [29.9450, 31.2900]), here, stops, N.DISPATCH_ALONG_KM), 'pickup ~10 km off the route is rejected');
+
+// --- route order: nearest first from the courier, pickup before its own delivery ---
+vm.runInContext('this.__R={dispatchRouteOrder_}', ctx); {
+  const me = { lat: 30, lng: 31 }, S = (key, type, km, ids) => ({ key, type, lat: 30, lng: 31 + km / 96, orderIDs: ids });
+  const st = [S('pA', 'pickup', 1, ['A']), S('pB', 'pickup', 2, ['B']), S('pC', 'pickup', 9, ['C']), S('dA', 'delivery', 3, ['A']), S('dB', 'delivery', 10, ['B']), S('dC', 'delivery', 0.5, ['C'])];
+  const k = (from, saved, s) => ctx.__R.dispatchRouteOrder_(from, s || st, saved).map(x => x.key).join(' ');
+  ok(k(me) === 'pA pB dA pC dB dC', 'pickups and deliveries mix nearest first, delivery only after its pickup: ' + k(me));
+  const d = [S('d1', 'delivery', 8, ['1']), S('d2', 'delivery', 2, ['2']), S('d3', 'delivery', 5, ['3'])];
+  ok(k(me, ['d1', 'd2', 'd3'], d) === 'd2 d3 d1', 'an old saved order is dropped when its first stop is not the nearest');
+  ok(k({ lat: 30, lng: 31 + 3.6 / 96 }, ['d2', 'd3', 'd1'], d) === 'd2 d3 d1', 'a small move does not flip the numbers');
+}

@@ -53,11 +53,11 @@
 | 190 | script | ogVehPickJs | 10627 | 0 | 0 | 0 | close, chip, draw, T, esc, loadMan, find, label, toSel |
 | 192 | script | ogVehPickCourier | 10129 | 0 | 0 | 0 | brands, mkBrand, opt, draw, plate, rd, colors |
 | 229 | script | ogVehPhotos53 | 622 | 0 | 0 | 0 | fill |
-| 231 | script | - | 28935 | 1 | 0 | 0 | T, esc, model, firstOrder, stopName, stopPhone, tagOf, phHtml, ring, bar, embedCard, missN |
+| 231 | script | - | 28674 | 1 | 0 | 0 | T, esc, model, firstOrder, stopName, stopPhone, tagOf, phHtml, ring, bar, embedCard, missN |
 | 236 | script | og645 | 4237 | 1 | 1 | 0 | run |
 | 238 | script | og646gear_js | 1536 | 0 | 0 | 0 | ntOn |
 | 240 | script | ogHvC | 4740 | 1 | 0 | 0 | toast, call, refresh, inject, paint |
-| 242 | script | - | 462 | 0 | 0 | 0 |  |
+| 242 | script | - | 503 | 0 | 0 | 0 |  |
 | 244 | script | ogTour3C | 7114 | 3 | 0 | 0 | seen, ogT3off, ogT3find, end, mkEl, box, place, show, focusStep, start |
 | 246 | script | ogU30cbtn | 1107 | 1 | 0 | 0 | addBtn |
 | 248 | script | ogP2Gate | 3321 | 1 | 0 | 0 | perm, dash, st, row, paint, click |
@@ -144,17 +144,17 @@
 | 1017 | script | ogRt3Tab26js | 1461 | 1 | 0 | 0 | run |
 | 1027 | style | ogRt3Map26css | 885 | 0 | 0 | 13 |  |
 | 1027 | style | ogRtDock26css | 391 | 0 | 0 | 3 |  |
-| 1028 | script | ogRtDock26js | 2170 | 1 | 0 | 0 | rect, navTop, run |
-| 1040 | script | ogTpLogosJs | 558 | 1 | 1 | 0 | fill |
-| 1041 | script | ogWaitCtJs | 794 | 1 | 0 | 0 | tick |
-| 1042 | script | ogTopupGateJs | 1821 | 1 | 0 | 0 | paint |
-| 1045 | script | ogRewardJs | 3827 | 0 | 0 | 2 |  |
-| 1052 | script | ogPaySheetJs | 12220 | 0 | 0 | 1 | paint |
-| 1064 | script | ogDataSheetJs | 2696 | 0 | 0 | 0 | nx |
-| 1069 | script | ogComplaintsJs | 19124 | 0 | 0 | 0 | dtl, tm, badge, shell, closeX, paintList, thumbs |
-| 1099 | script | ogGoalGo | 593 | 0 | 0 | 0 |  |
-| 1100 | script | ogSiteSync | 1058 | 1 | 0 | 0 | pull |
-| 1101 | script | ogDemoOffers | 3432 | 0 | 0 | 1 | mk, demoExtra |
-| 1107 | script | ogIdleBg | 247 | 0 | 0 | 0 |  |
-| 1108 | script | ogPickPrefetch | 1329 | 1 | 0 | 0 | tripOf |
-| 1111 | script | ogLivePush | 1296 | 0 | 0 | 0 | run |
+| 1028 | script | ogRtDock26js | 2709 | 1 | 0 | 0 | rect, navTop, run, navRest |
+| 1042 | script | ogTpLogosJs | 558 | 1 | 1 | 0 | fill |
+| 1043 | script | ogWaitCtJs | 794 | 1 | 0 | 0 | tick |
+| 1044 | script | ogTopupGateJs | 1821 | 1 | 0 | 0 | paint |
+| 1047 | script | ogRewardJs | 3827 | 0 | 0 | 2 |  |
+| 1054 | script | ogPaySheetJs | 12220 | 0 | 0 | 1 | paint |
+| 1066 | script | ogDataSheetJs | 2696 | 0 | 0 | 0 | nx |
+| 1071 | script | ogComplaintsJs | 19124 | 0 | 0 | 0 | dtl, tm, badge, shell, closeX, paintList, thumbs |
+| 1101 | script | ogGoalGo | 593 | 0 | 0 | 0 |  |
+| 1102 | script | ogSiteSync | 1058 | 1 | 0 | 0 | pull |
+| 1103 | script | ogDemoOffers | 3432 | 0 | 0 | 1 | mk, demoExtra |
+| 1109 | script | ogIdleBg | 247 | 0 | 0 | 0 |  |
+| 1110 | script | ogPickPrefetch | 1329 | 1 | 0 | 0 | tripOf |
+| 1113 | script | ogLivePush | 1296 | 0 | 0 | 0 | run |

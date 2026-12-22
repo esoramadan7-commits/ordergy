@@ -5294,6 +5294,13 @@ function dispatchNearestOrder_(from,stops){
   }
   return out;
 }
+// Nearest-first order from the courier's position. The saved order stays while its first stop is still (about) the nearest one, so the numbers do not flip on small moves.
+function dispatchRouteOrder_(from,stops,savedKeys){
+  const fresh=dispatchNearestOrder_(from,stops),m={};stops.forEach(s=>{m[String(s.key)]=s;});
+  if(!fresh.length||!Array.isArray(savedKeys)||savedKeys.length!==stops.length||new Set(savedKeys).size!==stops.length||!savedKeys.every(k=>m[k]))return fresh;
+  const saved=savedKeys.map(k=>m[k]);
+  return haversineKm_(from,saved[0])<=haversineKm_(from,fresh[0])*1.2+0.2?saved:fresh;
+}
 function dispatchRoadPlan_(here,stops,route){
   if(!here||!dispatchValidSequence_(stops))return null;
   if(!stops.length)return {stops:[],seconds:0,etas:{},legs:[],line:[]};
@@ -6169,13 +6176,14 @@ function courierLeavePickup(data) {
 function courierTripRoute(data) {
   data=data||{};const user=authRequireSession_(data.token,"courier");DEMO_ROUTE_ON_=!!(DEMO.SKIP_DOOR_CHECK&&bool_(user.IsDemo));const trip=readTable_(APP.SHEETS.TRIPS).find(t=>String(t.TripID)===String(data.tripID));
   if(!trip||String(trip.CourierID)!==String(user.UserID)||String(trip.Status)!=="Active")throw new Error("الرحلة غير نشطة.");
-  const orders=readTable_(APP.SHEETS.ORDERS).filter(o=>dispatchOrderTripID_(o)===String(trip.TripID)&&dispatchPhysical_(o)),nodes=dispatchCommittedStops_(orders,trip),here=dispatchFreshLocation_(user.UserID);
-  if(here&&nodes.stops&&nodes.stops.length>1&&!nodes.missing){try{
-    // keep the order stable between refreshes: it is recomputed only when the set of remaining stops changes
-    const ck_="RTORD_"+String(trip.TripID),sig_=nodes.stops.map(x=>String(x.key)).sort().join("|");let hit_=null;
-    try{const c_=CacheService.getScriptCache().get(ck_);if(c_){const j_=JSON.parse(c_);if(j_&&j_.sig===sig_)hit_=j_.ord;}}catch(e){}
-    if(hit_){const m_={};nodes.stops.forEach(x=>{m_[String(x.key)]=x;});if(hit_.every(k=>m_[k])&&hit_.length===nodes.stops.length)nodes.stops=hit_.map(k=>m_[k]);else hit_=null;}
-    if(!hit_){nodes.stops=dispatchNearestOrder_(here,nodes.stops);try{CacheService.getScriptCache().put(ck_,JSON.stringify({sig:sig_,ord:nodes.stops.map(x=>String(x.key))}),21600);}catch(e){}}
+  const orders=readTable_(APP.SHEETS.ORDERS).filter(o=>dispatchOrderTripID_(o)===String(trip.TripID)&&dispatchPhysical_(o)),nodes=dispatchCommittedStops_(orders,trip);let here=dispatchFreshLocation_(user.UserID);
+  // the phone's own position (the blue dot) wins when the saved one is missing or far from it
+  const phone_=data.lat!=null&&data.lng!=null&&!(Number(data.lat)===0&&Number(data.lng)===0)?dispatchPoint_(data.lat,data.lng):null;if(phone_&&(!here||haversineKm_(here,phone_)>0.3))here=phone_;
+  const from_=here||dispatchFreshLocation_(user.UserID,1e9);
+  if(from_&&nodes.stops&&nodes.stops.length>1&&!nodes.missing){try{
+    const ck_="RTORD2_"+String(trip.TripID),cc_=CacheService.getScriptCache();let sv_=null;try{sv_=JSON.parse(cc_.get(ck_)||"null");}catch(e){}
+    nodes.stops=dispatchRouteOrder_(from_,nodes.stops,sv_);
+    const ks_=nodes.stops.map(x=>String(x.key));if(JSON.stringify(ks_)!==JSON.stringify(sv_))try{cc_.put(ck_,JSON.stringify(ks_),21600);}catch(e){}
   }catch(e){}}
   const done={},completedPickups226=[],pendingPickupKeys226=new Set(nodes.stops.filter(s=>s.type==='pickup').map(s=>s.key));readTable_(APP.SHEETS.ORDERS).filter(o=>String(o.CourierID)===String(user.UserID)&&String(o.TripID)===String(trip.TripID)&&o.PickedUpAt&&['PickedUp','Delivered','Returned'].includes(String(o.Status))).forEach(o=>{const p=dispatchPickup_(o);if(!p)return;const k=dispatchNodeKey_('pickup',o,p);if(pendingPickupKeys226.has(k))return;if(!done[k]){done[k]={key:k,type:'pickup',lat:p.lat,lng:p.lng,address:String(o.PickupAddress||''),done226:true,orderIDs:[]};completedPickups226.push(done[k]);}done[k].orderIDs.push(String(o.OrderID));});
   const missingOrders226=orders.filter(o=>{const st=String(o.Status);return ['New','Assigned','PickedUp'].includes(st)&&(!dispatchPoint_(o.DeliveryLat,o.DeliveryLng)||((st==='New'||st==='Assigned')&&!dispatchPickup_(o)));}).map(o=>String(o.OrderID));
