@@ -194,7 +194,7 @@ function ogSwView_(o, p, peer, viewerID, invited, source) {
     try { const res = JSON.parse(o.PieceResults || "[]"); back = JSON.parse(o.PiecesJSON || "[]").filter((x, i) => String(res[i]) === "rejected").map(x => ({name: String(x.name || ""), price: num_(x.price)})); } catch (e) { back = []; }
   }
   const early = goodsPaidEarly_(o);
-  return {sw: true, isInvited: invited, partial: !!o.PartialReturnState, pieces: back, goods: p.advanceAmount, ship: p.outboundDue, shipPaid: customerShipPaid_(o) || 0, paidMerchant: o.PartialReturnState ? early : 0, keptPrice: o.PartialReturnState && early ? num_(o.TotalAmount) : 0,
+  return {sw: true, isInvited: invited, wasAccepted: !!p.acceptedAt, otpExpiresAt: source && p.cashReceivedAt ? Number(p.otpExpiresAt) || 0 : 0, partial: !!o.PartialReturnState, pieces: back, goods: p.advanceAmount, ship: p.outboundDue, shipPaid: customerShipPaid_(o) || 0, paidMerchant: o.PartialReturnState ? early : 0, keptPrice: o.PartialReturnState && early ? num_(o.TotalAmount) : 0,
     merchantPays: round2_(p.advanceAmount + p.outboundDue + (num_(o.ReturnFee) || APP.RETURN_FEE)), platformShare: num_(o.ReturnPlatformShare) || APP.RETURN_PLATFORM_SHARE, myDelivery: source ? courierDeliveryProfit227_(o) : 0,
     peerName: String(peer.Name || ""), place: p.meetPlace || "", km: p.km, addedMinutes: p.addedMinutes, addedKm: p.addedKm, storeArea: orderArea_(o, "pickup")};
 }

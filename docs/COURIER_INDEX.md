@@ -7,7 +7,7 @@
 | 5 | script | - | 68410 | 0 | 0 | 0 | el, unlock |
 | 7 | script | - | 449 | 0 | 0 | 0 |  |
 | 9 | script | - | 1438 | 0 | 1 | 0 | start, one, scan |
-| 11 | script | - | 197526 | 8 | 0 | 11 | courierEsc, courierMoneyHtml_, ogPl_, ogTripName_, courierMoney, courierToastMessage, cour |
+| 11 | script | - | 197878 | 8 | 0 | 11 | courierEsc, courierMoneyHtml_, ogPl_, ogTripName_, courierMoney, courierToastMessage, cour |
 | 20 | script | - | 1964 | 0 | 1 | 0 | toast, legacy, add, sch |
 | 22 | script | - | 1423 | 0 | 0 | 0 | courierRecordNotice_, courierRecordUpload_ |
 | 24 | script | - | 6393 | 0 | 0 | 0 | ogStBody_, ogStTitle_, ogStGo_, courierPickupSettlement_, courierResumePickupSettlement_ |
@@ -15,7 +15,7 @@
 | 34 | script | - | 4824 | 0 | 0 | 0 | courierTripMapHtml226_, courierTripNextCard226_, courierTripMaps226_ |
 | 36 | script | - | 937 | 0 | 0 | 0 | courierDemoOffers227_, mk |
 | 38 | script | - | 1047 | 0 | 0 | 0 |  |
-| 39 | script | og275 | 5606 | 0 | 0 | 0 | ogTermsHtml_, S, ogTermsOpen_, courierPhotoPick_, courierPhotoShow_, courierPhotoLoad_, co |
+| 39 | script | og275 | 5585 | 0 | 0 | 0 | ogTermsHtml_, S, ogTermsOpen_, courierPhotoPick_, courierPhotoShow_, courierPhotoLoad_, co |
 | 41 | script | og277 | 6615 | 0 | 0 | 6 | courierW5Late_, courierW5Ago_, mn, ob |
 | 43 | script | og280 | 287 | 0 | 0 | 0 |  |
 | 45 | script | ogCh7Home | 33169 | 0 | 0 | 222 | sc, el, ch8Cards, ch7Sync |
@@ -155,4 +155,4 @@
 | 1121 | script | ogIdleBg | 247 | 0 | 0 | 0 |  |
 | 1122 | script | ogPickPrefetch | 1329 | 1 | 0 | 0 | tripOf |
 | 1125 | script | ogLivePush | 1296 | 0 | 0 | 0 | run |
-| 1132 | script | ogSwitch | 24012 | 1 | 0 | 3 | css, mem, list, byId, fresh, exp, cur, step, left, trip, close, pill, draw, stops, err, se |
+| 1132 | script | ogSwitch | 24248 | 1 | 0 | 3 | css, mem, list, byId, fresh, old, exp, cur, step, left, trip, close, pill, draw, stops, er |

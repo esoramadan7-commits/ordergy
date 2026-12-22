@@ -359,6 +359,13 @@ module.exports = [
     const pr = () => t.page.evaluate(() => [document.getElementById('courierProofModal').classList.contains('show'), document.getElementById('courierTxn').value, document.getElementById('courierProofErr').textContent]);
     const c1 = await pr(); await sleep(t.page, 900); const c2 = await pr(); ok(!c1[0] && c2[0] && c2[1] === '123' && c2[2] === 'x-proof', 'proof card: closes at once, a refusal keeps what was typed: ' + JSON.stringify([c1, c2]));
   } },
+  { name: 'needs action: door, full, partial and handed-over returns each have a working button, no code wording', opts: { fixture: fx => { const T = fx.open.trips.trips; T.length = 1; const o = (i, st, x) => Object.assign({ OrderID: 'ORD-N' + i, Status: st, CustomerName: 'عميل', MerchantName: 'متجر', GoodsValue: 500, TotalAmount: 500, SettlementTiming: 'cash', SettlementStatus: 'Settled', GoodsPaidEarly: 500, ShippingFee: 100, CourierProfit: 80, ReturnShare: 60, ReturnFee: 75, PickupArrivedAt: new Date().toISOString() }, x); Object.assign(T[0], { status: 'Active', orders: [o(1, 'PickedUp', { DoorArrivedAt: new Date().toISOString() }), o(2, 'Returned', { ReturnID: 'R2' }), o(3, 'Delivered', { PartialReturnState: 'AwaitingHandoff', PartialGoodsRefund: 200 }), o(4, 'Returned', { ReturnID: 'R4', IsReturnCarrier: true, ReturnTransfer: { state: 'Committed' } }), o(5, 'Returned', { ReturnID: 'R5', ReturnTransferredAway: true, ReturnTransfer: { state: 'Committed' } })] }) } }, async run(t, ok) {
+    const p = t.page; await L.loginCourier(t); await L.homeReady(t);
+    await p.evaluate(() => { courierTab('trips'); courierState.tripSection227 = 'need'; courierRender() }); await p.waitForTimeout(500);
+    const b = await p.evaluate(() => [...document.querySelectorAll('.og-t230-act')].map(x => x.textContent)), all = await p.evaluate(() => document.getElementById('courierMain').innerText);
+    ok(b.join() === 'تسليم الأوردر,تسليم المرتجع,تسليم المرتجع,تسليم المرتجع', 'the four stops waiting for me, and not the return I handed over: ' + b.join()); ok(!/بالكود/.test(all), 'no cancelled code is mentioned');
+    await p.evaluate(() => document.querySelectorAll('.og-t230-act')[2].click()); await p.waitForTimeout(400); ok(await p.evaluate(() => /تفاصيل الحساب/.test((document.querySelector('#courierFormModal.show') || {}).innerText)), 'the return button opens the account details card');
+  } },
   { name: 'perf: timers/observers live count and idle callbacks', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t); await sleep(t.page, 2000);
     const rd = () => t.page.evaluate(() => ({ iv: window.__ogM.ivLive.size, mo: window.__ogM.moLive.size, ivF: window.__ogM.ivFire, moF: window.__ogM.moFire }));
