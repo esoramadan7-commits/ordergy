@@ -207,7 +207,7 @@ module.exports = [
     await t.page.evaluate(() => document.getElementById('ogc3DetClose').click()); await tap('sw');
     ok(await t.page.evaluate(() => !!document.querySelector('#ogChatSheet .ogct-sm')), 'summary shows at once');
     const wa = decodeURIComponent(await t.page.evaluate(() => [...document.querySelectorAll('#ogChatSheet a')].map(a => a.href).find(h => /wa\.me/.test(h)) || ''));
-    ok(/text=أهلًا سارة/.test(wa) && /متجر الاختبار/.test(wa) && /450 جنيه/.test(wa), 'WhatsApp message ready');
+    ok(/text=أهلًا سارة/.test(wa) && /متجر الاختبار/.test(wa) && /450 جنيه/.test(wa) && /في الطريق ليك/.test(wa), 'WhatsApp message ready');
     t.srv.setHandler('chatCustList', () => ({ success: true, open: true, custSeen: true, ord: null, messages: [] }));
     await t.page.evaluate(() => courierChatOpen('ORD-NONE')); await t.page.waitForSelector('#ogChatSheet [data-ogct=ord]', { state: 'attached' }); await tap('ord'); await sleep(t.page, 900);
     ok(/مش متاحة/.test(await t.page.evaluate(() => document.querySelector('#ogChatSheet .ogct-ord').textContent)), 'missing order says so inside the chat');
