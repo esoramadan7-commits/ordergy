@@ -3697,9 +3697,9 @@ function merchantPublicOrder_(o, couriers, trips) {
     CollectedAmount: num_(o.CollectedAmount),
     GoodsPaidEarly: goodsPaidEarly_(o),
     PartialGoodsRefund: partialGoodsRefund_(o),
-    PartialReturnOTP: String(o.PartialReturnState||"")==="AwaitingHandoff" ? String(o.ReturnOTP || "") : "",
-    ReturnCodeLocked: num_(o.ReturnOTPAttempts) >= RETURN_OTP_MAX_ATTEMPTS_,
-    ReturnOTP: String(o.Status)==="Returned" && !bool_(o.MerchantReturnConfirmed) && num_(o.ReturnOTPAttempts)<RETURN_OTP_MAX_ATTEMPTS_ ? String(o.ReturnOTP || "") : "",
+    PartialReturnOTP: "",
+    ReturnCodeLocked: false,
+    ReturnOTP: "",
     OwedToCourier: String(o.Status) === "Returned" ? returnOwedToCourier_(o) : 0,
     ReturnFeeDue: String(o.Status) === "Returned" ? returnFeeDue_(o) : 0,
     ReturnGoodsRefund: String(o.Status) === "Returned" ? returnGoodsRefund_(o) : 0,
@@ -4365,7 +4365,6 @@ function settleOrder_(order, byAdmin) {
 
 // Return handback fields are separate from customer delivery codes and money settlement.
 const RETURN_HANDOFF_COLUMNS_ = ["ReturnID", "ReturnOTP", "ReturnOTPAttempts", "ReturnOTPCreatedAt", "ReturnHandedOverAt", "ReturnHandedOverBy"];
-const RETURN_OTP_MAX_ATTEMPTS_ = 5;
 function returnHandoffColumnsState_() {
   adminGuard_();
   const sheet = getDB_().getSheetByName(APP.SHEETS.ORDERS);
@@ -4391,13 +4390,8 @@ function returnHandoffColumnsReady_() {
   catch(e) { throw new Error("خطوة المرتجع محتاجة تحديث أعمدة قاعدة البيانات. تواصل مع الإدارة."); }
 }
 function newReturnHandoffFields_(order) {
-  // The return code must never equal the order's customer delivery code, so one can't be mistaken for the other.
-  let otp = "";
-  for (let i = 0; i < 8; i++) {
-    otp = String(1000 + parseInt(Utilities.getUuid().replace(/-/g, "").slice(0,12), 16) % 9000);
-    if (otp !== String(order.DeliveryCode || "")) break;
-  }
-  return {ReturnID:String(order.ReturnID || newID_("RET")),ReturnOTP:otp,ReturnOTPAttempts:0,ReturnOTPCreatedAt:authNow_(),ReturnHandedOverAt:"",ReturnHandedOverBy:""};
+  // No return code: the courier records the handback and the merchant confirms it from their account.
+  return {ReturnID:String(order.ReturnID || newID_("RET")),ReturnOTP:"",ReturnOTPAttempts:0,ReturnOTPCreatedAt:"",ReturnHandedOverAt:"",ReturnHandedOverBy:""};
 }
 function merchantPrepareReturnCode(data) {
   data = data || {};
@@ -4411,12 +4405,11 @@ function merchantPrepareReturnCode(data) {
     if (!isFull && !isPartial) throw new Error("المرتجع ده مش محتاج رمز جديد.");
     if (o.ReturnHandedOverAt) return {success:true,handedOver:true};
     returnHandoffColumnsReady_();
-    if (!o.ReturnID || !/^\d{4}$/.test(String(o.ReturnOTP || "")) || num_(o.ReturnOTPAttempts)>=RETURN_OTP_MAX_ATTEMPTS_) {
-      // Old pending returns get a code only after their merchant requests it. No automatic row backfill.
+    if (!o.ReturnID) {
       updateOrder_(o.OrderID,newReturnHandoffFields_(o));
     }
     const fresh = getOrder_(o.OrderID) || {};
-    return {success:true,returnID:String(fresh.ReturnID||""),returnCode:String(fresh.ReturnOTP||"")};
+    return {success:true,returnID:String(fresh.ReturnID||""),returnCode:""};
   });
 }
 function courierConfirmReturnHandoff(data) {
@@ -4428,20 +4421,13 @@ function courierConfirmReturnHandoff(data) {
     const transfer=returnTransferRecord_(o);if(transfer&&transfer.cashReceivedAt&&transfer.state!=="Committed")throw new Error("نقل العهدة بدأ بعد تأكيد الفلوس. كمّله مع المندوب المستلم أو تواصل بالإدارة.");
     if(transfer&&transfer.state==="Committed"&&(data.returnCashReceived!==true||round2_(data.receivedAmount)!==returnOwedToCourier_(o)))throw new Error("راجع إجمالي التحصيل وأكد استلامه فعلًا من التاجر.");
     if (String(o.Status)!=="Returned" || bool_(o.MerchantReturnConfirmed)) throw new Error("المرتجع ده مش متاح لتسجيل التسليم.");
-    if (!o.ReturnID || String(data.returnID || "")!==String(o.ReturnID)) throw new Error("راجع رقم المرتجع عند التاجر، وحدّث صفحة الرحلة.");
+    if (data.returnID && o.ReturnID && String(data.returnID)!==String(o.ReturnID)) throw new Error("راجع رقم المرتجع عند التاجر، وحدّث صفحة الرحلة.");
     if (o.ReturnHandedOverAt) return {success:true,alreadyRecorded:true,pendingMerchantConfirmation:true,handedOverAt:o.ReturnHandedOverAt};
     returnHandoffColumnsReady_();
-    const attempts = num_(o.ReturnOTPAttempts);
-    if (attempts>=RETURN_OTP_MAX_ATTEMPTS_) throw new Error("الرمز اتوقف بعد 5 محاولات غلط. اطلب من التاجر يطلع رمز جديد من حسابه.");
-    const given = String(data.returnCode || "").trim();
-    if (!/^\d{4}$/.test(given)) throw new Error("اكتب رمز المرتجع المكوّن من 4 أرقام اللي عند التاجر، مش كود تسليم العميل.");
-    if (!o.ReturnOTP || given!==String(o.ReturnOTP)) {
-      updateOrder_(o.OrderID,{ReturnOTPAttempts:attempts+1});
-      throw new Error("رمز المرتجع مش صحيح. باقي "+(RETURN_OTP_MAX_ATTEMPTS_-attempts-1)+" محاولات.");
-    }
+    const rid = String(o.ReturnID || newID_("RET"));
     // This records handback only. No ledger, money confirmation, final return confirmation or trip completion here.
     const handedOverAt = authNow_();
-    if(transfer&&transfer.state==="Committed"){transfer.merchantCashReceivedAt=handedOverAt;transfer.merchantCashAmount=returnOwedToCourier_(o);returnTransferSave_(o,transfer,{ReturnOTP:"",ReturnHandedOverAt:handedOverAt,ReturnHandedOverBy:String(user.UserID)});}else updateOrder_(o.OrderID,{ReturnOTP:"",ReturnHandedOverAt:handedOverAt,ReturnHandedOverBy:String(user.UserID)});
+    if(transfer&&transfer.state==="Committed"){transfer.merchantCashReceivedAt=handedOverAt;transfer.merchantCashAmount=returnOwedToCourier_(o);returnTransferSave_(o,transfer,{ReturnID:rid,ReturnOTP:"",ReturnHandedOverAt:handedOverAt,ReturnHandedOverBy:String(user.UserID)});}else updateOrder_(o.OrderID,{ReturnID:rid,ReturnOTP:"",ReturnHandedOverAt:handedOverAt,ReturnHandedOverBy:String(user.UserID)});
     return {success:true,pendingMerchantConfirmation:true,handedOverAt:handedOverAt};
   });
 }
@@ -4455,7 +4441,7 @@ function merchantConfirmReturn(data) {
     if (String(order.Status) !== "Returned") throw new Error("هذا الأوردر ليس مرتجعًا.");
     if (bool_(order.MerchantReturnConfirmed)) throw new Error("تم تأكيد استلام المرتجع من قبل.");
     if (String(order.SettlementTiming) === "cash" && String(order.SettlementStatus) === "CashAsk") throw new Error("جاوب الأول: استلمت فلوس الأوردر كاش من المندوب؟");
-    if (!order.ReturnHandedOverAt) throw new Error("المندوب لازم يدخل رمز المرتجع اللي عندك الأول، وبعدها تقدر تأكد الاستلام.");
+    if (!order.ReturnHandedOverAt) throw new Error("المندوب لسه ما سجّلش تسليم المرتجع. أول ما يسلّمهولك ويسجّله هتقدر تأكد الاستلام.");
     if(returnTransferCommitted_(order))return returnTransferFinalize_(order,data);
     // A refused order costs the merchant delivery 100 + return 50. So the platform keeps both its shares:
     // the held 20 commission is taken for good, and the 10 platform share of the return fee is taken from the courier.
@@ -4667,7 +4653,7 @@ function merchantGetCourierLocation(data) {
     // Shown on the merchant's tracking card above the tracking link: the order receipt code while the order is on its way
     // to the customer, or the return receipt code while a return is heading back to the merchant.
     deliveryCode: "",
-    returnCode: (isRet && !bool_(order.MerchantReturnConfirmed) && !order.ReturnHandedOverAt && num_(order.ReturnOTPAttempts) < RETURN_OTP_MAX_ATTEMPTS_) ? String(order.ReturnOTP || "") : "",
+    returnCode: "",
     returnHandedOver: !!(isRet && order.ReturnHandedOverAt && !bool_(order.MerchantReturnConfirmed)),
     location: null, ageSeconds: null,
     pickup: null, eta: null, etaNote: "", arrived: !!(trip.ArrivedAt && !trip.LeftAt)
@@ -7360,7 +7346,7 @@ function helperOrderView_(o,role,viewerID) {
   const merchant = role !== "courier", proof = !!(o.SettlementProofRef || o.SettlementProofFileID);
   let action = "مفيش إجراء مطلوب منك في الخطوة دي. تقدر تتابع من صفحة الطلبات.";
   if (merchant) {
-    if (status === "Returned" && !bool_(o.MerchantReturnConfirmed)) action = o.ReturnHandedOverAt ? "المندوب سجّل التسليم بالرمز. لو الشحنة رجعتلك فعلًا، افتح «تحتاج إجراء» وأكد استلام المرتجع." : "رمز المرتجع في تفاصيل الأوردر عندك. اديه للمندوب وقت استلام الشحنة، وبعد ما يدخله هتأكد الاستلام من حسابك.";
+    if (status === "Returned" && !bool_(o.MerchantReturnConfirmed)) action = o.ReturnHandedOverAt ? "المندوب سجّل تسليم المرتجع. لو الشحنة رجعتلك فعلًا، افتح «تحتاج إجراء» وأكد استلام المرتجع." : "المرتجع في الطريق ليك. أول ما المندوب يسلّمهولك ويسجّل التسليم، أكّد الاستلام من حسابك.";
     else if (settlement === "Disputed") action = "فيه اعتراض مسجل. تابع رد الإدارة من تفاصيل الأوردر.";
     else if (settlement === "AwaitingMerchant" && proof) action = "افتح «تحتاج إجراء» وراجع إثبات التحويل، وبعدها أكد استلام الفلوس لو وصلت فعلًا أو سجل اعتراضك.";
     else if (settlement === "CashAsk") action = "المندوب أكّد إنه دفع لك كاش عند الاستلام. افتح التطبيق وجاوب: الفلوس وصلتك ولا لأ.";
@@ -7368,7 +7354,7 @@ function helperOrderView_(o,role,viewerID) {
     else if (status === "Delivered" && settlement === "Settled" && !bool_(o.MerchantRated)) action = "المطلوب منك تقييم المندوب من «تحتاج إجراء».";
   } else {
     if(status==="Returned"&&returnTransferCommitted_(o)&&String(viewerID)===String(o.CourierID)&&returnCarrierID_(o)!==String(viewerID))action="عهدة المرتجع انتقلت للمندوب المستلم. مش مطلوب منك تسلّمه للتاجر بنفسك. راجع بيان النقل وحسابك من رحلاتي.";
-    else if (status === "Returned" && !bool_(o.MerchantReturnConfirmed)) action = o.ReturnHandedOverAt ? "تسليم المرتجع اتسجل بالرمز، ولسه في انتظار تأكيد التاجر من حسابه." : "رجّع الشحنة للتاجر، وخد منه رمز المرتجع وادخله من صفحة الرحلة. ده غير كود تسليم العميل.";
+    else if (status === "Returned" && !bool_(o.MerchantReturnConfirmed)) action = o.ReturnHandedOverAt ? "تسليم المرتجع اتسجل، ولسه في انتظار تأكيد التاجر من حسابه." : "رجّع الشحنة للتاجر، ودوس «تسليم المرتجع» من صفحة الرحلة، والتاجر هيأكد الاستلام من حسابه.";
     else if (settlement === "Disputed") action = "فيه اعتراض مسجل. تابع رد الإدارة من تفاصيل التسوية.";
     else if (settlement === "CashAsk" && status === "Delivered") action = "دفعت كاش عند الاستلام، ومستنيين التاجر يأكد. مش مطلوب منك تحويل.";
     else if (settlement === "AwaitingProof") action = String(o.SettlementTiming) === "advance" ? "راجع خطوة التحويل المقدم ورفع الإثبات قبل الاستلام من صفحة الرحلة." : "بعد التسليم، راجع مبلغ التاجر وبياناته وحوّل وارفع الإثبات من قسم التسوية.";
@@ -7486,7 +7472,7 @@ function returnTransferOffers_(user,all,users,summary,gate){
   const candidates=all.filter(o=>{const p=returnTransferRecord_(o);return p&&p.state==='Offered'&&returnTransferLive_(p)&&String(o.Status)==='Returned'&&!o.ReturnHandedOverAt&&!bool_(o.MerchantReturnConfirmed)&&p.sourceID!==String(user.UserID)&&bool_(o.IsDemo)===bool_(user.IsDemo);}).map(o=>({o:o,p:returnTransferRecord_(o)}));
   candidates.sort((a,b)=>haversineKm_(here,a.p.meet)-haversineKm_(here,b.p.meet));const offers=[];
   candidates.slice(0,3).forEach(x=>{let blocked=returnTransferCanReceive_(user,x.o,all,summary,gate),route=null;try{returnTransferValidate_(x.o,x.p);route=returnTransferPlan_(user,x.o,x.p,all);}catch(e){return;}if(!route)return;
-    offers.push({id:x.p.id,orderID:String(x.o.OrderID),advanceAmount:x.p.advanceAmount,handoffAmount:x.p.handoffAmount,feeMode:x.p.feeMode,outboundAdvance:x.p.handoffAmount-x.p.advanceAmount,goodsValue:num_(x.o.TotalAmount),returnFee:num_(x.o.ReturnFee)||APP.RETURN_FEE,profit:num_(x.o.ReturnCourierShare)||APP.RETURN_COURIER_SHARE,merchantAddress:orderArea_(x.o,'pickup'),addedMinutes:route.addedMinutes,physicalCount:route.physicalCount,returnOnly:!route.tripID,blocked:blocked,vip:list.some(o=>isVipOrder_(o))});});
+    offers.push({id:x.p.id,orderID:String(x.o.OrderID),advanceAmount:x.p.advanceAmount,handoffAmount:x.p.handoffAmount,feeMode:x.p.feeMode,outboundAdvance:x.p.handoffAmount-x.p.advanceAmount,goodsValue:num_(x.o.TotalAmount),returnFee:num_(x.o.ReturnFee)||APP.RETURN_FEE,profit:num_(x.o.ReturnCourierShare)||APP.RETURN_COURIER_SHARE,merchantAddress:orderArea_(x.o,'pickup'),addedMinutes:route.addedMinutes,physicalCount:route.physicalCount,returnOnly:!route.tripID,blocked:blocked,vip:isVipOrder_(x.o)});});
   return {offers:offers,note:offers.length?'':'مفيش نقل مرتجع مناسب لموقعك ومسارك دلوقتي.'};
 }
 function courierOfferReturnTransfer(data){data=data||{};const u=authRequireSession_(data.token,'courier');returnTransferRequirePolicy_();return withLock_(()=>{

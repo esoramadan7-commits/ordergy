@@ -456,7 +456,7 @@ function courierPartialDeliver(data) {
     return {success: true, collected: collected, rejected: nRej, received: nRec, returnFee: APP.RETURN_FEE};
   });
 }
-/** The courier hands the rejected pieces back: enters the 4-digit code the merchant sees. */
+/** The courier hands the rejected pieces back: the merchant then confirms from their account. */
 function courierPartialReturnHandoff(data) {
   data = data || {};
   var user = authRequireSession_(data.token, "courier");
@@ -464,11 +464,6 @@ function courierPartialReturnHandoff(data) {
     var o = getOrder_(data.orderID);
     if (!o || String(o.CourierID) !== String(user.UserID)) throw new Error("الأوردر غير موجود.");
     if (String(o.PartialReturnState) !== "AwaitingHandoff") throw new Error("مفيش مرتجع جزئي مستني التسليم.");
-    var attempts = num_(o.ReturnOTPAttempts);
-    if (attempts >= RETURN_OTP_MAX_ATTEMPTS_) throw new Error("الرمز اتوقف بعد 5 محاولات غلط. اطلب من التاجر رمز جديد.");
-    var given = String(data.returnCode || "").trim();
-    if (!/^\d{4}$/.test(given)) throw new Error("اكتب رمز المرتجع (4 أرقام) اللي عند التاجر.");
-    if (given !== String(o.ReturnOTP || "")) { updateOrder_(o.OrderID, {ReturnOTPAttempts: attempts + 1}); throw new Error("رمز المرتجع مش صحيح. باقي " + (RETURN_OTP_MAX_ATTEMPTS_ - attempts - 1) + " محاولات."); }
     updateOrder_(o.OrderID, {PartialReturnState: "AwaitingMerchantConfirm", ReturnHandedOverAt: authNow_(), ReturnHandedOverBy: String(user.UserID), ReturnOTP: ""});
     return {success: true};
   });
