@@ -366,6 +366,14 @@ module.exports = [
     ok(b.join() === 'تسليم الأوردر,تسليم المرتجع,تسليم المرتجع,تسليم المرتجع', 'the four stops waiting for me, and not the return I handed over: ' + b.join()); ok(!/بالكود/.test(all), 'no cancelled code is mentioned');
     await p.evaluate(() => document.querySelectorAll('.og-t230-act')[2].click()); await p.waitForTimeout(400); ok(await p.evaluate(() => /تفاصيل الحساب/.test((document.querySelector('#courierFormModal.show') || {}).innerText)), 'the return button opens the account details card');
   } },
+  { name: 'confirm button on the left in every window; assistant names its designer', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t);
+    const r = await t.page.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), left = (a, b) => { const x = document.querySelector(a), y = document.querySelector(b); return !!x && !!y && x.getBoundingClientRect().width > 0 && x.getBoundingClientRect().left < y.getBoundingClientRect().left }, o = {};
+      const O = courierState.trips.trips.flatMap(x => x.orders)[1]; O.Status = 'PickedUp'; courierOutcomeOpen(O.OrderID); await w(350); o.outcome = left('#courierFormOk', '#courierFormModal .dialog-actions .outline'); document.getElementById('courierFormModal').classList.remove('show');
+      const d = document.createElement('div'); d.innerHTML = '<div class="ac" style="display:flex"><button class="ok">A</button><button class="no">B</button></div>'; document.body.appendChild(d); o.sheet = left('.ac>.ok', '.ac>.no'); d.remove();
+      ogChatOpen(); await w(300); const i = document.querySelector('.ogac-in'); i.value = 'مين اللي عمل الابلكيشن؟'; i.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('.ogac-send').click(); await w(1200); o.maker = /إسراء رمضان هي اللي صممتني/.test(document.getElementById('ogacOv').innerText); return o });
+    ok(r.outcome, 'outcome window: continue on the left'); ok(r.sheet, 'sheets: confirm on the left'); ok(r.maker, 'assistant answers who made the app');
+  } },
   { name: 'perf: timers/observers live count and idle callbacks', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t); await sleep(t.page, 2000);
     const rd = () => t.page.evaluate(() => ({ iv: window.__ogM.ivLive.size, mo: window.__ogM.moLive.size, ivF: window.__ogM.ivFire, moF: window.__ogM.moFire }));
