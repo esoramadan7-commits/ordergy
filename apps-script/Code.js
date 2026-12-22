@@ -4511,7 +4511,7 @@ function merchantGetProof(data) {
   const user = authRequireSession_(data.token, "merchant");
   const order = getOrder_(data.orderID);
   if (!order || String(order.MerchantID) !== String(user.UserID)) throw new Error("الأوردر غير موجود.");
-  const result = {success: true, method: order.SettlementMethod || "", txnRef: order.SettlementProofRef || "", image: ""};
+  const result = {success: true, method: order.SettlementMethod || "", txnRef: order.SettlementProofRef || "", submittedAt: order.SettlementSubmittedAt || "", image: ""};
   if (order.SettlementProofFileID) {
     try {
       const blob = DriveApp.getFileById(String(order.SettlementProofFileID)).getBlob();
@@ -4868,8 +4868,14 @@ const COURIER_TIMINGS = ["advance", "delivery", "cash"];
 
 function courierGate_(orders, courierID) {
   const mine = orders.filter(o => String(o.CourierID) === String(courierID));
-  const proof = mine.filter(o => String(o.SettlementStatus) === "AwaitingProof" &&
-    ["Assigned", "PickedUp", "Delivered"].includes(String(o.Status)));
+  // A row marked "proof sent" that carries neither a transaction number nor an image is not a proof: it needs one again.
+  const hasProof = o => !!(String(o.SettlementProofRef || "").trim() || String(o.SettlementProofFileID || "").trim());
+  const proof = mine.filter(o => ["Assigned", "PickedUp", "Delivered"].includes(String(o.Status)) &&
+    (String(o.SettlementStatus) === "AwaitingProof" ||
+      (String(o.SettlementStatus) === "AwaitingMerchant" && !hasProof(o))));
+  // Everything the courier still owes the merchant on — the same set the wallet card adds up.
+  const due = mine.filter(o => String(o.Status) === "Delivered" &&
+    ["AwaitingProof", "AwaitingMerchant", "Disputed"].includes(String(o.SettlementStatus)));
   // The lock opens when the courier UPLOADS the proof (the merchant's confirmation is not on the critical path).
   // It stays shut only while the proof is missing (gate.proof).
   // A merchant dispute never locks the courier's next trip any more: the admin decides, the courier keeps working.
@@ -4879,7 +4885,7 @@ function courierGate_(orders, courierID) {
   const flagged = {}; orders.forEach(o => { if (bool_(o.CourierRated)) flagged[String(o.OrderID)] = true; });
   const unrated = mine.filter(o => String(o.Status) === "Delivered" &&
     String(o.SettlementStatus) === "Settled" && !bool_(o.CourierRated) && !rated[String(o.OrderID)] && !flagged[String(o.OrderID)]);
-  return {proof: proof, open: open, unrated: unrated};
+  return {proof: proof, due: due, open: open, unrated: unrated};
 }
 
 /** The courier may open a dispute when the proof was sent, the merchant did not confirm, and DISPUTE_HOURS passed. */
@@ -5011,6 +5017,7 @@ function courierOrderView_(o, users, trip, viewerID) {
     CourierProfit: courierDeliveryProfit227_(o),
     SettlementMethod: method,
     SettlementStatus: o.SettlementStatus || "",
+    HasProof: !!(o.SettlementProofRef || o.SettlementProofFileID),
     CourierRated: bool_(o.CourierRated),
     EvCreatedAt: String(o.CreatedAt || ""), EvAssignedAt: String(o.AssignedAt || ""), EvPickedUpAt: String(o.PickedUpAt || ""), EvDeliveredAt: String(o.DeliveredAt || ""), EvReturnedAt: String(o.ReturnedAt || ""), EvCancelledAt: String(o.CancelledAt || ""), EvReturnConfirmedAt: String(o.ReturnConfirmedAt || ""), EvSettledAt: String(o.SettlementConfirmedAt || ""),
     TransferTo: null
@@ -5176,6 +5183,7 @@ function courierDashboardInner_(user) {
       .map(o => courierOrderView_(o, users,null,user.UserID)),
     pending: {
       proofOrders: gate.proof.map(o => courierOrderView_(o, users)),
+      dueOrders: gate.due.map(o => courierOrderView_(o, users)),
       openSettlements: gate.open.map(o => courierOrderView_(o, users)),
       unrated: (function(){
         const ids = [];

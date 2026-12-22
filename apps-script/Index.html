@@ -863,7 +863,20 @@ html body button:active,html body [onclick]:active,html body [role=button]:activ
 }
 </style>
 
-<script id="ogRoleMem">!function(){function sync(){var r=function(){try{var r=localStorage.getItem("ORDERGY_ROLE");return"merchant"===r||"courier"===r||"personal"===r?r:null}catch(e){return null}}();if(r){try{void 0!==window.selectedRole&&(window.selectedRole=r)}catch(e){}try{var t=document.getElementById("loginRoleText");t&&(t.textContent=function(r){return"merchant"===r?"حساب تاجر":"courier"===r?"حساب مندوب":"حساب شخصي"}(r))}catch(e){}}}function wrap(){var f=window.openLogin;if("function"==typeof f&&!f.__ogRoleMem){var w=function(){try{sync()}catch(e){}var out=f.apply(this,arguments);try{sync()}catch(e){}return out};w.__ogRoleMem=1,window.openLogin=w}}window.__ogRoleMem||(window.__ogRoleMem=1,wrap(),setTimeout(wrap,400),setTimeout(wrap,1200),setTimeout(sync,1600))}();
+<script id="ogRoleMem">!function(){
+function storedRole(){try{var r=localStorage.getItem("ORDERGY_ROLE");return"merchant"===r||"courier"===r||"personal"===r?r:null}catch(e){return null}}
+function label(r){return"merchant"===r?"حساب تاجر":"courier"===r?"حساب مندوب":"حساب شخصي"}
+function valid(r){return"merchant"===r||"courier"===r||"personal"===r}
+function fix(){try{
+  var st=storedRole(),want=String(window.selectedRole||"");
+  if(!valid(want)&&st){want=st;window.selectedRole=st}
+  var t=document.getElementById("loginRoleText");
+  if(t&&valid(want))t.textContent=label(want);
+  var ph=document.getElementById("loginPhone");
+  if(ph&&st&&valid(want)&&st!==want&&ph.value)ph.value="";
+}catch(e){}}
+function wrap(){var f=window.openLogin;if("function"==typeof f&&!f.__ogRoleMem){var w=function(){var out=f.apply(this,arguments);try{fix()}catch(e){}return out};w.__ogRoleMem=1;window.openLogin=w}}
+window.__ogRoleMem||(window.__ogRoleMem=1,wrap(),setTimeout(wrap,400),setTimeout(wrap,1200))}();
 </script>
 
 <style id="ogTourRing">
