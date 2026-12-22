@@ -8,11 +8,11 @@ msg="${1:-update}"
 git checkout -q -- tools/test/results tools/test/baseline 2>/dev/null
 git add -A && git commit -q -m "$msg
 
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01VdTSbGJBCqPTc8Rg2ERa5s" || true
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01VdTSbEWSM2S46mkeDXZ9Hv" || true
 sha=$(git rev-parse HEAD)
 rm -rf /tmp/og-iso && mkdir -p /tmp/og-iso && git archive "$sha" | tar -x -C /tmp/og-iso
-(cd /tmp/og-iso && OG_SPLIT=1 tools/test/run.sh --update-baseline 2>&1 | grep "ناجح") > /tmp/og-iso.txt
+(cd /tmp/og-iso && OG_SPLIT=1 tools/test/full.sh --update-baseline 2>&1 | grep "ناجح\|❌") > /tmp/og-iso.txt
 cat /tmp/og-iso.txt
 if grep -Eq "ناجح ([1-9][0-9]+)/\1( |$)" /tmp/og-iso.txt; then
   git push -q -u origin claude/fix-flicker && git fetch -q origin main || exit 1

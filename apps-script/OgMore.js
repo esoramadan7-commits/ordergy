@@ -433,7 +433,8 @@ function courierPartialDeliver(data) {
   pieces.forEach(function (p, i) { if (res[i] === "received") { got += Number(p.price) || 0; nRec++; } else nRej++; });
   if (nRec < 1 || nRej < 1) throw new Error("لو العميل استلم كل القطع أو رفضها كلها، استخدم التسليم أو الرفض العادي.");
   got = round2_(got);
-  var shipCust = shippingPayer_(o0) === "merchant" ? 0 : round2_(num_(o0.DeliveryFee) || APP.SHIPPING_FEE);
+  var shipIn = customerShipInput_(o0, data.customerShip);   // an older open page does not send it: the whole fee, as before
+  var shipCust = shippingPayer_(o0) === "merchant" ? 0 : shipIn.CustomerShipPaid !== undefined ? shipIn.CustomerShipPaid : round2_(num_(o0.DeliveryFee) || APP.SHIPPING_FEE);
   var collected = round2_(got + shipCust);
   if (round2_(Number(data.collectedAmount)) !== collected) throw new Error("المبلغ المحصّل لازم يكون " + collected + " ج (القطع المستلمة" + (shipCust ? " + الشحن" : "") + ").");
   ogEnsureOrderCols_(PARTIAL_COLS_);
@@ -448,7 +449,7 @@ function courierPartialDeliver(data) {
   return withLock_(function () {
     returnHandoffColumnsReady_();
     var o = getOrder_(o0.OrderID);
-    updateOrder_(o.OrderID, Object.assign({}, newReturnHandoffFields_(o), {
+    updateOrder_(o.OrderID, Object.assign({}, newReturnHandoffFields_(o), shipIn, {
       PieceResults: JSON.stringify(res), CollectedAmount: collected, PartialReturnState: "AwaitingHandoff",
       ReturnReason: "تسليم جزئي", ReturnFee: APP.RETURN_FEE, ReturnCourierShare: APP.RETURN_COURIER_SHARE, ReturnPlatformShare: APP.RETURN_PLATFORM_SHARE
     }));
@@ -456,19 +457,16 @@ function courierPartialDeliver(data) {
     return {success: true, collected: collected, rejected: nRej, received: nRec, returnFee: APP.RETURN_FEE};
   });
 }
-/** The courier hands the rejected pieces back: enters the 4-digit code the merchant sees. */
+/** The courier hands the rejected pieces back: the merchant then confirms from their account. */
 function courierPartialReturnHandoff(data) {
   data = data || {};
   var user = authRequireSession_(data.token, "courier");
   return withLock_(function () {
     var o = getOrder_(data.orderID);
-    if (!o || String(o.CourierID) !== String(user.UserID)) throw new Error("الأوردر غير موجود.");
+    if (!o || returnCarrierID_(o) !== String(user.UserID)) throw new Error("الأوردر غير موجود.");
+    var tr = returnTransferRecord_(o);
+    if (tr && tr.cashReceivedAt && tr.state !== "Committed") throw new Error("استلمت فلوس النقل من المندوب التاني. كمّل النقل معاه بالكود.");
     if (String(o.PartialReturnState) !== "AwaitingHandoff") throw new Error("مفيش مرتجع جزئي مستني التسليم.");
-    var attempts = num_(o.ReturnOTPAttempts);
-    if (attempts >= RETURN_OTP_MAX_ATTEMPTS_) throw new Error("الرمز اتوقف بعد 5 محاولات غلط. اطلب من التاجر رمز جديد.");
-    var given = String(data.returnCode || "").trim();
-    if (!/^\d{4}$/.test(given)) throw new Error("اكتب رمز المرتجع (4 أرقام) اللي عند التاجر.");
-    if (given !== String(o.ReturnOTP || "")) { updateOrder_(o.OrderID, {ReturnOTPAttempts: attempts + 1}); throw new Error("رمز المرتجع مش صحيح. باقي " + (RETURN_OTP_MAX_ATTEMPTS_ - attempts - 1) + " محاولات."); }
     updateOrder_(o.OrderID, {PartialReturnState: "AwaitingMerchantConfirm", ReturnHandedOverAt: authNow_(), ReturnHandedOverBy: String(user.UserID), ReturnOTP: ""});
     return {success: true};
   });
@@ -503,9 +501,10 @@ function merchantPartialReturnConfirm(data) {
     var o = getOrder_(data.orderID);
     if (!o || String(o.MerchantID) !== String(user.UserID)) throw new Error("الأوردر غير موجود.");
     if (String(o.PartialReturnState) !== "AwaitingMerchantConfirm") throw new Error("مفيش مرتجع جزئي مستني تأكيدك.");
-    var led = balanceMove_(o.CourierID, "RETURNFEE", num_(o.ReturnPlatformShare) || APP.RETURN_PLATFORM_SHARE, o.OrderID, o.TripID, "partial-return-fee");
+    var led = balanceMove_(returnCarrierID_(o), "RETURNFEE", num_(o.ReturnPlatformShare) || APP.RETURN_PLATFORM_SHARE, o.OrderID, dispatchOrderTripID_(o), "partial-return-fee");
     updateOrder_(o.OrderID, {PartialReturnState: "Done", PartialReturnFeeLedgerID: led, MerchantReturnConfirmed: true, ReturnConfirmedAt: authNow_()});
     refreshTripStatus_(o.TripID);
+    if (dispatchOrderTripID_(o) !== String(o.TripID)) refreshTripStatus_(dispatchOrderTripID_(o));
     return {success: true};
   });
 }
