@@ -126,6 +126,18 @@ module.exports = [
     ok(/في: رحلاتي( \(|\n)/.test(m), 'from the assistant: the screen under it');
     if (process.env.OG_SHOT) await p.screenshot({ path: process.env.OG_SHOT + '3.png' });
   } },
+  { name: 'ratings history opens at once and its order button works; a new complaint is in the list at once', async run(t, ok) {
+    const id = TRIP().orders[0].OrderID, rows = [{ dir: 'out', orderID: id, name: 'متجر النور', stars: 3, at: new Date().toISOString() }]; let slow = 0, list = [];
+    const hold = ms => new Promise(r => setTimeout(r, ms)); t.srv.setHandler('courierRatingsLog', async () => { if (slow) await hold(4000); return { success: true, rows } });
+    t.srv.setHandler('courierGetComplaintHistory', async () => ({ success: true, complaints: list, orders: [] })); t.srv.setHandler('courierSubmitComplaint', async a => { await hold(1200); list = [{ ComplaintID: 'C1', Title: a[0].title, Category: a[0].category, OrderID: a[0].orderID, Description: a[0].description, state: 'review', CreatedAt: '2026-12-23T01:00:00' }]; return { success: true } });
+    await L.loginCourier(t); await L.homeReady(t); const p = t.page; await p.evaluate(() => courierTab('account')); await sleep(p, 500);
+    await p.evaluate(() => ogCrRatings()); await sleep(p, 900); await p.evaluate(() => ogCrRateClose()); slow = 1; await p.evaluate(() => { ogCrRatings(); ogCrRateSub('hist') });
+    ok(await p.evaluate(() => document.querySelectorAll('#ogCrPage .og8-c').length) === 1, 'history is on the screen in the same moment, before the server answers');
+    await p.evaluate(() => { document.getElementById('ogCrPage').scrollTop = 90 }); const top = await p.evaluate(() => { const a = document.querySelector('#ogCrPage .ogcr-top').getBoundingClientRect(), b = document.getElementById('ogCrPage').getBoundingClientRect(); return Math.round(a.top - b.top) }); ok(top >= -1 && top <= 1, 'title and back button stay on top while scrolling (' + top + ')');
+    await p.evaluate(() => document.querySelector('#ogCrPage .og8-det').click()); await sleep(p, 900); ok(await p.evaluate(() => { const e = document.getElementById('ogc3DetP'); return !!e && e.contains(document.elementFromPoint(195, 420)) }), 'order details open above the page');
+    await p.evaluate(() => { document.getElementById('ogc3DetClose').click(); courierComplaintNew_('ORD-9') }); await sleep(p, 300); await p.evaluate(() => { document.getElementById('ogcT').value = 'خصم غلط'; document.getElementById('ogcD').value = 'تفاصيل'; document.getElementById('ogcS').click() });
+    const see = () => p.evaluate(() => (document.getElementById('ogCmpSheet') || {}).innerText || ''); let x = await see(); ok(/خصم غلط/.test(x) && /ORD-9/.test(x) && !/مفيش شكاوى/.test(x), 'the complaint is in the list right after sending'); await sleep(p, 2200); x = await see(); ok((x.match(/خصم غلط/g) || []).length === 1, 'once only after the server answers');
+  } },
   { name: 'notifications: grey unread rows, mark-all-read wording, full text, copy order id, details button on action items, repeated items grouped', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t);
     await t.page.evaluate(() => { const u = (courierState.dash || {}).user || {}, k = 'og_cnotif240_' + String(u.id || u.userID || u.UserID || u.phone || u.name || 'courier'), now = Date.now(); localStorage.setItem(k, JSON.stringify([
