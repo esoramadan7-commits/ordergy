@@ -5147,6 +5147,7 @@ function courierDashboardInner_(user) {
   const gate = courierGate_(orders, user.UserID);
   const myToday = counts[user.UserID] || 0;
   const mine = ranking.find(r => String(r.courierID) === String(user.UserID));
+  const dayProfit_ = courierDayProfit_(orders, user.UserID, today);
 
   return {
     success: true,
@@ -5175,9 +5176,10 @@ function courierDashboardInner_(user) {
     stats: {
       todayDelivered: myToday,
       inProgress: courierActiveCount_(orders, user.UserID)+orders.filter(o=>returnTransferCurrent_(o,user.UserID)&&courierCarriesReturn_(o)&&!o.ReturnHandedOverAt).length,
-      todayEarnings: orders.filter(o=>String(o.CourierID)===String(user.UserID)&&String(o.Status)==='Delivered'&&cairoDay_(o.DeliveredAt)===today).reduce((a,o)=>a+courierDeliveryProfit227_(o),0),
+      todayEarnings: dayProfit_.earn,
+      todayDone: dayProfit_.done,
       inProgressEarnings: round2_(orders.filter(o=>String(o.CourierID)===String(user.UserID)&&(String(o.Status)==='Assigned'||String(o.Status)==='PickedUp')).reduce((a,o)=>a+courierDeliveryProfit227_(o),0)+orders.filter(o=>returnTransferCurrent_(o,user.UserID)&&courierCarriesReturn_(o)&&!o.ReturnHandedOverAt).reduce((a,o)=>a+(Number(returnTransferEarning_(o,user.UserID))||0),0)),
-      yesterdayEarnings: orders.filter(o=>String(o.CourierID)===String(user.UserID)&&String(o.Status)==='Delivered'&&cairoDay_(o.DeliveredAt)===yesterday).reduce((a,o)=>a+courierDeliveryProfit227_(o),0),
+      yesterdayEarnings: courierDayProfit_(orders,user.UserID,yesterday).earn,
       ...(()=>{let ship=0,net=0;orders.forEach(o=>{if(String(o.CourierID)!==String(user.UserID)||String(o.Status)!=='Delivered'||cairoDay_(o.DeliveredAt)!==today)return;const p=courierDeliveryProfit227_(o);net+=p;ship+=Math.max(p,num_(o.DeliveryFee));});return {todayShipping:round2_(ship),todayFees:round2_(ship-net)};})(),
       dailyTarget: APP.BONUS_MIN_ORDERS,
       bonusAmount: APP.DAILY_BONUS
@@ -5992,7 +5994,7 @@ function courierGetEarnings(data) {
   const confirmedReturnOrders = orders.filter(o => (String(o.CourierID) === String(user.UserID)||returnTransferCurrent_(o,user.UserID)) &&
     String(o.Status) === "Returned" && bool_(o.MerchantReturnConfirmed));
   const confirmedReturns=confirmedReturnOrders.length;
-  const returnEarnings = confirmedReturnOrders.reduce((sum,o)=>sum+returnTransferEarning_(o,user.UserID),0);
+  const returnEarnings = round2_(orders.reduce((sum,o)=>sum+courierReturnProfit_(o,user.UserID),0));
   const deliveryEarnings = orders.filter(o=>String(o.CourierID)===String(user.UserID)&&String(o.Status)==='Delivered').reduce((a,o)=>a+courierDeliveryProfit227_(o),0) + returnEarnings;
 
   const bonuses = readTable_(APP.SHEETS.BONUS).filter(b => String(b.CourierID) === String(user.UserID));
@@ -7577,6 +7579,23 @@ function returnTransferFinalize_(o,data){
   const fee=returnTransferLedgerOnce_(o,p,p.targetID,'RETURNFEE',num_(o.ReturnPlatformShare)||APP.RETURN_PLATFORM_SHARE,p.targetTripID,'return-commission');
   p.finalizedAt=authNow_();returnTransferSave_(o,p,{MerchantReturnConfirmed:true,ReturnConfirmedAt:p.finalizedAt,ReturnFeeLedgerID:fee,CommissionStatus:String(o.CommissionStatus)==='Held'?'Deducted':o.CommissionStatus,CommissionAccruedAt:p.finalizedAt});
   refreshTripStatus_(o.TripID);refreshTripStatus_(p.targetTripID);return {success:true};
+}
+/** What this courier earned from a return the merchant confirmed: full / failed = delivery + return share, partial = return share only (its delivery is counted on its own). */
+function courierReturnProfit_(o,id){
+  if(!bool_(o.MerchantReturnConfirmed))return 0;
+  if(String(o.Status)==='Returned')return returnTransferEarning_(o,id);
+  if(String(o.Status)==='Delivered'&&String(o.PartialReturnState||'')==='Done'&&String(o.CourierID)===String(id))return (o.ReturnCourierShare===''||o.ReturnCourierShare===undefined)?APP.RETURN_COURIER_SHARE:num_(o.ReturnCourierShare);
+  return 0;
+}
+/** One day's profit and finished orders of a courier: deliveries on their delivery day, returns on the day the merchant confirmed them. */
+function courierDayProfit_(orders,id,day){
+  const r={earn:0,done:0};
+  orders.forEach(o=>{
+    const mine=String(o.CourierID)===String(id);
+    if(mine&&String(o.Status)==='Delivered'&&cairoDay_(o.DeliveredAt)===day){r.earn+=courierDeliveryProfit227_(o);r.done++;}
+    if(o.ReturnConfirmedAt&&cairoDay_(o.ReturnConfirmedAt)===day){const p=courierReturnProfit_(o,id);r.earn+=p;if(p>0&&String(o.Status)==='Returned')r.done++;}
+  });
+  r.earn=round2_(r.earn);return r;
 }
 function returnTransferEarning_(o,id){
   if(String(o.Status)!=='Returned')return 0;const p=returnTransferRecord_(o),carrier=returnCarrierID_(o);

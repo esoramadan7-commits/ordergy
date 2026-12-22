@@ -20,3 +20,10 @@ role = 'C1'; ok(ctx.courierConfirmReturnHandoff({ orderID: 'G' }).success && db.
 db.P = { OrderID: 'P', MerchantID: 'M', CourierID: 'C1', Status: 'Delivered', PartialReturnState: 'AwaitingHandoff' };
 ok(ctx.courierPartialReturnHandoff({ orderID: 'P' }).success && db.P.PartialReturnState === 'AwaitingMerchantConfirm' && db.P.ReturnHandedOverAt, 'partial return: recorded with no code');
 ok(thr(() => ctx.courierPartialReturnHandoff({ orderID: 'P' })), 'partial return cannot be recorded twice');
+vm.runInContext('var APP2=0;APP.RETURN_COURIER_SHARE=60;function cairoDay_(x){return String(x||"").slice(0,10)}function courierDeliveryProfit227_(){return 80}\n' + ['courierReturnProfit_', 'courierDayProfit_', 'returnTransferEarning_'].map(n => grab(code, n)).join('\n'), ctx);
+const D = '2026-12-22T10:00:00Z', d = '2026-12-22', o = x => Object.assign({ CourierID: 'C1' }, x), day = L => JSON.stringify(ctx.courierDayProfit_(L, 'C1', d));
+ok(day([o({ Status: 'Delivered', DeliveredAt: D })]) === '{"earn":80,"done":1}', 'delivery today: 80, one order');
+ok(day([o({ Status: 'Returned', MerchantReturnConfirmed: true, ReturnConfirmedAt: D })]) === '{"earn":140,"done":1}', 'full / failed return confirmed today: 140, one order');
+ok(day([o({ Status: 'Returned', ReturnHandedOverAt: D })]) === '{"earn":0,"done":0}', 'return not confirmed yet: nothing');
+ok(day([o({ Status: 'Delivered', DeliveredAt: D, PartialReturnState: 'Done', MerchantReturnConfirmed: true, ReturnConfirmedAt: D })]) === '{"earn":140,"done":1}', 'partial: 80 + 60, still one order');
+ok(day([o({ Status: 'Returned', CourierID: 'C2', MerchantReturnConfirmed: true, ReturnConfirmedAt: D })]) === '{"earn":0,"done":0}', "another courier's return is not mine");

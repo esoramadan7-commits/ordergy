@@ -53,7 +53,7 @@
 | 197 | script | ogVehPickJs | 10627 | 0 | 0 | 0 | close, chip, draw, T, esc, loadMan, find, label, toSel |
 | 199 | script | ogVehPickCourier | 10129 | 0 | 0 | 0 | brands, mkBrand, opt, draw, plate, rd, colors |
 | 236 | script | ogVehPhotos53 | 622 | 0 | 0 | 0 | fill |
-| 238 | script | - | 34090 | 1 | 0 | 0 | T, esc, pend_, model, firstOrder, ogRetGive_, stopName, stopPhone, tagOf, phHtml, ring, ba |
+| 238 | script | - | 35304 | 1 | 0 | 0 | T, esc, pend_, model, firstOrder, ogRetGive_, stopName, stopPhone, tagOf, phHtml, ring, ba |
 | 249 | script | og645 | 4237 | 1 | 1 | 0 | run |
 | 251 | script | og646gear_js | 1536 | 0 | 0 | 0 | ntOn |
 | 253 | script | ogHvC | 4740 | 1 | 0 | 0 | toast, call, refresh, inject, paint |
@@ -128,7 +128,7 @@
 | 923 | style | ogHold26css | 149 | 0 | 0 | 4 |  |
 | 924 | script | ogHold26js | 626 | 1 | 0 | 0 |  |
 | 925 | style | ogE26css | 2513 | 0 | 0 | 2 |  |
-| 946 | script | ogE26js | 4341 | 2 | 1 | 0 | money, build, skel, run |
+| 946 | script | ogE26js | 4391 | 2 | 1 | 0 | money, build, skel, run |
 | 959 | style | ogTripPg1css | 0 | 0 | 0 | 0 |  |
 | 959 | script | ogBn26js | 44739 | 1 | 1 | 0 | put, run |
 | 971 | style | ogEmb26css | 1244 | 0 | 0 | 1 |  |
