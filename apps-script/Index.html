@@ -1442,10 +1442,11 @@ function paint(){if(!box||!box.isConnected)return;var l=box.querySelector(".ogac
 function push(m){m.at=now();LOG.push(m);LOG.length>60&&LOG.shift();paint();return m}
 function local(q){var r=role(),w=words(q),n=0,best=null,bs=0;PRICE.forEach(function(k){w.indexOf(k)>=0&&n++});if(n>=2||/بكام|تكلفه/.test(norm(q)))return r==="courier"?QK.courier[2].a:"الشحن 100 ج لحد 3 كجم. بعد كده كل كيلو زيادة +20 ج، والحد الأقصى 20 كجم.";
  QK[r].forEach(function(it){if(!it.a)return;var p=words(it.q+" "+it.a+" "+it.l),s=0;w.forEach(function(x){p.indexOf(x)>=0&&s++});s>bs&&(bs=s,best=it)});return bs>=2?best.a:""}
+function maker(q){var t=norm(q);return!/(^| )(ال)?(اوردر|اوردرات|طلب|طلبات)( |$)/.test(t)&&/^(?=.*(مين|منو|اسم (ال)?(مصمم|مبرمج|مطور|اللي (عمل|عامل|صمم|برمج))|^من (الذي|اللي|صمم|عمل|صنع|برمج|طور)))(?=.*(عمل|عامل|صمم|مصمم|صنع|برمج|مبرمج|طور|مطور|بناك|اخترع|خلق))(?=.*(ابلكيشن|ابليكيشن|تطبيق|برنامج|اوردرجي|مساعد|عملك|عاملك|صممك|مصممك|صنعك|برمجك|مبرمجك|طورك|مطورك|بناك|اخترعك|خلقك|انت))/.test(t)||/\bwho\b.*\b(made|make|built|build|created?|designed?|developed?|programmed)\b.*\b(you|app|ordergy)\b|\bwho is your (creator|developer|designer|maker)\b|\bmeen\b.*(3amal|3amel|sammem|sameem|barmeg).*/i.test(String(q))}
 function kind(q){var t=norm(q);if(role()!=="courier"||/امبارح|شهر|اسبوع|ليه|ازاي|بتتحسب/.test(t))return"";return/(ارباح|كسبت|مكسب)/.test(t)?"earn":/هدف اليوم|مكاف[اا]ه اليوم|فاضل.*(هدف|بونص)/.test(t)?"goal":""}
 function reply(me,m,ms){LOG.wait=1;paint();setTimeout(function(){me.st="read";LOG.wait=0;push(m)},ms)}
 function ask(q,it){if(!it&&P64&&PN>0){PN--;return send(push({me:1,tx:q,st:"sent"}),q,P64)}var me=push({me:1,tx:q,st:"sent"}),k=it?it.k:kind(q),c=k&&card(k);
- if(c)return reply(me,{card:c},500);if(it)return reply(me,{tx:it.a},700);
+ if(c)return reply(me,{card:c},500);if(it)return reply(me,{tx:it.a},700);if(maker(q))return reply(me,{tx:T("البشمهندسة إسراء رمضان هي اللي صممتني وعملت أبلكيشن أوردرجي 👩‍💻")},500);
  var tok=window.currentToken||"",lc=local(q),gen=who;if(window.__ogAiOff||!tok||!(window.google&&google.script&&google.script.run))return reply(me,{tx:lc||NO,go:lc?"":"wa"},900);
  send(me,q,"",lc)}
 var P64="",PN=0;
@@ -1458,7 +1459,7 @@ var PF="معرفتش أقرا الصورة دي دلوقتي. جرّب صورة 
 function small(x,cb){var im=new Image,u=URL.createObjectURL(x);im.onload=function(){try{var k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.78))}catch(e){cb("")}URL.revokeObjectURL(u)};im.onerror=function(){cb("");URL.revokeObjectURL(u)};im.src=u}
 var pic=null;
 function photo(cam){var f=document.createElement("input");f.type="file";f.accept="image/*";cam&&f.setAttribute("capture","environment");f.onchange=function(){var x=f.files&&f.files[0];if(!x)return;if(LOG.wait)return;pic=x;var i=box&&box.querySelector(".ogac-in"),q=i?i.value.trim():"",me=push({me:1,pic:URL.createObjectURL(x),tx:q,st:"sent"}),first=0;i&&(i.value="");try{first=!localStorage.getItem("ogAiPic");localStorage.setItem("ogAiPic","1")}catch(e){}
- first&&push({tx:"بقرا الصورة بمساعدة Google. ماتبعتش صور بطاقة أو فيزا أو باسورد."});LOG.wait=1;paint();small(x,function(s){P64=s;PN=s?3:0;s?send(me,q||"الصورة دي فيها إيه؟ وأعمل إيه؟",s):reply(me,{tx:PF,go:"pic"},300)})};f.click()}
+ first&&push({tx:"بقرا الصورة. ماتبعتش صور بطاقة أو فيزا أو باسورد."});LOG.wait=1;paint();small(x,function(s){P64=s;PN=s?3:0;s?send(me,q||"الصورة دي فيها إيه؟ وأعمل إيه؟",s):reply(me,{tx:PF,go:"pic"},300)})};f.click()}
 function wa(){window.ogSupportOpen&&window.ogSupportOpen()}
 function share(){try{var d={files:[pic],text:"محتاج مساعدة من دعم أوردرجي"};if(pic&&navigator.canShare&&navigator.canShare(d))return void navigator.share(d).catch(function(e){e&&e.name==="AbortError"||wa()})}catch(e){}wa()}
 window.ogChatOpen=function(){var o=document.getElementById("ogacOv");o&&o.remove();var k=role()+"|"+(window.currentToken||"");if(k!==who){who=k;LOG=[];HIST=[];P64="";PN=0}
