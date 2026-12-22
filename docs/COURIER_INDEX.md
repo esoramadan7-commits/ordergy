@@ -99,7 +99,7 @@
 | 384 | style | ogct-sav-css | 975 | 0 | 0 | 5 |  |
 | 385 | style | ogct-top-css | 1001 | 0 | 0 | 3 |  |
 | 386 | style | ogctOffCss | 2692 | 0 | 0 | 4 |  |
-| 409 | script | ogChatRefCJs | 21173 | 1 | 0 | 0 | esc, hhmm, close, meta, top, sav, ocard, offApp, smCard, offView, topAll, bubbles, paint,  |
+| 409 | script | ogChatRefCJs | 21207 | 1 | 0 | 0 | esc, hhmm, close, meta, top, sav, ocard, offApp, smCard, offView, topAll, bubbles, paint,  |
 | 411 | style | ogChatC26b | 61 | 0 | 0 | 1 |  |
 | 412 | style | ogHdrIc26 | 1303 | 0 | 0 | 27 |  |
 | 413 | script | ogRateFastC26 | 1327 | 0 | 0 | 0 | T, go |
