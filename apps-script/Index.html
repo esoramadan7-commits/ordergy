@@ -1381,7 +1381,7 @@ html body #ogacChat#ogacChat .ogac-input{border-top:0!important}
 </style>
 <script id="ogAsst27">
 /* ORDERGY assistant 2026-12: one chat for merchant, personal and courier accounts.
-   Photos are never sent to the AI (its free tier may reuse what it gets): the person passes them to the support team instead. */
+   A photo attached here is made small, read by the AI and answered; follow-up questions keep it for 3 turns. If the AI is off or fails, the person can pass it to support. */
 !function(){if(window.__ogAsst27)return;window.__ogAsst27=1;
 function I(p,x){return'<svg viewBox="0 0 24 24" fill="none" stroke="'+(x||"#111")+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+"</svg>"}
 var Y=' stroke="#F5B92E"',IC={
@@ -1444,17 +1444,24 @@ function local(q){var r=role(),w=words(q),n=0,best=null,bs=0;PRICE.forEach(funct
  QK[r].forEach(function(it){if(!it.a)return;var p=words(it.q+" "+it.a+" "+it.l),s=0;w.forEach(function(x){p.indexOf(x)>=0&&s++});s>bs&&(bs=s,best=it)});return bs>=2?best.a:""}
 function kind(q){var t=norm(q);if(role()!=="courier"||/امبارح|شهر|اسبوع|ليه|ازاي|بتتحسب/.test(t))return"";return/(ارباح|كسبت|مكسب)/.test(t)?"earn":/هدف اليوم|مكاف[اا]ه اليوم|فاضل.*(هدف|بونص)/.test(t)?"goal":""}
 function reply(me,m,ms){LOG.wait=1;paint();setTimeout(function(){me.st="read";LOG.wait=0;push(m)},ms)}
-function ask(q,it){var me=push({me:1,tx:q,st:"sent"}),k=it?it.k:kind(q),c=k&&card(k);
+function ask(q,it){if(!it&&P64&&PN>0){PN--;return send(push({me:1,tx:q,st:"sent"}),q,P64)}var me=push({me:1,tx:q,st:"sent"}),k=it?it.k:kind(q),c=k&&card(k);
  if(c)return reply(me,{card:c},500);if(it)return reply(me,{tx:it.a},700);
  var tok=window.currentToken||"",lc=local(q),gen=who;if(window.__ogAiOff||!tok||!(window.google&&google.script&&google.script.run))return reply(me,{tx:lc||NO,go:lc?"":"wa"},900);
- LOG.wait=1;paint();var done=0,t0=Date.now(),tm=setTimeout(function(){end("")},9e3);
- function end(x){if(done)return;done=1;clearTimeout(tm);setTimeout(function(){if(gen!==who)return;me.st="read";LOG.wait=0;var a=x||lc||NO;push({tx:a,go:/واتساب|الدعم/.test(a)?"wa":""});x&&(HIST.push({role:"user",content:q},{role:"assistant",content:x}),HIST.splice(0,Math.max(0,HIST.length-24)))},Math.max(0,700-(Date.now()-t0)))}
- try{google.script.run.withSuccessHandler(function(r){r&&r.off&&(window.__ogAiOff=1);end(r&&r.ok&&r.text?window.ogAiNm?window.ogAiNm(String(r.text)):String(r.text):"")}).withFailureHandler(function(){end("")}).ogAssistantAsk({token:tok,q:q,history:HIST.slice(-12)})}catch(e){end("")}}
+ send(me,q,"",lc)}
+var P64="",PN=0;
+function send(me,q,img,lc){var gen=who,no=img?PF:NO,done=0,t0=Date.now(),tm=setTimeout(function(){end("")},img?25e3:9e3);LOG.wait=1;paint();
+ function end(x){if(done)return;done=1;clearTimeout(tm);setTimeout(function(){if(gen!==who)return;me.st="read";LOG.wait=0;var a=x||lc||no;push({tx:a,go:!x&&img?"pic":/واتساب|الدعم/.test(a)?"wa":""});x&&(HIST.push({role:"user",content:(img?"[صورة] ":"")+q},{role:"assistant",content:x}),HIST.splice(0,Math.max(0,HIST.length-24)))},Math.max(0,700-(Date.now()-t0)))}
+ var d={token:window.currentToken||"",q:q,history:HIST.slice(-12)};img&&(d.image=img);
+ if(window.__ogAiOff||!d.token||!(window.google&&google.script&&google.script.run))return end("");
+ try{google.script.run.withSuccessHandler(function(r){r&&r.off&&(window.__ogAiOff=1);end(r&&r.ok&&r.text?window.ogAiNm?window.ogAiNm(String(r.text)):String(r.text):"")}).withFailureHandler(function(){end("")}).ogAssistantAsk(d)}catch(e){end("")}}
+var PF="معرفتش أقرا الصورة دي دلوقتي. جرّب صورة أوضح، أو دوس على الزرار وابعتها لفريق الدعم.";
+function small(x,cb){var im=new Image,u=URL.createObjectURL(x);im.onload=function(){try{var k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.78))}catch(e){cb("")}URL.revokeObjectURL(u)};im.onerror=function(){cb("");URL.revokeObjectURL(u)};im.src=u}
 var pic=null;
-function photo(cam){var f=document.createElement("input");f.type="file";f.accept="image/*";cam&&f.setAttribute("capture","environment");f.onchange=function(){var x=f.files&&f.files[0];if(!x)return;var u=URL.createObjectURL(x);pic=x;reply(push({me:1,pic:u,st:"sent"}),{tx:"أنا مبقدرش أشوف الصور، بس فريق الدعم يقدر. دوس على الزرار وابعتها لهم.",go:"pic"},600)};f.click()}
+function photo(cam){var f=document.createElement("input");f.type="file";f.accept="image/*";cam&&f.setAttribute("capture","environment");f.onchange=function(){var x=f.files&&f.files[0];if(!x)return;if(LOG.wait)return;pic=x;var i=box&&box.querySelector(".ogac-in"),q=i?i.value.trim():"",me=push({me:1,pic:URL.createObjectURL(x),tx:q,st:"sent"}),first=0;i&&(i.value="");try{first=!localStorage.getItem("ogAiPic");localStorage.setItem("ogAiPic","1")}catch(e){}
+ first&&push({tx:"بقرا الصورة بمساعدة Google. ماتبعتش صور بطاقة أو فيزا أو باسورد."});LOG.wait=1;paint();small(x,function(s){P64=s;PN=s?3:0;s?send(me,q||"الصورة دي فيها إيه؟ وأعمل إيه؟",s):reply(me,{tx:PF,go:"pic"},300)})};f.click()}
 function wa(){window.ogSupportOpen&&window.ogSupportOpen()}
 function share(){try{var d={files:[pic],text:"محتاج مساعدة من دعم أوردرجي"};if(pic&&navigator.canShare&&navigator.canShare(d))return void navigator.share(d).catch(function(e){e&&e.name==="AbortError"||wa()})}catch(e){}wa()}
-window.ogChatOpen=function(){var o=document.getElementById("ogacOv");o&&o.remove();var k=role()+"|"+(window.currentToken||"");if(k!==who){who=k;LOG=[];HIST=[]}
+window.ogChatOpen=function(){var o=document.getElementById("ogacOv");o&&o.remove();var k=role()+"|"+(window.currentToken||"");if(k!==who){who=k;LOG=[];HIST=[];P64="";PN=0}
  if(!LOG.length){var n=name();LOG.push({h:(n?"أهلاً يا "+n:role()==="courier"?"أهلاً يا كابتن":"أهلاً بيك")+" 👋",tx:"أقدر أساعدك في إيه النهارده؟",at:now()})}
  o=document.createElement("div");o.id="ogacOv";o.innerHTML='<div id="ogacChat" role="dialog" aria-label="'+T("مساعد أوردرجي")+'"><div class="ogac-head"><span class="ogac-ava"><img alt="" src="'+robot()+'"></span><span class="ogac-ht"><b>'+T("مساعد أوردرجي")+"</b><small><i></i>"+T("متصل الآن")+'</small></span><button type="button" class="ogac-back" data-ogac-back aria-label="'+T("رجوع")+'">'+IC.back+'</button></div><div class="ogac-body" aria-live="polite"></div><div class="ogac-strip">'+QK[role()].map(function(q,i){return'<button type="button" data-ogac-q="'+i+'">'+IC[q.i]+"<span>"+T(q.l)+"</span></button>"}).join("")+'</div><form class="ogac-input"><input type="text" class="ogac-in" maxlength="500" autocomplete="off" placeholder="'+T("اكتب رسالتك...")+'"><button type="button" class="ogac-att" data-ogac-pic="file" aria-label="'+T("مرفقات")+'">'+IC.clip+'</button><button type="button" class="ogac-att" data-ogac-pic="cam" aria-label="'+T("كاميرا")+'">'+IC.cam+'</button><button type="submit" class="ogac-send" aria-label="'+T("إرسال")+'">'+IC.send+"</button></form></div>";
  document.body.appendChild(o);box=o.firstChild;paint();

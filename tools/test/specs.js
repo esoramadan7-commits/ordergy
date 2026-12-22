@@ -91,7 +91,7 @@ module.exports = [
     await t.page.evaluate(() => courierChatOpen('ORD-8B8CF5CB')); await t.page.waitForSelector('#ogChatSheet [data-ogct=close]'); await t.page.evaluate(() => document.querySelector('#ogChatSheet [data-ogct=close]').click()); await sleep(t.page, 600);
     ok(await t.page.evaluate(() => !document.getElementById('ogMsgsSheet')), 'chat opened directly (not from list): X just closes');
   } },
-  { name: 'assistant chat: strip and input stay pinned, earnings card shows the real day, a photo is passed to support and never to the AI', async run(t, ok) {
+  { name: 'assistant chat: strip and input stay pinned, earnings card shows the real day, a photo is read and answered, with support as the fallback', async run(t, ok) {
     t.srv.st.fx.open.dashboard.stats = Object.assign(t.srv.st.fx.open.dashboard.stats, { todayDelivered: 5, todayEarnings: 420, todayShipping: 500, todayFees: 80, dailyTarget: 15, bonusAmount: 100 });
     await L.loginCourier(t); await L.homeReady(t); const p = t.page;
     await p.evaluate(() => document.querySelector('#ogHelpCBtn').click()); await p.waitForSelector('#ogacChat .ogac-msg');
@@ -100,9 +100,11 @@ module.exports = [
     ok(/420/.test(card) && /500/.test(card) && /80 ج/.test(card) && /5 \/ 15/.test(card) && /باقي 10 أوردرات/.test(card), 'earnings card: ' + card);
     const r = await p.evaluate(() => { const b = document.querySelector('#ogacChat .ogac-body'), R = s => document.querySelector('#ogacChat ' + s).getBoundingClientRect(); return { scroll: b.scrollHeight > b.clientHeight, end: b.scrollHeight - b.scrollTop - b.clientHeight < 3, q: R('.ogac-strip').top, i: R('.ogac-input').bottom, h: innerHeight } });
     ok(r.scroll && r.end && r.q > 0 && r.i <= r.h + 1, 'strip + input stay inside the viewport after scrolling: ' + JSON.stringify(r));
-    const n = t.srv.st.calls.length, [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('#ogacChat [data-ogac-pic=file]')]);
+    await p.evaluate(() => { delete window.__ogAiOff }); const n = t.srv.st.calls.length, [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('#ogacChat [data-ogac-pic=file]')]);
     await fc.setFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }); await sleep(p, 900);
-    ok(await p.evaluate(() => !!document.querySelector('#ogacChat .ogac-pic') && !!document.querySelector('#ogacChat [data-ogac-go=pic]')) && !t.srv.st.calls.slice(n).some(c => c.name === 'ogAssistantAsk'), 'photo shows with a send-to-support button and is not sent to the AI');
+    const ai = t.srv.st.calls.slice(n).filter(c => c.name === 'ogAssistantAsk');
+    ok(ai.length === 1 && /image/.test(JSON.stringify(ai[0])) && await p.evaluate(() => !!document.querySelector('#ogacChat .ogac-pic')), 'the photo shows in the chat and goes to the assistant once');
+    ok(await p.evaluate(() => !!document.querySelector('#ogacChat [data-ogac-go=pic]')), 'no answer: a send-to-support button shows');
     await p.click('#ogacChat [data-ogac-back]'); ok(await p.evaluate(() => !document.getElementById('ogacOv')), 'back closes it');
   } },
   { name: 'notifications: grey unread rows, mark-all-read wording, full text, copy order id, details button on action items, repeated items grouped', async run(t, ok) {

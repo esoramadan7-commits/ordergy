@@ -5749,6 +5749,7 @@ function courierUpdateOrderStatus(data) {
       if (o && String(o.SettlementTiming) === "cash" && String(o.SettlementStatus || "") === "" && num_(o.TotalAmount) > 0) {
         updateOrder_(o.OrderID, {SettlementStatus: "CashAsk"});
         try { const nr = sn234Row_(String(o.MerchantID), "admin_broadcast", "", authNow_(), "cash" + o.OrderID, "المندوب أكّد استلام الأوردر " + o.OrderID + " — استلمت فلوس الأوردر؟ افتح التطبيق وجاوب."); if (nr) appendStrict_(SN225_TABLE_, nr); } catch (e2) {}
+        cashAskArm_(o.OrderID);
         sendPush_({eventId: "cash-" + String(o.OrderID) + "-" + Date.now(), userID: String(o.MerchantID), orderRef: String(o.OrderID), orderId: String(o.OrderID), stage: "general", occurredAt: Date.now(), title: "المندوب أكّد الاستلام", body: "استلمت فلوس الأوردر؟ افتح التطبيق وجاوب."});
       }
     }
@@ -5759,6 +5760,29 @@ function courierUpdateOrderStatus(data) {
     }
   } catch (e) {}
   return res;
+}
+/** Unanswered cash question: the merchant's phone is reminded every 30 minutes for 3 hours, then every 3 hours, 9 AM - 11 PM Egypt time. It never confirms by itself. */
+function cashAskArm_(orderID) {
+  try { PropertiesService.getScriptProperties().setProperty("CASH_ASK_OPEN", "1"); CacheService.getScriptCache().put("cashRm:" + orderID, "1", 1800); chatPqArm_(); } catch (e) {}
+}
+function cashAskRemind_() {
+  const sp = PropertiesService.getScriptProperties(), c = CacheService.getScriptCache();
+  if (sp.getProperty("CASH_ASK_OPEN") === "0" || c.get("cashRmScan")) return 0;
+  const h = Number(Utilities.formatDate(new Date(), "Africa/Cairo", "H"));
+  if (h < 9 || h >= 23) return 0;
+  c.put("cashRmScan", "1", 300);
+  sp.setProperty("CASH_ASK_OPEN", "0");   // set first: a question asked while this runs switches it back on
+  const open = readTable_(APP.SHEETS.ORDERS).filter(o => String(o.SettlementTiming) === "cash" && String(o.SettlementStatus) === "CashAsk" && o.MerchantID);
+  if (open.length) sp.setProperty("CASH_ASK_OPEN", "1");
+  let sent = 0;
+  open.forEach(o => {
+    const k = "cashRm:" + o.OrderID;
+    if (c.get(k)) return;
+    const age = Date.now() - (Date.parse(o.PickedUpAt || "") || 0);
+    c.put(k, "1", age < 3 * 3600000 ? 1800 : 10800);
+    try { sendPush_({eventId: "cash-" + String(o.OrderID) + "-" + Date.now(), userID: String(o.MerchantID), orderRef: String(o.OrderID), orderId: String(o.OrderID), stage: "general", occurredAt: Date.now(), title: "لسه مستنيين ردك: استلمت الكاش؟", body: "الأوردر " + String(o.OrderID) + ": المندوب أكّد إنه دفع لك كاش. افتح وجاوب."}); sent++; } catch (e) {}
+  });
+  return sent;
 }
 /** Merchant answers the cash question after the courier confirmed pickup. yes -> settled; no -> automatic complaint. */
 function merchantCashAnswer(data) {
@@ -8068,6 +8092,7 @@ function chatPqTake_(orderID, text) {
   } catch (e) {}
 }
 function chatPushFlush() {
+  try { cashAskRemind_(); } catch (e) {}
   let lock = null;
   try { lock = LockService.getScriptLock(); if (!lock.tryLock(5000)) return 0; } catch (e) { return 0; }
   try {
