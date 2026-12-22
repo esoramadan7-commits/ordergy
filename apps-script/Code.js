@@ -5607,12 +5607,14 @@ function courierGetTripsFor_(user) {
   const orders=all.filter(o=>String(o.CourierID)===String(user.UserID)||returnTransferCurrent_(o,user.UserID));
   const reputations=reputationIndex_(all,readTable_(APP.SHEETS.RATINGS));
   const users = usersById_();
+  // how many delivered orders each customer phone has, shown next to the customer's name on the trip card
+  const phoneKey_=p=>String(p||"").replace(/\D/g,"").slice(-10),byPhone_={};all.forEach(o=>{if(String(o.Status)==="Delivered"){const k=phoneKey_(o.CustomerPhone);if(k)byPhone_[k]=(byPhone_[k]||0)+1;}});
   const trips = readTable_(APP.SHEETS.TRIPS)
     .filter(t => String(t.CourierID) === String(user.UserID))
     .sort((a, b) => String(b.CreatedAt).localeCompare(String(a.CreatedAt)))
     .map(t => {
       const list = orders.filter(o => (String(o.CourierID)===String(user.UserID)&&String(o.TripID)===String(t.TripID))||(returnTransferCurrent_(o,user.UserID)&&dispatchOrderTripID_(o)===String(t.TripID)))
-        .map(o=>{const v=courierOrderView_(o,users,t,user.UserID);v.MerchantReputation=reputationFor_(reputations,o.MerchantID);return v;});
+        .map(o=>{const v=courierOrderView_(o,users,t,user.UserID);v.MerchantReputation=reputationFor_(reputations,o.MerchantID);v.CustomerOrders=byPhone_[phoneKey_(o.CustomerPhone)]||0;return v;});
       return {
         tripID: t.TripID, tripName: t.TripName || t.TripID, status: t.Status, createdAt: t.CreatedAt,
         arrivedAt: t.ArrivedAt || "", leftAt: t.LeftAt || "", routePlanned:!!t.RoutePlan,
