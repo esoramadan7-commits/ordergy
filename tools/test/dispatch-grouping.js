@@ -42,4 +42,10 @@ vm.runInContext('this.__R={dispatchRouteOrder_}', ctx); {
   const d = [S('d1', 'delivery', 8, ['1']), S('d2', 'delivery', 2, ['2']), S('d3', 'delivery', 5, ['3'])];
   ok(k(me, ['d1', 'd2', 'd3'], d) === 'd2 d3 d1', 'an old saved order is dropped when its first stop is not the nearest');
   ok(k({ lat: 30, lng: 31 + 3.6 / 96 }, ['d2', 'd3', 'd1'], d) === 'd2 d3 d1', 'a small move does not flip the numbers');
+  // VIP keeps its place: B is closer, but going there first is a real detour for the VIP parcel already in hand
+  const v = [S('dV', 'delivery', 3, ['V']), S('dN', 'delivery', -2.5, ['N']), S('dM', 'delivery', -1, ['M'])];
+  ctx.vipMap_ = () => ({ V: 1 }); vm.runInContext('DISPATCH_VIPSET_=null', ctx);
+  ok(k(me, null, v).split(' ').indexOf('dV') === 0, 'VIP parcel in hand is delivered before a normal order that is a detour: ' + k(me, null, v));
+  ctx.vipMap_ = () => ({}); vm.runInContext('DISPATCH_VIPSET_=null', ctx);
+  ok(k(me, null, v) === 'dM dN dV', 'without VIP the same stops go nearest first: ' + k(me, null, v));
 }

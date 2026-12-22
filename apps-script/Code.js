@@ -2145,7 +2145,19 @@ function returnFeeDue_(o) {
 /** Goods value the courier already transferred to the merchant in advance (proof on file); the merchant refunds it on a return. */
 function returnGoodsRefund_(o) {
   const transfer=returnTransferRecord_(o);if(transfer&&transfer.state==='Committed')return round2_(transfer.advanceAmount);
-  return (o.SettlementProofRef || o.SettlementProofFileID) ? round2_(num_(o.TotalAmount)) : 0;
+  return goodsPaidEarly_(o);
+}
+
+/** Goods money the merchant already has before delivery: transferred in advance (proof on file), or cash at pickup that the merchant did not deny. */
+function goodsPaidEarly_(o) {
+  const cash = String(o.SettlementTiming) === "cash" && ["CashAsk", "Settled"].includes(String(o.SettlementStatus));
+  const early = cash || (String(o.SettlementTiming || "advance") === "advance" && !!(o.SettlementProofRef || o.SettlementProofFileID));
+  return early ? round2_(num_(o.OriginalTotalAmount) || num_(o.TotalAmount)) : 0;
+}
+
+/** Partial delivery: the price of the rejected pieces, given back by the merchant when he was already paid for the whole order. */
+function partialGoodsRefund_(o) {
+  return o.PartialReturnState ? round2_(Math.max(0, goodsPaidEarly_(o) - num_(o.TotalAmount))) : 0;
 }
 
 function returnOwedToCourier_(o) {
@@ -3660,6 +3672,8 @@ function merchantPublicOrder_(o, couriers, trips) {
     PartialReturnState: String(o.PartialReturnState || ""),
     PieceResults: String(o.PieceResults || ""),
     CollectedAmount: num_(o.CollectedAmount),
+    GoodsPaidEarly: goodsPaidEarly_(o),
+    PartialGoodsRefund: partialGoodsRefund_(o),
     PartialReturnOTP: String(o.PartialReturnState||"")==="AwaitingHandoff" ? String(o.ReturnOTP || "") : "",
     ReturnCodeLocked: num_(o.ReturnOTPAttempts) >= RETURN_OTP_MAX_ATTEMPTS_,
     ReturnOTP: String(o.Status)==="Returned" && !bool_(o.MerchantReturnConfirmed) && num_(o.ReturnOTPAttempts)<RETURN_OTP_MAX_ATTEMPTS_ ? String(o.ReturnOTP || "") : "",
@@ -4415,6 +4429,7 @@ function merchantConfirmReturn(data) {
     if (!order || String(order.MerchantID) !== String(user.UserID)) throw new Error("الأوردر غير موجود.");
     if (String(order.Status) !== "Returned") throw new Error("هذا الأوردر ليس مرتجعًا.");
     if (bool_(order.MerchantReturnConfirmed)) throw new Error("تم تأكيد استلام المرتجع من قبل.");
+    if (String(order.SettlementTiming) === "cash" && String(order.SettlementStatus) === "CashAsk") throw new Error("جاوب الأول: استلمت فلوس الأوردر كاش من المندوب؟");
     if (!order.ReturnHandedOverAt) throw new Error("المندوب لازم يدخل رمز المرتجع اللي عندك الأول، وبعدها تقدر تأكد الاستلام.");
     if(returnTransferCommitted_(order))return returnTransferFinalize_(order,data);
     // A refused order costs the merchant delivery 100 + return 50. So the platform keeps both its shares:
@@ -4866,8 +4881,29 @@ const COURIER_METHODS = ["instapay", "wallet"];
 // advance = proof of transfer before pickup. delivery = transfer when the customer receives, proof right after.
 const COURIER_TIMINGS = ["advance", "delivery", "cash"];
 
+/** Cash orders delivered before the fix were wrongly left waiting for a transfer proof: put back the merchant's own answer. */
+function cashStuckFix_(mine) {
+  const stuck = mine.filter(o => String(o.SettlementTiming) === "cash" && String(o.Status) === "Delivered" &&
+    String(o.SettlementStatus) === "AwaitingProof" && !o.SettlementProofRef && !o.SettlementProofFileID);
+  if (!stuck.length) return;
+  try {
+    const complained = {};
+    readTable_(APP.SHEETS.COMPLAINTS).forEach(c => { if (String(c.Reason) === "لم أستلم فلوس الأوردر كاش") complained[String(c.OrderID)] = true; });
+    const locked = OG_LOCK_DEPTH_ > 0 ? fn => fn() : withLock_;   // some callers already hold the lock
+    locked(() => stuck.forEach(o => {
+      const f = getOrder_(o.OrderID);
+      if (!f || complained[String(o.OrderID)] || String(f.SettlementStatus) !== "AwaitingProof" || f.SettlementProofRef || f.SettlementProofFileID) return;
+      const st = bool_(f.MerchantSettlementConfirmed) ? "Settled" : "CashAsk";
+      updateOrder_(f.OrderID, {SettlementStatus: st});
+      if (st === "Settled") finalizeOrder_(f.OrderID);
+      o.SettlementStatus = st;
+    }));
+  } catch (e) { console.warn("cash fix - " + (e && e.message)); }
+}
+
 function courierGate_(orders, courierID) {
   const mine = orders.filter(o => String(o.CourierID) === String(courierID));
+  cashStuckFix_(mine);
   const proof = mine.filter(o => String(o.SettlementStatus) === "AwaitingProof" &&
     ["Assigned", "PickedUp", "Delivered"].includes(String(o.Status)));
   // The lock opens when the courier UPLOADS the proof (the merchant's confirmation is not on the critical path).
@@ -4986,6 +5022,8 @@ function courierOrderView_(o, users, trip, viewerID) {
     PartialReturnState: String(o.PartialReturnState || ""),
     PieceResults: String(o.PieceResults || ""),
     CollectedAmount: num_(o.CollectedAmount),
+    GoodsPaidEarly: goodsPaidEarly_(o),
+    PartialGoodsRefund: partialGoodsRefund_(o),
     PartialReturnID: String(o.PartialReturnState||"")==="AwaitingHandoff" ? String(o.ReturnID || "") : "",
     ReturnReason: o.ReturnReason || "",
     ReturnCourierEarning: returnTransferEarning_(o,viewerID),
@@ -5282,12 +5320,18 @@ function dispatchCommittedStops_(orders,trip){
   return {stops:dispatchValidSequence_(ordered)?ordered:n.stops,missing:0};
 }
 function dispatchNearestOrder_(from,stops){
+  // The VIP order keeps its place: when plain nearest-first would drop normal orders before it with a real detour, the VIP parcel in hand goes first.
+  const near=dispatchGreedyOrder_(from,stops,null);
+  return dispatchValidSequence_(near)?near:dispatchGreedyOrder_(from,stops,dispatchVipSet_()||{});
+}
+function dispatchGreedyOrder_(from,stops,vip){
+  const isVip=s=>!!vip&&s.type==='delivery'&&!!vip[String((s.orderIDs||[])[0])];
   const rem=stops.slice(),out=[],pend=new Set();
   rem.forEach(s=>{if(s.type==='pickup')(s.orderIDs||[]).forEach(id=>pend.add(String(id)));});
   let cur=from;
   while(rem.length){
     const ok=rem.filter(s=>s.type==='return'?!rem.some(x=>x.type!=='return'):(s.type!=='delivery'||(s.orderIDs||[]).every(id=>!pend.has(String(id)))));
-    const pool=ok.length?ok:rem;let best=pool[0],bd=Infinity;
+    const vipIn=vip&&ok.some(isVip),ok2=vipIn?ok.filter(s=>s.type!=='delivery'||isVip(s)):ok,pool=ok2.length?ok2:rem;let best=pool[0],bd=Infinity;
     pool.forEach(s=>{const d=haversineKm_(cur,s);if(d<bd){bd=d;best=s;}});
     rem.splice(rem.indexOf(best),1);out.push(best);
     if(best.type==='pickup')(best.orderIDs||[]).forEach(id=>pend.delete(String(id)));
@@ -5300,6 +5344,7 @@ function dispatchRouteOrder_(from,stops,savedKeys){
   const fresh=dispatchNearestOrder_(from,stops),m={};stops.forEach(s=>{m[String(s.key)]=s;});
   if(!fresh.length||!Array.isArray(savedKeys)||savedKeys.length!==stops.length||new Set(savedKeys).size!==stops.length||!savedKeys.every(k=>m[k]))return fresh;
   const saved=savedKeys.map(k=>m[k]);
+  if(!dispatchValidSequence_(saved))return fresh;
   return haversineKm_(from,saved[0])<=haversineKm_(from,fresh[0])*1.2+0.2?saved:fresh;
 }
 function dispatchRoadPlan_(here,stops,route){
@@ -5701,7 +5746,7 @@ function courierUpdateOrderStatus(data) {
   try {
     if (res && res.success !== false && String((data || {}).status || "") === "PickedUp") {
       const o = getOrder_((data || {}).orderID);
-      if (o && String(o.SettlementTiming) === "cash" && String(o.SettlementStatus || "") === "") {
+      if (o && String(o.SettlementTiming) === "cash" && String(o.SettlementStatus || "") === "" && num_(o.TotalAmount) > 0) {
         updateOrder_(o.OrderID, {SettlementStatus: "CashAsk"});
         try { const nr = sn234Row_(String(o.MerchantID), "admin_broadcast", "", authNow_(), "cash" + o.OrderID, "المندوب أكّد استلام الأوردر " + o.OrderID + " — استلمت فلوس الأوردر؟ افتح التطبيق وجاوب."); if (nr) appendStrict_(SN225_TABLE_, nr); } catch (e2) {}
         sendPush_({eventId: "cash-" + String(o.OrderID) + "-" + Date.now(), userID: String(o.MerchantID), orderRef: String(o.OrderID), orderId: String(o.OrderID), stage: "general", occurredAt: Date.now(), title: "المندوب أكّد الاستلام", body: "استلمت فلوس الأوردر؟ افتح التطبيق وجاوب."});
@@ -5726,6 +5771,7 @@ function merchantCashAnswer(data) {
     const now = authNow_();
     if (data.received === true || String(data.received) === "true") {
       updateOrder_(o.OrderID, {SettlementStatus: "Settled", SettlementConfirmedAt: now, MerchantSettlementConfirmed: true});
+      finalizeOrder_(o.OrderID);   // answered after delivery: the order closes now (does nothing before delivery)
       return {success: true, settled: true};
     }
     const users = usersById_(), cu = users[String(o.CourierID)] || {}, mu = users[String(o.MerchantID)] || {};
@@ -5740,7 +5786,8 @@ function merchantCashAnswer(data) {
       Reason: "لم أستلم فلوس الأوردر كاش", OrderID: String(o.OrderID), RatingID: "", TargetID: String(o.CourierID || ""),
       TargetName: String(cu.Name || ""), Description: desc, AttachmentURLs: "", Status: "Open", AdminReply: "", CreatedAt: now, UpdatedAt: now
     });
-    updateOrder_(o.OrderID, {SettlementStatus: "Disputed"});
+    requireColumns_(APP.SHEETS.ORDERS, ["DisputeOpenedAt", "DisputeNote", "DisputeBy", "DisputeComplaintID"]);
+    updateOrder_(o.OrderID, {SettlementStatus: "Disputed", DisputeOpenedAt: now, DisputeNote: "التاجر أكّد إنه ما استلمش الكاش", DisputeBy: "merchant", DisputeComplaintID: complaintID});
     return {success: true, settled: false, complaintID: complaintID};
   });
 }
@@ -5817,6 +5864,8 @@ function courierUpdateOrderStatusCore_(data) {
       let st;
       if (goods <= 0) st = "Settled";
       else if (timing === "advance") st = String(order.SettlementStatus) || "AwaitingMerchant";
+      // Cash was handed to the merchant at pickup: no transfer proof after delivery, only the merchant's own answer counts.
+      else if (timing === "cash") st = ["Settled", "Disputed", "CashAsk"].includes(String(order.SettlementStatus)) ? String(order.SettlementStatus) : "CashAsk";
       else st = "AwaitingProof";
       requireColumns_(APP.SHEETS.ORDERS, ["DoorLat", "DoorLng", "DoorDistanceM", "DoorProofAt", "DoorArrivedAt", "DoorWaitSeconds"]);
       updateOrder_(order.OrderID, Object.assign({Status: "Delivered", DeliveredAt: now, SettlementStatus: st}, door));
@@ -6189,8 +6238,14 @@ function courierTripRoute(data) {
     const ks_=nodes.stops.map(x=>String(x.key));if(JSON.stringify(ks_)!==JSON.stringify(sv_))try{cc_.put(ck_,JSON.stringify(ks_),21600);}catch(e){}
   }catch(e){}}
   const done={},completedPickups226=[],pendingPickupKeys226=new Set(nodes.stops.filter(s=>s.type==='pickup').map(s=>s.key));readTable_(APP.SHEETS.ORDERS).filter(o=>String(o.CourierID)===String(user.UserID)&&String(o.TripID)===String(trip.TripID)&&o.PickedUpAt&&['PickedUp','Delivered','Returned'].includes(String(o.Status))).forEach(o=>{const p=dispatchPickup_(o);if(!p)return;const k=dispatchNodeKey_('pickup',o,p);if(pendingPickupKeys226.has(k))return;if(!done[k]){done[k]={key:k,type:'pickup',lat:p.lat,lng:p.lng,address:String(o.PickupAddress||''),done226:true,orderIDs:[]};completedPickups226.push(done[k]);}done[k].orderIDs.push(String(o.OrderID));});
+  // Finished deliveries and returned parcels stay in the list as done, so "x of y stops" only goes up and y does not shrink.
+  const completedStops226=[],doneS_={},openS_=new Set(nodes.stops.map(s=>s.key));readTable_(APP.SHEETS.ORDERS).filter(o=>String(o.CourierID)===String(user.UserID)&&String(o.TripID)===String(trip.TripID)&&['Delivered','Returned'].includes(String(o.Status))).forEach(o=>{
+    const add_=(type,p,address)=>{if(!p)return;const k=dispatchNodeKey_(type,o,p);if(openS_.has(k))return;if(!doneS_[k]){doneS_[k]={key:k,type:type,lat:p.lat,lng:p.lng,address:String(address||''),done226:true,orderIDs:[]};completedStops226.push(doneS_[k]);}doneS_[k].orderIDs.push(String(o.OrderID));};
+    add_('delivery',dispatchPoint_(o.DeliveryLat,o.DeliveryLng),o.DeliveryAddress);
+    if(String(o.Status)==='Returned'&&o.ReturnHandedOverAt)add_('return',dispatchPickup_(o),o.PickupAddress);
+  });
   const missingOrders226=orders.filter(o=>{const st=String(o.Status);return ['New','Assigned','PickedUp'].includes(st)&&(!dispatchPoint_(o.DeliveryLat,o.DeliveryLng)||((st==='New'||st==='Assigned')&&!dispatchPickup_(o)));}).map(o=>String(o.OrderID));
-  const result={success:true,startAt:String(trip.AcceptedAt||trip.CreatedAt||""),doneAt:(nodes.stops.length?"":String(trip.CompletedAt||orders.reduce((m,o)=>{const t=String(o.DeliveredAt||o.ReturnedAt||o.EvDeliveredAt||"");return t>m?t:m;},""))),demoSkip:!!DEMO_ROUTE_ON_,stops:courierRoutePublicStops224_(nodes.stops),completedPickups226:completedPickups226,missingOrders226:missingOrders226,enabled:false,total:nodes.stops.length,line:[],minutes:null,legs:[],note:""};
+  const result={success:true,startAt:String(trip.AcceptedAt||trip.CreatedAt||""),doneAt:(nodes.stops.length?"":String(trip.CompletedAt||orders.reduce((m,o)=>{const t=String(o.DeliveredAt||o.ReturnedAt||o.EvDeliveredAt||"");return t>m?t:m;},""))),demoSkip:!!DEMO_ROUTE_ON_,stops:courierRoutePublicStops224_(nodes.stops),completedPickups226:completedPickups226,completedStops226:completedStops226,missingOrders226:missingOrders226,enabled:false,total:nodes.stops.length,line:[],minutes:null,legs:[],note:""};
   try { const trr = CacheService.getScriptCache().get("TRLT_" + String(trip.TripID)); if (trr) { const a = JSON.parse(trr); if (a && a.length) result.trail = a.map(x => [Number(x.lat), Number(x.lng)]); } } catch (e) {}
   if(nodes.missing){result.note="فيه "+nodes.missing+" أوردر بدون موقع صحيح. الطريق الكامل مش متاح.";return result;}
   if(!here){try{let lp=null;try{lp=courierLastLocation_(user.UserID);}catch(e){}try{const r0=CacheService.getScriptCache().get("CL_"+String(user.UserID));if(r0){const q0=JSON.parse(r0);if(!lp||String(q0.at)>String(lp.at))lp=q0;}}catch(e){}if(!lp&&bool_(user.IsDemo))lp={lat:30.0444,lng:31.2357};if(lp&&isFinite(Number(lp.lat))&&isFinite(Number(lp.lng)))result.lastKnown={lat:Number(lp.lat),lng:Number(lp.lng),at:lp.at||"",stale:true};}catch(e){}try{const sp=nodes.stops.map(x=>({lat:x.lat,lng:x.lng})),org=result.lastKnown?{lat:result.lastKnown.lat,lng:result.lastKnown.lng}:null,pts=org?[org].concat(sp):sp;if(pts.length>1){let pl=null;try{pl=dispatchRoadCached_(pts);}catch(e){}let ln=pl&&pl.line&&pl.line.length>1?pl.line:null;if(!ln){try{const tr0=trackRouteCached_(trip.TripID,pts[0],pts[pts.length-1],false);if(tr0&&tr0.line&&tr0.line.length>1){ln=tr0.line;}}catch(e){}}if(ln){result.line=ln;result.lineApprox=true;}}}catch(e){}result.note="موقع المندوب الحالي غير محدّث. شغّل الموقع وحدّث الخريطة.";return result;}result.here=here;
@@ -6816,7 +6871,10 @@ function adminResolveDispute_(orderID, decision, note) {
     if (decision === "confirm") {
       settleOrder_(getOrder_(orderID), true);
     } else {
-      updateOrder_(o.OrderID, {SettlementStatus: "AwaitingProof", SettlementProofRef: "", SettlementProofFileID: "", SettlementSubmittedAt: ""});
+      const early = String(o.SettlementTiming) === "cash" && String(o.Status) !== "Delivered";   // not delivered yet: the transfer is due after delivery
+      updateOrder_(o.OrderID, {SettlementStatus: early ? (String(o.Status) === "Returned" ? "None" : "") : "AwaitingProof", SettlementProofRef: "", SettlementProofFileID: "", SettlementSubmittedAt: "",
+        // a cash claim that was not accepted is paid by transfer from here on
+        SettlementTiming: String(o.SettlementTiming) === "cash" ? "delivery" : o.SettlementTiming});
     }
     // The merchant's complaint (if the dispute came from a merchant) gets the decision as the admin reply.
     try {
@@ -7264,15 +7322,17 @@ function helperOrderView_(o,role,viewerID) {
     if (status === "Returned" && !bool_(o.MerchantReturnConfirmed)) action = o.ReturnHandedOverAt ? "المندوب سجّل التسليم بالرمز. لو الشحنة رجعتلك فعلًا، افتح «تحتاج إجراء» وأكد استلام المرتجع." : "رمز المرتجع في تفاصيل الأوردر عندك. اديه للمندوب وقت استلام الشحنة، وبعد ما يدخله هتأكد الاستلام من حسابك.";
     else if (settlement === "Disputed") action = "فيه اعتراض مسجل. تابع رد الإدارة من تفاصيل الأوردر.";
     else if (settlement === "AwaitingMerchant" && proof) action = "افتح «تحتاج إجراء» وراجع إثبات التحويل، وبعدها أكد استلام الفلوس لو وصلت فعلًا أو سجل اعتراضك.";
+    else if (settlement === "CashAsk") action = "المندوب أكّد إنه دفع لك كاش عند الاستلام. افتح التطبيق وجاوب: الفلوس وصلتك ولا لأ.";
     else if (settlement === "AwaitingProof") action = "إثبات التحويل لسه مش مرفوع. تابع حالة التسوية من تفاصيل الأوردر.";
     else if (status === "Delivered" && settlement === "Settled" && !bool_(o.MerchantRated)) action = "المطلوب منك تقييم المندوب من «تحتاج إجراء».";
   } else {
     if(status==="Returned"&&returnTransferCommitted_(o)&&String(viewerID)===String(o.CourierID)&&returnCarrierID_(o)!==String(viewerID))action="عهدة المرتجع انتقلت للمندوب المستلم. مش مطلوب منك تسلّمه للتاجر بنفسك. راجع بيان النقل وحسابك من رحلاتي.";
     else if (status === "Returned" && !bool_(o.MerchantReturnConfirmed)) action = o.ReturnHandedOverAt ? "تسليم المرتجع اتسجل بالرمز، ولسه في انتظار تأكيد التاجر من حسابه." : "رجّع الشحنة للتاجر، وخد منه رمز المرتجع وادخله من صفحة الرحلة. ده غير كود تسليم العميل.";
     else if (settlement === "Disputed") action = "فيه اعتراض مسجل. تابع رد الإدارة من تفاصيل التسوية.";
+    else if (settlement === "CashAsk" && status === "Delivered") action = "دفعت كاش عند الاستلام، ومستنيين التاجر يأكد. مش مطلوب منك تحويل.";
     else if (settlement === "AwaitingProof") action = String(o.SettlementTiming) === "advance" ? "راجع خطوة التحويل المقدم ورفع الإثبات قبل الاستلام من صفحة الرحلة." : "بعد التسليم، راجع مبلغ التاجر وبياناته وحوّل وارفع الإثبات من قسم التسوية.";
     else if (status === "Assigned") action = "افتح الرحلة وراجع خطوات استلام الأوردر المطلوبة.";
-    else if (status === "PickedUp") action = "كمّل خطوات التسليم من صفحة الرحلة. كود التسليم مع المستلم بس.";
+    else if (status === "PickedUp") action = "كمّل خطوات التسليم من صفحة الرحلة.";
   }
   const labels = {New:"جديد",Assigned:"تم قبول المندوب",PickedUp:"في الطريق لتسليم العميل",Delivered:"تم استلام العميل (التسوية)",Returned:"مرتجع",Cancelled:"ملغي"};
   return {id:String(o.OrderID || ""), status:status, statusLabel:status === "New" && !!o.ScheduledFor && !isDue_(o) ? "محجوز لميعاد لاحق" : (labels[status] || "الحالة محتاجة مراجعة من الدعم"),
@@ -7316,6 +7376,10 @@ function returnTransferLocation_(id){
 function courierUpdateReturnTransferLocation(data){data=data||{};const u=authRequireSession_(data.token,'courier');if(!bool_(u.Available)||!courierWorkMode_(u))throw new Error('اختار طريقة شغلك وشغّل حالة متاح الأول.');const p=returnTransferPoint_(data);CacheService.getScriptCache().put('RTL_'+u.UserID,JSON.stringify(p),RT.LOCATION_SECONDS);return {success:true};}
 function returnTransferAdvance_(o){
   const goods=round2_(num_(o.TotalAmount)),proof=!!(o.SettlementProofRef||o.SettlementProofFileID);
+  if(String(o.SettlementTiming)==='cash'&&goods>0){   // cash paid at pickup moves with the parcel, once the merchant confirmed it
+    if(String(o.SettlementStatus)!=='Settled')throw new Error('التاجر لسه ما أكدش استلام الكاش. لازم يتأكد الأول قبل نقل عهدة بمبلغ.');
+    return {amount:goods,basis:JSON.stringify([goods,'cash',String(o.SettlementConfirmedAt||'')])};
+  }
   if(!proof)return {amount:0,basis:'no-recorded-advance'};
   if(String(o.SettlementTiming)!=='advance'||String(o.SettlementStatus)!=='Settled'||!o.SettlementConfirmedAt)throw new Error('التحويل المقدم للتاجر لسه محتاج تأكيد أو حسم الاعتراض. لازم يتأكد الأول قبل نقل عهدة بمبلغ.');
   return {amount:goods,basis:JSON.stringify([goods,String(o.SettlementProofRef||''),String(o.SettlementProofFileID||''),String(o.SettlementConfirmedAt)])};

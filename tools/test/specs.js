@@ -342,6 +342,21 @@ module.exports = [
     await t.page.click('#courierFormOk'); await sleep(t.page, 400); const b = await st();
     ok(b.n === 2 && !b.open && !b.otp, 'second press delivers and closes: ' + JSON.stringify(b));
   } },
+  { name: 'instant popups: the trip progress and next card move on the press; a refusal brings the popup back', async run(t, ok) {
+    await L.loginCourier(t); await L.homeReady(t);
+    const n = await t.page.evaluate(() => { const o = courierState.trips.trips[0].orders[0]; o.Status = 'PickedUp'; o.CollectTotal = 250; const c = courierCall;
+      courierCall = function (n, d, y, b) { if (n === 'courierUpdateOrderStatus') return setTimeout(() => b('x-refused'), 900); if (n === 'courierSubmitSettlementProof') return setTimeout(() => b('x-proof'), 500); return c.apply(this, arguments) };
+      courierAskCode(o.OrderID); return o.OrderID });
+    await sleep(t.page, 300); await t.page.click('.ogoc-o[data-k=delivered]'); await t.page.click('#courierFormOk'); await sleep(t.page, 60);
+    const st = () => t.page.evaluate(id => { let o; courierState.trips.trips.forEach(x => x.orders.forEach(y => y.OrderID === id && (o = y))); return { open: document.getElementById('courierFormModal').classList.contains('show'), s: o.Status, err: document.getElementById('courierFormErr').textContent, busy: !!document.getElementById('ogBusy') } }, n);
+    const a = await st(); ok(!a.open && a.s === 'Delivered' && !a.busy, 'closed and moved at once: ' + JSON.stringify(a));
+    await sleep(t.page, 1200); const b = await st(); ok(b.open && b.s !== 'Delivered' && b.err === 'x-refused', 'refused: back as it was, with the reason: ' + JSON.stringify(b));
+    const dots = await t.page.evaluate(() => { const k = ogBusy.start('merchantCreateOrder'); const e = document.createElement('div'); e.innerHTML = ogBtn('x'); document.body.appendChild(e); const r = [k, getComputedStyle(e.querySelector('.og-ring')).display]; e.remove(); return r }); await sleep(t.page, 800);
+    ok(dots[0] === 0 && dots[1] === 'none' && !(await st()).busy, 'no three dots over the page or in buttons: ' + JSON.stringify(dots));
+    await t.page.evaluate(() => { document.getElementById('courierFormModal').classList.remove('show'); (courierState.dash.pending = courierState.dash.pending || {}).proofOrders = [{ OrderID: 'ORD-Z', GoodsValue: 150, TransferTo: {} }]; courierGates(); document.getElementById('courierTxn').value = '123'; document.getElementById('courierProofBtn').click() });
+    const pr = () => t.page.evaluate(() => [document.getElementById('courierProofModal').classList.contains('show'), document.getElementById('courierTxn').value, document.getElementById('courierProofErr').textContent]);
+    const c1 = await pr(); await sleep(t.page, 900); const c2 = await pr(); ok(!c1[0] && c2[0] && c2[1] === '123' && c2[2] === 'x-proof', 'proof card: closes at once, a refusal keeps what was typed: ' + JSON.stringify([c1, c2]));
+  } },
   { name: 'perf: timers/observers live count and idle callbacks', async run(t, ok) {
     await L.loginCourier(t); await L.homeReady(t); await sleep(t.page, 2000);
     const rd = () => t.page.evaluate(() => ({ iv: window.__ogM.ivLive.size, mo: window.__ogM.moLive.size, ivF: window.__ogM.ivFire, moF: window.__ogM.moFire }));
