@@ -1416,6 +1416,7 @@ API للمتاجر	Store API
 3000 ج	3000 EGP
 5 دقايق	5 minutes
 60 جنيه	60 EGP
+75 جنيه	75 EGP
 8 أحرف على الأقل، تشمل حروفًا وأرقامًا	At least 8 characters, with letters and numbers
 : الصق لينك اللوكيشن أو دوس على الدبوس.	: paste the location link or tap the pin.
 :00 ص	:00 AM
@@ -2386,7 +2387,7 @@ API للمتاجر	Store API
 المندوب بدأ الطريق للعميل	The courier started heading to the customer
 المندوب بيأكد التسليم عند باب العميل بعد زرار «وصلت»، من غير كود.	The courier confirms delivery at the customer's door after pressing “Arrived”, with no code.
 المندوب بيتصل بالتاجر بعد 7 دقايق انتظار، وبيمشي بعد 10 دقايق، وبيتفرض 20 جنيه على التاجر.	The courier calls the merchant after 7 minutes of waiting, leaves after 10 minutes, and the merchant is charged 20 EGP.
-المندوب بيحوّل قيمة البضاعة للتاجر (فودافون كاش أو إنستا باي) عند الاستلام أو لحظة التسليم، ويرفع إثبات التحويل من التطبيق.	The courier transfers the goods value to the merchant (Vodafone Cash or InstaPay) at pickup or on delivery, and uploads the transfer proof in the app.
+المندوب بيدفع قيمة البضاعة للتاجر كاش عند الاستلام منه، أو بتحويل لحظي (فودافون كاش أو إنستا باي) وقت التسليم مع رفع إثبات التحويل من التطبيق.	The courier pays the merchant the goods value in cash at pickup, or by instant transfer (Vodafone Cash or InstaPay) on delivery with the transfer proof uploaded in the app.
 المندوب بيدفعلك بطريقة من اتنين، وهو اللي يختار لكل رحلة:	The courier pays you in one of two ways, and chooses for each trip:
 المندوب دفعهولك قبل التسليم	The courier paid you before delivery
 المندوب راجعلك بالمرتجع	The courier is coming back to you with the return
@@ -3123,10 +3124,10 @@ API للمتاجر	Store API
 رسالة واتساب للعميل	WhatsApp message to the customer
 رسوم	Fees
 رسوم التوصيل (مرة واحدة)	Delivery fee (once)
-رسوم التوصيل 100 جنيه للأوردر لحد 3 كيلو، وكل كيلو زيادة 20 جنيه.	The delivery fee is 100 EGP per order up to 3 km, and 20 EGP for each extra km.
+رسوم التوصيل 100 جنيه للأوردر لحد 3 كيلو، والـVIP 200 جنيه، وكل كيلو زيادة 20 جنيه.	The delivery fee is 100 EGP per order up to 3 kg, 200 EGP for VIP, and 20 EGP for each extra kg.
 رسوم الشحن	Shipping fees
 رسوم المرتجع (على التاجر)	Return fee (paid by the merchant)
-رسوم المرتجع 75 جنيه على التاجر.	The return fee is 75 EGP, paid by the merchant.
+رسوم المرتجع 75 جنيه على التاجر، منهم 15 جنيه للمنصة والباقي للمندوب.	The return fee is 75 EGP, paid by the merchant: 15 EGP for the platform and the rest for the courier.
 رسوم المنصة	Platform fee
 رشّح	Refer
 رشّح صاحبك	Refer a friend
@@ -4124,7 +4125,7 @@ API للمتاجر	Store API
 — المندوب الثاني	— Second courier
 — رد المندوب:	— Courier's reply:
 • التسليم الجزئي متاح.	• Partial delivery is available.
-• العميل بيستلم الأوردر برمز OTP سري بيتبعتله، عشان نضمن سلامة الفيدباك من المندوب.	• The customer receives the order with a secret OTP code, to make sure the courier's feedback is correct.
+• المندوب بيأكد التسليم من مكان العميل بالـ GPS ومن غير كود، والعميل بيتابعه بلينك التتبع.	• The courier confirms delivery at the customer's location by GPS, with no code, and the customer follows with a tracking link.
 • المرتجع بقيمة	• Return at
 • المعاينة عند الاستلام متاحة.	• Inspection on delivery is available.
 • المندوب بيوصل عندك وبيكلمك بعد 7 دقايق انتظار وبيتحرك بعد 10، وغرامة الانتظار	• The courier arrives at your place, calls you after 7 minutes of waiting and leaves after 10, and the waiting fine is
@@ -4139,7 +4140,7 @@ API للمتاجر	Store API
 ⏱️ لو وصلت للمتجر والتاجر لسه مجهزش، الانتظار بيتحسب لك. بعد 10 دقايق بيفتح زر المغادرة وترجّع الأوردر للمجموعة، وبتتسجل غرامة 20 ج على التاجر: 15 ج ليك و5 ج للمنصة.	⏱️ If you arrive at the store and the merchant is not ready, your waiting is counted. After 10 minutes the Leave button opens and you return the order to the pool, and the merchant gets a 20 EGP fine: 15 EGP for you and 5 EGP for the platform.
 ⏳ صورة…	⏳ Photo…
 ◯ تسليم	◯ Delivery
-⚖️ أقصى وزن للرحلة حسب مركبتك المسجلة: مشي 15 كجم، عجلة 15 كجم، موتوسيكل 25 كجم، عربية 35 كجم، نقل 100 كجم. وأقصى عدد أوردرات في الرحلة 6. الأوردر اللي هيعدّي حد مركبتك بيظهر لك مقفول.	⚖️ The maximum trip weight depends on your registered vehicle: on foot 15 kg, bicycle 15 kg, motorcycle 25 kg, car 35 kg, truck 100 kg. The maximum is 6 orders per trip. An order above your vehicle's limit appears locked.
+⚖️ أقصى وزن للرحلة حسب مركبتك المسجلة: مشي 15 كجم، عجلة 15 كجم، موتوسيكل 25 كجم، عربية 35 كجم، نقل 100 كجم. وأقصى عدد أوردرات في الرحلة 10، والعجلة 5، والمشي 3. الأوردر اللي هيعدّي حد مركبتك بيظهر لك مقفول.	⚖️ The maximum trip weight depends on your registered vehicle: on foot 15 kg, bicycle 15 kg, motorcycle 25 kg, car 35 kg, truck 100 kg. The maximum is 10 orders per trip, 5 by bicycle and 3 on foot. An order above your vehicle's limit appears locked.
 ⚠️ الغرامات بتتسجل على حسابك. لما الغرامات السارية توصل 40 ج (يعني غرامتين) مش هتقدر تضيف أوردر جديد لحد ما تسددها. السداد من «حسابي» ثم «الغرامات» ثم «سدّد الغرامات» بالتحويل، وبمجرد التأكيد حسابك بيتفتح فورًا.	⚠️ Fines are recorded on your account. When active fines reach 40 EGP (two fines) you can't add a new order until you pay them. Pay from “My account”, then “Fines”, then “Pay the fines” by transfer. Your account opens as soon as the payment is confirmed.
 ❌ لو لغيت الأوردر بعد ما مندوب قبله، عليك غرامة 20 ج. وبعد الاستلام مش بتقدر تلغي، بتفتح شكوى.	❌ If you cancel the order after a courier accepts it, you get a 20 EGP fine. After pickup you can't cancel, you open a complaint.
 ＋ إضافة رصيد	＋ Add balance
@@ -4160,7 +4161,7 @@ API للمتاجر	Store API
 📦 افتح «إضافة أوردر جديد» واملا اسم العميل ورقمه، وعنوان الاستلام والتسليم، ومبلغ التحصيل وميعاد الاستلام المتوقع. بعد كده راجع دبوس المستلم واضغط «المكان صحيح»، وبعدين احفظ. حفظ الطلب مش معناه إن مندوب قبله لسه.	📦 Open “Add new order” and enter the customer's name and number, the pickup and delivery addresses, the amount to collect and the expected pickup time. Then check the recipient's pin, tap “The place is correct”, and save. Saving the order doesn't mean a courier has accepted it yet.
 📦 من غير كود. المندوب بيسلّم المرتجع للتاجر ويسجّل التسليم، والتاجر بيأكد الاستلام من حسابه.	📦 No code needed. The courier hands the return to the merchant and records it, and the merchant confirms receipt from their account.
 🔒 رقم المرسل بيظهر للمندوب أول ما يقبل الأوردر، لأن الإلغاء من وقتها بيبقى بغرامة. وبيختفي لما الأوردر يخلص.	🔒 The courier sees the sender's number as soon as they accept the order, because cancelling after that has a fine. It is hidden when the order is finished.
-🔒 رقم المرسل بيظهر لما موقعك يبقى محدّث والطريق للاستلام حوالي5 دقايق أو أقل حسب خدمة الخرائط. لو الشرط ده مش متحقق أو خدمة الطريق مش متاحة، الرقم يفضل مخفي.	🔒 The sender's number appears when your location is updated and pickup is about 5 minutes away or less, according to the map service. If that isn't met or the route service isn't available, the number stays hidden.
+🔒 رقم المرسل بيظهر لك أول ما تقبل الأوردر، وبيختفي لما الأوردر يخلص.	🔒 The sender's number appears as soon as you accept the order, and disappears when the order is finished.
 🔗 بعد قبول المندوب هتلاقي زر نسخ رابط التتبع وزر واتساب في الأوردر. الرابط ثابت لنفس الأوردر، وإنت اللي بتبعته للعميل، مش بيتبعت لوحده. العميل بيشوف الحالة، وموقع المندوب بيظهر بعد الاستلام وهو في الطريق إليه. ابعته للعميل بس.	🔗 After a courier accepts, you'll find a copy tracking link button and a WhatsApp button on the order. The link stays the same for the order, and you send it to the customer yourself. The customer sees the status, and the courier's location appears after pickup. Send it only to the customer.
 🗺️ افتح «خريطة الطريق» في الرحلة النشطة عشان تشوف المحطات وترتيبها وتقدير دقايق الطريق. كل تسليم لازم يبقى بعد استلام أوردره، والمرتجعات بتتحسب مع باقي محطاتك. زر المحطة الجاية بيفتحها في تطبيق الخرائط. الدقايق تقدير طريق، مش ضمان للزحمة أو الانتظار. لو المحطات أكتر من24، بتظهر كلها من غير خط طريق كامل.	🗺️ Open “Directions map” in the active trip to see the stops, their order and the estimated road minutes. Each delivery comes after its pickup, and returns are counted with your other stops. The next stop button opens it in the maps app. The minutes are an estimate, not a guarantee about traffic or waiting. With more than 24 stops, they all appear without a full route line.
 (من التاجر)	(from the merchant)
@@ -4996,10 +4997,10 @@ referral: أرباح إحالة	referral: referral earnings
 - أقصى حمولة للرحلة: مشي أو عجلة 15 كجم، موتوسيكل 25، عربية 35، نقل 100.	- Maximum trip load: on foot or bicycle 15 kg, motorcycle 25, car 35, truck 100.
 - أقصى قيمة للشحنة 10,000 ج.	- The maximum shipment value is 10,000 EGP.
 - أنت مسؤول عن صحة بيانات العميل والعنوان ودبوس الموقع.	- You are responsible for correct customer details, address and location pin.
-- أول إلغاء تحذير، وبعدها غرامة 20 ج. لو لغيت بعد الوصول أو الاقتراب من العميل أو بعد رسالة الـ10 دقايق: غرامة 20 ج فوراً من أول مرة.	- The first cancellation is a warning, then a 20 EGP fine. Cancelling after arriving, near the customer, or after the 10-minute message: a 20 EGP fine right away from the first time.
+- الإلغاء متاح قبل استلام الشحنة بس. أول إلغاء تحذير، وكل إلغاء بعده غرامة 20 ج.	- You can cancel only before picking up the shipment. The first cancellation is a warning, and each one after it is a 20 EGP fine.
 - إضافة الرصيد من «إضافة رصيد» بفودافون كاش حالياً (إنستا باي قريبًا). بتحول وتدخل رقم المرجع الحقيقي، ولا يُستخدم الرقم إلا مرة واحدة.	- Add balance from “Add balance” with Vodafone Cash for now (InstaPay soon). You transfer and enter the real reference number, and each number is used only once.
 - اسمك لازم يطابق بطاقتك ومش بتعدله بنفسك. رقم قومي واحد لا يفتح أكتر من حساب. تعديل بياناتك (التليفون ووسيلة الدفع...) بمراجعة الإدارة.	- Your name must match your ID and you can't edit it yourself. One national ID can't open more than one account. Changes to your details (phone, payout method...) are reviewed by the admin.
-- الأوردر العاجل (VIP): 200 ج.	- Urgent order (VIP): 200 EGP.
+- الأوردر العاجل (VIP): 200 ج لحد 3 كجم، وكل كيلو زيادة +20 ج.	- Urgent order (VIP): 200 EGP up to 3 kg, and each extra kg is +20 EGP.
 - الأوردر اللي مفيش مندوب قبله بيفضل مستني.	- An order that no courier has accepted stays waiting.
 - الأوردر اللي مفيش مندوب قبله بيفضل مستني، وإلغاؤه قبل قبول المندوب مجاني.	- An order that no courier has accepted stays waiting, and cancelling it before a courier accepts is free.
 - الإحالة: 1 ج على كل أوردر متسوّى من حساب انت دعيته. أقل مبلغ لطلب الصرف 100 ج، وبيتدفع يدوياً من الإدارة. الإحالة بتحسب لمن لم يسجل قبل كده.	- Referral: 1 EGP for each settled order from an account you invited. The minimum payout is 100 EGP, paid manually by the admin. Referrals count only for people who have not registered before.
@@ -5014,16 +5015,16 @@ referral: أرباح إحالة	referral: referral earnings
 - التوصيل 100 ج للأوردر داخل منطقة الخدمة، ويشمل لحد 3 كجم. كل كيلو زيادة +20 ج، والحد الأقصى 20 كجم للأوردر.	- Delivery is 100 EGP per order inside the service area, up to 3 kg. Each extra kg is +20 EGP, and the maximum is 20 kg per order.
 - التوصيل 100 ج للأوردر داخل منطقة الخدمة، ويشمل لحد 3 كجم. كل كيلو زيادة +20 ج، والحد الأقصى 20 كجم. الاستلام من عندك مجاني من أول أوردر.	- Delivery is 100 EGP per order inside the service area, up to 3 kg. Each extra kg is +20 EGP, and the maximum is 20 kg. Pickup from your place is free from the first order.
 - الحساب بيتفتح على طول. المستندات (بطاقة، صورة شخصية، فيديو سيلفي بتلف فيه في 4 اتجاهات، وصور المركبة والرخص لو عربية أو موتوسيكل أو نقل) بترفعها من «مستنداتي» قبل قبول أول رحلة، والإدارة بتراجعها.	- The account opens right away. You upload the documents (ID, profile photo, a selfie video turning in 4 directions, and vehicle photos and licences for a car, motorcycle or truck) from “My documents” before accepting your first trip, and the admin reviews them.
-- الرحلة بتتجمع على خط سير واحد، وبتقدر تقبلها حتى لو أوردر واحد. الحد الأقصى 6 أوردرات في الرحلة.	- A trip is grouped on one route, and you can accept it even with a single order. The maximum is 6 orders per trip.
+- الرحلة بتتجمع على خط سير واحد، وبتقدر تقبلها حتى لو أوردر واحد. الحد الأقصى في الرحلة 10 أوردرات، والعجلة 5، والمشي 3.	- A trip is grouped on one route, and you can accept it even with a single order. The maximum is 10 orders per trip, 5 by bicycle and 3 on foot.
 - الشحنات الهشة مقبولة.	- Fragile shipments are accepted.
 - الشكاوى من «حسابي»، والرد عليها خلال 48 ساعة.	- Complaints are made from “My account”, and answered within 48 hours.
 - المرتجع فيه صورة وسبب إجباري. بلاغ التلف خلال 24 ساعة، والإدارة بتحقق في الطرفين وتقرر.	- A return has a photo and a required reason. Damage is reported within 24 hours, and the admin checks both sides and decides.
 - المندوب بيأكد التسليم عند باب العميل من غير كود. بتبعت للعميل لينك التتبع برسالة واتساب جاهزة من الأوردر.	- The courier confirms delivery at the customer's door with no code. You send the customer the tracking link in a ready WhatsApp message from the order.
 - المندوب بيأكد تسليم الشحنة عند وصوله ليك، ومفيش كود تسليم تديه.	- The courier confirms delivery on reaching you, and there is no delivery code to give.
-- المندوب بيدفعلك قيمة البضاعة بفودافون كاش أو إنستا باي، إما مقدماً عند الاستلام أو لحظة التسليم. إنت مش بتختار الطريقة، بتوافق عليها في الأوردر.	- The courier pays you the goods value by Vodafone Cash or InstaPay, either in advance at pickup or at the moment of delivery. You don't choose the method, you agree to it in the order.
+- المندوب بيدفعلك قيمة البضاعة بطريقة من اتنين: كاش عند الاستلام منك، أو تحويل لحظي (فودافون كاش أو إنستا باي) وقت التسليم للعميل. إنت مش بتختار الطريقة، بتوافق عليها في الأوردر.	- The courier pays you the goods value in one of two ways: cash at pickup, or an instant transfer (Vodafone Cash or InstaPay) on delivery to the customer. You don't choose the method, you agree to it in the order.
 - المندوب بيرفع إثبات التحويل. لو المبلغ ماوصلش اضغط «المبلغ لم يصل» خلال 24 ساعة، والخلاف بيروح للإدارة.	- The courier uploads the transfer proof. If the money didn't arrive, tap “Money not received” within 24 hours, and the dispute goes to the admin.
-- المندوب بيستنى العميل لحد 15 دقيقة، وبعدها بيرجع الأوردر ليك كمرتجع.	- The courier waits for the customer up to 15 minutes, then the order comes back to you as a return.
-- المندوب بيستنى المستلم لحد 15 دقيقة من وصوله، وبعدها بيرجع الأوردر للمرسل كمرتجع.	- The courier waits for the recipient up to 15 minutes after arriving, then the order goes back to the sender as a return.
+- المندوب بيستنى العميل 10 دقايق من وصوله، وبعدها بيرجع الأوردر ليك كمرتجع.	- The courier waits for the customer for 10 minutes after arriving, then the order comes back to you as a return.
+- المندوب بيستنى المستلم 10 دقايق من وصوله، وبعدها بيرجع الأوردر للمرسل كمرتجع.	- The courier waits for the recipient for 10 minutes after arriving, then the order goes back to the sender as a return.
 - المندوب بيوصل لحد 150 متر من دبوس العميل عشان يضغط «وصلت»، وبتتابعه على الخريطة.	- The courier gets within 150 m of the customer's pin to tap “Arrived”, and you follow on the map.
 - المندوب مش بيدّي رقمه، والتواصل بشات التطبيق أو زرار الاتصال.	- The courier doesn't share a personal number. Contact is by the app chat or the call button.
 - انتظار التاجر: تتصل عند 7 دقايق وتمشي عند 10 دقايق، والتاجر عليه غرامة 20 ج (15 ليك).	- Waiting for the merchant: you call at 7 minutes and leave at 10 minutes, and the merchant gets a 20 EGP fine (15 for you).
@@ -5032,9 +5033,9 @@ referral: أرباح إحالة	referral: referral earnings
 - بتتابع المندوب على الخريطة لحظة بلحظة.	- You follow the courier on the map moment by moment.
 - بتتابع حالة الأوردر: جديد، تم قبول المندوب، في الطريق، محجوز، وبعدها واحدة من: تم التسليم، مرتجع جزئي، مرتجع كلي، ملغي بغرامة أو ملغي بدون غرامة.	- You follow the order status: New, Courier accepted, On the way, Scheduled, then one of: Delivered, Partial return, Full return, Cancelled with a fine or Cancelled without a fine.
 - بتحدد موقع الطرف التاني بدبوس على الخريطة. المواعيد المحجوزة هي وقت استلام المندوب التقريبي، مش وقت التسليم.	- You set the other side's location with a pin on the map. Booked times are the approximate courier pickup time, not the delivery time.
-- بتدفع للتاجر قيمة البضاعة بفودافون كاش أو إنستا باي، إما مقدماً عند الاستلام أو لحظة التسليم، وبتختار وقت وصولك للتاجر. التحصيل لحظي، فالتحويل وقت التسليم.	- You pay the merchant the goods value by Vodafone Cash or InstaPay, either in advance at pickup or at the moment of delivery, and you choose when you reach the merchant. Settlement is instant, so the transfer is made on delivery.
+- بتدفع للتاجر قيمة البضاعة بطريقة من اتنين: كاش عند الاستلام منه، أو تحويل لحظي (فودافون كاش أو إنستا باي) وقت التسليم للعميل. وبتختار وقت وصولك للتاجر.	- You pay the merchant the goods value in one of two ways: cash at pickup, or an instant transfer (Vodafone Cash or InstaPay) on delivery to the customer. You choose when you reach the merchant.
 - بترفع إثبات التحويل، والرحلة اللي بعدها بتفتح بمجرد الرفع. التاجر عنده 24 ساعة للاعتراض، والخلاف بيروح للإدارة وبتوصلك إشعار وزرار «مراجعة».	- You upload the transfer proof, and the next trip opens as soon as it is uploaded. The merchant has 24 hours to object. A dispute goes to the admin and you get a notification with a “Review” button.
-- بتشوف كل الرحلات المتاحة من الأقرب للأبعد، وبيظهرلك أسماء المناطق بس. العنوان التفصيلي ورقم التاجر بيظهروا بعد القبول.	- You see all available trips from the nearest to the farthest, with area names only. The detailed address and the merchant's number appear after accepting.
+- الرحلات بتظهر الأول للمناديب لحد 15 كم من مكان الاستلام، ولو محدش قبلها خلال 10 دقايق بتظهر للكل. أوردر الـVIP بيظهر للقريبين بس. الترتيب من الأقرب للأبعد، وبيظهرلك أسماء المناطق بس. العنوان التفصيلي ورقم التاجر بيظهروا بعد القبول.	- Trips appear first to couriers up to 15 km from the pickup, and to everyone if nobody accepts within 10 minutes. VIP orders appear only to nearby couriers. They are sorted from the nearest to the farthest, with area names only. The detailed address and the merchant's number appear after accepting.
 - بتوصل لحد 150 متر من دبوس العميل عشان تضغط «وصلت».	- You must be within 150 m of the customer's pin to tap “Arrived”.
 - بلاغ التلف خلال 24 ساعة. الإدارة بتحقق في الطرفين وتقرر في التلف والسرقة.	- Damage is reported within 24 hours. The admin checks both sides and decides on damage and theft.
 - بلاغ التلف خلال 24 ساعة، والإدارة بتحقق وتقرر.	- Damage is reported within 24 hours, and the admin checks and decides.
@@ -5062,7 +5063,7 @@ referral: أرباح إحالة	referral: referral earnings
 - لو غراماتك غير المدفوعة وصلت 40 ج مش هتقدر تعمل أوردرات جديدة لحد ما تسدد.	- If your unpaid fines reach 40 EGP you can't make new orders until you pay.
 - محفظتك للتسويات والغرامات. تقدر تضيف رصيد من «إضافة رصيد» بفودافون كاش حالياً (إنستا باي قريبًا)، وتسجل وسيلة استلامك من «حسابي».	- Your wallet is for settlements and fines. You can add balance from “Add balance” with Vodafone Cash for now (InstaPay soon), and set your payout method from “My account”.
 - محفظتك للغرامات والمستحقات، وتقدر تضيف رصيد من «إضافة رصيد» بفودافون كاش حالياً (إنستا باي قريبًا).	- Your wallet is for fines and dues, and you can add balance from “Add balance” with Vodafone Cash for now (InstaPay soon).
-- مرتجع: بتسجل المرتجع بصورة للطرد وسبب إجباري، وبتسجّل تسليمه للتاجر، وبيأكد الاستلام. بتتعرضلك أوردرات على طريق رجوعك. ممكن تسلم المرتجع لمندوب تاني، وتفضل مسؤول لحد ما يأكد. رسوم المرتجع على التاجر 60 ج (50 ليك).	- Return: you record the return with a photo of the parcel and a required reason, and record handing it to the merchant, who confirms receipt. You are offered orders on your way back. You can hand the return to another courier, and you stay responsible until they confirm. The return fee on the merchant is 60 EGP (50 for you).
+- مرتجع: بتسجل المرتجع بصورة للطرد وسبب إجباري، وبتسجّل تسليمه للتاجر، وبيأكد الاستلام. بتتعرضلك أوردرات على طريق رجوعك. ممكن تسلم المرتجع لمندوب تاني، وتفضل مسؤول لحد ما يأكد. رسوم المرتجع على التاجر 75 ج، منهم 15 ج للمنصة والباقي ليك.	- Return: you record the return with a photo of the parcel and a required reason, and record handing it to the merchant, who confirms receipt. You are offered orders on your way back. You can hand the return to another courier, and you stay responsible until they confirm. The return fee on the merchant is 75 EGP: 15 EGP for the platform and the rest for you.
 - ممكن يتعرض عليك أوردر زيادة على خط سيرك بحد أقصى 10 دقايق زيادة لكل أوردر، وإنت اللي بتقرر.	- You may be offered an extra order on your route, adding at most 10 minutes per order, and you decide.
 - ممنوع شحن أو تداول أي حاجة يمنع القانون المصري نقلها أو تداولها (أسلحة، مخدرات وغيرها). المندوب من حقه يرفض الشحنة، والمرسل أو التاجر هو المسؤول قانونياً.	- Shipping or trading anything prohibited by Egyptian law (weapons, drugs and others) is forbidden. The courier may refuse the shipment, and the sender or merchant is legally responsible.
 - من حق مؤسسة أوردرجي تعديل الشروط وإيقاف الحسابات.	- ORDERGY has the right to change the terms and suspend accounts.
