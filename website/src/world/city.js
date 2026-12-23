@@ -13,7 +13,7 @@ const FACADE=`vec3 facade(vec3 w,vec3 n,float seed,out float gl,out float lit,ou
  float ground=step(id.y,.5);vec3 shop=mix(vec3(.10,.09,.08),vec3(.30,.20,.10),h21(id+3.));
  vec3 glass=mix(vec3(.035,.045,.06),vec3(.16,.13,.10),r*.5);float shut=step(.70,r);vec3 sh=mix(vec3(.20,.27,.22),vec3(.36,.24,.14),step(.5,fract(seed*11.)));sh*=.75+.25*step(.5,fract(w.y*9.));
  vec3 wc=mix(glass,sh,shut);vec3 c=mix(wall,wc,win);c=mix(c,wall*1.25,fr*.8);
- float rail=bal*step(f.y,.30)*step(abs(f.x-.5),.46);c=mix(c,wall*(.72+.30*step(.5,fract(u*4.))),rail);c*=1.-bal*.35*step(.30,f.y)*step(f.y,.42);
+ float rail=smoothstep(90.,140.,distance(w,cameraPosition))*bal*step(f.y,.30)*step(abs(f.x-.5),.46);c=mix(c,wall*(.72+.30*step(.5,fract(u*4.))),rail);c*=1.-bal*.35*step(.30,f.y)*step(f.y,.42);
  c=mix(c,shop,ground*step(q.x,.44)*step(f.y,.86));
  gl=win*(1.-shut)*(1.-rail);lit=gl*step(.56,fract(r*31.7))*(.4+.6*fract(r*7.))+ground*step(q.x,.40)*step(f.y,.7)*step(.35,fract(r*13.))*.9;rg=mix(.93,.18,gl);return c;}`;
 const BCOL=`float gl=0.,lit=0.,rg=.9;float lod=1.-smoothstep(700.,2600.,distance(vW,cameraPosition));
@@ -79,7 +79,7 @@ export function makeCity(data,Q){
    float el=clamp(r.y,0.,1.);float sg=max(dot(r,uSun),0.);vec3 sky=mix(uHaze*1.15,uZen*.75,pow(el,.55))+vec3(1.,.62,.25)*(pow(sg,18.)*.55+pow(sg,240.)*7.);vec3 nsky=mix(vec3(.030,.035,.06),vec3(.008,.011,.022),el);
    float F=.04+.96*pow(1.-max(dot(n,V),0.),5.);vec3 deep=mix(vec3(.050,.060,.050),vec3(.004,.007,.012),uNight);vec3 col=mix(deep,mix(sky,nsky,uNight),clamp(F*1.05+.10,0.,1.));
    float bk=min(min(abs(vW.x-560.),abs(vW.x-900.)),min(abs(vW.x+640.),abs(vW.x+900.)));float st=pow(vn(vec2(vW.z*.10,vW.x*.012+uTime*.1)),4.)*exp(-bk*.012);col+=vec3(1.,.55,.18)*st*uNight*.8*(.4+a);
-   col=mix(col,vec3(.012,.026,.040)+vec3(.01,.02,.03)*a,uMap);float ff=1.-exp(-d*mix(.00034,.00012,uMap));float s2=pow(max(dot(-V,uSun),0.),6.);vec3 fc=mix(uHaze*(.82+.75*s2),vec3(.012,.015,.026),uNight);fc=mix(fc,vec3(.02,.021,.024),uMap);gl_FragColor=vec4(mix(col,fc,ff),1.);
+   col=mix(col,vec3(.012,.026,.040)+vec3(.01,.02,.03)*a,uMap);float ff=1.-exp(-d*mix(.00024,.00012,uMap));float s2=pow(max(dot(-V,uSun),0.),6.);vec3 fc=mix(uHaze*(.82+.75*s2),vec3(.012,.015,.026),uNight);fc=mix(fc,vec3(.02,.021,.024),uMap);gl_FragColor=vec4(mix(col,fc,ff),1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
    }`});

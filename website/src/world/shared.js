@@ -1,6 +1,6 @@
 // Shared uniforms: one value here changes every surface of the city at once.
 import * as THREE from 'three';
-export const U={uTime:{value:0},uMap:{value:0},uNight:{value:0},uStudio:{value:0},uWaveC:{value:new THREE.Vector2()},uWaveR:{value:0},uWaveA:{value:0},uSun:{value:new THREE.Vector3(-.84,.30,.36).normalize()},uHaze:{value:new THREE.Color('#d9a067')},uZen:{value:new THREE.Color('#6f86a6')}};
+export const U={uTime:{value:0},uMap:{value:0},uNight:{value:0},uStudio:{value:0},uWaveC:{value:new THREE.Vector2()},uWaveR:{value:0},uWaveA:{value:0},uSun:{value:new THREE.Vector3(-.837,.095,.547).normalize()},uHaze:{value:new THREE.Color('#d39a78')},uZen:{value:new THREE.Color('#54709b')}};
 export const GOLD='#F5B92E',BLUE='#2F7BFF',ORANGE='#F26A12';
 export const NOISE=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
@@ -20,7 +20,7 @@ export function cityMat(m,{pre='',color='',emit='',vert='',vpre='',flat=true,map
       .replace('#include <color_fragment>','#include <color_fragment>\nfloat rgh=-1.;vec3 emi=vec3(0.);'+color+map)
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(rgh>=0.)roughnessFactor=rgh;')
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+emit+`float wd=distance(vW.xz,uWaveC);float wv=exp(-pow((wd-uWaveR)/(6.+uWaveR*.05),2.))+.35*exp(-pow((wd-uWaveR*.62)/(4.+uWaveR*.03),2.));emi+=vec3(1.,.62,.12)*wv*uWaveA*(1.-smoothstep(500.,1500.,wd));totalEmissiveRadiance+=emi;`)
-      .replace('#include <fog_fragment>',`float fd=length(vW-cameraPosition);float fh=exp(-max(vW.y,0.)*.0045);float ff=1.-exp(-fd*mix(.00036,.00012,uMap)*(.35+fh));vec3 vd=normalize(vW-cameraPosition);float sg=pow(max(dot(vd,uSun),0.),6.);vec3 fc=mix(uHaze*(.82+.75*sg),vec3(.012,.015,.026),uNight);fc=mix(fc,vec3(.02,.021,.024),uMap);gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,ff);`);
+      .replace('#include <fog_fragment>',`float fd=length(vW-cameraPosition);float fh=exp(-max(vW.y,0.)*.0045);float ff=1.-exp(-fd*mix(.00025,.00012,uMap)*(.35+fh));vec3 vd=normalize(vW-cameraPosition);float sg=pow(max(dot(vd,uSun),0.),6.);vec3 fc=mix(uHaze*(.82+.75*sg),vec3(.012,.015,.026),uNight);fc=mix(fc,vec3(.02,.021,.024),uMap);gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,ff);`);
   };
   m.customProgramCacheKey=()=>color+emit+vert+flat+map+pre;return m}
 export const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};

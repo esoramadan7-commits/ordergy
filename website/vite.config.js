@@ -1,0 +1,2 @@
+import { defineConfig } from 'vite';
+export default defineConfig({ base: './', build: { outDir: 'dist', emptyOutDir: true, assetsInlineLimit: 0, target: 'es2022', cssCodeSplit: false, modulePreload: false, chunkSizeWarningLimit: 900, rollupOptions: { input: 'src/main.js', output: { entryFileNames: 'assets/site.js', chunkFileNames: 'assets/[name].js', assetFileNames: 'assets/[name][extname]' } } } });

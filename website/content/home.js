@@ -1,0 +1,43 @@
+// نصوص الرحلة في الصفحة الرئيسية. ar = عربي، en = إنجليزي. {ship} وأخواتها بتيجي من site.js
+export const HOME = {
+  ar: {
+    title: 'أوردرجي | ORDERGY: من باب متجرك لباب عميلك',
+    desc: 'أوردرجي بتوصّل أوردرات التجار والأفراد في القاهرة والجيزة والمدن الجديدة، وبتوصلهم بأقرب مندوب مع تتبع لحظي وتحصيل واضح.',
+    scenes: [
+      { h: 'أوردرجي..\nمن باب متجرك لباب عميلك.', b: [['سجّل كتاجر', 'app'], ['انضم كمندوب', 'app', 1]] },
+      { k: 'للتاجر', h: 'انشر أوردراتك في ثواني..\nوسيب الباقي علينا.', p: 'اكتب بيانات العميل، حدد الوزن، ودوس نشر. سعر الشحن بيتحسب قدامك قبل ما تأكد.' },
+      { k: 'أقرب مندوب', h: 'أقرب مندوب لأوردراتك..\nفي أسرع وقت.', p: 'الأوردر بيظهر للمناديب من الأقرب للأبعد، وأول ما مندوب يقبل بتشوف مكانه على الخريطة.' },
+      { k: 'للمندوب', h: 'اشتغل في وقتك..\nواكسب على طريقك.', p: 'نصيبك {courierPct} جنيه من كل {ship} جنيه شحن، وأول {freeOrders} أوردرات من غير عمولة.' },
+      { k: 'رحلة واحدة', h: 'أوردرات أكتر..\nفي نفس المشوار.', p: 'الأوردرات القريبة بتتجمع على خط سير واحد: كيلومترات أقل، وكسب أكتر في نفس الوقت.' },
+      { k: 'التسليم والتحصيل', h: 'سلّم أوردراتك..\nواستلم مستحقاتك.', p: 'كل جنيه واضح: قيمة البضاعة للتاجر، ونصيب المندوب، وعمولة أوردرجي.' },
+      { k: 'التطبيق', h: 'كل ده في إيدك.' },
+      { h: 'كل أوردر له طريق..\nوطريقه أوردرجي.', b: [['ابدأ الشحن الآن', 'app'], ['انضم كمندوب', 'app', 1], ['تسجيل الدخول', 'app', 2], ['تحميل التطبيق', 'download', 2]] },
+    ],
+    beats: ['أوردر جديد في ثواني', 'كل أوردراتك بحالتها', 'إشعار بكل خطوة', 'رئيسية المندوب', 'رحلات من الأقرب للأبعد', 'التسوية بالجنيه', 'فاتح أو داكن.. على مزاجك'],
+    hud: { ex: 'أرقام رحلة مثال', o: 'أوردر', km: 'كم', e: 'جنيه نصيبك', s: 'مثال لأوردر واحد', c: 'المحصّل من العميل', m: 'مستحقات التاجر', r: 'صافي المندوب', g: 'عمولة أوردرجي', egp: 'ج' },
+    app: { m: 'تاجر', c: 'مندوب', l: 'فاتح', d: 'داكن', tip: 'اسحب الموبايل ولفّه، ودوس عليه تشوف شاشة تانية' },
+    ui: { scroll: 'انزل وابدأ الرحلة', skip: 'تخطي الرحلة', sound: 'الصوت', load: 'بنجهز القاهرة', lite: 'نسخة خفيفة', full: 'التجربة الكاملة', menu: 'القائمة', open: 'افتح التطبيق', lang: 'EN' },
+    rail: ['البداية', 'التاجر', 'أقرب مندوب', 'المندوب', 'المشوار', 'التحصيل', 'التطبيق', 'الطريق'],
+    after: { h: 'عايز توصل لإيه؟', l: [['merchants', 'أنا تاجر', 'الشحن والتحصيل والمرتجعات'], ['couriers', 'أنا مندوب', 'التسجيل والأرباح والمستندات'], ['shipping-calculator', 'احسب الشحن', 'السعر ومستحقاتك في لحظة'], ['earnings-calculator', 'احسب أرباحك', 'نصيبك في اليوم والشهر'], ['coverage', 'بتوصلوا فين؟', 'القاهرة والجيزة والمدن الجديدة'], ['how', 'إزاي بنشتغل؟', 'من النشر للتحصيل خطوة بخطوة']] },
+  },
+  en: {
+    title: 'ORDERGY: from your store door to your customer’s door',
+    desc: 'ORDERGY delivers for merchants and individuals in Cairo, Giza and the new cities, matching every order with the nearest courier, with live tracking and clear collection.',
+    scenes: [
+      { h: 'ORDERGY..\nfrom your door to theirs.', b: [['Sign up as a merchant', 'app'], ['Join as a courier', 'app', 1]] },
+      { k: 'For merchants', h: 'Post your orders in seconds..\nleave the rest to us.', p: 'Enter the customer, set the weight, press publish. The shipping price is shown before you confirm.' },
+      { k: 'Nearest courier', h: 'The nearest courier..\nas fast as it gets.', p: 'Couriers see orders from nearest to farthest. Once one accepts, you follow them on the map.' },
+      { k: 'For couriers', h: 'Work on your time..\nearn along your way.', p: 'You keep {courierPct} EGP of every {ship} EGP shipping fee, and your first {freeOrders} orders are commission-free.' },
+      { k: 'One trip', h: 'More orders..\nin the same trip.', p: 'Nearby orders are grouped on one route: fewer kilometres, more earned in the same time.' },
+      { k: 'Delivery and collection', h: 'Deliver your orders..\nget what you’re owed.', p: 'Every pound is clear: the goods’ value to the merchant, the courier’s share, and ORDERGY’s commission.' },
+      { k: 'The app', h: 'All of it, in your hand.' },
+      { h: 'Every order has a way..\nits way is ORDERGY.', b: [['Start shipping now', 'app'], ['Join as a courier', 'app', 1], ['Log in', 'app', 2], ['Download the app', 'download', 2]] },
+    ],
+    beats: ['A new order in seconds', 'Every order and its status', 'A notification for every step', 'The courier’s home', 'Trips from nearest to farthest', 'Settled to the pound', 'Light or dark, your call'],
+    hud: { ex: 'Example trip figures', o: 'orders', km: 'km', e: 'EGP your share', s: 'Example of one order', c: 'Collected from the customer', m: 'Merchant’s dues', r: 'Courier’s net', g: 'ORDERGY commission', egp: 'EGP' },
+    app: { m: 'Merchant', c: 'Courier', l: 'Light', d: 'Dark', tip: 'Drag the phone to turn it, tap it for another screen' },
+    ui: { scroll: 'Scroll to begin', skip: 'Skip the journey', sound: 'Sound', load: 'Setting up Cairo', lite: 'Light version', full: 'Full experience', menu: 'Menu', open: 'Open the app', lang: 'ع' },
+    rail: ['Start', 'Merchant', 'Nearest courier', 'Courier', 'The trip', 'Collection', 'The app', 'The way'],
+    after: { h: 'Where to?', l: [['merchants', 'I’m a merchant', 'Shipping, collection and returns'], ['couriers', 'I’m a courier', 'Sign-up, earnings and documents'], ['shipping-calculator', 'Price a shipment', 'The fee and your dues at once'], ['earnings-calculator', 'Work out my earnings', 'Your share per day and month'], ['coverage', 'Where do you deliver?', 'Cairo, Giza and the new cities'], ['how', 'How does it work?', 'From posting to collection, step by step']] },
+  },
+};
