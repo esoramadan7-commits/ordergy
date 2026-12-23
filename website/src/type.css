@@ -6,16 +6,17 @@
 @font-face{font-family:"ORDERGY Logo";font-weight:900;font-display:block;src:url(./fonts/ordergy-logo.woff2) format("woff2")}
 /* same width as the real fonts, so nothing jumps while they load */
 @font-face{font-family:"Inter Fallback";src:local("Arial");size-adjust:107.12%;ascent-override:90.44%;descent-override:22.52%;line-gap-override:0%}
-:root{--fs-hero:clamp(1.875rem,1.4324rem + 1.647vw,2.75rem);--fs-scene:clamp(1.625rem,1.3721rem + 0.941vw,2.125rem);--fs-page:clamp(1.75rem,1.4971rem + 0.941vw,2.25rem);--fs-sec:clamp(1.5rem,1.2471rem + 0.941vw,2rem);--fs-sub:clamp(1.25rem,1.1235rem + 0.471vw,1.5rem);--fs-card:clamp(1.125rem,1.0618rem + 0.235vw,1.25rem);--fs-lead:clamp(1rem,0.9368rem + 0.235vw,1.125rem);--fs-body:1rem;--fs-small:0.875rem;--fs-nav:0.9375rem;--fs-btn:clamp(0.9375rem,0.9059rem + 0.118vw,1rem);--fs-btn2:0.875rem;--fs-field:1rem;--fs-label:clamp(0.75rem,0.7184rem + 0.118vw,0.8125rem);--fs-foot:clamp(0.8125rem,0.7809rem + 0.118vw,0.875rem);--fs-num:clamp(2.25rem,1.8706rem + 1.412vw,3rem);
---lh-hero:1.35;--lh-sec:1.4;--lh-card:1.5;--lh-text:1.75;--lh-small:1.65;--lh-btn:1.5;--ls-hero:0em;--ls-sec:0em;--ls-card:0em;--ls-btn:0em;--ls-cap:0em;--caps:none;
---w-title:700;--w-sub:600;--w-btn:600;--w-field:500;--w-label:500;--w-text:400;--ff:Inter,Cairo,"Inter Fallback",system-ui,sans-serif;
---h:#111111;--t:#242424;--t2:#626262;--t3:#707070;--yellow:#FFBC24;
+:root{--fs-hero:2rem;--fs-scene:1.5rem;--fs-page:1.5rem;--fs-sec:1.375rem;--fs-sub:1rem;--fs-card:1rem;--fs-lead:.9375rem;--fs-body:.9375rem;--fs-small:.8125rem;--fs-nav:.875rem;--fs-btn:.875rem;--fs-btn2:.875rem;--fs-field:1rem;--fs-label:.8125rem;--fs-foot:.8125rem;--fs-num:1.75rem;
+--lh-hero:1.35;--lh-sec:1.35;--lh-card:1.35;--lh-text:1.7;--lh-small:1.7;--lh-btn:1.5;--ls-hero:0em;--ls-sec:0em;--ls-card:0em;--ls-btn:0em;--ls-cap:0em;--caps:none;
+--w-title:700;--w-sub:600;--w-btn:600;--w-field:400;--w-label:500;--w-text:400;--ff:Inter,Cairo,"Inter Fallback",system-ui,sans-serif;
+--h:#111111;--t:#111111;--t2:#666666;--t3:#666666;--yellow:#FFBC24;--rule:#E5E5E5;
 --pad:20px;--sp-title:12px;--sp-act:20px;--sp-btn:12px;--sp-p:12px;--sp-card:16px;--sp-gap:16px;--sp-sec:56px}
-:root[lang=en]{--fs-hero:clamp(2rem,1.5574rem + 1.647vw,2.875rem);--fs-scene:clamp(1.6875rem,1.4029rem + 1.059vw,2.25rem);--fs-page:clamp(1.875rem,1.5588rem + 1.176vw,2.5rem);--fs-sec:clamp(1.625rem,1.3088rem + 1.176vw,2.25rem);--fs-sub:clamp(1.25rem,1.0603rem + 0.706vw,1.625rem);--lh-hero:1.1;--lh-sec:1.2;--lh-card:1.3;--lh-text:1.6;--lh-small:1.5;--lh-btn:1.4;--ls-hero:-.04em;--ls-sec:-.03em;--ls-card:-.02em;--ls-btn:-.01em;--ls-cap:.06em;--caps:uppercase}
-@media(min-width:821px){:root{--pad:6vw;--sp-title:16px;--sp-act:28px;--sp-p:16px;--sp-card:24px;--sp-gap:24px;--sp-sec:96px}}
+:root[lang=en]{--lh-hero:1.2;--lh-sec:1.2;--lh-card:1.3;--lh-text:1.6;--lh-small:1.6;--ls-hero:-.03em;--ls-sec:-.02em;--ls-card:-.01em;--ls-cap:.06em;--caps:uppercase}
+/* desktop: fixed sizes, they never grow with the window. The content is at most 1200px wide, in the middle */
+@media(min-width:821px){:root{--fs-hero:3rem;--fs-scene:2rem;--fs-page:2rem;--fs-sec:1.625rem;--fs-sub:1.125rem;--fs-card:1.125rem;--fs-lead:1rem;--fs-body:1rem;--fs-small:.875rem;--fs-btn:.9375rem;--fs-btn2:.9375rem;--fs-label:.875rem;--fs-foot:.875rem;--fs-num:2.25rem;--pad:max(40px,calc((100vw - 1200px)/2));--sp-title:16px;--sp-act:28px;--sp-p:16px;--sp-card:24px;--sp-gap:24px;--sp-sec:88px}body.home{--pad:max(40px,min(6vw,calc((100vw - 1200px)/2 + 40px)))}}
 /* where the page is dark, and where a light or yellow part sits inside it */
 body.dk,.hw-e,.ot,#foot,.menu .nav{--h:#F5F5F5;--t:#E5E5E5;--t2:#B5B5B5;--t3:#A0A0A0}body.home,.sc:not(.s-v){--h:#fff;--t:#fff;--t2:rgba(255,255,255,.86)}
-#services,.ab-v,.s-v{--h:#111111;--t:#242424;--t2:#626262;--t3:#707070}.pay,.split,.cv-o,.co-s,.wipe,.p-shipping-calculator{--h:#111111;--t:#111111;--t2:#3a3a3a;--t3:#3a3a3a}
+#services,.ab-v,.s-v{--h:#111111;--t:#242424;--t2:#666666;--t3:#666666}.pay,.split,.cv-o,.co-s,.wipe,.p-shipping-calculator{--h:#111111;--t:#111111;--t2:#3a3a3a;--t3:#3a3a3a}
 .hw-e,.ot,#foot,#services,.ab-v,.s-v,.pay,.split,.cv-o,.co-s,.wipe,.sc{color:var(--t)}
 body{font:var(--w-text) var(--fs-body)/var(--lh-text) var(--ff);font-optical-sizing:auto;letter-spacing:0;color:var(--t)}[lang=ar] :lang(en),[lang=ar] [dir=ltr]{letter-spacing:0}
 b,strong,th,dt{font-weight:var(--w-sub)}p,li,dd,small{text-wrap:pretty}h1,h2,h3{color:var(--h);font-weight:var(--w-title);text-wrap:balance;overflow-wrap:break-word}
@@ -27,11 +28,11 @@ h1{font-size:var(--fs-page);line-height:var(--lh-sec);letter-spacing:var(--ls-se
 .beats{font-size:var(--fs-lead);font-weight:var(--w-sub);line-height:var(--lh-text)}.tip,.skip,.hint{font-size:var(--fs-small)!important;font-weight:var(--w-label);line-height:var(--lh-small)}.rail button{font-size:var(--fs-label);font-weight:var(--w-label)}
 .hud small,.trip span{font-size:var(--fs-label);font-weight:var(--w-label);line-height:var(--lh-small)}.set dt{font-size:var(--fs-body);font-weight:var(--w-text)}
 /* numbers: one size for the big ones, one for the ones in lists */
-.trip b,.sp-t,.pay-n b,.pr-v b,.base output,.rc-e>b,.dial b,.road article>b{font-size:var(--fs-num);font-weight:var(--w-title);line-height:1.2}.set dd,.sp-l b,.ec output,.kg output,.e-t b,.ot td b,.ty b{font-size:var(--fs-sub);font-weight:var(--w-title);line-height:1.4}
+.trip b,.sp-t,.pay-n b,.pr-v b,.base output,.rc-e>b,.dial b,.road article>b{font-size:var(--fs-num);font-weight:var(--w-title);line-height:1.2}.set dd,.sp-l b,.ec output,.kg output,.e-t b,.ot td b,.ty b{font-size:var(--fs-card);font-weight:var(--w-title);line-height:1.4}
 .trip b,.set dd,.sp-t,.sp-l b,.pay b,.pr-v,.base,.rc dd,.rc-e,.dial b,.ec output,.kg,.e-t b,.ot td,.ty b,.vs small,.vg small{font-variant-numeric:tabular-nums}
 /* sub-headings, cards, lists */
 .go b,.pay li b,.fe li b,.line li h2,.road article h2,.ab-v h2,.te-b h2,.pv-s h2,.vs b,.dr b,.ty h3{font-size:var(--fs-sub);font-weight:var(--w-sub);line-height:var(--lh-sec);letter-spacing:var(--ls-card)}
-.rules dt,.vg b,.fq summary,.pv tbody th,.co dt,.rc .tt,.ot th{font-size:var(--fs-card);font-weight:var(--w-title);line-height:var(--lh-card);letter-spacing:var(--ls-card);color:var(--h)}
+.rules dt,.vg b,.fq summary,.pv tbody th,.co dt,.rc .tt,.ot th{font-size:var(--fs-card);font-weight:var(--w-sub);line-height:var(--lh-card);letter-spacing:var(--ls-card);color:var(--h)}
 .ab-t p{font-size:var(--fs-sub);font-weight:var(--w-sub);line-height:var(--lh-text)}.pay-n span,.pr-v span,.pr-e,.hw-e p,.fe-m,.doc li,.bub,.rc-e>span,.nt-s p,.base span{font-size:var(--fs-lead);line-height:var(--lh-text)}.pay-n span,.rc-e>span,.pr-v span{font-weight:var(--w-sub)}
 .go span,.vs small,.vg small,.ot small,.dr small,.co small,.rc-e small,.sc-er,.er,.hv,.te nav a,.rc-h>span:last-child,.e-t span,.dial span,.pv thead th{font-size:var(--fs-small);font-weight:var(--w-text);line-height:var(--lh-small)}
 /* the opening choice */
@@ -43,8 +44,8 @@ input:not([type=range]):not([type=radio]),textarea,.un i{font-size:var(--fs-fiel
 .tabs button,.tabs label span,.cv button,.md button{font-size:var(--fs-btn2);font-weight:var(--w-btn);line-height:var(--lh-btn);letter-spacing:var(--ls-btn);transition-duration:.2s}.bs{gap:var(--sp-btn);margin-top:var(--sp-act)!important}
 /* bar and footer */
 .logo span{font-family:"ORDERGY Logo",Inter,sans-serif;font-weight:900;letter-spacing:0;line-height:1.3}.logo{font-size:21px}
-.nav a,.ic{font-size:var(--fs-nav);font-weight:var(--w-btn);line-height:var(--lh-btn)}#foot,.fb,.ft p,.ft a{font-size:var(--fs-foot);line-height:var(--lh-small)}.ft h3{font-size:var(--fs-foot);font-weight:var(--w-sub);letter-spacing:0;line-height:var(--lh-small)}.ft .slg{font-size:var(--fs-body);font-weight:var(--w-sub)}
-@media(max-width:1080px){.nav a{font-size:var(--fs-sub)}}
+.nav a,.ic{font-size:var(--fs-nav);font-weight:500;line-height:var(--lh-btn)}#foot,.fb,.ft p,.ft a{font-size:var(--fs-foot);line-height:var(--lh-small)}.ft h3{font-size:var(--fs-foot);font-weight:var(--w-sub);letter-spacing:0;line-height:var(--lh-small)}.ft .slg{font-size:var(--fs-body);font-weight:var(--w-sub)}
+
 /* the map's names are drawn inside the picture, in its own units */
 .nt{font-size:14px;font-weight:500}.ar text{font-size:16px;font-weight:600}@media(max-width:820px){.ar text{font-size:18px}.nt{font-size:16px}}
 
@@ -69,4 +70,8 @@ body:not(.home) main>section:first-child h1,body:not(.home) main>section:first-c
 /* dark text on the light wall of a full-screen photo */
 @media(min-width:821px){[data-mode=film] #journey .s-w>*{max-width:min(27rem,27vw)}[data-mode=film] #journey .s-w .set{gap:0 8px}[data-mode=film] #journey .s-w{--h:#111111;--t:#111111;--t2:#3a3a3a;color:#111}[data-mode=film] #journey .s-w .kk,[data-mode=film] #journey .s-w .hi{color:#6f4d00}}
 /* rhythm of a journey scene */
-[data-mode=film] #journey .sc .hud{margin-top:24px}[data-mode=film] #journey .sc .kk{margin-bottom:12px}.trip{gap:32px}.trip b{font-size:clamp(1.875rem,1.6rem + .9vw,2.5rem)}
+[data-mode=film] #journey .sc .hud{margin-top:24px}[data-mode=film] #journey .sc .kk{margin-bottom:12px}.trip{gap:32px}
+
+/* ---- questions: calm rows with light lines ---- */
+.fq details{border:0!important;border-bottom:1px solid var(--rule)!important}.fq details:first-of-type{border-top:1px solid var(--rule)!important}.fq summary{padding-block:16px!important;min-height:0!important}.fq details p{font-size:var(--fs-body);line-height:var(--lh-text);padding-bottom:16px;margin:0}.fq summary:after,.fq summary i{font-size:20px!important;font-weight:400!important;line-height:1!important}
+@media(min-width:821px){.fq summary{padding-block:20px!important}.fq details p{padding-bottom:20px}}
