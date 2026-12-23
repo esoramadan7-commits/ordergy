@@ -53,9 +53,9 @@
 | 199 | script | ogVehPickJs | 10627 | 0 | 0 | 0 | close, chip, draw, T, esc, loadMan, find, label, toSel |
 | 201 | script | ogVehPickCourier | 10129 | 0 | 0 | 0 | brands, mkBrand, opt, draw, plate, rd, colors |
 | 238 | script | ogVehPhotos53 | 622 | 0 | 0 | 0 | fill |
-| 240 | script | - | 35542 | 1 | 0 | 0 | T, esc, pend_, model, firstOrder, ogRetGive_, stopName, stopPhone, tagOf, phHtml, ring, ba |
+| 240 | script | - | 35505 | 1 | 0 | 0 | T, esc, pend_, model, firstOrder, ogRetGive_, stopName, stopPhone, tagOf, phHtml, ring, ba |
 | 251 | script | og645 | 4237 | 1 | 1 | 0 | run |
-| 253 | script | og646gear_js | 1536 | 0 | 0 | 0 | ntOn |
+| 253 | script | og646gear_js | 1857 | 0 | 0 | 0 | ntOn |
 | 255 | script | ogHvC | 4546 | 1 | 0 | 0 | toast, call, refresh, inject, paint |
 | 257 | script | - | 503 | 0 | 0 | 0 |  |
 | 259 | script | ogTour3C | 7114 | 3 | 0 | 0 | seen, ogT3off, ogT3find, end, mkEl, box, place, show, focusStep, start |
@@ -155,5 +155,5 @@
 | 1147 | script | ogIdleBg | 247 | 0 | 0 | 0 |  |
 | 1148 | script | ogPickPrefetch | 1329 | 1 | 0 | 0 | tripOf |
 | 1151 | script | ogLivePush | 1384 | 0 | 0 | 0 | run |
-| 1158 | script | ogSwitch | 26180 | 1 | 0 | 3 | css, mem, list, byId, fresh, old, exp, cur, step, left, trip, asking, spread, close, pill, |
+| 1158 | script | ogSwitch | 26143 | 1 | 0 | 3 | css, mem, list, byId, fresh, old, exp, cur, step, left, trip, asking, spread, close, pill, |
 | 1243 | script | ogOfferCard | 12872 | 0 | 0 | 38 |  |
