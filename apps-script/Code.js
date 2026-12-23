@@ -4268,6 +4268,20 @@ function complaintAttachmentsSave_(files, userID) {
   });
 }
 
+/** The same complaint sent twice (double press, or a retry after a lost answer) is kept once: the second answers with the first one's id.
+ *  If saving fails the claim is dropped, so the next try is saved normally. */
+function complaintOnce_(userID, parts, save) {
+  const key = "cmp1:" + userID + ":" + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, parts.join("|"), Utilities.Charset.UTF_8));
+  const cache = CacheService.getScriptCache(), id = newID_("CMP");
+  const first = withLock_(() => {
+    const old = cache.get(key);
+    if (!old) cache.put(key, id, 120);
+    return old;
+  });
+  if (first) return {success: true, complaintID: first};
+  try { save(id); } catch (e) { cache.remove(key); throw e; }
+  return {success: true, complaintID: id};
+}
 function submitComplaint(data) {
   data = data || {};
   const user = authRequireSession_(data.token, "merchant");
@@ -4297,18 +4311,17 @@ function submitComplaint(data) {
     );
     if (!own) throw new Error("رقم الأوردر غير موجود في طلباتك.");
   }
-
-  const complaintID = newID_("CMP");
   const now = authNow_();
-  ensureColumns_(APP.SHEETS.COMPLAINTS, ["RatingID", "TargetID", "TargetName", "AttachmentURLs"]);
-  const savedFiles = complaintAttachmentsSave_(data.attachments, user.UserID);
-  const attachmentURLs = savedFiles.map(function (f) { return "https://drive.google.com/file/d/" + f.id + "/view"; }).join("\n");
-  appendStrict_(APP.SHEETS.COMPLAINTS, {
-    ComplaintID: complaintID, UserID: user.UserID, Category: category,
-    Reason: reason, OrderID: orderID, RatingID: ratingID, TargetID: targetID, TargetName: targetName,
-    Description: description, AttachmentURLs: attachmentURLs, Status: "Open", AdminReply: "", CreatedAt: now, UpdatedAt: now
+  return complaintOnce_(user.UserID, [category, reason, orderID, ratingID, description], complaintID => {
+    ensureColumns_(APP.SHEETS.COMPLAINTS, ["RatingID", "TargetID", "TargetName", "AttachmentURLs"]);
+    const savedFiles = complaintAttachmentsSave_(data.attachments, user.UserID);
+    const attachmentURLs = savedFiles.map(function (f) { return "https://drive.google.com/file/d/" + f.id + "/view"; }).join("\n");
+    appendStrict_(APP.SHEETS.COMPLAINTS, {
+      ComplaintID: complaintID, UserID: user.UserID, Category: category,
+      Reason: reason, OrderID: orderID, RatingID: ratingID, TargetID: targetID, TargetName: targetName,
+      Description: description, AttachmentURLs: attachmentURLs, Status: "Open", AdminReply: "", CreatedAt: now, UpdatedAt: now
+    });
   });
-  return {success: true, complaintID: complaintID};
 }
 
 /** Merchant confirms the money arrived. Transfers need proof on file (image or transaction number). */
@@ -8697,16 +8710,16 @@ function courierSubmitComplaint(data) {
     if (!own) throw new Error("رقم الأوردر غير موجود في رحلاتك.");
   }
   const now = authNow_();
-  const complaintID = newID_("CMP");
-  ensureColumns_(APP.SHEETS.COMPLAINTS, ["AttachmentURLs", "ThreadJSON", "SeenAt"]);
-  const savedFiles = complaintAttachmentsSave_(data.attachments, user.UserID);
-  const attachmentURLs = savedFiles.map(function (f) { return "https://drive.google.com/file/d/" + f.id + "/view"; }).join("\n");
-  appendStrict_(APP.SHEETS.COMPLAINTS, {
-    ComplaintID: complaintID, UserID: user.UserID, Category: category,
-    Reason: title || category, OrderID: orderID, Description: description, AttachmentURLs: attachmentURLs,
-    Status: "Open", AdminReply: "", CreatedAt: now, UpdatedAt: now
+  return complaintOnce_(user.UserID, [category, title, orderID, description], complaintID => {
+    ensureColumns_(APP.SHEETS.COMPLAINTS, ["AttachmentURLs", "ThreadJSON", "SeenAt"]);
+    const savedFiles = complaintAttachmentsSave_(data.attachments, user.UserID);
+    const attachmentURLs = savedFiles.map(function (f) { return "https://drive.google.com/file/d/" + f.id + "/view"; }).join("\n");
+    appendStrict_(APP.SHEETS.COMPLAINTS, {
+      ComplaintID: complaintID, UserID: user.UserID, Category: category,
+      Reason: title || category, OrderID: orderID, Description: description, AttachmentURLs: attachmentURLs,
+      Status: "Open", AdminReply: "", CreatedAt: now, UpdatedAt: now
+    });
   });
-  return {success: true, complaintID: complaintID};
 }
 
 // v288: merchant contests. Weekly (Sat-Thu, 50 delivered orders = 100 EGP), monthly (calendar month, 500 delivered orders = 1000 EGP) and previous (ended ones). Read only. No prize payout is done here.
