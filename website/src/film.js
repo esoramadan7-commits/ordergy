@@ -25,7 +25,7 @@ export function createFilm(cv, { base }) {
     draw(k, k2, m, px, py, dt) {
       const [a, b, r, i] = around(k, still < .2); if (i !== cur) { dirn = i > cur ? 1 : -1; cur = i; still = 0 } else still += dt; for (let s = 1, n = 0; s < 14 && n < 4; s++) if (files[i + dirn * s]) { decode(i + dirn * s); n++ }
       const B = m > 0 ? around(k2, false) : null; alt = B ? B[3] : -999; const has = a >= 0 || !!(B && B[0] >= 0); if (has !== shown) { shown = has; cv.style.opacity = has ? 1 : 0 } if (!has) return false; const key = [a, b, r.toFixed(2), B && B[0], m.toFixed(2), px.toFixed(3), py.toFixed(3)].join(); if (key === last) return true; last = key;
-      if (a >= 0) { const z = 1 + m * .28; if (r < .98) paint(a, 1, px, py, z); if (r > .02) paint(b, r >= .98 ? 1 : r, px, py, z) } if (B && B[0] >= 0) paint(B[2] > .5 ? B[1] : B[0], a < 0 ? 1 : m * m, px, py, 1 + (1 - m) * .16); return true
+      if (a >= 0) { const z = 1 + m * .1; if (r < .98) paint(a, 1, px, py, z); if (r > .02) paint(b, r >= .98 ? 1 : r, px, py, z) } if (B && B[0] >= 0) paint(B[2] > .5 ? B[1] : B[0], a < 0 ? 1 : m * m, px, py, 1 + (1 - m) * .06); return true
     } };
   film.resize(); return film;
 }

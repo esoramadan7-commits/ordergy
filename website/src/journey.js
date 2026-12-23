@@ -9,13 +9,13 @@ export const JOURNEY = {
 };
 // real pictures: they replace the film in these scenes (public/photos/<name>.webp, made with tools-photos.mjs).
 // FACE = where the person stands across the picture, so phones keep them in the middle
-export const PHOTOS = { merchant: { A: 'merchant', B: 'merchant', D: 'courier', G: 'customer' }, courier: { E: 'courier', D: 'merchant', G: 'customer' } };
+export const PHOTOS = { merchant: { A: 'merchant', B: 'shop', D: 'courier', G: 'customer' }, courier: { E: 'courier', D: 'shop', G: 'customer' } };
 // scenes that borrow another piece of film (only pieces without people are used: A the city, C and F the map, Z the night)
 export const PIECE = { merchant: { S: 'A', E: 'F' }, courier: {} };
 export const USED = ['A', 'C', 'F', 'Z'];
-export const FACE = { merchant: '6%', courier: '42%', customer: '45%' };
-// photos that fill the whole screen with an empty light wall for the text (mirrored in English)
-export const WIDE = ['customer'];
+export const FACE = { merchant: '6%', courier: '42%', customer: '45%', shop: '45%' };
+// photos that fill the whole screen with an empty wall for the text (mirrored in English)
+export const WIDE = ['customer', 'shop'];
 export const SCREENS = { merchant: ['m_add', 'm_orders', 'm_order', 'm_notif', 'm_home'], courier: ['c_home', 'c_avail', 'c_trip', 'c_sum', 'c_wallet'] };
 export const plan = role => { const l = JOURNEY[role], T = l.reduce((a, s) => a + s[1], 0); let x = 0; return l.map(([seg, w]) => { const a = x / T; x += w; return { seg, piece: PIECE[role][seg] || seg, a, b: x / T, w, photo: PHOTOS[role][seg], film: seg !== 'P' && seg !== 'V' && !PHOTOS[role][seg] } }) };
 export const length = role => JOURNEY[role].reduce((a, s) => a + s[1], 0);
