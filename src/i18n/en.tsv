@@ -759,7 +759,6 @@
 تعذر النسخ. انسخ الكود الظاهر يدويًا.	Copy failed. Copy the code shown manually.
 حجم الفيديو كبير. يلزم إعادة التسجيل.	The video is too large. Please record again.
 ماقدرناش نعيد تحميل الصفحة. جرّب تاني.	We could not reload the page. Try again.
-ابحث بالاسم أو الموبايل أو رقم الأوردر	Search by name, mobile or order number
 بيانات التحويل لم تُضف بعد من الإدارة.	Transfer details have not been added by management yet.
 حجم كل صورة لازم يكون أقل من 4 ميجابايت.	Each photo must be smaller than 4 MB.
 تعليق اختياري، ظاهر للمندوب ده وللإدارة بس	Optional comment, visible to this courier and management only
@@ -1686,7 +1685,6 @@ API للمتاجر	Store API
 ابحث باسم التاجر أو كود الأوردر	Search by merchant name or order code
 ابحث باسم المندوب أو كود الأوردر	Search by courier name or order code
 ابحث بالاسم	Search by name
-ابحث عن أوردر، عميل، عنوان أو موبايل	Search for an order, customer, address or mobile
 ابدأ أول أوردر	Start your first order
 ابدأ التسجيل	Start recording
 ابدأ التوصيل للعميل	Start delivery to the customer
@@ -2161,7 +2159,6 @@ API للمتاجر	Store API
 السبت	Saturday
 السبتية	^El Sabtia
 السجل	History
-السجل المالي	Financial history
 السجل فاضي	The history is empty
 السعر الجديد لازم يكون أعلى من سعر المرسل.	The new price must be higher than the sender's price.
 السعر المعروض	Offered price
@@ -4041,7 +4038,6 @@ API للمتاجر	Store API
 هل تؤكد استلام المرتجع للأوردر	Do you confirm receiving the return for order
 هل تؤكد استلام مستحقات الأوردر	Do you confirm receiving the dues for order
 هل تريد إلغاء الأوردر	Do you want to cancel order
-هنا	here
 هنا الرحلات المتاحة، بتظهرلك الرحلات مترتبه حسب المسافه وتقدر تقارن الرحلات وتختار الانسب ليك ، وهنتابع معاك لحد التسليم.	These are the available trips, sorted by distance. Compare them and choose the best for you, and we'll follow with you until delivery.
 هنا بتشوف كل اللي كسبته ورصيدك. بيزيد لوحده كل ما توصّل أوردر.	Here you see everything you earned and your balance. It grows by itself with every order you deliver.
 هنا تقدر تشوف كل أوردراتك اللي في الطريق لايف علي الخريطه وتتابع المندوب لحد ماتتطمن انه وصل لعميلك	Here you see all your orders on the way, live on the map, and follow the courier until they reach your customer
@@ -4104,7 +4100,6 @@ API للمتاجر	Store API
 وفشل	and failed
 وفيه	and there are
 وقت الاستلام	Pickup time
-وقت الرحلة المتوقع	Expected trip time
 وقت المراجعة:	Review time:
 وقت المقابلة خلص	The meeting time is over
 وقّفي المشي	Stop walking
@@ -5397,3 +5392,12 @@ referral: أرباح إحالة	referral: referral earnings
 سدّدها من المحفظة عشان ترجع تقبل شغل جديد.	Pay it from the wallet to accept new work again.
 ج متأخرة من {}	EGP overdue since {}
 كابتن {} استلم الأوردر	Captain {} picked up the order
+السجل المالي	History
+إضافة رصيد +	+ Add balance
+هنا	here
+هنا 2	2 here
+متواصل الآن	Online now
+عن كل أوردر تم تسويته.	for every settled order.
+وقت الرحلة المتوقع	Trip time
+ابحث عن أوردر، عميل، عنوان أو موبايل	Search orders, customers, addresses
+ابحث بالاسم أو الموبايل أو رقم الأوردر	Name, mobile or order number

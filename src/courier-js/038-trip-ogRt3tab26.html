@@ -24,7 +24,7 @@ html body #courierPage .og-ttabs button svg{display:none!important}
 var CP='<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
 function run(){try{var ov=document.getElementById("ogRouteOv");if(!ov)return;
 var hd=ov.querySelector(".og4-hd"),id=document.getElementById("ogRtTripId");
-if(hd&&id){var tx=id.textContent||"";var nt=tx.replace(/^#/,"")+"#";if(tx!==nt&&!/#$/.test(tx))id.textContent=nt;
+if(hd&&id){var tx=id.textContent||"";var nt=tx.replace(/#/g,"");nt="en"===window.ogLang?"#"+nt:nt+"#";if(tx!==nt)id.textContent=nt;
 if(!hd.querySelector(".ogRtCp")){var b=document.createElement("button");b.type="button";b.className="ogRtCp";b.setAttribute("aria-label","نسخ رقم الرحلة");b.innerHTML=CP;b.onclick=function(){var v=(id.textContent||"").replace(/#/g,"");try{navigator.clipboard&&navigator.clipboard.writeText(v)}catch(e){}try{window.courierToastMessage&&courierToastMessage((window.ogT||String)("تم نسخ رقم الرحلة"))}catch(e){}};id.parentNode.insertBefore(b,id)}}
 var L={ogRtTab2:"الوجهة التالية",ogRtTab3:"مسار الرحلة بالكامل",ogRtTab4:"ملخص الرحلة"};Object.keys(L).forEach(function(k){var e=document.getElementById(k),t=(window.ogT||String)(L[k]);e&&e.textContent!==t&&(e.textContent=t)});
 }catch(e){}}

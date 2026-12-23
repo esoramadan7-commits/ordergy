@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The FULL suite, same checks as run.sh, in parallel: server tests, 3 groups of screens and the pictures together; then performance alone (its numbers need a quiet machine).
 # Prints one line "ناجح X/N"; N is always every spec + every picture + every server test. A group that crashes counts as failed.
-cd "$(dirname "$0")/../.." && python3 tools/build-parts.py --check || exit 1
+cd "$(dirname "$0")/../.." && python3 tools/build-parts.py --check && python3 tools/i18n-check.py gate && python3 tools/i18n-check.py server gate || exit 1
 export NODE_PATH=$(npm root -g); O=tools/test/results; mkdir -p $O; T=$(mktemp -d); t0=$SECONDS
 S="fee-rules switch-order return-handoff live-signals cash-settlement dispatch-grouping cash-reminder sender-phone assistant-photo heavy-offers complaints admin-session track-wait order-edit"
 for i in 0 1 2; do node tools/test/run.js --shard $i/3 >$T/$i 2>&1 & done

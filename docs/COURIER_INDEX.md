@@ -53,7 +53,7 @@
 | 199 | script | ogVehPickJs | 10627 | 0 | 0 | 0 | close, chip, draw, T, esc, loadMan, find, label, toSel |
 | 201 | script | ogVehPickCourier | 10129 | 0 | 0 | 0 | brands, mkBrand, opt, draw, plate, rd, colors |
 | 238 | script | ogVehPhotos53 | 622 | 0 | 0 | 0 | fill |
-| 240 | script | - | 35505 | 1 | 0 | 0 | T, esc, pend_, model, firstOrder, ogRetGive_, stopName, stopPhone, tagOf, phHtml, ring, ba |
+| 240 | script | - | 35753 | 1 | 0 | 0 | T, esc, pend_, model, firstOrder, ogRetGive_, stopName, stopPhone, tagOf, phHtml, ring, ba |
 | 251 | script | og645 | 4237 | 1 | 1 | 0 | run |
 | 253 | script | og646gear_js | 1303 | 0 | 0 | 0 | ntOn |
 | 255 | script | ogHvC | 4546 | 1 | 0 | 0 | toast, call, refresh, inject, paint |
@@ -138,7 +138,7 @@
 | 1022 | script | ogRtLight26js | 279 | 0 | 0 | 0 |  |
 | 1023 | style | ogBtnBlack26css | 62 | 0 | 0 | 2 |  |
 | 1026 | style | ogRt3Tab26css | 2285 | 0 | 0 | 5 |  |
-| 1048 | script | ogRt3Tab26js | 1461 | 1 | 0 | 0 | run |
+| 1048 | script | ogRt3Tab26js | 1479 | 1 | 0 | 0 | run |
 | 1058 | style | ogRt3Map26css | 885 | 0 | 0 | 13 |  |
 | 1058 | style | ogRtDock26css | 391 | 0 | 0 | 3 |  |
 | 1059 | script | ogRtDock26js | 2709 | 1 | 0 | 0 | rect, navTop, run, navRest |

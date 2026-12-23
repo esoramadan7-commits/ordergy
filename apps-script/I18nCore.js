@@ -23,7 +23,7 @@ var ROLE=/^(المندوب|التاجر|العميل|المرسل|المستلم
 var ADDR=/شارع|(^|\s)ش\s?[.\d]|عمار[ةه]|ميدان|الدور|شق[ةه]|برج|كمبوند|متفرع|بجوار|أمام|امام|خلف|طريق|محور|فيلا|فيلل/;
 function gap(g){return g.replace(/\u060C/g,",").replace(/\u061B/g,";").replace(/\u061F/g,"?").replace(/\u00AB/g,"\u201C").replace(/\u00BB/g,"\u201D").replace(/\u066A/g,"%").replace(/\u2190/g,"\u2192").replace(/[\u200F\u202B\u202E]/g,"")}
 function starM(k,t,ki,ti,cap){if(ki===k.length)return ti===t.length;if("*"===k[ki]){for(var z=1;z<=7&&ti+z<=t.length;z++){cap.push([ti,ti+z-1]);if(starM(k,t,ki+1,ti+z,cap))return!0;cap.pop()}return!1}if(ti>=t.length||t[ti].k!==k[ki])return!1;return starM(k,t,ki+1,ti+1,cap)}
-function tr(s){if("string"!=typeof s||!AR.test(s))return s;if(C.has(s))return C.get(s);var r=go(s.replace(MJ,"جم"));/[A-Za-z]/.test(r)&&r!==s.replace(MJ,"جم")||(r=s);if(C.size>6e3)C.clear();C.set(s,r);return r}
+function tr(s){if("string"!=typeof s||!AR.test(s))return s;if(C.has(s))return C.get(s);var r=go(s.replace(MJ,"جم")).replace(/(^|[^\d.,])1 (pickup|drop-off|delivery|return) points\b/g,"$11 $2 point");/[A-Za-z]/.test(r)&&r!==s.replace(MJ,"جم")||(r=s);if(C.size>6e3)C.clear();C.set(s,r);return r}
 function go(s){var t=toks(s),i,first=0,last=t.length-1;while(first<=last&&"a"!==t[first].t)first++;while(last>=first&&"a"!==t[last].t)last--;
 if(first===last){var w0=t[first].k;if(1===t.length&&1===w0.length)return ONLY[w0]?s.replace(t[0].r,ONLY[w0]):s}
 for(i=0;i<STAR.length;i++){var K=STAR[i],cap=[];if(K.k.length>t.length+0||K.k[0]!=="*"&&K.k[0]!==t[0].k)continue;if(starM(K.k,t,0,0,cap)){var h=t.filter(function(x){return"#"===x.t});var b=K.b.replace(/\x03(\d+)\x02/g,function(_,n){var c=cap[n];return c?lat(sub(s.slice(t[c[0]].s,t[c[1]].e))):""}).replace(/\x01(\d+)\x02/g,function(_,n){return h[n]?lat(h[n].r):""});return gap(s.slice(0,t[0].s))+b+gap(s.slice(t[t.length-1].e))}}
@@ -45,7 +45,7 @@ out+=gap(s.slice(pos));
 if(U){var ok=!ADDR.test(s)&&U<=5&&(L>=2&&M>=U||L>=3&&M*2>=U||lead&&U<=4);if(!ok){miss[s]=1;return s}miss["~ "+s]=1}
 return out.replace(/\b1 (order|trip|day|rating|item|stop|message|notification|shipment|photo|return|document|month|fine|point|offer|merchant|courier|digit|action|chat|complaint|hour)s\b/g,"1 $1").replace(/ +([,.;?])/g,"$1").replace(/ {2,}/g," ")}
 function sub(s){if(!AR.test(s))return s;var u=Object.keys(miss).length,r=go(s);return AR.test(r)?s:r.charAt(0).toLowerCase()===r.charAt(0)||PN[r]||KEEP.test(r)?r:r.charAt(0).toLowerCase()+r.slice(1)}
-tr.miss=miss;tr.noun=function(w){return!!(N[nw(w)]||UN[nw(w)])};return tr}
+tr.miss=miss;tr.has=function(s){return toks(String(s).replace(MJ,"جم")).map(function(x){return x.k}).join(" ")in IDX};tr.noun=function(w){return!!(N[nw(w)]||UN[nw(w)])};return tr}
 /* server side: only texts that leave the app (push) need it; every screen text is translated on the phone */
 var OG_TR_=null;
 function ogTrEn_(s){if(!OG_TR_){try{var t=HtmlService.createHtmlOutputFromFile('I18nEn').getContent(),m=/<script[^>]*>([\s\S]*)<\/script>/.exec(t);OG_TR_=ogI18nMake_(m?m[1]:'')}catch(e){OG_TR_=function(x){return x}}}return OG_TR_(String(s==null?'':s))}

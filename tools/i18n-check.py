@@ -25,4 +25,9 @@ else:
         for p in re.split(r'<!--.*?-->',re.sub(r'<script.*?</script>','',s,flags=re.S),flags=re.S): add(p)
 js='''const fs=require('fs');eval(fs.readFileSync('src/index/ogI18nCore.js','utf8')+';global.mk=ogI18nMake_');const tr=mk(fs.readFileSync('apps-script/I18nEn.html','utf8').replace(/<\\/?script[^>]*>/g,''));
 const L=JSON.parse(fs.readFileSync(0));let n=0;for(const s of L){if(s.length<2)continue;const r=tr(s);if(/[\\u0621-\\u064a]/.test(r)){n++;console.log(s)}}console.error(L.length+' texts, '+n+' left')'''
-subprocess.run(['node','-e',js],input=json.dumps(sorted(out)),text=True,cwd=R)
+r=subprocess.run(['node','-e',js],input=json.dumps(sorted(out)),text=True,cwd=R,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL if 'gate' in sys.argv else None)
+if 'gate' not in sys.argv: print(r.stdout,end='')
+else:
+    # new text without an English line stops the tests and the publish; src/i18n/ignore.txt holds names and admin-only texts
+    ok=set(open(R+'src/i18n/ignore.txt').read().split('\n'));new=[l for l in r.stdout.split('\n') if l and l not in ok]
+    if r.returncode or new: print('\u274c نصوص جديدة من غير ترجمة إنجليزي (ضيفها في src/i18n/en.tsv وشغّل tools/build-parts-all.sh):');print('\n'.join(new));sys.exit(1)

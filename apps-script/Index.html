@@ -127,7 +127,7 @@ var ROLE=/^(المندوب|التاجر|العميل|المرسل|المستلم
 var ADDR=/شارع|(^|\s)ش\s?[.\d]|عمار[ةه]|ميدان|الدور|شق[ةه]|برج|كمبوند|متفرع|بجوار|أمام|امام|خلف|طريق|محور|فيلا|فيلل/;
 function gap(g){return g.replace(/\u060C/g,",").replace(/\u061B/g,";").replace(/\u061F/g,"?").replace(/\u00AB/g,"\u201C").replace(/\u00BB/g,"\u201D").replace(/\u066A/g,"%").replace(/\u2190/g,"\u2192").replace(/[\u200F\u202B\u202E]/g,"")}
 function starM(k,t,ki,ti,cap){if(ki===k.length)return ti===t.length;if("*"===k[ki]){for(var z=1;z<=7&&ti+z<=t.length;z++){cap.push([ti,ti+z-1]);if(starM(k,t,ki+1,ti+z,cap))return!0;cap.pop()}return!1}if(ti>=t.length||t[ti].k!==k[ki])return!1;return starM(k,t,ki+1,ti+1,cap)}
-function tr(s){if("string"!=typeof s||!AR.test(s))return s;if(C.has(s))return C.get(s);var r=go(s.replace(MJ,"جم"));/[A-Za-z]/.test(r)&&r!==s.replace(MJ,"جم")||(r=s);if(C.size>6e3)C.clear();C.set(s,r);return r}
+function tr(s){if("string"!=typeof s||!AR.test(s))return s;if(C.has(s))return C.get(s);var r=go(s.replace(MJ,"جم")).replace(/(^|[^\d.,])1 (pickup|drop-off|delivery|return) points\b/g,"$11 $2 point");/[A-Za-z]/.test(r)&&r!==s.replace(MJ,"جم")||(r=s);if(C.size>6e3)C.clear();C.set(s,r);return r}
 function go(s){var t=toks(s),i,first=0,last=t.length-1;while(first<=last&&"a"!==t[first].t)first++;while(last>=first&&"a"!==t[last].t)last--;
 if(first===last){var w0=t[first].k;if(1===t.length&&1===w0.length)return ONLY[w0]?s.replace(t[0].r,ONLY[w0]):s}
 for(i=0;i<STAR.length;i++){var K=STAR[i],cap=[];if(K.k.length>t.length+0||K.k[0]!=="*"&&K.k[0]!==t[0].k)continue;if(starM(K.k,t,0,0,cap)){var h=t.filter(function(x){return"#"===x.t});var b=K.b.replace(/\x03(\d+)\x02/g,function(_,n){var c=cap[n];return c?lat(sub(s.slice(t[c[0]].s,t[c[1]].e))):""}).replace(/\x01(\d+)\x02/g,function(_,n){return h[n]?lat(h[n].r):""});return gap(s.slice(0,t[0].s))+b+gap(s.slice(t[t.length-1].e))}}
@@ -149,21 +149,21 @@ out+=gap(s.slice(pos));
 if(U){var ok=!ADDR.test(s)&&U<=5&&(L>=2&&M>=U||L>=3&&M*2>=U||lead&&U<=4);if(!ok){miss[s]=1;return s}miss["~ "+s]=1}
 return out.replace(/\b1 (order|trip|day|rating|item|stop|message|notification|shipment|photo|return|document|month|fine|point|offer|merchant|courier|digit|action|chat|complaint|hour)s\b/g,"1 $1").replace(/ +([,.;?])/g,"$1").replace(/ {2,}/g," ")}
 function sub(s){if(!AR.test(s))return s;var u=Object.keys(miss).length,r=go(s);return AR.test(r)?s:r.charAt(0).toLowerCase()===r.charAt(0)||PN[r]||KEEP.test(r)?r:r.charAt(0).toLowerCase()+r.slice(1)}
-tr.miss=miss;tr.noun=function(w){return!!(N[nw(w)]||UN[nw(w)])};return tr}
+tr.miss=miss;tr.has=function(s){return toks(String(s).replace(MJ,"جم")).map(function(x){return x.k}).join(" ")in IDX};tr.noun=function(w){return!!(N[nw(w)]||UN[nw(w)])};return tr}
 /* ogI18n: Arabic <-> English for every text on the screen, at once and without a reload.
    The app always works with its Arabic texts; only what is painted is translated, and the original is kept beside it.
    Dictionary: src/i18n/en.tsv -> apps-script/I18nEn.html, asked for only when English is chosen, then kept on the phone. */
 !function(){
-var VER="ed847961",EN=!1,L="ar",tr=null,AT=["placeholder","title","aria-label","alt"];
+var VER="94a66591",EN=!1,L="ar",tr=null,AT=["placeholder","title","aria-label","alt"];
 try{L="en"===localStorage.getItem("ordergy_lang")?"en":"ar"}catch(e){}
 window.ogLang=L;
 window.ogT=function(s){return s};window.ogPl=function(n,s){return s};
 var AR=/[\u0621-\u064A]/,NP=Node.prototype,dV=Object.getOwnPropertyDescriptor(NP,"nodeValue"),dT=Object.getOwnPropertyDescriptor(NP,"textContent"),dI=Object.getOwnPropertyDescriptor(HTMLElement.prototype,"innerText"),
 O=new WeakMap,A=new WeakMap,REV=new Map,SKIP=/^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/;
 /* what people wrote themselves is never translated */
-var UGC="[data-ugc],.ogct-bub .tx,.bub,.a3-pname b,.customer-name,.courier-name,.ogct-nm,.ogp-nm,.ogp-pv,.og109n,.og7nm,.og7-nm,.ogr2-nm,.og-tlnm,.ogacc-nm,.ogmsgs-nm,.ogmsgs-pv,.route-address";
+var UGC="[data-ugc],.ogct-bub .tx,.bub,.a3-pname b,.customer-name,.courier-name,.ogct-nm,#ogMsgsSheet .ogp-nm,.og109n,.og7nm,.og7-nm,.ogr2-nm,.og-tlnm,.ogacc-nm,.ogmsgs-nm,.rf-wn b,.rf-wn small,.rf-actor,.route-address";
 function gv(n){return dV.get.call(n)}
-function text(n){var v=gv(n),r=O.get(n);if(r&&r.n===v)return;if(!AR.test(v)&&v.indexOf("\u066A")<0){r&&O.delete(n);return}var p=n.parentNode;if(!p||SKIP.test(p.nodeName)||p.closest&&p.closest(UGC))return;
+function text(n){var v=gv(n),r=O.get(n);if(r&&r.n===v)return;if(!AR.test(v)&&v.indexOf("\u066A")<0){r&&O.delete(n);return}var p=n.parentNode;if(!p||SKIP.test(p.nodeName)||p.closest&&p.closest(UGC)||p.closest&&p.closest("#ogMsgsSheet .ogp-pv,.ogmsgs-pv")&&!tr.has(v))return;
 if("OPTION"===p.nodeName&&!p.hasAttribute("value"))p.setAttribute("value",v.replace(/\s+/g," ").trim());
 var e=AR.test(v)?one(v,p,n):v;e=e.replace(/\u066A/g,"%");if(e!==v){O.set(n,{o:v,n:e});REV.size<4e3&&REV.set(e,v);dV.set.call(n,e)}else r&&O.delete(n)}
 function one(v,p,n){var t=v.trim();if("\u0645"===t||"\u0635"===t){var q=p&&p.textContent||"",b=n&&n.previousSibling;if(b&&/\d:\d\d\s*$/.test(dT.get.call(b))||/\d:\d\d\s*[\u0645\u0635]\s*$/.test(q))return v.replace(t,"\u0645"===t?"PM":"AM")}
@@ -171,7 +171,7 @@ function one(v,p,n){var t=v.trim();if("\u0645"===t||"\u0635"===t){var q=p&&p.tex
 var w=/^([\u0621-\u0652]+)(\s+(?:[\u0621-\u0652]+\s*){1,3})?$/.exec(t);if(w&&n&&tr.noun(w[1])){var q=n.previousSibling;for(var z=n,k=0;!q&&k<2&&(z=z.parentNode);k++)q=z.previousSibling;var m=q&&/(?:^|[^\d.:])(\d[\d,]*)\s*$/.exec(dT.get.call(q));if(m){var e=tr(m[1]+" "+t);if(e.slice(0,m[1].length)===m[1]&&!AR.test(e))return v.replace(t,e.slice(m[1].length).trim())}}return tr(v)}
 function attrs(el){for(var i=0;i<AT.length;i++){var a=AT[i],v=el.getAttribute(a);if(!v)continue;var m=A.get(el);if(m&&m[a]&&m[a].n===v||!AR.test(v))continue;var e=tr(v);if(e!==v){m||A.set(el,m={});m[a]={o:v,n:e};el.setAttribute(a,e)}}}
 function own(el){if(SKIP.test(el.nodeName)){"TEXTAREA"===el.nodeName&&attrs(el);return}attrs(el)}
-function scan(n){if(3===n.nodeType)return text(n);if(1!==n.nodeType)return;own(n);var w=document.createTreeWalker(n,5,null),x;while(x=w.nextNode())3===x.nodeType?text(x):own(x)}
+function scan(n){if(3===n.nodeType)return text(n);if(1!==n.nodeType&&11!==n.nodeType)return;1===n.nodeType&&own(n);var w=document.createTreeWalker(n,5,null),x;while(x=w.nextNode())3===x.nodeType?text(x):own(x)}
 var mo=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if("childList"===m.type)for(var j=0;j<m.addedNodes.length;j++)m.addedNodes[j].isConnected&&scan(m.addedNodes[j]);else"characterData"===m.type?text(m.target):attrs(m.target)}});
 /* the app's own code keeps reading its Arabic texts */
 function orig(root){var s="",w=document.createTreeWalker(root,4,null),x;while(x=w.nextNode()){var r=O.get(x),v=gv(x);s+=r&&r.n===v?r.o:v}return s}
@@ -182,8 +182,13 @@ dI&&Object.defineProperty(HTMLElement.prototype,"innerText",{configurable:!0,enu
 var gA=Element.prototype.getAttribute;Element.prototype.getAttribute=function(a){var v=gA.call(this,a);if(EN&&v&&this.nodeType){var m=A.get(this);if(m&&m[a]&&m[a].n===v&&!busy)return m[a].o}return v}}
 var busy=0,_at=attrs;attrs=function(el){busy=1;try{_at(el)}finally{busy=0}};
 ["alert","confirm","prompt"].forEach(function(k){var f=window[k];f&&(window[k]=function(m,d){return f.call(window,EN?tr(String(null==m?"":m)):m,d)})});
-function on(){EN=!0;patch();scan(document.documentElement);mo.observe(document,{childList:!0,subtree:!0,characterData:!0,attributes:!0,attributeFilter:AT})}
-function off(){mo.disconnect();EN=!1;var w=document.createTreeWalker(document.documentElement,5,null),x;while(x=w.nextNode()){if(3===x.nodeType){var v=gv(x),r=O.get(x);if(r&&r.n===v)dV.set.call(x,r.o);else if(!r&&/[A-Za-z]/.test(v)&&REV.has(v)&&!SKIP.test(x.parentNode.nodeName))dV.set.call(x,REV.get(v));O.delete(x)}else{var m=A.get(x);if(m){for(var a in m)x.getAttribute(a)===m[a].n&&x.setAttribute(a,m[a].o);A.delete(x)}}}}
+var OP={childList:!0,subtree:!0,characterData:!0,attributes:!0,attributeFilter:AT},SH=[];
+/* banners live in shadow roots: same rules inside them */
+var aS=Element.prototype.attachShadow;aS&&(Element.prototype.attachShadow=function(o){var r=aS.call(this,o);SH.push(r);EN&&shOn(r);return r});
+function shOn(r){if(!r.__st){r.__st=document.createElement("style");r.__st.textContent=".txt{direction:ltr!important;text-align:left!important}.btn{direction:ltr!important}.btn svg{transform:scaleX(-1)}.chip{left:248px!important}"}scan(r);r.appendChild(r.__st);mo.observe(r,OP);setTimeout(function(){EN&&r.appendChild(r.__st)},0)}
+function on(){EN=!0;patch();scan(document.documentElement);mo.observe(document,OP);SH=SH.filter(function(r){return r.host&&r.host.isConnected});SH.forEach(shOn)}
+function off(){mo.disconnect();EN=!1;offR(document.documentElement);SH.forEach(function(r){r.__st&&r.__st.remove();offR(r)})}
+function offR(root){var w=document.createTreeWalker(root,5,null),x;while(x=w.nextNode()){if(3===x.nodeType){var v=gv(x),r=O.get(x);if(r&&r.n===v)dV.set.call(x,r.o);else if(!r&&/[A-Za-z]/.test(v)&&REV.has(v)&&!SKIP.test(x.parentNode.nodeName))dV.set.call(x,REV.get(v));O.delete(x)}else{var m=A.get(x);if(m){for(var a in m)x.getAttribute(a)===m[a].n&&x.setAttribute(a,m[a].o);A.delete(x)}}}}
 /* the dictionary: from the phone at once, a newer one is fetched quietly */
 var raw="",wait=null;
 function use(t){raw=t;tr=ogI18nMake_(t);window.__trMiss=tr.miss}
@@ -223,7 +228,7 @@ function bg(c,pg){var p=parse(c);if(!p)return c;var a=p[3],q=hsl(p),neu=q[3]<.07
 if(q[2]<.2)return a<.95?c:V(pg?"page":"ink");
 if(neu){if(q[2]>.92&&pg)return al("page",a);if(q[2]>.985)return al("card",a);if(q[2]>.9)return al("chip",a);if(q[2]>.8)return al("chip2",a);if(q[2]>.6)return al("mid",a);return c}
 if(q[2]>.78||q[2]>.68&&q[1]<.5)return out(q[0],Math.min(.45,.6*q[1]),.17,a);return c}
-function tx(c,on){var p=parse(c);if(!p)return c;var a=p[3],q=hsl(p);if(q[3]<.13){if(q[2]<.36)return al("text",a);if(q[2]<.58)return al("muted",a);if(q[2]<.8)return al("dim",a);return a>.95&&q[2]>.97?"var(--og-onink, "+c+")":c}
+function tx(c,on){var p=parse(c);if(!p)return c;var a=p[3],q=hsl(p);if(q[3]<.13){if(q[2]<.36)return al("text",a);if(q[2]<.58)return al("muted",a);if(q[2]<.8)return al("dim",a);return a>.95&&q[2]>.93?"var(--og-onink, "+c+")":c}
 if(on&&q[2]>.45)return"var(--og-onink, "+c+")";if(q[2]<.2)return al("text",a);if(lum(p)<.3){var l=q[2],x;for(x=0;x<40&&lum(parse(out(q[0],Math.min(.85,q[1]),l,1)))<.34;x++)l+=.015;x=out(q[0],Math.min(.85,q[1]),l,a);return q[0]>22&&q[0]<60?"var(--og-brown, "+x+")":x}return c}
 function bd(c){var p=parse(c);if(!p)return c;var a=p[3],q=hsl(p);if(a<.12)return c;if(q[3]<.09){if(q[2]>.72)return al("line",a);if(q[2]<.25)return a<.5?c:al("#D7DADD",a);return c}if(q[2]>.72)return out(q[0],Math.min(.4,.6*q[1]),.3,a);return q[2]<.2?al("#D7DADD",a):c}
 var CR=/#[0-9a-f]{3,8}\b|rgba?\([^()]*\)|\b(?:white|black)\b/gi;
@@ -285,7 +290,7 @@ if(!t||/[aAcCqQsStTzZ]/.test(t))return!1;var x=0,y=0,sub=[],cur=null,re=/([mMlLh
 /* a chevron: three points, the middle one sticks out sideways */
 var ch=sub.filter(function(q){return 3===q.length&&Math.abs(q[0][0]-q[2][0])<1.2&&Math.abs(q[1][0]-q[0][0])>2&&Math.abs(q[1][1]-(q[0][1]+q[2][1])/2)<1.2});if(1!==ch.length)return!1;return sub.every(function(q){return q===ch[0]||2===q.length&&Math.abs(q[0][1]-q[1][1])<.5})}
 function flipEl(el){if(FL.has(el))return;var r={},d=el.getAttribute("dir");
-if("svg"===el.nodeName.toLowerCase()){var ps=el.querySelectorAll("path,polyline,line,circle,rect,polygon");if(ps.length&&ps.length<3&&arrow(ps)&&!el.style.transform){r.a=el.style.scale;el.style.scale="-1 1"}FL.set(el,r);if(!el.getAttribute("style"))return}
+if("svg"===el.nodeName.toLowerCase()){var ps=el.querySelectorAll("path,polyline,line,circle,rect,polygon");if(ps.length&&ps.length<3&&arrow(ps)&&!el.style.transform&&!(el.parentNode&&/x26bk/.test(el.parentNode.className))){r.a=el.style.scale;el.style.scale="-1 1"}FL.set(el,r);if(!el.getAttribute("style"))return}
 if("rtl"===d){el.setAttribute("dir","ltr");r.d=1}var s=el.getAttribute("style");FL.set(el,r);if(!s||null!=r.a)return;var n=flipDecl(s);if(n.replace(/\s/g,"")!==s.replace(/\s/g,"").replace(/;$/,"")){el.setAttribute("style",n);r.o=s;r.n=el.getAttribute("style")}}
 function flipDecl(s){var ds=[],m,re=/([\w-]+)\s*:\s*((?:"[^"]*"|'[^']*'|\([^()]*(?:\([^()]*\)[^()]*)*\)|[^;"'(])+)/g;while(m=re.exec(s))ds.push([m[1],m[2].trim()]);var x=ctxOf(ds);return ds.map(function(k){var r=flip(k[0],k[1],x);return r[0]+":"+r[1]}).join(";")}
 function unflip(el){var r=FL.get(el);if(!r)return;FL.delete(el);if(null!=r.a)el.style.scale=r.a;if(r.d)el.setAttribute("dir","rtl");if(r.o){var c=el.getAttribute("style")||"";el.setAttribute("style",c===r.n?r.o:flipDecl(c.replace(/direction:\s*ltr/,"direction:"+(/direction:\s*rtl/.test(r.o)?"rtl":"ltr"))).replace(/direction:\s*ltr/,/direction:\s*rtl/.test(r.o)?"direction:rtl":"direction:ltr"))}}
