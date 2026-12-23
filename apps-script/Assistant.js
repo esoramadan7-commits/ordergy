@@ -31,7 +31,7 @@ function ogAiRules_() {
     var base = ogAiNum_(APP.SHIPPING_FEE, 100), kg = ogAiNum_(APP.WEIGHT_BASE_KG, 3), ex = ogAiNum_(APP.WEIGHT_EXTRA_FEE, 20);
     L.push("- الشحن العادي بيبدأ من " + base + " ج.م لحد " + kg + " كجم، وكل كيلو زيادة +" + ex + " ج.م (الحد الأقصى " + ogAiNum_(APP.WEIGHT_MAX_KG, 20) + " كجم).");
     L.push("- VIP: " + ogAiNum_(APP.VIP_FEE, 200) + " ج.م لحد " + kg + " كجم، وبعدها " + ex + " ج.م لكل كيلو زيادة.");
-    L.push("- مكسب المندوب من الأوردر العادي " + ogAiNum_(APP.COURIER_PROFIT, 80) + " ج.م، ومن الـ VIP " + ogAiNum_(APP.VIP_COURIER, 160) + " ج.م، وكل كيلو زيادة +" + round2_(ogAiNum_(APP.WEIGHT_EXTRA_FEE, 20) * 0.8) + " ج.م. وعمولة المنصة " + ogAiNum_(APP.PLATFORM_FEE, 20) + " ج.م للعادي و" + ogAiNum_(APP.VIP_PLATFORM, 40) + " ج.م للـ VIP.");
+    L.push("- مكسب المندوب من الأوردر العادي " + ogAiNum_(APP.COURIER_PROFIT, 80) + " ج.م، ومن الـ VIP " + ogAiNum_(APP.VIP_COURIER, 160) + " ج.م، وكل كيلو زيادة +" + Math.round(ogAiNum_(APP.WEIGHT_EXTRA_FEE, 20) * 0.8) + " ج.م. وعمولة المنصة " + ogAiNum_(APP.PLATFORM_FEE, 20) + " ج.م للعادي و" + ogAiNum_(APP.VIP_PLATFORM, 40) + " ج.م للـ VIP.");
     var fn = APP.FINE || {}, wt = APP.WAIT || {};
     L.push("- غرامة إلغاء التاجر بعد قبول المندوب " + ogAiNum_(fn.MERCHANT_CANCEL, 20) + " ج.م، وغرامة تأخير التاجر في التسليم للمندوب بعد " + ogAiNum_(wt.LEAVE_MINUTES, 10) + " دقايق انتظار " + ogAiNum_(fn.MERCHANT_WAIT, 20) + " ج.م. ولو الغرامات غير المدفوعة وصلت " + ogAiNum_(fn.MERCHANT_BLOCK_AT, 40) + " ج.م مش هينفع يضيف أوردر جديد غير لما يسدد.");
     L.push("- رسوم المرتجع " + ogAiNum_(APP.RETURN_FEE, 75) + " ج.م.");
@@ -62,7 +62,7 @@ function ogAssistantInfo() {
     send: "اختار «هترسل» أو «هتستلم»، وبعدين بيانات الطرفين والعنوان والوزن ومبلغ التحصيل. مواعيد الاستلام " + ogAiHours_() + ".",
     wallet: "المحفظة فيها رصيدك وتسوياتك وغراماتك. «إضافة رصيد» بفودافون كاش، ولو الغرامات غير المدفوعة وصلت " + n(APP.FINE && APP.FINE.MERCHANT_BLOCK_AT, 40) + " ج مش هتقدر تضيف أوردر جديد غير لما تسدد.",
     goal: "هدفك " + n(APP.BONUS_MIN_ORDERS, 15) + " أوردر في اليوم، ولما توصلهم بينزلك بونص " + n(APP.DAILY_BONUS, 100) + " ج بعد موافقة الإدارة.",
-    earn: "مكسبك من الأوردر العادي " + n(APP.COURIER_PROFIT, 80) + " ج ومن الـ VIP " + n(APP.VIP_COURIER, 160) + " ج، وكل كيلو زيادة +" + round2_(n(APP.WEIGHT_EXTRA_FEE, 20) * 0.8) + " ج. عمولة المنصة (" + n(APP.PLATFORM_FEE, 20) + " ج للعادي) بتتحجز أول ما تستلم الأوردر من التاجر."
+    earn: "مكسبك من الأوردر العادي " + n(APP.COURIER_PROFIT, 80) + " ج ومن الـ VIP " + n(APP.VIP_COURIER, 160) + " ج، وكل كيلو زيادة +" + Math.round(n(APP.WEIGHT_EXTRA_FEE, 20) * 0.8) + " ج. عمولة المنصة (" + n(APP.PLATFORM_FEE, 20) + " ج للعادي) بتتحجز أول ما تستلم الأوردر من التاجر."
   }};
 }
 
