@@ -2438,6 +2438,7 @@ function balanceMove_(userID, kind, amount, orderID, tripID, reference) {
     changes.NegativeSince = "";
   }
   authUpdateUser_(userID, changes);
+  ogSigQueue_([userID]);   // the wallet on an open page follows the move at once
   try{sn234Wallet_(userID, kind, amount);}catch(e){}
   return ledgerID;
 }

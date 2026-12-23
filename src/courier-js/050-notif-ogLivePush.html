@@ -1,5 +1,5 @@
 <script id="ogLivePush">/* Live events: a server signal starts the normal poll at once (sound + bell + redraw) instead of waiting 15/45 s. */!function(){if(window.ogPollNow_)return;var want="",tm=0;
-function run(){tm=0;if(!want||!window.currentToken)return;var C=window.courierState;if(document.hidden||!C||!C.dash||!C.stSnap)return;if(C.polling){tm=setTimeout(run,250);return}var k=want;want="";try{courierPollEvents(k)}catch(e){}}
+function run(){tm=0;if(!want||!window.currentToken)return;var C=window.courierState;if(document.hidden||!C||!C.dash||!C.stSnap)return;if(C.polling){tm=setTimeout(run,250);return}var k=want;want="";try{courierPollEvents(k)}catch(e){}"me"===k&&"earnings"===C.tab&&!C.earnLoading&&window.courierLoadEarn&&courierLoadEarn(1)}
 window.ogPollNow_=function(k){want="me"===k||"me"===want?"me":"offers";tm||run()};
 document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(function(){var C=window.courierState;want?run():C&&Date.now()-(C.lastTripPollAt||0)>1e4&&ogPollNow_("me")},300)});
 window.ogCallHook_&&ogCallHook_({re:/^courier(Accept|Update|Mark|Arrived|Confirm|Submit|Cancel|Return|Pickup|Heavy.*Respond)/,pre:function(){window.__ogOwnAt=Date.now()},ok:function(){window.__ogOwnAt=Date.now()}});

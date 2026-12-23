@@ -364,6 +364,11 @@ function adminPanelReviewDoc(data) {
     var L2 = courierDocList_(u);
     if (act === "approve" && L2.every(function (x) { return x.state === "done"; })) d.docsApprovedAt = authNow_();
     PropertiesService.getScriptProperties().setProperty(courierDossierKey_(u.UserID), JSON.stringify(d));
+    // the courier learns the result at once: a rejected document (with the reason), or the file fully approved
+    ogSigQueue_([u.UserID]);
+    if (act === "reject" || d.docsApprovedAt && L2.every(function (x) { return x.state === "done"; }))
+      ogPushQueue_(function () { sendPush_({eventId: "doc-" + u.UserID + "-" + key + "-" + Date.now(), userID: String(u.UserID), orderRef: "", open: "home", stage: "general", occurredAt: Date.now(),
+        title: act === "reject" ? "مستند محتاج يترفع تاني" : "مستنداتك اتقبلت", body: act === "reject" ? String(it.label || "") + (d.docsRejectNote[key] ? " · " + d.docsRejectNote[key] : "") : "تقدر تستقبل رحلات دلوقتي."}); });
     return {success: true};
   });
 }
