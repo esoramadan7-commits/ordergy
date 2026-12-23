@@ -26,8 +26,8 @@ export const P = {
   couriers: {
     title: ['اشتغل مندوب مع أوردرجي', 'Become an ORDERGY courier'],
     desc: ['ليك {courierPct}% من الشحن، وأول {freeOrders} أوردرات من غير عمولة، و{bonus} جنيه زيادة لما توصّل {bonusOrders} أوردر في اليوم.', 'Keep {courierPct}% of the shipping fee, first {freeOrders} orders commission-free, and a {bonus} EGP bonus for {bonusOrders} deliveries in a day.'],
-    h: ['وقت ما تحب.\nومكان ما تحب.', 'Any time you like.\nAnywhere you like.'],
-    p: ['مفيش معاد ولا مكان ثابت. افتح «نشط» لما تكون فاضي، واقفله لما تخلص.', 'No fixed hours, no fixed place. Go “active” when you’re free and switch it off when you’re done.'],
+    h: ['اشتغل في الوقت اللي يناسبك.\nوفي المكان اللي يناسبك.', 'Work the hours that suit you.\nIn the place that suits you.'],
+    p: ['مش بنفرض عليك معاد ولا مكان ثابت.', 'We never set your hours or your place.'], go3: [['افتح الأبلكيشن', 'Open the app'], ['شغّل اللوكيشن', 'Turn on location'], ['ابدأ شغل', 'Start working']],
     cta: ['اشتغل مندوب', 'Join as a courier'], alt: ['احسب هتكسب كام', 'Work out your earnings'], hint: ['كمّل الطريق', 'Follow the road'],
     road: [
       [['سجّل', 'Sign up'], ['اسمك زي البطاقة، ورقمك، وإيميلك. وحسابك بيفتح على طول.', 'Your name as on your ID, an Egyptian mobile and an email. The account opens straight away.']],
@@ -41,6 +41,7 @@ export const P = {
       [['{returnFee} جنيه', '{returnFee} EGP'], ['سعر المرتجع: {returnPlatform} جنيه لينا والباقي ليك', 'return fee: {returnPlatform} EGP for the platform, the rest is yours']]] },
     veh: { h: ['اشتغل باللي عندك', 'With whatever you ride'], p: ['كل دول شغالين معانا، حتى لو ماشي أو راكب مواصلات.', 'All of these work with us, even walking or by public transport.'], up: ['لحد {n} أوردرات في المشوار', 'Up to {n} orders a trip'], ring: [['scooter-c', ['سكوتر', 'Scooter'], 10], ['car-c', ['ملاكي', 'Car'], 10], ['microbus-c', ['فان', 'Van'], 10], ['truck-c', ['نقل', 'Truck'], 10], ['tricycle', ['تروسيكل', 'Tricycle'], 10], ['transit', ['مواصلات', 'Public transport'], 3]],
       show: [['motorcycle', ['موتوسيكل', 'Motorcycle'], 10], ['scooter', ['سكوتر', 'Scooter'], 10], ['car', ['عربية', 'Car'], 10], ['microbus', ['ميكروباص', 'Microbus'], 10], ['quarter', ['ربع نقل', 'Pickup'], 10], ['truck', ['نقل', 'Truck'], 10], ['tricycle', ['تروسيكل', 'Tricycle'], 10], ['bicycle', ['عجلة', 'Bicycle'], 5], ['walk', ['مشي ومواصلات', 'On foot or transit'], 3]], l: { motorcycle: ['موتوسيكل', 'Motorcycle'], car: ['عربية', 'Car'], tricycle: ['تروسيكل', 'Tricycle'], truck: ['نقل', 'Truck'], bicycle: ['عجلة', 'Bicycle'], walk: ['مشي', 'On foot'] } },
+    cards: [['id', ['بطاقتك', 'Your national ID'], ['وتكون سارية', 'It must be valid']], ['me', ['صورتك وفيديو سيلفي', 'A photo and a selfie video'], ['وشك واضح', 'Your face clearly visible']], ['lic', ['الرخصة', 'Your licences'], ['لو معاك موتوسيكل أو عربية أو نقل', 'If you have a motorcycle, car or truck']], ['ride', ['صور المركبة', 'Vehicle photos'], ['الموتوسيكل أو العربية أو النقل', 'Motorcycle, car or truck']], ['rec', ['فيش وتشبيه', 'Criminal record certificate'], ['في أول 30 يوم', 'Within the first 30 days']], ['pay', ['فودافون كاش أو إنستا باي', 'Vodafone Cash or InstaPay'], ['عشان تاخد البونص', 'To receive your bonus']]],
     doc: { h: ['جهّز ورقك', 'Get your papers ready'], l: [['بطاقتك وتكون سارية', 'A valid national ID'], ['صورتك وفيديو سيلفي', 'A photo and a selfie video'], ['صور الموتوسيكل أو العربية أو النقل والرخص', 'Vehicle photos and licences (motorcycle, car, truck)'], ['فيش وتشبيه في أول 30 يوم', 'A criminal record certificate within 30 days of activation'], ['فودافون كاش أو إنستا باي عشان تاخد البونص', 'Vodafone Cash or InstaPay for bonuses']] },
   },
   how: {

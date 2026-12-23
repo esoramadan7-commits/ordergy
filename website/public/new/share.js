@@ -10,7 +10,7 @@ const flip = (e, o) => { e.classList.toggle('open', o); e.querySelector('button'
 D.addEventListener('click', e => { const s = e.target.closest('.shr'), m = e.target.closest('.mr'); if (e.target.closest('.shr button')) flip(box, !box.classList.contains('open')); else if (!s) flip(box, false); for (const x of D.querySelectorAll('.mr')) flip(x, x === m && !!e.target.closest('.mr>button') && !x.classList.contains('open')) });
 addEventListener('keydown', e => { if (e.key === 'Escape') { flip(box, false); D.querySelectorAll('.mr').forEach(x => flip(x, false)) } });
 
-// سلايدر وسايل التوصيل: بيمشي لوحده، بيقف لما تقف عليه، وبيتسحب بالصباع
+// سلايدر الورق: بيمشي لوحده، بيقف لما تقف عليه، وبيتسحب بالصباع
 const run = b => {
   const u = b.firstElementChild, set = [...u.children], n = set.length; if (b.dataset.on || !n) return; b.dataset.on = 1;
   for (let k = 0; k < 2; k++) for (const l of set) { const c = l.cloneNode(true); c.setAttribute('aria-hidden', 'true'); u.append(c) }
@@ -21,4 +21,12 @@ const run = b => {
   b.onpointerdown = e => { drag = { at: e.clientX, x }; b.setPointerCapture(e.pointerId) }; b.onpointermove = e => { if (drag) { x = drag.x + drag.at - e.clientX; put() } }; b.onpointerup = b.onpointercancel = () => { drag = null };
   requestAnimationFrame(function step(t) { if (!b.isConnected) return; const d = Math.min(50, t - last); last = t; if (seen && !hold && !drag && !quiet.matches) { x += d * .055; put() } requestAnimationFrame(step) });
 };
-const find = () => D.querySelectorAll('.vs').forEach(run); find(); new MutationObserver(find).observe(D.body, { childList: true });
+// رحلة المندوب: الخطوة بتتبدل بالسكرول، والفيديو بيشتغل وهو ظاهر بس
+const trip = s => {
+  if (s.dataset.on) return; s.dataset.on = 1; const v = s.querySelector('video'), A = [...s.querySelectorAll('article')], B = [...s.querySelectorAll('.rd-n button')], n = A.length, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const room = () => s.offsetHeight - innerHeight, top = () => s.getBoundingClientRect().top;
+  const on = () => { if (!s.isConnected) return removeEventListener('scroll', on); const x = Math.max(0, Math.min(.9999, -top() / room())) * n, i = Math.floor(x); A.forEach((a, k) => { a.classList.toggle('now', k === i); a.classList.toggle('past', k < i) }); B.forEach((b, k) => { b.firstElementChild.style.setProperty('--f', Math.max(0, Math.min(1, x - k))); k === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current') }) };
+  if (!calm) { addEventListener('scroll', on, { passive: true }); on(); new IntersectionObserver(([e]) => e.isIntersecting ? v.play().catch(() => { }) : v.pause(), { rootMargin: '20% 0px' }).observe(s) }
+  B.forEach((b, k) => { b.onclick = () => scrollTo({ top: scrollY + top() + room() * (k + .5) / n, behavior: 'smooth' }) });
+};
+const find = () => { D.querySelectorAll('.vs').forEach(run); D.querySelectorAll('.rd').forEach(trip) }; find(); new MutationObserver(find).observe(D.body, { childList: true });
