@@ -3,20 +3,30 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, small = matchMedia('(max-width:820px)');
 const c01 = x => x < 0 ? 0 : x > 1 ? 1 : x, seg = (p, a, b) => { const t = c01((p - a) / (b - a)); return t * t * (3 - 2 * t) };
 const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add('on'), io.unobserve(e.target))), { threshold: .25 });
-$$('.wrap,.tx,.say').forEach(e => io.observe(e));
+$$('.wrap,.tx').forEach(e => io.observe(e));
 const top = $('#top'), nav = $('#nav'), mb = $('.mb'); const menu = o => { nav.classList.toggle('open', o); mb.setAttribute('aria-expanded', o) };
 mb.onclick = () => menu(!nav.classList.contains('open')); addEventListener('click', e => { if (!top.contains(e.target)) menu(false) }); addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { menu(false); mb.focus() } });
 
 const hero = $('.hero'), end = $('.end'), stage = $('#stage'), secs = $$('main>section'), set = (e, k, v) => e.style.setProperty('--' + k, v.toFixed(4));
-let paths = $$('.map .r1'), route = null; const lens = () => { route = paths[small.matches ? 1 : 0] }; lens(); $$('.map path,.way path').forEach(p => p.setAttribute('pathLength', 1));
-const place = (el, t) => { const L = route.getTotalLength(), q = route.getPointAtLength(L * t), b = route.ownerSVGElement.viewBox.baseVal; el.style.left = q.x / b.width * 100 + '%'; el.style.top = q.y / b.height * 100 + '%' };
-const ends = () => { lens(); place($('.map .a'), 0); place($('.map .b'), 1) }; ends(); small.addEventListener('change', ends);
+// ---- الرحلة: الصفحة ثابتة، والكاميرا بتمشي ورا المندوب جوه الدايرة
+const tour = $('.tour'), arts = $$('article', tour), nds = $$('.nd', tour), chips = $$('.chip', tour), ring = $('.ring', tour), world = $('.world', tour), bike = $('.bike', tour), [pm, pc, pu] = $$('.pin', tour), G = JSON.parse(world.dataset.g), N = arts.length;
+const B = [0, .15, .31, .43, .69, .82, 1], stepAt = p => { let i = 0; while (i < N - 1 && p >= B[i + 1]) i++; return i + c01((p - B[i]) / (B[i + 1] - B[i])) }, mix = (a, b, t) => a + (b - a) * t;
+const at = s => { const f = c01(s) * (G.p.length - 1), i = Math.min(G.p.length - 2, Math.floor(f)), t = f - i, a = G.p[i], b = G.p[i + 1]; return [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)] };
+// كاميرا كل خطوة: [الخطوة، مكان على الطريق أو «المندوب»، التقريب]
+const CAM = [[0, 'shop', 1], [1, 'shop', 1], [1.3, 'bike', 1.05], [2, 'bike', 1.15], [2.7, 'bike', 1.15], [3.25, 'bike', .85], [3.7, 'bike', .85], [4.05, 'home', 1.1], [4.9, 'home', 1.1], [5.45, 'mid', .305], [6, 'mid', .305]], shopP = [parseFloat(pm.style.left) / 100, parseFloat(pm.style.top) / 100 + .0325], homeP = [parseFloat(pu.style.left) / 100, parseFloat(pu.style.top) / 100 + .041], midP = [(shopP[0] + homeP[0]) / 2, .5];
+const goTo = p => tour.offsetTop + (tour.offsetHeight - innerHeight) * p, play = $('.play', tour); let auto = null; const stop = () => { auto = null; play.classList.remove('on'); play.lastElementChild.textContent = 'كمّل الرحلة' };
+nds.forEach((b, n) => b.onclick = () => { auto && stop(); scrollTo({ top: goTo(mix(B[n], B[n + 1], .6)), behavior: calm ? 'auto' : 'smooth' }) });
+play.onclick = () => { if (auto) return stop(); let p = c01((scrollY - tour.offsetTop) / (tour.offsetHeight - innerHeight)); if (p > .985) p = 0; auto = { p }; play.classList.add('on'); play.lastElementChild.textContent = 'وقّف الرحلة' };
+for (const e of ['wheel', 'touchmove', 'keydown']) addEventListener(e, x => { if (auto && !(e === 'keydown' && (x.key === 'Enter' || x.key === ' ' || x.key === 'Tab'))) stop() }, { passive: true });
 const act = {
-  shop(s, p) { set(s, 'o', seg(p, -.12, .24)); set(s, 'c', seg(p, .26, .38)); $$('dd', s).forEach((d, i) => set(d, 't', seg(p, .38 + i * .075, .46 + i * .075))); set(s, 'pr', 1 - .05 * Math.sin(Math.PI * c01((p - .72) / .08))); set(s, 'd', seg(p, .76, .84)) },
-  road(s, p) { const q = seg(p, .06, .86); set(s, 'q', q); set(s, 'ar', q > .97 ? 1.12 : 1); place($('.who', s), q); const n = q < .06 ? 0 : q < .7 ? 1 : q < .97 ? 2 : 3; $$('li', s).forEach((l, i) => { l.className = i === n ? 'now' : i < n ? 'ok' : '' }) },
-  door(s, p) { set(s, 'arm', seg(p, -.15, .3)); set(s, 'c', seg(p, .34, .5)) },
-  money(s, p) { const a = +s.dataset.paid, f = +s.dataset.ship, k = seg(p, .42, .68); set(s, 'c', seg(p, -.25, .25)); set(s, 's', k); $('[data-n=mine]', s).textContent = Math.round(a - f * k); $('[data-n=ship]', s).textContent = Math.round(f * k) },
-  app(s, p) { const x = c01((p - .1) / .8) * 3, i = Math.min(2, Math.floor(x)), f = i + seg(x - i, .35, .8); set(s, 'sl', f); $$('li', s).forEach((l, n) => l.classList.toggle('now', n === Math.round(f))) },
+  tour(s, p) {
+    const x = stepAt(p), i = Math.min(N - 1, Math.floor(x)); set(s, 'in', seg(p, -.12, 0)); set(ring, 'q', Math.min(1, x / N));
+    arts.forEach((e, n) => { e.classList.toggle('now', n === i); e.classList.toggle('past', n < i) }); nds.forEach((e, n) => { e.classList.toggle('ok', n <= i); n === i ? e.setAttribute('aria-current', 'step') : e.removeAttribute('aria-current') }); chips.forEach((e, n) => e.classList.toggle('now', n === i && (n || p > -.02)));
+    $$('dd', chips[0]).forEach((d, n) => set(d, 't', seg(x, .1 + n * .18, .3 + n * .18))); set(chips[0], 'd', seg(x, .58, .74));
+    const b = x < 3 ? G.s * seg(x, 1.15, 1.95) : mix(G.s, 1, seg(x, 3, 3.96)), q = at(b); bike.style.left = pc.style.left = q[0] * 100 + '%'; bike.style.top = pc.style.top = q[1] * 100 + '%'; bike.style.backgroundPosition = Math.round(Math.min(9, Math.max(0, (q[2] - 180) / 10))) / 9 * 100 + '% 0'; set(world, 'q', c01((b - G.s) / (1 - G.s)));
+    let n = 0; while (n < CAM.length - 2 && x >= CAM[n + 1][0]) n++; const A = CAM[n], C = CAM[n + 1], t = seg(x, A[0], C[0]), P = k => k === 'bike' ? [q[0], q[1] - .012] : k === 'shop' ? shopP : k === 'home' ? homeP : midP, a = P(A[1]), c = P(C[1]), k = mix(A[2], C[2], t);
+    world.style.transform = `scale(${k.toFixed(4)}) translate3d(${(-mix(a[0], c[0], t) * 100).toFixed(3)}%,${(-mix(a[1], c[1], t) * 100).toFixed(3)}%,0)`; set(world, 'k', k); set(pm, 'v', x < 1.1 ? 1 : x > 5 ? seg(x, 5.1, 5.4) : 1 - seg(x, 1.1, 1.3)); set(pc, 'v', seg(x, 1.05, 1.25) * (1 - seg(x, 1.9, 2.05)) + seg(x, 5.1, 5.4)); set(pu, 'v', seg(x, 3.9, 4.15) * (1 - seg(x, 5, 5.2)));
+  },
   rider2(s, p) { set(s, 'o', seg(p, -.25, .14)) },
   end(s, p) { night = seg(p, .12, .68); set(stage, 'n', night); set(s, 'c', seg(p, .5, .75)) },
 };
@@ -24,7 +34,7 @@ let night = 0, cur = scrollY, mx = 0, tx = 0, last = 0, geo = [];
 const measure = () => { geo = secs.map(s => { const r = s.getBoundingClientRect(); return { s, k: s.classList[1] || s.classList[0], y: r.top + scrollY, h: r.height } }); cur = scrollY };
 function paint(y) {
   const H = innerHeight; for (const g of geo) { if (y + H * 1.3 < g.y || y > g.y + g.h + H * .3) continue; const p = g.k === 'hero' ? c01(y / H) : calm ? 1 : (y - g.y) / Math.max(1, g.h - H); set(g.s, 'p', c01(p)); act[g.k]?.(g.s, p) }
-  const at = geo.findLast(g => y + 36 >= g.y) || geo[0]; let tone = at.s.dataset.tone; if (at.k === 'shop' && !small.matches && y < at.y + 2) tone = 'dark'; top.classList.toggle('lt', tone === 'light'); top.classList.toggle('gs', y > 30);
+  const at = geo.findLast(g => y + 36 >= g.y) || geo[0]; let tone = at.s.dataset.tone; top.classList.toggle('lt', tone === 'light'); top.classList.toggle('gs', y > 30);
   if (y < geo.at(-1).y - H) night = 0;
 }
 // ---- النيل: صورتين حقيقيتين (غروب وليل). المية والسحاب بينسابوا، والأنوار بتلمع
@@ -54,7 +64,7 @@ float m=smoothstep(0.,1.,clamp(n*1.7-(1.-v.y)*.45-N(v*3.)*.25,0.,1.));vec3 o=mix
 let draw = null; if (!calm) try { draw = river() } catch (e) { console.warn(e) }
 measure(); addEventListener('resize', () => { measure(); paint(cur) }); addEventListener('load', () => { measure(); paint(cur) }); addEventListener('pointermove', e => { if (e.pointerType === 'mouse') tx = e.clientX / innerWidth * 2 - 1 }, { passive: true });
 let seen = -1; function loop(ms) {
-  const dt = ms - last; last = ms; const y = scrollY; cur += (y - cur) * (1 - Math.exp(-Math.min(dt, 60) / 90)); if (Math.abs(y - cur) < .4) cur = y; const m = mx + (tx - mx) * .06; if (Math.abs(m - mx) > .0005) { mx = m; set(D, 'mx', mx) }
+  const dt = ms - last; last = ms; if (auto) { auto.p += Math.min(dt, 60) / 26000; scrollTo(0, goTo(auto.p)); if (auto.p >= .999) { stop(); play.lastElementChild.textContent = 'شغّلها تاني' } } const y = scrollY; cur += (y - cur) * (1 - Math.exp(-Math.min(dt, 60) / 90)); if (Math.abs(y - cur) < .4) cur = y; const m = mx + (tx - mx) * .06; if (Math.abs(m - mx) > .0005) { mx = m; set(D, 'mx', mx) }
   if (cur !== seen) paint(seen = cur); const H = innerHeight, E = geo.at(-1).y; if (draw && !document.hidden && (cur < H * 1.75 || cur > E - H)) draw(ms, dt, cur < H * 2 ? c01(cur / H) : 1); requestAnimationFrame(loop)
 }
 if (calm) { night = 0; geo.forEach(g => act[g.k]?.(g.s, 1)); stage.style.setProperty('--n', 0); const f = () => { paint(scrollY); set(stage, 'n', scrollY > geo.at(-1).y - innerHeight ? 1 : 0) }; f(); addEventListener('scroll', f, { passive: true }) } else requestAnimationFrame(loop);
