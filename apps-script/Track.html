@@ -476,7 +476,7 @@ function build(sh){if(el('og25card'))return true;sh.classList.add('og1007');
  +'<div class="bar"><span class="bl">رقم الأوردر</span><bdi dir="ltr" class="bv" id="og7ord"></bdi><button class="mini" id="og7cpo" type="button" aria-label="نسخ">'+ICON.copy+'</button></div>'
  +'</div>'
  +'<div class="tiles"><div class="tile"><span class="tl">المسافة المتبقية</span><span class="tv big" id="og7km">--</span></div>'
- +'<div class="tile"><span class="tl">الوصول المتوقع</span><span class="tv big" id="og7eta">--</span></div></div>'
+ +'<div class="tile"><span class="tl" id="og7etl">الوصول المتوقع</span><span class="tv big" id="og7eta">--</span></div></div>'
  +'<div class="stepper" id="og7sp"></div>'
  +'<section class="drv"><div class="avatar" id="og7av">'+PERSONICON+'</div><div class="dinfo"><p class="d-name" id="og7nm"></p><p class="d-meta" id="og7mt"></p></div><div class="act2"><button class="mini" type="button" id="og7msg" aria-label="رسالة">'+ICON.msg+'</button><button class="mini" type="button" id="og7tel" aria-label="اتصال">'+ICON.phone+'</button></div></section>'
  +'<section class="veh" id="og7car"><div class="vph" id="og7img"></div><div class="vtx"><p id="og7vt"></p><p id="og7vc"></p></div>'
@@ -495,10 +495,13 @@ function build(sh){if(el('og25card'))return true;sh.classList.add('og1007');
  return true}
 var imgKey='',lastR=null,lastAt=0;
 function setImg(h){var b=el('og7img');if(b)b.innerHTML=h}
+/* Once the courier is at the door the expected time is over: count up from zero since the arrival (seconds come from the server, so the phone clock does not matter). */
+function paintWait(){var w=lastR&&lastR.doorArrived===true&&lastR.trackEnded!==true&&lastR.doorWaitSeconds!=null,l=el('og7etl'),e=el('og7eta');if(!l||!e)return false;var t=w?'المندوب وصل من':'الوصول المتوقع';if(l.textContent!==t)l.textContent=t;if(!w)return false;var s=Math.max(0,Math.floor(Number(lastR.doorWaitSeconds)+(Date.now()-lastAt)/1000)),h=Math.floor(s/3600),m=Math.floor(s/60)%60,p=function(n){return(n<10?'0':'')+n};e.innerHTML='<bdi dir="ltr">'+(h?h+':'+p(m):m)+':'+p(s%60)+'</bdi>';return true}
+setInterval(function(){try{paintWait()}catch(_){}},1000);
 function paintEta(){if(!lastR)return;var mins=null;if(lastR.etaMinutes!=null&&!isNaN(Number(lastR.etaMinutes)))mins=Math.max(0,Math.round(Number(lastR.etaMinutes)-(Date.now()-lastAt)/60000));var e=el('og7eta');if(!e)return;
  if(mins==null){e.textContent='--'}else if(mins===0){e.innerHTML='<span>أقل من 1 دقيقة</span>'}else{var unit=mins===1?'دقيقة':mins===2?'دقيقتين':(mins>=3&&mins<=10)?'دقائق':'دقيقة';e.innerHTML=mins+'<span>'+unit+'</span>'}
- var as=lastR.ageSeconds==null?null:lastR.ageSeconds+Math.round((Date.now()-lastAt)/1000);
- if(lastR.approxLocation){try{e.insertAdjacentHTML('afterbegin','<i style="font-style:normal;opacity:.55">\u2248 </i>')}catch(_){}}
+ var _w=paintWait(),as=lastR.ageSeconds==null?null:lastR.ageSeconds+Math.round((Date.now()-lastAt)/1000);
+ if(!_w&&lastR.approxLocation){try{e.insertAdjacentHTML('afterbegin','<i style="font-style:normal;opacity:.55">\u2248 </i>')}catch(_){}}
  if(lastR&&lastR.trackEnded===true){el('og7ago').textContent='انتهى التتبع'}
  else if(lastR&&lastR.doorArrived===true){el('og7ago').textContent='المندوب وصل عند العنوان'}
  else if(as==null){el('og7ago').textContent='جاري تحديد موقع المندوب...'}

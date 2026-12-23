@@ -4807,6 +4807,7 @@ function publicTrackGetStatus(data) {
     /* Tracking is over once the customer took the order or the merchant closed the return. */
     trackEnded: st === "Delivered" || returnClosed_ === true,
     doorArrived: st === "PickedUp" && !!String(order.DoorArrivedAt || ""),
+    doorWaitSeconds: st === "PickedUp" && order.DoorArrivedAt ? doorWaitSeconds_(order) : null,
     orderID: String(order.OrderID || ""),
     storeName: merchant.StoreName || merchant.Name || "",
     courierName: courier && (st === "Assigned" || st === "PickedUp" || st === "Delivered" || isRet) ? String(courier.Name || "").trim().split(/\s+/)[0] : "",
@@ -9605,6 +9606,21 @@ function heavyOffersPut_(id, arr) {
   ogEnsureOrderCols_(["HeavyOffers"]);
   updateOrder_(id, {HeavyOffers: last ? JSON.stringify({n: p.length, price: Number(last.price), kind: last.kind, name: name, id: last.id}) : ""});
 }
+/** Wakes couriers' screens and phones about a heavy load. Call inside withLock_: it is sent after the write. */
+function heavyTell_(ids, key, o, title, body) {
+  ids = ids.map(String).filter(Boolean);
+  if (!ids.length) return;
+  ogSigQueue_(ids);
+  ogPushQueue_(() => sendPush_({eventId: "heavy-" + o.OrderID + "-" + key, userIDs: ids, orderRef: "", open: "home", stage: "general", occurredAt: Date.now(), title: title, body: body}));
+}
+/** A new load: every courier on duty who sees it in his list and may take one more order. */
+function heavyTellNew_(o, orders) {
+  const ids = readTable_(APP.SHEETS.USERS).filter(u => {
+    if (String(u.Role) !== "courier" || String(u.AccountStatus) !== "Active" || !bool_(u.Available) || bool_(u.IsDemo) !== bool_(o.IsDemo)) return false;
+    try { return heavyFits_(o, u) && courierActiveCount_(orders, u.UserID) < ogTripMax_(u); } catch (e) { return false; }
+  }).map(u => String(u.UserID));
+  heavyTell_(ids, "new", o, "حمولة جديدة متاحة", "من " + (o.PickupArea || o.PickupAddress) + " لـ " + (o.DeliveryArea || o.DeliveryAddress) + "، " + Number(o.HeavyKg) + " كجم بسعر " + Number(o.DeliveryFee) + " ج. افتح أوردرجي وابعت عرضك.");
+}
 function heavyOfferSummary_(o) {
   if (!bool_(o.IsHeavy) || String(o.Status) !== "Offering" || !o.HeavyOffers) return null;
   try { return JSON.parse(String(o.HeavyOffers)); } catch (e) { return null; }
@@ -9671,6 +9687,7 @@ function merchantHeavyCreate(data) {
       IsHeavy: true, HeavyKg: kg, HeavyVehicle: vehicle
     }, bool_(user.IsDemo) ? {IsDemo: true} : {});
     appendStrict_(APP.SHEETS.ORDERS, row);
+    try { heavyTellNew_(row, rows); } catch (e) { console.warn("heavy push failed - " + (e && e.message)); }
     return {success: true, orderID: orderID, order: heavyOrderView_(row)};
   });
 }
@@ -9756,6 +9773,7 @@ function merchantHeavyReject(data) {
     if (!f) throw new Error("العرض ده لم يعد متاحًا.");
     f.status = "Rejected"; f.at = authNow_();
     heavyOffersPut_(o.OrderID, arr);
+    heavyTell_([f.courierID], "no-" + f.id, o, "عرضك على الحمولة اترفض", "صاحب الحمولة رفض عرضك " + Number(f.price) + " ج. الحمولة لسه متاحة، وتقدر تبعت سعر تاني.");
     return {success: true};
   });
 }
@@ -9784,6 +9802,7 @@ function merchantHeavyAccept(data) {
       SettlementMethod: "", SettlementTiming: "", SettlementStatus: "ChoicePending",
       DeliveryFee: price, CourierEarning: round2_(price - comm), PlatformFee: comm,
       CommissionHeld: comm, CommissionStatus: "AwaitingHold", CommissionFree: ""});
+    heavyTell_(arr.filter(x => x.status === "Pending" && x.id !== f.id && String(x.courierID) !== String(f.courierID)).map(x => x.courierID), "taken", o, "الحمولة راحت لمندوب تاني", "صاحب الحمولة اختار عرض تاني. هنبعتلك أول ما تنزل حمولة جديدة.");
     arr.forEach(x => { if (x.id === f.id) { x.status = "Accepted"; } else if (x.status === "Pending") { x.status = "Closed"; } x.at = now; });
     heavySaveOffers_(o.OrderID, arr);
     return {success: true, orderID: o.OrderID, tripID: tripID, price: price, commission: comm};
