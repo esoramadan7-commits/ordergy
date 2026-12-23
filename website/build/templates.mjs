@@ -1,4 +1,5 @@
 // Markup of every page. Words live in content/pages.js, numbers and links in content/site.js.
+import { merchant } from './merchant.mjs';
 import fs from 'fs'; import { SITE, PRICE, VEHICLES } from '../content/site.js'; import { P } from '../content/pages.js';
 const TERMS = JSON.parse(fs.readFileSync('content/terms.json', 'utf8'));
 const fill = s => String(s).replace(/\{(\w+)\}/g, (m, k) => k in PRICE ? PRICE[k].toLocaleString('en-US') : m), esc = s => fill(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;').replace(/\n/g, '<br>');
@@ -18,10 +19,7 @@ const bars = n => '<u></u>'.repeat(n), ART = { id: (f, m) => `<div class="k-id">
 export const papers = (L, b = '@/') => { const i = N(L); return `<div class="vs dcs"><ul>${C.cards.map(([k, a, p]) => `<li><div class="dc">${ART[k](b + 'photos/face-courier.webp', ['نموذج', 'Sample'][i], b, i)}</div><b>${a[i]}</b><small>${p[i]}</small></li>`).join('')}</ul></div>` };
 export const vehicles = (L, c) => { const i = L === 'ar' ? 0 : 1, d = P.couriers.veh; return `<ul class="${c}">${d.show.map(([k, a, n]) => `<li><span class="vp">${LINE[k] ? `<svg viewBox="0 0 146 98" aria-hidden="true">${LINE[k]}</svg>` : `<img src="@/vehicles/${k}.webp" alt="" width="640" height="427" loading="lazy">`}</span><b>${esc(a[i])}</b><small>${esc(d.up[i]).replace('{n}', n)}</small></li>`).join('')}</ul>` };
 export const PAGES = {
-  merchants: mk('merchants')((d, t, L) => ({ body: `<section class="mh"><div><h1>${t(d.h)}</h1><p>${t(d.p)}</p><div class="bs">${app(t(d.cta), '', 'register-merchant')}${go('shipping-calculator', t(d.alt))}</div></div><img class="mh-p" src="@/photos/shop.webp" alt="" width="1672" height="941"></section>
-<section class="day"><h2>${t(d.day)}</h2><div class="day-g"><div class="day-ph"><div class="ph">${d.steps.map((s, k) => `<div class="ph-s${k ? '' : ' on'}">${shot(s[0], L, t(s[1]))}</div>`).join('')}</div></div><ol>${d.steps.map(s => `<li><h3>${t(s[1])}</h3><p>${t(s[2])}</p></li>`).join('')}</ol></div></section>
-<section class="split" data-ship="${PRICE.ship}"><h2>${t(d.split.h)}</h2><p>${t(d.split.p)}</p><label for="sp-r">${t(d.split.t)}</label><output class="sp-t">500</output><input id="sp-r" type="range" min="${PRICE.ship}" max="3000" step="50" value="500"><div class="sp-b" aria-hidden="true"><i></i><i></i></div><div class="sp-l"><span>${t(d.split.a)} <b class="sp-a">400</b></span><span>${t(d.split.b)} <b>${PRICE.ship}</b></span></div></section>
-<section class="rules"><h2>${t(d.rules.h)}</h2><dl>${d.rules.l.map(([a, b]) => `<div class="rv"><dt>${t(a)}</dt><dd>${t(b)}</dd></div>`).join('')}</dl><div class="bs">${app(t(d.cta), 'k')}</div></section>` })),
+  merchants: mk('merchants')((d, t, L) => ({ body: merchant(L) })),
   couriers: mk('couriers')((d, t, L) => ({ dark: 1, body: `<section class="ch"><img class="ch-b" src="@/photos/courier-bg.webp" alt=""><img class="ch-p" src="@/photos/courier.webp" alt="" width="1122" height="1402"><div>${heroText(L)}<div class="bs">${app(t(d.cta), '', 'register-courier')}${go('earnings-calculator', t(d.alt))}</div></div></section>
 ${ride(L)}
 <section class="pay"><div class="pay-n"><b>${PRICE.courierPct * PRICE.ship / 100}</b><span>${t(d.pay.big)}</span></div><ul>${d.pay.l.map(([a, b]) => `<li class="rv"><b>${t(a)}</b><span>${t(b)}</span></li>`).join('')}</ul></section>
