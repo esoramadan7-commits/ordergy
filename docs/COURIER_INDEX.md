@@ -15,7 +15,7 @@
 | 34 | script | - | 4824 | 0 | 0 | 0 | courierTripMapHtml226_, courierTripNextCard226_, courierTripMaps226_ |
 | 36 | script | - | 937 | 0 | 0 | 0 | courierDemoOffers227_, mk |
 | 38 | script | - | 1047 | 0 | 0 | 0 |  |
-| 39 | script | og275 | 5585 | 0 | 0 | 0 | ogTermsHtml_, S, ogTermsOpen_, courierPhotoPick_, courierPhotoShow_, courierPhotoLoad_, co |
+| 39 | script | og275 | 5659 | 0 | 0 | 0 | ogTermsHtml_, S, ogTermsOpen_, courierPhotoPick_, courierPhotoShow_, courierPhotoLoad_, co |
 | 41 | script | og277 | 6615 | 0 | 0 | 6 | courierW5Late_, courierW5Ago_, mn, ob |
 | 43 | script | og280 | 287 | 0 | 0 | 0 |  |
 | 45 | script | ogCh7Home | 33169 | 0 | 0 | 222 | sc, el, ch8Cards, ch7Sync |
