@@ -54,19 +54,23 @@ function flush(){timer=0;var b=q.splice(0,MAX);if(q.length)timer=setTimeout(flus
    if(!res||res.length!==send.length){b.forEach(direct);return}
    b.forEach(function(c,i){var x=res[slot[i]];if(x&&x.ok){if(c.ok)try{c.ok(x.r,c.u)}catch(e){setTimeout(function(){throw e})}}else fail(c,(x&&x.e)||'Error')})})
  .withFailureHandler(function(){b.forEach(direct)}).ogBatch(send)}
+/* The server says this session is over (expired, or closed): asked once more to be sure, then back to the login page with a message, instead of an empty app that keeps retrying. */
+var GONE=/سجل الدخول مرة|نوع الحساب اتغير/,asking=0;
+function gone(e,a){var t=a&&a[0]&&a[0].token,m=function(x){return GONE.test(String(x&&x.message||x||''))};if(asking||!t||t!==window.currentToken||!m(e))return;asking=1;
+ real.withSuccessHandler(function(){asking=0}).withFailureHandler(function(x){asking=0;if(!m(x)||typeof logout!=='function'||(window.currentToken&&t!==window.currentToken))return;if(window.currentToken)logout();var d=document.createElement('div');d.id='ogGone';d.setAttribute('role','alert');d.textContent=(window.ogT||String)('انتهت جلسة الدخول. سجّل دخولك من جديد.');d.style.cssText='position:fixed;z-index:2147483000;left:50%;bottom:110px;transform:translateX(-50%);max-width:86vw;box-sizing:border-box;background:#111;color:#fff;border-radius:16px;padding:12px 18px;font:600 13px/1.6 Cairo,sans-serif;text-align:center;direction:rtl;pointer-events:none';document.body.appendChild(d);setTimeout(function(){d.remove()},6000)}).profileGetInfo({token:t})}
 function runner(ok,bad,u,hasU){return new Proxy({},{get:function(_,n){
  if(n==='withSuccessHandler')return function(f){return runner(f,bad,u,hasU)};
  if(n==='withFailureHandler')return function(f){return runner(ok,f,u,hasU)};
  if(n==='withUserObject')return function(x){return runner(ok,bad,x,true)};
  if(typeof n!=='string')return undefined;
- return function(){var a=[].slice.call(arguments),c={n:n,a:a,ok:ok,bad:bad,u:u,hasU:hasU};
+ return function(){var a=[].slice.call(arguments),c={n:n,a:a,ok:ok,bad:function(e){gone(e,a);if(bad)bad(e,u)},u:u,hasU:hasU};
   if(!ALLOW[n])return direct(c);
   try{c.key=JSON.stringify(a)}catch(e){return direct(c)}
   var k=n+'|'+c.key,h=RECENT[k];
   if(!NOCACHE[n]&&!(a[0]&&a[0].ogFresh)){
    if(h&&h.done&&Date.now()-h.t<KEEP){setTimeout(function(){if(h.ok){if(ok)ok(h.r,u)}else fail(c,h.e)},0);return}
    if(h&&!h.done){h.w.push(c);return}
-   h=RECENT[k]={t:Date.now(),done:0,w:[]};var o0=ok,b0=bad;
+   h=RECENT[k]={t:Date.now(),done:0,w:[]};var o0=ok,b0=c.bad;
    c.ok=function(r){h.done=1;h.ok=1;h.r=r;h.t=Date.now();if(o0)o0(r,u);h.w.splice(0).forEach(function(x){if(x.ok)try{x.ok(r,x.u)}catch(e){}})};
    c.bad=function(e){delete RECENT[k];if(b0)b0(e,u);h.w.splice(0).forEach(function(x){fail(x,(e&&e.message)||String(e))})};
   }

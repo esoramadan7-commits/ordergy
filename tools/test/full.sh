@@ -8,6 +8,9 @@ for i in 0 1 2; do node tools/test/run.js --shard $i/3 >$T/$i 2>&1 & done
 (for s in $S; do timeout 90 node tools/test/$s.js >$T/n-$s 2>&1 && ! grep -q '❌' $T/n-$s && grep -q '✅' $T/n-$s && echo ok || echo "bad $s"; done >$T/node
  node tools/test/run.js --visual-only "$@" >$T/v 2>&1) &
 wait; node tools/test/run.js --perf-only >$T/p 2>&1
+# whole order lives on the real server code: every step, both sides and the tables
+tools/e2e/rules.sh >$T/rules 2>&1; r=1; [ "$(grep -c "· 0 فشل" $T/rules)" = 4 ] && ! grep -q "❌" $T/rules && r=0
 ok=$(grep -c '^ok' $T/node); n=$(echo $S | wc -w); bad=$(grep '^bad' $T/node)
 for f in 0 1 2 v p; do l=$(grep -o 'ناجح [0-9]*/[0-9]*' $T/$f | head -1); [ -z "$l" ] && { bad="$bad crash:$f"; n=$((n+1)); tail -5 $T/$f; continue; }; l=${l#* }; ok=$((ok+${l%/*})); n=$((n+${l#*/})); grep -h -A12 '^## ❌' $T/$f; done
+n=$((n+1)); [ $r = 0 ] && ok=$((ok+1)) || { bad="$bad e2e-rules"; grep -A2 "❌" $T/rules; }
 echo "المدة $((SECONDS-t0)) ث · ناجح $ok/$n $bad"; [ "$ok" = "$n" ] && [ -z "$bad" ]
