@@ -1,7 +1,7 @@
 // Writes every page as ready HTML (Arabic at the root, English under en/). Run after vite build.
 import fs from 'fs'; import { SITE, PRICE } from '../content/site.js'; import { HOME } from '../content/home.js'; import { NAV, COMMON } from '../content/common.js';
 import { LOGO, SEAMS, DASH } from '../src/world/logo.js';
-let PAGES = {}; try { PAGES = (await import('./templates.mjs')).PAGES } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e }
+let PAGES = {}; try { PAGES = (await import('./templates.mjs')).PAGES } catch (e) { throw e }
 const css = fs.readdirSync('dist/assets').find(f => f.endsWith('.css'));
 export const esc = s => String(s).replace(/&(?![a-z#]+;)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const T = s => esc(String(s).replace(/\{(\w+)\}/g, (m, k) => k in PRICE ? PRICE[k].toLocaleString('en-US') : m)).replace(/\n/g, '<br>');
@@ -22,7 +22,7 @@ const POST = fs.existsSync('public/posters/1.webp');
 const ld = (L) => `<div id="load" role="status"><canvas width="300" height="300"></canvas><div class="ld-t"><span>${HOME[L].ui.load}</span><b><span class="ld-n">0</span>%</b></div><div class="ld-b"><i></i></div></div>`;
 function page(id, L) {
   const h = HOME[L], C = COMMON[L], P = id === 'index' ? { title: h.title, desc: h.desc, dark: 1, body: home(L) } : PAGES[id](L), b = L === 'ar' ? '' : '../', o = L === 'ar' ? 'en/' : '../', U = h.ui, url = l => `${SITE.domain}/${l === 'en' ? 'en/' : ''}${id === 'index' ? '' : id + '.html'}`;
-  const nav = NAV.filter(has).map(n => `<a href="${link(n)}"${n === id ? ' aria-current="page"' : ''}>${C.nav[n]}</a>`).join('');
+  const nav = NAV.filter(has).map(n => `<a href="${link(n)}"${n === id ? ' aria-current="page"' : ''}>${C.top[n] || C.nav[n]}</a>`).join('');
   return `<!DOCTYPE html>
 <html lang="${L}" dir="${L === 'ar' ? 'rtl' : 'ltr'}"${b ? ` data-base="${b}"` : ''}><head><meta charset="utf-8"><title>${T(P.title)}</title>
 <meta name="claude:search" content="Interactive website for a delivery app called ORDERGY: a scroll-driven 3D journey over Cairo that follows one order from shop to customer, in Arabic and English, with pages for merchants and couriers and price calculators.">
@@ -31,7 +31,7 @@ function page(id, L) {
 <link rel="icon" href="${b}icon.png"><link rel="preload" as="font" type="font/woff2" crossorigin href="${b}assets/cairo-${L === 'ar' ? 'arabic' : 'latin'}-wght-normal.woff2"><link rel="stylesheet" href="${b}assets/${css}"><script>document.documentElement.dataset.mode='${id === 'index' ? 'full' : 'page'}'</script>${P.ld ? `<script type="application/ld+json">${JSON.stringify(P.ld)}</script>` : ''}</head>
 <body class="${id === 'index' ? 'home dk' : P.dark ? 'dk p-' + id : 'p-' + id}"><header id="top"><div class="bar"><a class="logo" href="index.html" aria-label="ORDERGY">${mark()}<span>ORDER<i>GY</i></span></a><nav class="nav" aria-label="${U.menu}">${nav}</nav><div class="acts">${id === 'index' ? `<button type="button" class="ic snd" aria-pressed="false" aria-label="${U.sound}" title="${U.sound}"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path class="wv" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/><path class="mt" d="m16 9.500 5 5m0-5-5 5"/></svg></button>` : ''}<a class="ic" data-lang href="${o}${id}.html" hreflang="${L === 'ar' ? 'en' : 'ar'}" aria-label="${L === 'ar' ? 'English' : 'العربية'}">${U.lang}</a><a class="btn" href="${SITE.app}" target="_blank" rel="noopener">${U.open}</a><button type="button" class="ic mb" aria-expanded="false" aria-label="${U.menu}"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button></div></div></header>
 ${id === 'index' ? ld(L) + `<template id="ldt">${ld(L)}</template>` : ''}<div id="stage" aria-hidden="true"><canvas></canvas></div>
-<main id="main" tabindex="-1">${P.body.replaceAll('@/', b)}</main>
+<main id="main" tabindex="-1">${P.body.replaceAll('@/', b).replace('@MARK', `<g transform="scale(1)">${mark('#141210', '#b98a58').replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`).replace('@LOGO', `<span class="logo">${mark('#111', '#fff')}<span>ORDERGY</span></span>`).replace('@BIG', mark()).replaceAll('@MK', mark())}</main>
 <footer id="foot"><div class="ft"><div><a class="logo" href="index.html">${mark()}<span>ORDER<i>GY</i></span></a><p>${T(C.foot)}</p></div>${C.cols.map(c => { const l = c.l.filter(has); return l.length ? `<div><h3>${c.h}</h3><ul>${l.map(n => `<li><a href="${link(n)}">${C.nav[n]}</a></li>`).join('')}</ul></div>` : '' }).join('')}</div><div class="fb"><span>© 2026 ORDERGY</span><span>${C.osm}</span></div></footer>
 <div id="curtain" aria-hidden="true">${mark()}</div><script type="module" src="${b}assets/site.js"></script></body></html>`;
 }

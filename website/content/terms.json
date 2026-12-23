@@ -1,0 +1,652 @@
+{
+ "merchant": [
+  {
+   "h": [
+    "عن أوردرجي",
+    "About ORDERGY"
+   ],
+   "l": [
+    [
+     "أوردرجي منصة تربط التجار والأفراد بمناديب التوصيل. أوردرجي وسيط تقني وتشغيلي. باستخدامك التطبيق فأنت موافق على الشروط دي.",
+     "ORDERGY is a platform that connects merchants and individuals with delivery couriers. ORDERGY is a technical and operational intermediary. By using the app you agree to these terms."
+    ]
+   ]
+  },
+  {
+   "h": [
+    "التسجيل والحساب",
+    "Registration and account"
+   ],
+   "l": [
+    [
+     "تقدر تعدل بياناتك مرة كل أسبوع. التسجيل باسم المتجر ومن غير بطاقة.",
+     "You can edit your details once a week. Registration is under the store name, with no ID."
+    ],
+    [
+     "مناطق الخدمة: القاهرة والجيزة والمدن الجديدة. الإسكندرية متوقفة حالياً، وباقي المحافظات في قايمة الانتظار.",
+     "Service areas: Cairo, Giza and the new cities. Alexandria is paused for now, and the other governorates are on the waiting list."
+    ],
+    [
+     "مواعيد التشغيل من 8 ص لـ11 م بتوقيت مصر. الأوردرات الجديدة بتتوقف لما الرحلة مش هتخلص قبل 11 م، والشحنات اللي خرجت بتكمل.",
+     "Working hours are from 8 AM to 11 PM Egypt time. New orders stop when the trip can't finish before 11 PM, and shipments already out continue."
+    ]
+   ]
+  },
+  {
+   "h": [
+    "الأسعار والأوردر",
+    "Prices and the order"
+   ],
+   "l": [
+    [
+     "التوصيل 100 ج للأوردر داخل منطقة الخدمة، ويشمل لحد 3 كجم. كل كيلو زيادة +20 ج، والحد الأقصى 20 كجم. الاستلام من عندك مجاني من أول أوردر.",
+     "Delivery is 100 EGP per order inside the service area, up to 3 kg. Each extra kg is +20 EGP, and the maximum is 20 kg. Pickup from your place is free from the first order."
+    ],
+    [
+     "الأوردر العاجل (VIP): 200 ج.",
+     "Urgent order (VIP): 200 EGP."
+    ],
+    [
+     "خانة الإجمالي هي المبلغ اللي هيتحصل من العميل شامل الشحن. لو الإجمالي صفر، المندوب بياخد رسوم الشحن منك وقت الاستلام.",
+     "The total field is the amount collected from the customer, including shipping. If the total is zero, the courier takes the shipping fee from you at pickup."
+    ],
+    [
+     "أنت مسؤول عن صحة بيانات العميل والعنوان ودبوس الموقع.",
+     "You are responsible for correct customer details, address and location pin."
+    ],
+    [
+     "الشحنات الهشة مقبولة.",
+     "Fragile shipments are accepted."
+    ],
+    [
+     "تقدر تحجز أوردر لوقت لاحق بتاريخ وساعة.",
+     "You can book an order for later with a date and time."
+    ],
+    [
+     "بتتابع حالة الأوردر: جديد، تم قبول المندوب، في الطريق، محجوز، وبعدها واحدة من: تم التسليم، مرتجع جزئي، مرتجع كلي، ملغي بغرامة أو ملغي بدون غرامة.",
+     "You follow the order status: New, Courier accepted, On the way, Scheduled, then one of: Delivered, Partial return, Full return, Cancelled with a fine or Cancelled without a fine."
+    ],
+    [
+     "رقم تليفونك بيظهر للمندوب بعد ما يقبل الرحلة.",
+     "The courier sees your phone number after accepting the trip."
+    ]
+   ]
+  },
+  {
+   "h": [
+    "التسليم",
+    "Delivery"
+   ],
+   "l": [
+    [
+     "المندوب بيأكد التسليم عند باب العميل من غير كود. بتبعت للعميل لينك التتبع برسالة واتساب جاهزة من الأوردر.",
+     "The courier confirms delivery at the customer's door with no code. You send the customer the tracking link in a ready WhatsApp message from the order."
+    ],
+    [
+     "المندوب بيوصل لحد 150 متر من دبوس العميل عشان يضغط «وصلت»، وبتتابعه على الخريطة.",
+     "The courier gets within 150 m of the customer's pin to tap “Arrived”, and you follow on the map."
+    ],
+    [
+     "لما المندوب يكون قريب 10 دقايق من العميل بيبعتلك رسالة جوه الشات تبلغ العميل، عشان نقلل المرتجع.",
+     "When the courier is 10 minutes away from the customer you get a message in the chat to tell the customer, which reduces returns."
+    ],
+    [
+     "المندوب بيستنى العميل لحد 15 دقيقة، وبعدها بيرجع الأوردر ليك كمرتجع.",
+     "The courier waits for the customer up to 15 minutes, then the order comes back to you as a return."
+    ]
+   ]
+  },
+  {
+   "h": [
+    "الإلغاء والغرامات",
+    "Cancellation and fines"
+   ],
+   "l": [
+    [
+     "الأوردر اللي مفيش مندوب قبله بيفضل مستني، وإلغاؤه قبل قبول المندوب مجاني.",
+     "An order that no courier has accepted stays waiting, and cancelling it before a courier accepts is free."
+    ],
+    [
+     "لو لغيت بعد قبول المندوب: غرامة 20 ج.",
+     "If you cancel after the courier accepts: a 20 EGP fine."
+    ],
+    [
+     "لو المندوب استنى عندك: بيتصل عند 7 دقايق وبيمشي عند 10 دقايق، وغرامة 20 ج عليك.",
+     "If the courier waits at your place: they call at 7 minutes and leave at 10 minutes, and you get a 20 EGP fine."
+    ],
+    [
+     "لو غراماتك غير المدفوعة وصلت 40 ج مش هتقدر تضيف أوردرات جديدة لحد ما تسدد.",
+     "If your unpaid fines reach 40 EGP you can't add new orders until you pay."
+    ]
+   ]
+  },
+  {
+   "h": [
+    "المرتجع",
+    "Returns"
+   ],
+   "l": [
+    [
+     "لو العميل رفض عند الباب، الأوردر بيرجع ليك مع نفس المندوب أو مندوب تاني رايح ناحيتك، برسوم مرتجع 75 ج بالإضافة للتوصيل 100 ج. المندوب بيسجّل تسليم المرتجع، وبتأكد الاستلام من حسابك.",
+     "If the customer refuses at the door, the order comes back to you with the same courier or another one heading your way, with a 75 EGP return fee plus the 100 EGP delivery. The courier records handing over the return, and you confirm receipt from your account."
+    ],
+    [
+     "التسليم الجزئي: بتفعّل «يوجد مرتجع جزئي» وتحدد القطع وأسعارها، والمندوب بيحدد المستلم والمرفوض والتطبيق بيحسب المبلغ. رسوم المرتجع 75 ج على القطع المرفوضة بس.",
+     "Partial delivery: you turn on “Partial return” and enter the items and prices, the courier selects what was accepted and refused, and the app calculates the amount. The 75 EGP return fee applies to the refused items only."
+    ],
+    [
+     "المعاينة عند الاستلام متاحة.",
+     "Inspection on delivery is available."
+    ],
+    [
+     "المرتجع فيه صورة وسبب إجباري. بلاغ التلف خلال 24 ساعة، والإدارة بتحقق في الطرفين وتقرر.",
+     "A return has a photo and a required reason. Damage is reported within 24 hours, and the admin checks both sides and decides."
+    ]
+   ]
+  },
+  {
+   "h": [
+    "التسوية والمحفظة",
+    "Settlement and wallet"
+   ],
+   "l": [
+    [
+     "المندوب بيدفعلك قيمة البضاعة بفودافون كاش أو إنستا باي، إما مقدماً عند الاستلام أو لحظة التسليم. إنت مش بتختار الطريقة، بتوافق عليها في الأوردر.",
+     "The courier pays you the goods value by Vodafone Cash or InstaPay, either in advance at pickup or at the moment of delivery. You don't choose the method, you agree to it in the order."
+    ],
+    [
+     "المندوب بيرفع إثبات التحويل. لو المبلغ ماوصلش اضغط «المبلغ لم يصل» خلال 24 ساعة، والخلاف بيروح للإدارة.",
+     "The courier uploads the transfer proof. If the money didn't arrive, tap “Money not received” within 24 hours, and the dispute goes to the admin."
+    ],
+    [
+     "محفظتك للتسويات والغرامات. تقدر تضيف رصيد من «إضافة رصيد» بفودافون كاش حالياً (إنستا باي قريبًا)، وتسجل وسيلة استلامك من «حسابي».",
+     "Your wallet is for settlements and fines. You can add balance from “Add balance” with Vodafone Cash for now (InstaPay soon), and set your payout method from “My account”."
+    ]
+   ]
+  },
+  {
+   "h": [
+    "الإحالة والمسابقات والتقييم",
+    "Referral, contests and rating"
+   ],
+   "l": [
+    [
+     "الإحالة: 1 ج على كل أوردر متسوّى من حساب انت دعيته. أقل مبلغ لطلب الصرف 100 ج، وبيتدفع يدوياً من الإدارة. الإحالة بتحسب لمن لم يسجل قبل كده.",
+     "Referral: 1 EGP for each settled order from an account you invited. The minimum payout is 100 EGP, paid manually by the admin. Referrals count only for people who have not registered before."
+    ],
+    [
+     "مسابقات التجار: أسبوعياً (من السبت للخميس) كل تاجر يوصل 50 أوردر متسلّم ياخد 100 ج. وشهرياً 500 أوردر = 1000 ج. للإدارة الحق توقف المسابقات أو تغيرها.",
+     "Merchant contests: weekly (Saturday to Thursday), every merchant who reaches 50 delivered orders gets 100 EGP. Monthly, 500 orders = 1000 EGP. Management may stop or change the contests."
+    ],
+    [
+     "التقييم 5 نجوم للمندوب بعد كل أوردر. متوسط تقييمك وعدد أوردراتك ظاهرين للكل، والتعليقات للإدارة ولك فقط.",
+     "You rate the courier from 5 stars after each order. Your average rating and number of orders are visible to everyone, and comments only to the admin and you."
+    ],
+    [
+     "الشكاوى من «حسابي».",
+     "Complaints are sent from “My account”."
+    ]
+   ]
+  },
+  {
+   "h": [
+    "أحكام عامة",
+    "General terms"
+   ],
+   "l": [
+    [
+     "ممنوع شحن أو تداول أي حاجة يمنع القانون المصري نقلها أو تداولها (أسلحة، مخدرات وغيرها). المندوب من حقه يرفض الشحنة، والمرسل أو التاجر هو المسؤول قانونياً.",
+     "Shipping or trading anything prohibited by Egyptian law (weapons, drugs and others) is forbidden. The courier may refuse the shipment, and the sender or merchant is legally responsible."
+    ],
+    [
+     "أقصى قيمة للشحنة 10,000 ج.",
+     "The maximum shipment value is 10,000 EGP."
+    ],
+    [
+     "التعويض عن التلف أو الفقد بحسب القيمة المعلنة للأوردر، بعد تحقق الإدارة.",
+     "Compensation for damage or loss follows the declared order value, after the admin's check."
+    ],
+    [
+     "التحويل الغلط: لو الخطأ من المرسل أو التاجر فهو مسؤوليته. لو الخطأ من المندوب فهو مسؤوليته، وله حق الطعن عند الإدارة.",
+     "Wrong transfer: if the mistake is from the sender or merchant, it is their responsibility. If it is from the courier, it is the courier's responsibility, with the right to appeal to the admin."
+    ],
+    [
+     "بيانات الحساب بتتحفظ بشكل دائم عند الإدارة.",
+     "Account details are kept permanently by the admin."
+    ],
+    [
+     "الشكاوى من «حسابي»، والرد عليها خلال 48 ساعة.",
+     "Complaints are made from “My account”, and answered within 48 hours."
+    ],
+    [
+     "الدعم متاح على واتساب 24 ساعة.",
+     "Support is available on WhatsApp 24 hours a day."
+    ],
+    [
+     "من حق مؤسسة أوردرجي تعديل الشروط وإيقاف الحسابات.",
+     "ORDERGY has the right to change the terms and suspend accounts."
+    ]
+   ]
+  }
+ ],
+ "personal": [
+  {
+   "h": [
+    "عن أوردرجي",
+    "About ORDERGY"
+   ],
+   "l": [
+    [
+     "أوردرجي منصة تربط التجار والأفراد بمناديب التوصيل. أوردرجي وسيط تقني وتشغيلي. باستخدامك التطبيق فأنت موافق على الشروط دي.",
+     "ORDERGY is a platform that connects merchants and individuals with delivery couriers. ORDERGY is a technical and operational intermediary. By using the app you agree to these terms."
+    ]
+   ]
+  },
+  {
+   "h": [
+    "التسجيل والحساب",
+    "Registration and account"
+   ],
+   "l": [
+    [
+     "تقدر تعدل بياناتك مرة كل أسبوع. تغيير نوع الحساب لتاجر من «حسابي».",
+     "You can edit your details once a week. Switch the account type to merchant from “My account”."
+    ],
+    [
+     "مناطق الخدمة: القاهرة والجيزة والمدن الجديدة. الإسكندرية متوقفة حالياً، وباقي المحافظات في قايمة الانتظار.",
+     "Service areas: Cairo, Giza and the new cities. Alexandria is paused for now, and the other governorates are on the waiting list."
+    ],
+    [
+     "مواعيد التشغيل من 8 ص لـ11 م بتوقيت مصر. الأوردرات الجديدة بتتوقف لما الرحلة مش هتخلص قبل 11 م، والشحنات اللي خرجت بتكمل.",
+     "Working hours are from 8 AM to 11 PM Egypt time. New orders stop when the trip can't finish before 11 PM, and shipments already out continue."
+    ]
+   ]
+  },
+  {
+   "h": [
+    "الأسعار",
+    "Prices"
+   ],
+   "l": [
+    [
+     "التوصيل 100 ج للأوردر داخل منطقة الخدمة، ويشمل لحد 3 كجم. كل كيلو زيادة +20 ج، والحد الأقصى 20 كجم للأوردر.",
+     "Delivery is 100 EGP per order inside the service area, up to 3 kg. Each extra kg is +20 EGP, and the maximum is 20 kg per order."
+    ],
+    [
+     "الأوردر العاجل (VIP): 200 ج.",
+     "Urgent order (VIP): 200 EGP."
+    ],
+    [
+     "فيه خيارين: «هترسل» أو «هتستلم». في الاستلام، المندوب بيدفع ثمن الحاجة للمحل وأوردرجي بتسوّي معاه، أو الأوردر يكون مدفوع مقدماً.",
+     "There are two options: “Send” or “Receive”. When receiving, the courier pays the store for the item and ORDERGY settles with the courier, or the order is prepaid."
+    ]
+   ]
+  },
+  {
+   "h": [
+    "الأوردر والتسليم",
+    "Order and delivery"
+   ],
+   "l": [
+    [
+     "بتحدد موقع الطرف التاني بدبوس على الخريطة. المواعيد المحجوزة هي وقت استلام المندوب التقريبي، مش وقت التسليم.",
+     "You set the other side's location with a pin on the map. Booked times are the approximate courier pickup time, not the delivery time."
+    ],
+    [
+     "بتتابع المندوب على الخريطة لحظة بلحظة.",
+     "You follow the courier on the map moment by moment."
+    ],
+    [
+     "المندوب بيأكد تسليم الشحنة عند وصوله ليك، ومفيش كود تسليم تديه.",
+     "The courier confirms delivery on reaching you, and there is no delivery code to give."
+    ],
+    [
+     "المندوب مش بيدّي رقمه، والتواصل بشات التطبيق أو زرار الاتصال.",
+     "The courier doesn't share a personal number. Contact is by the app chat or the call button."
+    ],
+    [
+     "المندوب بيستنى المستلم لحد 15 دقيقة من وصوله، وبعدها بيرجع الأوردر للمرسل كمرتجع.",
+     "The courier waits for the recipient up to 15 minutes after arriving, then the order goes back to the sender as a return."
+    ]
+   ]
+  },
+  {
+   "h": [
+    "الإلغاء والغرامات والمرتجع",
+    "Cancellation, fines and returns"
+   ],
+   "l": [
+    [
+     "الأوردر اللي مفيش مندوب قبله بيفضل مستني.",
+     "An order that no courier has accepted stays waiting."
+    ],
+    [
+     "لو لغيت بعد قبول المندوب: غرامة 20 ج.",
+     "If you cancel after the courier accepts: a 20 EGP fine."
+    ],
+    [
+     "انتظار المندوب عند الاستلام أكتر من 10 دقايق: غرامة 20 ج.",
+     "Making the courier wait more than 10 minutes at pickup: a 20 EGP fine."
+    ],
+    [
+     "لو غراماتك غير المدفوعة وصلت 40 ج مش هتقدر تعمل أوردرات جديدة لحد ما تسدد.",
+     "If your unpaid fines reach 40 EGP you can't make new orders until you pay."
+    ],
+    [
+     "لو الأوردر اترفض عند الباب بيرجع للمرسل برسوم مرتجع 75 ج بالإضافة للتوصيل. - المعاينة عند الاستلام متاحة. التسليم الجزئي متاح، ورسوم المرتجع 75 ج على القطع المرفوضة بس.",
+     "If the order is refused at the door it goes back to the sender with a 75 EGP return fee plus delivery. - Inspection on delivery is available. Partial delivery is available, and the 75 EGP return fee applies to the refused items only."
+    ],
+    [
+     "بلاغ التلف خلال 24 ساعة، والإدارة بتحقق وتقرر.",
+     "Damage is reported within 24 hours, and the admin checks and decides."
+    ]
+   ]
+  },
+  {
+   "h": [
+    "المحفظة والإحالة",
+    "Wallet and referral"
+   ],
+   "l": [
+    [
+     "محفظتك للغرامات والمستحقات، وتقدر تضيف رصيد من «إضافة رصيد» بفودافون كاش حالياً (إنستا باي قريبًا).",
+     "Your wallet is for fines and dues, and you can add balance from “Add balance” with Vodafone Cash for now (InstaPay soon)."
+    ],
+    [
+     "الإحالة: 1 ج على كل أوردر متسوّى من حساب انت دعيته. أقل مبلغ لطلب الصرف 100 ج، وبيتدفع يدوياً من الإدارة. الإحالة بتحسب لمن لم يسجل قبل كده.",
+     "Referral: 1 EGP for each settled order from an account you invited. The minimum payout is 100 EGP, paid manually by the admin. Referrals count only for people who have not registered before."
+    ],
+    [
+     "التقييم 5 نجوم للمندوب بعد كل أوردر.",
+     "You rate the courier from 5 stars after each order."
+    ],
+    [
+     "الشكاوى من «حسابي».",
+     "Complaints are sent from “My account”."
+    ]
+   ]
+  },
+  {
+   "h": [
+    "أحكام عامة",
+    "General terms"
+   ],
+   "l": [
+    [
+     "ممنوع شحن أو تداول أي حاجة يمنع القانون المصري نقلها أو تداولها (أسلحة، مخدرات وغيرها). المندوب من حقه يرفض الشحنة، والمرسل أو التاجر هو المسؤول قانونياً.",
+     "Shipping or trading anything prohibited by Egyptian law (weapons, drugs and others) is forbidden. The courier may refuse the shipment, and the sender or merchant is legally responsible."
+    ],
+    [
+     "أقصى قيمة للشحنة 10,000 ج.",
+     "The maximum shipment value is 10,000 EGP."
+    ],
+    [
+     "التعويض عن التلف أو الفقد بحسب القيمة المعلنة للأوردر، بعد تحقق الإدارة.",
+     "Compensation for damage or loss follows the declared order value, after the admin's check."
+    ],
+    [
+     "التحويل الغلط: لو الخطأ من المرسل أو التاجر فهو مسؤوليته. لو الخطأ من المندوب فهو مسؤوليته، وله حق الطعن عند الإدارة.",
+     "Wrong transfer: if the mistake is from the sender or merchant, it is their responsibility. If it is from the courier, it is the courier's responsibility, with the right to appeal to the admin."
+    ],
+    [
+     "بيانات الحساب بتتحفظ بشكل دائم عند الإدارة.",
+     "Account details are kept permanently by the admin."
+    ],
+    [
+     "الشكاوى من «حسابي»، والرد عليها خلال 48 ساعة.",
+     "Complaints are made from “My account”, and answered within 48 hours."
+    ],
+    [
+     "الدعم متاح على واتساب 24 ساعة.",
+     "Support is available on WhatsApp 24 hours a day."
+    ],
+    [
+     "من حق مؤسسة أوردرجي تعديل الشروط وإيقاف الحسابات.",
+     "ORDERGY has the right to change the terms and suspend accounts."
+    ]
+   ]
+  }
+ ],
+ "courier": [
+  {
+   "h": [
+    "عن أوردرجي",
+    "About ORDERGY"
+   ],
+   "l": [
+    [
+     "أوردرجي منصة تربط التجار والأفراد بمناديب التوصيل. أوردرجي وسيط تقني وتشغيلي. باستخدامك التطبيق فأنت موافق على الشروط دي.",
+     "ORDERGY is a platform that connects merchants and individuals with delivery couriers. ORDERGY is a technical and operational intermediary. By using the app you agree to these terms."
+    ]
+   ]
+  },
+  {
+   "h": [
+    "التسجيل والحساب",
+    "Registration and account"
+   ],
+   "l": [
+    [
+     "التسجيل بالإيميل وكلمة السر. الاسم لازم يكون من جزأين على الأقل، ورقم الموبايل لازم يكون رقم مصري صحيح.",
+     "Registration is by email and password. The name must have at least two parts, and the mobile must be a valid Egyptian number."
+    ],
+    [
+     "لازم تكون بياناتك صحيحة.",
+     "Your details must be correct."
+    ],
+    [
+     "اسمك لازم يطابق بطاقتك ومش بتعدله بنفسك. رقم قومي واحد لا يفتح أكتر من حساب. تعديل بياناتك (التليفون ووسيلة الدفع...) بمراجعة الإدارة.",
+     "Your name must match your ID and you can't edit it yourself. One national ID can't open more than one account. Changes to your details (phone, payout method...) are reviewed by the admin."
+    ],
+    [
+     "الحساب بيتفتح على طول. المستندات (بطاقة، صورة شخصية، فيديو سيلفي بتلف فيه في 4 اتجاهات، وصور المركبة والرخص لو عربية أو موتوسيكل أو نقل) بترفعها من «مستنداتي» قبل قبول أول رحلة، والإدارة بتراجعها.",
+     "The account opens right away. You upload the documents (ID, profile photo, a selfie video turning in 4 directions, and vehicle photos and licences for a car, motorcycle or truck) from “My documents” before accepting your first trip, and the admin reviews them."
+    ],
+    [
+     "فيش وتشبيه باسم الشركة خلال 30 يوم من التفعيل. بعدها مش بتظهرلك رحلات جديدة لحد ما ترفعه وتتعتمد، وتقدر تخلص أوردراتك وتسوياتك.",
+     "A criminal record addressed to the company is required within 30 days of activation. After that no new trips appear until you upload it and it is approved, and you can finish your orders and settlements."
+    ],
+    [
+     "مناطق الخدمة: القاهرة والجيزة والمدن الجديدة. الإسكندرية متوقفة حالياً، وباقي المحافظات في قايمة الانتظار.",
+     "Service areas: Cairo, Giza and the new cities. Alexandria is paused for now, and the other governorates are on the waiting list."
+    ],
+    [
+     "مواعيد التشغيل من 8 ص لـ11 م بتوقيت مصر. الأوردرات الجديدة بتتوقف لما الرحلة مش هتخلص قبل 11 م، والشحنات اللي خرجت بتكمل.",
+     "Working hours are from 8 AM to 11 PM Egypt time. New orders stop when the trip can't finish before 11 PM, and shipments already out continue."
+    ]
+   ]
+  },
+  {
+   "h": [
+    "الرحلات",
+    "Trips"
+   ],
+   "l": [
+    [
+     "الرحلة بتتجمع على خط سير واحد، وبتقدر تقبلها حتى لو أوردر واحد. الحد الأقصى 10 أوردرات في الرحلة (عجلة 5، مشي 3).",
+     "A trip is grouped on one route, and you can accept it even with a single order. The maximum is 10 orders per trip (5 by bicycle, 3 on foot)."
+    ],
+    [
+     "بتشوف كل الرحلات المتاحة من الأقرب للأبعد، وبيظهرلك أسماء المناطق بس. العنوان التفصيلي ورقم التاجر بيظهروا بعد القبول.",
+     "You see all available trips from the nearest to the farthest, with area names only. The detailed address and the merchant's number appear after accepting."
+    ],
+    [
+     "ممكن يتعرض عليك أوردر زيادة على خط سيرك بحد أقصى 10 دقايق زيادة لكل أوردر، وإنت اللي بتقرر.",
+     "You may be offered an extra order on your route, adding at most 10 minutes per order, and you decide."
+    ],
+    [
+     "أقصى حمولة للرحلة: مشي أو عجلة 15 كجم، موتوسيكل 25، عربية 35، نقل 100.",
+     "Maximum trip load: on foot or bicycle 15 kg, motorcycle 25, car 35, truck 100."
+    ],
+    [
+     "لازم تستخدم المركبة المسجلة بس. أي تلاعب يتكشف: إيقاف الحساب نهائياً.",
+     "You must use the registered vehicle only. Any tampering found: permanent account suspension."
+    ],
+    [
+     "زرار «نشط» لما تقفله بيوقف عروض رحلات جديدة بس. تتبع موقعك بيفضل شغال في الرحلة الجارية حتى لو قفلت التطبيق، لأنك ماسك العهدة. تشغيل «نشط» محتاج إذن الموقع.",
+     "Turning off the “Active” button stops new trip offers only. Your location stays tracked during the current trip even if you close the app, because you hold the custody. Turning on “Active” needs location permission."
+    ],
+    [
+     "مواعيد التشغيل بتتحسب وإنت بتقبل الرحلة.",
+     "Working hours are checked when you accept the trip."
+    ]
+   ]
+  },
+  {
+   "h": [
+    "التسليم",
+    "Delivery"
+   ],
+   "l": [
+    [
+     "بتوصل لحد 150 متر من دبوس العميل عشان تضغط «وصلت».",
+     "You must be within 150 m of the customer's pin to tap “Arrived”."
+    ],
+    [
+     "لما تبقى قريب 10 دقايق من العميل لازم تبعت للتاجر رسالة جاهزة في شات الأوردر.",
+     "When you are 10 minutes away from the customer you must send the merchant a ready message in the order chat."
+    ],
+    [
+     "بتأكد التسليم عند باب العميل بعد زرار «وصلت» من غير كود. الكود بيتستخدم بس لما بتسلّم مرتجع لمندوب تاني.",
+     "You confirm delivery at the customer's door after tapping “Arrived”, with no code. The code is used only when you hand a return to another courier."
+    ],
+    [
+     "لو العميل ما ردش: بتستنى 10 دقايق من «وصلت»، وبعدها تقدر تمشي وترجع الأوردر للتاجر كمرتجع من غير غرامة.",
+     "If the customer doesn't answer: you wait 10 minutes after “Arrived”, then you can leave and return the order to the merchant with no fine."
+    ],
+    [
+     "انتظار التاجر: تتصل عند 7 دقايق وتمشي عند 10 دقايق، والتاجر عليه غرامة 20 ج (15 ليك).",
+     "Waiting for the merchant: you call at 7 minutes and leave at 10 minutes, and the merchant gets a 20 EGP fine (15 for you)."
+    ],
+    [
+     "مرتجع: بتسجل المرتجع بصورة للطرد وسبب إجباري، وبتسجّل تسليمه للتاجر، وبيأكد الاستلام. بتتعرضلك أوردرات على طريق رجوعك. ممكن تسلم المرتجع لمندوب تاني، وتفضل مسؤول لحد ما يأكد. رسوم المرتجع على التاجر 75 ج (60 ليك).",
+     "Return: you record the return with a photo of the parcel and a required reason, and record handing it to the merchant, who confirms receipt. You are offered orders on your way back. You can hand the return to another courier, and you stay responsible until they confirm. The return fee on the merchant is 75 EGP (60 for you)."
+    ],
+    [
+     "التسليم الجزئي: بتحدد القطع المستلمة والمرفوضة وبيتحسب المبلغ، رسوم المرتجع 75 ج على القطع المرفوضة بس.",
+     "Partial delivery: you select the accepted and refused items and the amount is calculated. The 75 EGP return fee applies to the refused items only."
+    ],
+    [
+     "المعاينة عند الاستلام متاحة.",
+     "Inspection on delivery is available."
+    ],
+    [
+     "بلاغ التلف خلال 24 ساعة. الإدارة بتحقق في الطرفين وتقرر في التلف والسرقة.",
+     "Damage is reported within 24 hours. The admin checks both sides and decides on damage and theft."
+    ]
+   ]
+  },
+  {
+   "h": [
+    "الإلغاء والغرامات",
+    "Cancellation and fines"
+   ],
+   "l": [
+    [
+     "أول إلغاء تحذير، وبعدها غرامة 20 ج. لو لغيت بعد الوصول أو الاقتراب من العميل أو بعد رسالة الـ10 دقايق: غرامة 20 ج فوراً من أول مرة.",
+     "The first cancellation is a warning, then a 20 EGP fine. Cancelling after arriving, near the customer, or after the 10-minute message: a 20 EGP fine right away from the first time."
+    ],
+    [
+     "تزوير إثبات تحويل أو بيانات: غرامة أو إيقاف الحساب.",
+     "Forging a transfer proof or details: a fine or account suspension."
+    ]
+   ]
+  },
+  {
+   "h": [
+    "التسوية والرصيد",
+    "Settlement and balance"
+   ],
+   "l": [
+    [
+     "بتدفع للتاجر قيمة البضاعة بفودافون كاش أو إنستا باي، إما مقدماً عند الاستلام أو لحظة التسليم، وبتختار وقت وصولك للتاجر. التحصيل لحظي، فالتحويل وقت التسليم.",
+     "You pay the merchant the goods value by Vodafone Cash or InstaPay, either in advance at pickup or at the moment of delivery, and you choose when you reach the merchant. Settlement is instant, so the transfer is made on delivery."
+    ],
+    [
+     "بترفع إثبات التحويل، والرحلة اللي بعدها بتفتح بمجرد الرفع. التاجر عنده 24 ساعة للاعتراض، والخلاف بيروح للإدارة وبتوصلك إشعار وزرار «مراجعة».",
+     "You upload the transfer proof, and the next trip opens as soon as it is uploaded. The merchant has 24 hours to object. A dispute goes to the admin and you get a notification with a “Review” button."
+    ],
+    [
+     "رصيدك مدفوع مقدماً. عمولة المنصة بتتحجز لما تأكد الاستلام من التاجر، وبتتفك عند التسوية. أول 5 أوردرات متسلّمة بدون عمولة. التقسيم في البداية 80 ج للمندوب و20 ج لأوردرجي من كل 100 ج.",
+     "Your balance is prepaid. The platform commission is held when you confirm pickup from the merchant and released at settlement. The first 5 delivered orders have no commission. The initial split is 80 EGP for the courier and 20 EGP for ORDERGY out of every 100 EGP."
+    ],
+    [
+     "إضافة الرصيد من «إضافة رصيد» بفودافون كاش حالياً (إنستا باي قريبًا). بتحول وتدخل رقم المرجع الحقيقي، ولا يُستخدم الرقم إلا مرة واحدة.",
+     "Add balance from “Add balance” with Vodafone Cash for now (InstaPay soon). You transfer and enter the real reference number, and each number is used only once."
+    ],
+    [
+     "لو عندك 50 رحلة أو أكتر تقدر تشتغل برصيد سالب لحد عمولة 10 أوردرات. ده دين تسدده خلال 48 ساعة من أول ما يبدأ وإلا الحساب يتوقف. الحساب مش بيتوقف وإنت ماسك عهدة أو تسوية مفتوحة، وتقدر تقدم طعن.",
+     "If you have 50 trips or more you can work with a negative balance up to the commission of 10 orders. This is a debt to pay within 48 hours of its start, otherwise the account is suspended. The account is not suspended while you hold custody or an open settlement, and you can submit an appeal."
+    ],
+    [
+     "وسيلة الدفع المسجلة (فودافون كاش أو إنستا باي) بتتدفع عليها البونص وجوايز المسابقات.",
+     "Bonuses and contest prizes are paid to the registered payment method (Vodafone Cash or InstaPay)."
+    ]
+   ]
+  },
+  {
+   "h": [
+    "البونص والإحالة والتقييم",
+    "Bonus, referral and rating"
+   ],
+   "l": [
+    [
+     "بونص: 100 ج لما توصل 15 أوردر في اليوم.",
+     "Bonus: 100 EGP when you deliver 15 orders in a day."
+    ],
+    [
+     "الإحالة: 1 ج على كل أوردر متسوّى من حساب انت دعيته. أقل مبلغ لطلب الصرف 100 ج، وبيتدفع يدوياً من الإدارة. الإحالة بتحسب لمن لم يسجل قبل كده.",
+     "Referral: 1 EGP for each settled order from an account you invited. The minimum payout is 100 EGP, paid manually by the admin. Referrals count only for people who have not registered before."
+    ],
+    [
+     "التقييم 5 نجوم. متوسط تقييمك وعدد رحلاتك ظاهرين، والتعليقات للإدارة ولك فقط.",
+     "Ratings are from 5 stars. Your average rating and number of trips are visible, and comments only to the admin and you."
+    ],
+    [
+     "الشكاوى من «حسابي».",
+     "Complaints are sent from “My account”."
+    ]
+   ]
+  },
+  {
+   "h": [
+    "أحكام عامة",
+    "General terms"
+   ],
+   "l": [
+    [
+     "ممنوع شحن أو تداول أي حاجة يمنع القانون المصري نقلها أو تداولها (أسلحة، مخدرات وغيرها). المندوب من حقه يرفض الشحنة، والمرسل أو التاجر هو المسؤول قانونياً.",
+     "Shipping or trading anything prohibited by Egyptian law (weapons, drugs and others) is forbidden. The courier may refuse the shipment, and the sender or merchant is legally responsible."
+    ],
+    [
+     "أقصى قيمة للشحنة 10,000 ج.",
+     "The maximum shipment value is 10,000 EGP."
+    ],
+    [
+     "التعويض عن التلف أو الفقد بحسب القيمة المعلنة للأوردر، بعد تحقق الإدارة.",
+     "Compensation for damage or loss follows the declared order value, after the admin's check."
+    ],
+    [
+     "التحويل الغلط: لو الخطأ من المرسل أو التاجر فهو مسؤوليته. لو الخطأ من المندوب فهو مسؤوليته، وله حق الطعن عند الإدارة.",
+     "Wrong transfer: if the mistake is from the sender or merchant, it is their responsibility. If it is from the courier, it is the courier's responsibility, with the right to appeal to the admin."
+    ],
+    [
+     "بيانات الحساب بتتحفظ بشكل دائم عند الإدارة.",
+     "Account details are kept permanently by the admin."
+    ],
+    [
+     "الشكاوى من «حسابي»، والرد عليها خلال 48 ساعة.",
+     "Complaints are made from “My account”, and answered within 48 hours."
+    ],
+    [
+     "الدعم متاح على واتساب 24 ساعة.",
+     "Support is available on WhatsApp 24 hours a day."
+    ],
+    [
+     "من حق مؤسسة أوردرجي تعديل الشروط وإيقاف الحسابات.",
+     "ORDERGY has the right to change the terms and suspend accounts."
+    ]
+   ]
+  }
+ ]
+}
