@@ -4,15 +4,17 @@ export const HOME = {
     title: 'أوردرجي | ORDERGY: من باب متجرك لباب عميلك',
     desc: 'بنوصّل أوردراتك في القاهرة والجيزة والمدن الجديدة مع أقرب مندوب، وتشوفه على الخريطة، وفلوسك توصلك على طول.',
     slogan: 'غيّرنا مفهوم الشحن في مصر',
+    fix: ['جنيه لحد {baseKg} كيلو', 'جنيه لكل كيلو زيادة'],
     gate: { h: 'إنت مين؟', p: 'اختار، وهنوريك رحلتك.', merchant: ['أنا تاجر', 'عندي أوردرات وعايز أوصّلها'], courier: ['أنا مندوب', 'عايز أوصّل وأكسب'] },
     // كل رحلة: نصوص مشاهدها بالترتيب. الترتيب نفسه في src/journey.js
     roles: {
-      merchant: { sw: 'إنت مندوب؟ شوف رحلتك', rail: ['البداية', 'الأوردر', 'أقرب مندوب', 'بياخده منك', 'في الطريق', 'فلوسك', 'التطبيق', 'الآخر'],
+      merchant: { sw: 'إنت مندوب؟ شوف رحلتك', rail: ['البداية', 'الأوردر', 'شحن ثابت', 'أقرب مندوب', 'بياخده منك', 'في الطريق', 'فلوسك', 'التطبيق', 'الآخر'],
         scenes: [
           { h: 'من بابك\nلباب عميلك.', b: [['سجّل كتاجر', 'app', 0, 'register-merchant']] },
           { k: 'أول حاجة', h: 'اكتب الأوردر\nوالباقي علينا.', p: 'اسم العميل وعنوانه والوزن، ودوس نشر. وهتشوف الشحن بكام قبل ما تأكد.' },
+          { k: 'من غير مفاجآت', h: 'شحن ثابت\nقريب أو بعيد.', p: 'السعر على الوزن، مش على المسافة. نفس السعر لأي مكان بنوصّله.' },
           { k: 'في ساعتها', h: 'أقرب مندوب\nهو اللي هيجيلك.', p: 'أول ما مندوب يوافق، هتشوفه جاي لك على الخريطة.' },
-          { k: 'من عندك', h: 'المندوب وصل\nوخد الأوردر.', p: 'بييجي لحد باب المحل. ولو هيدفع كاش، بتاخد فلوسك ساعتها.' },
+          { k: 'من عندك', h: 'المندوب وصل\nوخد الأوردر.', p: 'بييجي لحد بابك. ولو هيدفع كاش، بتاخد فلوسك ساعتها.' },
           { k: 'في الطريق', h: 'الأوردر ماشي\nوإنت شايفه.', p: 'إنت وعميلك تشوفوا المندوب على الخريطة لحد الباب.' },
           { k: 'وصل', h: 'العميل استلم\nوفلوسك وصلت.', p: 'ده مثال لأوردر بـ500 جنيه.' },
           { k: 'التطبيق', h: 'شغلك كله على موبايلك.' },
@@ -39,12 +41,14 @@ export const HOME = {
     title: 'ORDERGY: from your store door to your customer’s door',
     desc: 'ORDERGY delivers for merchants and individuals in Cairo, Giza and the new cities, matching every order with the nearest courier, with live tracking and clear collection.',
     slogan: 'We changed the way Egypt ships',
+    fix: ['EGP up to {baseKg} kg', 'EGP per extra kg'],
     gate: { h: 'Who are you?', p: 'Choose, and we’ll show you your journey.', merchant: ['I’m a merchant', 'I have orders to deliver'], courier: ['I’m a courier', 'I want to deliver and earn'] },
     roles: {
-      merchant: { sw: 'A courier? See your journey', rail: ['Start', 'The order', 'Nearest courier', 'Pick-up', 'On the way', 'Your money', 'The app', 'The end'],
+      merchant: { sw: 'A courier? See your journey', rail: ['Start', 'The order', 'Fixed price', 'Nearest courier', 'Pick-up', 'On the way', 'Your money', 'The app', 'The end'],
         scenes: [
           { h: 'From your door\nto theirs.', b: [['Sign up as a merchant', 'app', 0, 'register-merchant']] },
           { k: 'First', h: 'Write the order\nleave the rest to us.', p: 'The customer’s name, address and the weight, then publish. You see the shipping price before you confirm.' },
+          { k: 'No surprises', h: 'Fixed shipping\nnear or far.', p: 'The price depends on weight, not distance. It is the same anywhere we deliver.' },
           { k: 'Right away', h: 'The nearest courier\nis the one who comes.', p: 'Once a courier accepts, you see them coming on the map.' },
           { k: 'From your door', h: 'The courier is here\nand takes the order.', p: 'They come to your shop. If they pay cash, you get your money on the spot.' },
           { k: 'On the way', h: 'Your order is moving\nand you can see it.', p: 'You and your customer follow the courier on the map, all the way to the door.' },

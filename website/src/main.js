@@ -50,7 +50,7 @@ const rtl = () => root.dir === 'rtl' ? 1 : -1, tall = () => innerWidth / innerHe
 const phoneFor = () => phone?.load(SCREENS[role], root.lang);
 const load = e => { if (!e.dataset.src) return; e.src = innerWidth <= 820 && e.classList.contains('fg') ? e.dataset.src.replace('.webp', '-m.webp') : e.dataset.src; e.removeAttribute('data-src') };
 /** fetch only what is needed now and next */
-function feed(i, force) { if (i === fed && !force) return; fed = i; const l = plans.slice(i).filter(s => s.film).slice(0, 2).map(s => s.seg); film.poster(l[0] || plans.findLast(s => s.film).seg, l[1]); film.want(l); shots.forEach(e => { if (+e.dataset.i <= i + 1) $$('[data-src]', e).forEach(load) }); if (i > 1) phoneFor() }
+function feed(i, force) { if (i === fed && !force) return; fed = i; const l = plans.slice(i).filter(s => s.film).slice(0, 2).map(s => s.piece); film.poster(l[0] || plans.findLast(s => s.film).piece, l[1]); film.want(l); shots.forEach(e => { if (+e.dataset.i <= i + 1) $$('[data-src]', e).forEach(load) }); if (i > 1) phoneFor() }
 function overlay(q, i, t) {
   for (const s of S) { const w = .016, k = s.i ? 1 : sm(s.a, s.a + w * 1.6, q), o = s.o ? 0 : sm(s.b - w, s.b, q), vis = k > .002 && o < .998; if (vis !== s.v) { s.v = vis; s.el.classList.toggle('on', vis) } if (vis) { const kk = k.toFixed(2) + o.toFixed(2); if (kk !== s.kk) { s.kk = kk; s.el.style.setProperty('--k', k.toFixed(3)); s.el.style.setProperty('--o', o.toFixed(3)); s.el.inert = k < .6 || o > .5 } } const sh = vis && k > .35 && o < .55; if (sh !== s.sh) { s.sh = sh; s.el.classList.toggle('sh', sh) } }
   const jr = $(`.jr[data-r=${role}]`, home), seg = plans[i].seg;
@@ -63,12 +63,12 @@ function overlay(q, i, t) {
 /* ---------- frame loop ---------- */
 let last = 0; const mo = { x: 0, y: 0, sx: 0, sy: 0 };
 function render(q, dt) {
-  let i = plans.findIndex(s => q < s.b); if (i < 0) i = plans.length - 1; const s = plans[i], t = cl((q - s.a) / (s.b - s.a)), at = (s, t) => SEG[s.seg][0] + (SEG[s.seg][1] - SEG[s.seg][0]) * t; feed(i);
-  let k, k2 = 0, m = 0; if (!s.film) { const b = plans.slice(0, i).findLast(x => x.film), n = plans.slice(i).find(x => x.film); k = b && (t < .5 && !s.photo || !n) ? at(b, 1) : at(n, 0) } else { const n = plans[i + 1]; k = at(s, t); if (n?.film && Math.abs(SEG[n.seg][0] - SEG[s.seg][1]) > .004) { m = sm(.84, 1, t); k2 = at(n, 0) } }
+  let i = plans.findIndex(s => q < s.b); if (i < 0) i = plans.length - 1; const s = plans[i], t = cl((q - s.a) / (s.b - s.a)), at = (s, t) => SEG[s.piece][0] + (SEG[s.piece][1] - SEG[s.piece][0]) * t; feed(i);
+  let k, k2 = 0, m = 0; if (!s.film) { const b = plans.slice(0, i).findLast(x => x.film), n = plans.slice(i).find(x => x.film); k = b && (t < .5 && !s.photo || !n) ? at(b, 1) : at(n, 0) } else { const n = plans[i + 1]; k = at(s, t); if (n?.film && Math.abs(SEG[n.piece][0] - SEG[s.piece][1]) > .004) { m = sm(.84, 1, t); k2 = at(n, 0) } }
   const f = !i ? (0) : s.seg === 'Z' || s.seg === 'P' ? 0 : sm(0, .14, t) * (1 - sm(.88, 1, t)); mo.sx += (mo.x - mo.sx) * Math.min(1, dt * 3); mo.sy += (mo.y - mo.sy) * Math.min(1, dt * 3);
   if (!(s.seg === 'P' && t > .08 && t < .94)) film.draw(k, k2, m, (film.land ? f * .17 * rtl() : 0) + mo.sx * .005, (film.land ? 0 : f * .06) - mo.sy * .004, dt);
   const b = phone ? phone.frame(s.seg === 'P' ? t : 0, dt, tall()) : -1; if (b !== beatI) { beatI = b; $$(`.jr[data-r=${role}] .beats span`, home).forEach((e, j) => e.classList.toggle('on', j === b)) }
-  for (const e of shots) { const j = +e.dataset.i, u = j === i ? 1 - sm(.82, 1, t) : j === i + 1 ? sm(.82, 1, t) : 0, on = u > .003; if (on !== e.on) { e.on = on; e.classList.toggle('on', on) } if (on) { const x = j === i ? t : 0; e.style.cssText = `--a:${u.toFixed(3)};--t:${x.toFixed(4)};--mx:${mo.sx.toFixed(3)};--my:${mo.sy.toFixed(3)}` } }
+  for (const e of shots) { const j = +e.dataset.i, u = j === i ? (plans[i + 1]?.photo ? 1 : 1 - sm(.82, 1, t)) : j === i + 1 ? sm(.82, 1, t) : 0, on = u > .003; if (on !== e.on) { e.on = on; e.classList.toggle('on', on) } if (on) { const x = j === i ? t : 0; e.style.cssText = `--a:${u.toFixed(3)};--t:${x.toFixed(4)};--mx:${mo.sx.toFixed(3)};--my:${mo.sy.toFixed(3)}` } }
   const lit = s.seg === 'V' && t > .16 && t < .9; if (lit !== wasLit) { wasLit = lit; document.body.classList.toggle('lit', lit) }
   if (s.seg === 'V') { const v = $(`.jr[data-r=${role}] .vs`, home), n = v.children.length, u0 = cl((t - .17) / .6) * (n - 1), u = Math.floor(u0) + sm(.22, .78, u0 % 1), a = Math.round(u); v.style.setProperty('--u', u.toFixed(3)); if (a !== v.a) { v.a = a; [...v.children].forEach((e, j) => e.classList.toggle('on', j === a)) } }
   overlay(q, i, t); sound.tick(s.seg === 'P' ? .8 : k > .752 ? k + .152 : k)
