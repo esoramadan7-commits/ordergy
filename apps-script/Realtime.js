@@ -239,6 +239,8 @@ function ogOrderChanged_(before, after) {
   var pool = ogInPool_(before) !== ogInPool_(after), was = String(before.CourierID || ''), now = String(after.CourierID || '');
   // an order waiting for a courier was edited: everyone who sees it must see the new price, address or time
   if (!pool && ogInPool_(after)) pool = ['TotalAmount', 'DeliveryFee', 'CourierEarning', 'PickupAddress', 'PickupArea', 'PickupMapURL', 'DeliveryAddress', 'DeliveryArea', 'DeliveryLat', 'DeliveryLng', 'ScheduledFor', 'ShippingPayer', 'PiecesJSON'].some(function (k) { return String(after[k] == null ? '' : after[k]) !== String(before[k] == null ? '' : before[k]); });
+  // the chat keeps a 20-second copy of who is on the order: drop it so the chat opens (or closes) with the change
+  if (was !== now || before.Status !== after.Status || before.MerchantReturnConfirmed !== after.MerchantReturnConfirmed) { try { CacheService.getScriptCache().remove('og58o:' + after.OrderID); } catch (e) {} }
   var ids = [after.MerchantID, was, now, after.ReturnCarrierID];
   if (String(after.ReturnTransferJSON || '') !== String(before.ReturnTransferJSON || '')) {   // a return moving between couriers is an offer too
     var rt = returnTransferRecord_(after) || {};
