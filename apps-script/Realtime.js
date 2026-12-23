@@ -308,6 +308,12 @@ function ogPushCourier_(courierID, orderID, key, title, body) {
   });
 }
 
+/** The alert follows the same distance rule as the list: VIP and Standard orders alert only couriers not known to be farther than NEAR_KM from the pickup. */
+function pushOfferNear_(o, u) {
+  var here = dispatchLastSeenAt_(u.UserID), pk = here && dispatchPickup_(o);
+  return !pk || haversineKm_(here, pk) <= DISPATCH_NEAR_KM;
+}
+
 /** "New trip available" to daily couriers who are on duty with nothing in hand. At most one per courier per minute. */
 function pushNewOffer_(o) {
   if (!isDue_(o) || !hoursClock_().open) return;
@@ -316,7 +322,7 @@ function pushNewOffer_(o) {
   readTable_(APP.SHEETS.ORDERS).forEach(function (x) { if (x.CourierID && ['Assigned', 'PickedUp'].indexOf(String(x.Status)) >= 0) busy[String(x.CourierID)] = 1; });
   var ids = readTable_(APP.SHEETS.USERS).filter(function (u) {
     return String(u.Role) === 'courier' && String(u.AccountStatus) === 'Active' && bool_(u.Available) && bool_(u.IsDemo) === bool_(o.IsDemo) &&
-      courierWorkMode_(u) === 'daily' && !busy[String(u.UserID)];
+      courierWorkMode_(u) === 'daily' && !busy[String(u.UserID)] && pushOfferNear_(o, u);
   }).map(function (u) { return String(u.UserID); });
   if (!ids.length) return;
   var hit = cache.getAll(ids.map(function (id) { return 'OFP_' + id; })) || {}, mark = {};

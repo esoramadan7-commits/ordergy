@@ -10,7 +10,7 @@ const ctx = vm.createContext({ console, APP: { SHEETS: { ORDERS: 'Orders', USERS
   readTable_: n => db[n], getOrder_: id => db.Orders.find(o => o.OrderID === id) || null, bool_: v => v === true || String(v).toLowerCase() === 'true', pushEnabled_: () => true,
   updateRowWhere_: (n, p, c) => { const r = db[n].find(p); if (!r) throw Error('missing'); log.push('write'); Object.assign(r, c) },
   sendPush_: e => { log.push({ push: e.title, to: e.userIDs || e.userID }) }, pushCourierNewTrip_: (o, c) => log.push({ push: 'رحلة جديدة', to: c }), isDue_: () => true, hoursClock_: () => ({ open: true }),
-  courierWorkMode_: u => u.WorkMode, returnTransferRecord_: o => { try { return JSON.parse(o.ReturnTransferJSON) } catch (e) { return null } }, chatPreview_: t => t });
+  courierWorkMode_: u => u.WorkMode, returnTransferRecord_: o => { try { return JSON.parse(o.ReturnTransferJSON) } catch (e) { return null } }, chatPreview_: t => t, dispatchLastSeenAt_: () => null });   // no known position: everybody available is alerted (the distance rule itself is in tools/e2e/rules.js)
 vm.runInContext(fs.readFileSync(path.join(AS, 'Realtime.js'), 'utf8') + '\nrtSigToken_=function(i){return i};rtPatch_=function(p,b){LOG(b)};\n' + ['ogInnerLock_', 'withLock_', 'updateOrder_', 'ogLiveBust_'].map(n => n === 'ogLiveBust_' ? code.match(/function ogLiveBust_[^\n]+/)[0] : grab(n)).join('\n') + '\nfunction actor(a){OG_ACTOR_=a}', Object.assign(ctx, { LOG: b => log.push({ sig: b }) }));
 const ok = (c, m) => { console.log((c ? '✅ ' : '❌ ') + m); if (!c) process.exitCode = 1 };
 const go = (actor, f) => { log.length = 0; ctx.actor(actor); f(); return { sigs: log.filter(x => x.sig).map(x => x.sig), push: log.filter(x => x.push), log: log.slice() } };

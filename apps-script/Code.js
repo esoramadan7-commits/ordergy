@@ -5091,7 +5091,7 @@ function courierOrderView_(o, users, trip, viewerID) {
     ShippingFee: num_(o.DeliveryFee) || APP.SHIPPING_FEE,
     SettlementTiming: String(o.SettlementTiming || ""),
     CanDispute: canDispute_(o),
-    CourierProfit: second&&String(o.Status)!=='Returned' ? courierReturnShare_(o) : courierDeliveryProfit227_(o),
+    CourierProfit: String(o.Status)==='Cancelled' ? courierCancelShare_(o,viewerID) : second&&String(o.Status)!=='Returned' ? courierReturnShare_(o) : courierDeliveryProfit227_(o),
     ReturnShare: courierReturnShare_(o),
     IsHeavy: bool_(o.IsHeavy),
     SettlementMethod: method,
@@ -5491,11 +5491,21 @@ function vipMap_(){try{const all=PropertiesService.getScriptProperties().getProp
 function isVipOrder_(o,map){return !!(map||vipMap_())[String(o.OrderID)];}
 /** VIP radius by age: 0-2 min 7 km, 2-4 min 10 km, after 4 min 15 km. A courier without a fresh position (older than 5 min) sees no VIP order. */
 function vipRadiusKm_(iso){const age=(Date.now()-Date.parse(iso))/60000;if(!isFinite(age)||age<0)return 7;return age<2?7:age<4?10:15;}
+/** Standard orders go to the couriers near the pickup: within NEAR_KM (the widest VIP radius) at once, and to everybody when nobody took the order for OPEN_MIN minutes, so no order gets stuck.
+ *  Only a courier known to be far is left out: with no known position he still sees the order. Heavy loads have their own rules. */
+const DISPATCH_NEAR_KM=15,DISPATCH_OPEN_MIN=10;
+function dispatchLastSeenAt_(userID){
+  const p=dispatchFreshLocation_(userID,21600);if(p)return p;
+  try{const r=CacheService.getScriptCache().get("CLL_"+String(userID));if(r){const q=JSON.parse(r);return dispatchPoint_(q.lat,q.lng);}}catch(e){}
+  return null;
+}
+function dispatchOpenToAll_(o){const at=Math.max(Date.parse(o.CreatedAt)||0,Date.parse(o.ScheduledFor)||0);return !at||Date.now()-at>=DISPATCH_OPEN_MIN*60000;}
+function dispatchNearStandard_(o,here){if(!here||bool_(o.IsHeavy)||bool_(o.IsDemo)||dispatchOpenToAll_(o))return true;const pk=dispatchPickup_(o);return !pk||haversineKm_(here,pk)<=DISPATCH_NEAR_KM;}
 function dispatchEligible_(orders,user){
   const vm=vipMap_(),base=orders.filter(o=>String(o.Status)==='New'&&!o.CourierID&&isDue_(o)&&bool_(o.IsDemo)===bool_(user.IsDemo));
-  if(!Object.keys(vm).length)return base;
-  let here;let hereLoaded=false;
-  return base.filter(o=>{const at=vm[String(o.OrderID)];if(!at)return true;if(!hereLoaded){here=dispatchFreshLocation_(user.UserID,300);hereLoaded=true;}if(!here)return false;const pk=dispatchPickup_(o);if(!pk)return false;return haversineKm_(here,pk)<=vipRadiusKm_(at);});
+  if(!base.length)return base;
+  let here;let hereLoaded=false;let seen;let seenLoaded=false;
+  return base.filter(o=>{const at=vm[String(o.OrderID)];if(!at){if(!seenLoaded){seen=dispatchLastSeenAt_(user.UserID);seenLoaded=true;}return dispatchNearStandard_(o,seen);}if(!hereLoaded){here=dispatchFreshLocation_(user.UserID,300);hereLoaded=true;}if(!here)return false;const pk=dispatchPickup_(o);if(!pk)return false;return haversineKm_(here,pk)<=vipRadiusKm_(at);});
 }
 function dispatchPhysicalOrders_(orders,user){return orders.filter(o=>String(returnLeg_(o)?returnCarrierID_(o):o.CourierID)===String(user.UserID)&&dispatchPhysical_(o));}
 function dispatchProposal_(user,all,chosen,plan,tripID){
@@ -5571,7 +5581,7 @@ function courierGetAvailableOrdersCore_(data) {
   if(courierRecordStatus_(user).blocked)return {success:true,available:false,offers:[],returnTransfers:{offers:[]},documentBlocked:true};
   if(!courierWorkMode_(user))return {success:true,available:bool_(user.Available),workModeNeeded:true,offers:[]};
   if(!bool_(user.Available))return {success:true,available:false,offers:[]};
-  try{const la=Number((data||{}).lat),ln=Number((data||{}).lng);if(la>=22&&la<=32&&ln>=24&&ln<=37){const at=Math.min(Date.now(),Number((data||{}).locAt)||Date.now());CacheService.getScriptCache().put("CL_"+String(user.UserID),JSON.stringify({lat:la,lng:ln,at:new Date(at).toISOString()}),600);}}catch(e){}
+  try{const la=Number((data||{}).lat),ln=Number((data||{}).lng);if(la>=22&&la<=32&&ln>=24&&ln<=37){const at=Math.min(Date.now(),Number((data||{}).locAt)||Date.now());const cl_=JSON.stringify({lat:la,lng:ln,at:new Date(at).toISOString()});CacheService.getScriptCache().put("CL_"+String(user.UserID),cl_,600);CacheService.getScriptCache().put("CLL_"+String(user.UserID),cl_,21600);}}catch(e){}
   const orders=readTable_(APP.SHEETS.ORDERS),ratings=readTable_(APP.SHEETS.RATINGS),users=usersById_(),summary=courierSummary_(user,orders,ratings),active=courierActiveCount_(orders,user.UserID),credit=creditInfo_(user,orders),launch=launchInfo_(user.UserID,orders),gate=courierGate_(orders,user.UserID),balance=round2_(user.Balance);
   // After the launch-offer free orders are used up, a courier whose balance (plus any veteran credit) cannot cover even one 20 EGP commission sees no offers, only a top-up prompt.
   if(launch.availableSlots<=0&&balance+credit.allowance<APP.PLATFORM_FEE)return {success:true,available:true,offers:[],returnTransfers:{offers:[]},topupNeeded:true,balance:balance,need:APP.PLATFORM_FEE,note:'رصيدك '+balance+' ج.م مش كفاية لعمولة المنصة ('+APP.PLATFORM_FEE+' ج.م). اشحن رصيدك علشان تكمّل شغل.'};
@@ -5721,7 +5731,7 @@ function courierGetTripsFor_(user) {
       return {
         tripID: t.TripID, tripName: t.TripName || t.TripID, status: t.Status, createdAt: t.CreatedAt,
         arrivedAt: t.ArrivedAt || "", leftAt: t.LeftAt || "", routePlanned:!!t.RoutePlan,
-        orderCount: list.length, netProfit: list.reduce((sum,o)=>sum+(o.Status==="Returned"?o.ReturnCourierEarning:(o.CourierProfit||APP.COURIER_PROFIT)),0), orders: list
+        orderCount: list.length, netProfit: list.reduce((sum,o)=>sum+(o.Status==="Returned"?o.ReturnCourierEarning:o.Status==="Cancelled"?o.CourierProfit:(o.CourierProfit||APP.COURIER_PROFIT)),0), orders: list
       };
     })
     .filter(t => t.orderCount > 0);
@@ -7680,6 +7690,10 @@ function courierDayProfit_(orders,id,day){
   });
   r.earn=round2_(r.earn);return r;
 }
+/** A cancelled order pays the courier only what was really added to his balance for it (his share of the merchant's cancel fine), otherwise nothing. */
+function courierCancelShare_(o,id){
+  return round2_(readTable_(APP.SHEETS.LEDGER).reduce((t,l)=>t+(String(l.OrderID)===String(o.OrderID)&&String(l.UserID)===String(id)&&String(l.Reference)==='merchant-cancel-fee-share'?num_(l.Amount):0),0));
+}
 function courierReturnShare_(o){return (o.ReturnCourierShare===''||o.ReturnCourierShare===undefined)?APP.RETURN_COURIER_SHARE:num_(o.ReturnCourierShare);}
 function returnTransferEarning_(o,id){
   if(String(o.Status)!=='Returned')return 0;const p=returnTransferRecord_(o),carrier=returnCarrierID_(o);
@@ -8476,14 +8490,14 @@ function courierRecordStatus_(u,now) {
   if(!d||!d.activatedAt)return {required:false,blocked:false};
   const at=Date.parse(d.activatedAt);if(!isFinite(at))throw new Error('تاريخ تفعيل ملف المندوب غير صالح. تواصل مع الإدارة.');
   const elapsed=Math.max(0,Math.floor((now-at)/86400000)),left=Math.max(0,Math.ceil((at+30*86400000-now)/86400000));
-  const submitted=d.recordApproved===true;const uploaded=!!(d.vehicle&&d.vehicle.docs&&d.vehicle.docs.criminalRecord);
+  const submitted=d.recordApproved===true;const uploaded=!d.recordRejected&&!!(d.vehicle&&d.vehicle.docs&&d.vehicle.docs.criminalRecord);
   const slots=[7,14,21,23,25,27,29,30],due=slots.filter(x=>elapsed>=x).pop();
   return {required:!submitted,pendingReview:uploaded&&!submitted,blocked:!submitted&&now>=at+30*86400000,daysRemaining:left,deadline:new Date(at+30*86400000).toISOString(),warningKey:!submitted&&due!=null&&Number(d.lastWarningDay==null?-1:d.lastWarningDay)<due?String(due):''};
 }
 function courierRequireDocsApproved_(u){const d=courierDossierRead_(u.UserID);if(!d||d.docsModel!==2)return;const L=courierDocList_(authFindUserByID_(u.UserID)||u);if(L.some(function(x){return x.state==='missing'}))throw new Error('ارفع مستنداتك من حسابي عشان تقدر تقبل الرحلات.');if(L.some(function(x){return x.state==='review'}))throw new Error('مستنداتك قيد مراجعة الإدارة. هتقدر تقبل الرحلات أول ما توافق.');}
 function courierRequireDocuments_(u){if(courierRecordStatus_(u).blocked)throw new Error('مهلة الفيش انتهت. ارفع الفيش من حسابي وانتظر موافقة الإدارة لظهور الرحلات الجديدة. التسويات والطلبات الحالية متاحة.');}
 function courierAcknowledgeDocumentWarning(data){const u=authRequireSession_((data||{}).token,'courier');return withLock_(()=>{const s=courierRecordStatus_(u),d=courierDossierRead_(u.UserID);if(d&&s.warningKey&&String((data||{}).warningKey)===s.warningKey){d.lastWarningDay=Number(s.warningKey);PropertiesService.getScriptProperties().setProperty(courierDossierKey_(u.UserID),JSON.stringify(d));}return {success:true};});}
-function courierSubmitCriminalRecord(data){data=data||{};const u=authRequireSession_(data.token,'courier');const f=data.image,m=f&&String(f.data||'').match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);if(!f||!f.name||!m||Utilities.base64Decode(m[2]).length>4*1024*1024)throw new Error('ارفع صورة واضحة للفيش بصيغة JPG أو PNG أو WEBP، بحد أقصى 4 ميجابايت.');return withLock_(()=>{const d=courierDossierRead_(u.UserID);if(!d||!d.activatedAt)throw new Error('ملف المستندات غير مفعّل. تواصل مع الإدارة.');const id=courierJournaled_('CRIMINAL_FILE_JOURNAL_'+u.UserID+'_'+Date.now(),'criminalRecord',()=>authSaveCourierFile_(f,u.Phone,'criminal-record'));d.vehicle.docs=d.vehicle.docs||{};d.vehicle.docs.criminalRecord=id;d.recordApproved=false;d.recordSubmittedAt=authNow_();PropertiesService.getScriptProperties().setProperty(courierDossierKey_(u.UserID),JSON.stringify(d));return {success:true};});}
+function courierSubmitCriminalRecord(data){data=data||{};const u=authRequireSession_(data.token,'courier');const f=data.image,m=f&&String(f.data||'').match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);if(!f||!f.name||!m||Utilities.base64Decode(m[2]).length>4*1024*1024)throw new Error('ارفع صورة واضحة للفيش بصيغة JPG أو PNG أو WEBP، بحد أقصى 4 ميجابايت.');return withLock_(()=>{const d=courierDossierRead_(u.UserID);if(!d||!d.activatedAt)throw new Error('ملف المستندات غير مفعّل. تواصل مع الإدارة.');const id=courierJournaled_('CRIMINAL_FILE_JOURNAL_'+u.UserID+'_'+Date.now(),'criminalRecord',()=>authSaveCourierFile_(f,u.Phone,'criminal-record'));d.vehicle.docs=d.vehicle.docs||{};d.vehicle.docs.criminalRecord=id;d.recordApproved=false;d.recordRejected=false;d.recordSubmittedAt=authNow_();PropertiesService.getScriptProperties().setProperty(courierDossierKey_(u.UserID),JSON.stringify(d));return {success:true};});}
 function courierUploadDocument(data){data=data||{};const u=authRequireSession_(data.token,'courier');const key=String(data.key||''),f=data.image;if(key!=='video'){const m=f&&String(f.data||'').match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);if(!f||!f.name||!m||Utilities.base64Decode(m[2]).length>4*1024*1024)throw new Error('ارفع صورة واضحة بصيغة JPG أو PNG أو WEBP، بحد أقصى 4 ميجابايت.');}else courierVideoParse_(data.video);return withLock_(()=>{const fresh=authFindUserByID_(u.UserID)||u,d=courierDossierRead_(u.UserID);if(!d||!d.vehicle)throw new Error('بيانات المركبة غير مسجلة. تواصل مع الإدارة.');const vehPhotoKey=(key==='vehicleFront'||key==='vehicleBack');if(!vehPhotoKey&&courierDocList_(fresh).map(function(x){return x.key}).indexOf(key)<0)throw new Error('المستند ده مش مطلوب لوسيلة التوصيل بتاعتك.');const id=courierJournaled_('DOC_FILE_JOURNAL_'+u.UserID+'_'+key+'_'+Date.now(),key,()=>key==='video'?courierSaveVideo_(data.video,fresh.Phone):authSaveCourierFile_(f,fresh.Phone,key));const col={photo:'PhotoURL',idFront:'IDFrontURL',idBack:'IDBackURL',video:'SelfieVideoURL'}[key];if(vehPhotoKey){const oldVeh=(d.vehicle.docs||{})[key];if(oldVeh&&String(oldVeh)!==String(id)){try{DriveApp.getFileById(String(oldVeh)).setTrashed(true)}catch(e){}}}else{d.docsNew=d.docsNew||{};d.docsNew[key]=true;d.docsRejected=d.docsRejected||{};d.docsRejected[key]=false;d.docsOk=d.docsOk||{};d.docsOk[key]=false;}if(col)authUpdateUser_(u.UserID,Object.fromEntries([[col,id],['UpdatedAt',authNow_()]]));else{d.vehicle.docs=d.vehicle.docs||{};d.vehicle.docs[key]=id;}d.docsSubmittedAt=authNow_();PropertiesService.getScriptProperties().setProperty(courierDossierKey_(u.UserID),JSON.stringify(d));return {success:true,vehicle:courierVehicleView_(authFindUserByID_(u.UserID)||u)};});}
 function courierGetVehiclePhoto(data){data=data||{};const u=authRequireSession_(data.token,'courier');const key=String(data.key||'');if(key!=='vehicleFront'&&key!=='vehicleBack')throw new Error('صورة غير موجودة.');const d=courierDossierRead_(u.UserID)||{};const dd0=((d.vehicle||{}).docs||{});const id=dd0[key]||dd0[key==='vehicleFront'?'vehiclePhotoFront':'vehiclePhotoBack'];if(!id)throw new Error('صورة غير موجودة.');const blob=DriveApp.getFileById(String(id)).getBlob();return {success:true,image:'data:'+blob.getContentType()+';base64,'+Utilities.base64Encode(blob.getBytes())};}
 const COURIER_CONVERSIONS_='CourierConversions';

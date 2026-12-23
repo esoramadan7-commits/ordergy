@@ -293,6 +293,13 @@ function adminPanelMarkJoinerSent(data) {
 }
 
 /* ---- courier documents review (admin panel) ---- */
+// The criminal record is not one of the documents needed to start working, so it is added to the admin's list only here, once the courier uploaded it.
+function docAdminList_(u, d) {
+  var L = courierDocList_(u);
+  if (d && d.vehicle && d.vehicle.docs && d.vehicle.docs.criminalRecord)
+    L.push({key: "criminalRecord", label: "الفيش والتشبيه", group: "id", state: d.recordApproved === true ? "done" : d.recordRejected ? "missing" : "review"});
+  return L;
+}
 function docReviewList_() {
   var p = PropertiesService.getScriptProperties().getProperties(), users = usersById_(), out = [];
   Object.keys(p).forEach(function (k) {
@@ -300,11 +307,12 @@ function docReviewList_() {
     var id = k.slice("COURIER_DOSSIER_".length), u = users[id];
     if (!u || String(u.Role) !== "courier" || bool_(u.IsDemo)) return;
     var d; try { d = JSON.parse(p[k]); } catch (e) { return; }
-    var L; try { L = courierDocList_(u); } catch (e) { return; }
+    var L; try { L = docAdminList_(u, d); } catch (e) { return; }
     if (!L.some(function (x) { return x.state === "review"; })) return;
     out.push({u: u, d: d, L: L});
   });
-  out.sort(function (a, b) { return String(a.d.docsSubmittedAt || "") < String(b.d.docsSubmittedAt || "") ? -1 : 1; });
+  var at = function (x) { return String(x.d.docsSubmittedAt || x.d.recordSubmittedAt || ""); };
+  out.sort(function (a, b) { return at(a) < at(b) ? -1 : 1; });
   return out;
 }
 function docFileId_(u, d, key) {
@@ -316,7 +324,7 @@ function adminPanelGetDocReviews(data) {
   authRequireSession_((data || {}).token, "admin");
   var list = docReviewList_().map(function (x) {
     return {userID: String(x.u.UserID), name: String(x.u.Name || ""), phone: String(x.u.Phone || ""),
-      vehicle: String(((x.d || {}).vehicle || {}).type || ""), submittedAt: String(x.d.docsSubmittedAt || ""),
+      vehicle: String(((x.d || {}).vehicle || {}).type || ""), submittedAt: String(x.d.docsSubmittedAt || x.d.recordSubmittedAt || ""),
       docs: x.L.map(function (y) { return {key: y.key, label: y.label, group: y.group, state: y.state, video: y.key === "video"}; })};
   });
   return {success: true, couriers: list};
@@ -326,7 +334,7 @@ function adminPanelGetCourierProfile(data) {
   var u = authFindUserByID_(String((data || {}).userID || ""));
   if (!u || String(u.Role) !== "courier") throw new Error("المندوب غير موجود.");
   var d = courierDossierRead_(u.UserID) || {}, v = d.vehicle || {}, dd = v.docs || {};
-  var L = courierDocList_(u).map(function (y) { return {key: y.key, label: y.label, group: y.group, state: y.state}; });
+  var L = docAdminList_(u, d).map(function (y) { return {key: y.key, label: y.label, group: y.group, state: y.state}; });
   [["vehicleFront", "صورة المركبة من قدام (من التطبيق)"], ["vehicleBack", "صورة المركبة من ورا (من التطبيق)"]].forEach(function (p) {
     if (dd[p[0]]) L.push({key: p[0], label: p[1], group: "veh", state: "done"});
   });
@@ -356,9 +364,17 @@ function adminPanelReviewDoc(data) {
     if (!u || String(u.Role) !== "courier") throw new Error("المندوب غير موجود.");
     var d = courierDossierRead_(u.UserID);
     if (!d) throw new Error("لا يوجد ملف مستندات.");
-    var L = courierDocList_(u), it = L.filter(function (x) { return x.key === key; })[0];
+    var L = docAdminList_(u, d), it = L.filter(function (x) { return x.key === key; })[0];
     if (!it || it.state === "missing") throw new Error("المستند ده مش موجود للمراجعة.");
     d.docsOk = d.docsOk || {}; d.docsRejected = d.docsRejected || {}; d.docsRejectNote = d.docsRejectNote || {};
+    if (key === "criminalRecord") {
+      d.recordApproved = act === "approve"; d.recordRejected = act === "reject"; d.recordReviewedAt = authNow_();
+      PropertiesService.getScriptProperties().setProperty(courierDossierKey_(u.UserID), JSON.stringify(d));
+      ogSigQueue_([u.UserID]);
+      ogPushQueue_(function () { sendPush_({eventId: "doc-" + u.UserID + "-" + key + "-" + Date.now(), userID: String(u.UserID), orderRef: "", open: "home", stage: "general", occurredAt: Date.now(),
+        title: act === "reject" ? "الفيش محتاج يترفع تاني" : "الفيش اتقبل", body: act === "reject" ? String(data.note || "").slice(0, 200) || "ارفع صورة أوضح من حسابي." : "مستند الفيش والتشبيه اتوافق عليه."}); });
+      return {success: true};
+    }
     if (act === "approve") { d.docsOk[key] = true; d.docsRejected[key] = false; }
     else { d.docsOk[key] = false; d.docsRejected[key] = true; d.docsRejectNote[key] = String(data.note || "").slice(0, 200); }
     var L2 = courierDocList_(u);

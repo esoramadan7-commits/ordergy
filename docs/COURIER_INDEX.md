@@ -9,7 +9,7 @@
 | 9 | script | - | 1438 | 0 | 1 | 0 | start, one, scan |
 | 11 | script | - | 199757 | 9 | 0 | 11 | courierEsc, courierMoneyHtml_, ogPl_, ogTripName_, courierMoney, courierToastMessage, cour |
 | 20 | script | - | 1964 | 0 | 1 | 0 | toast, legacy, add, sch |
-| 22 | script | - | 1423 | 0 | 0 | 0 | courierRecordNotice_, courierRecordUpload_ |
+| 22 | script | - | 2141 | 0 | 0 | 0 | courierRecordNotice_, courierRecordRead_, courierRecordUpload_ |
 | 24 | script | - | 6393 | 0 | 0 | 0 | ogStBody_, ogStTitle_, ogStGo_, courierPickupSettlement_, courierResumePickupSettlement_ |
 | 32 | script | - | 1582 | 0 | 0 | 0 | courierHomeHeader215_, courierBellOpen215_ |
 | 34 | script | - | 4824 | 0 | 0 | 0 | courierTripMapHtml226_, courierTripNextCard226_, courierTripMaps226_ |
@@ -24,12 +24,12 @@
 | 62 | script | ogTrips26 | 6701 | 1 | 0 | 0 | fix, top3 |
 | 75 | style | ogCrPro26css | 7021 | 0 | 0 | 0 |  |
 | 132 | script | og290c | 1080 | 1 | 0 | 0 | P |
-| 134 | script | ogHome301 | 159848 | 1 | 0 | 40 | mount1, cards26, card, strip, TG, GF, f, LL, go, build, show, run, attn |
+| 134 | script | ogHome301 | 160330 | 1 | 0 | 40 | mount1, cards26, card, strip, TG, GF, f, LL, go, build, show, run, attn |
 | 151 | style | ogGoalFlash | 296 | 0 | 0 | 3 |  |
 | 152 | script | ogSupportWa | 247 | 1 | 0 | 0 | g |
 | 154 | script | rch2js | 20638 | 2 | 0 | 0 | E, mn, m2, pad, when, ob, $, call, bgcall, frame, ringTime, screenForm, rchRecreate, headC |
 | 156 | script | ogTrip313 | 10408 | 0 | 0 | 1 | addCss, lbl, areaOf |
-| 160 | script | ogDocs301 | 14083 | 1 | 0 | 2 | stop, close, pickType, start, up, T, E, vh, list, render, send |
+| 160 | script | ogDocs301 | 15265 | 1 | 0 | 2 | stop, close, pickType, start, up, T, E, vh, list, render, recSt, send |
 | 162 | style | ogDocs26css | 2793 | 0 | 0 | 1 |  |
 | 163 | style | ogDocs26css2 | 1747 | 0 | 0 | 1 |  |
 | 164 | script | ogDocsChoose26 | 657 | 0 | 0 | 0 |  |
@@ -126,7 +126,7 @@
 | 940 | script | ogRtDrag26 | 499 | 0 | 0 | 0 |  |
 | 941 | style | ogEarnGoal26 | 3162 | 0 | 0 | 40 |  |
 | 942 | style | ogHold26css | 149 | 0 | 0 | 4 |  |
-| 943 | script | ogHold26js | 626 | 1 | 0 | 0 |  |
+| 943 | script | ogHold26js | 672 | 1 | 0 | 0 |  |
 | 944 | style | ogE26css | 2513 | 0 | 0 | 2 |  |
 | 965 | script | ogE26js | 4391 | 2 | 1 | 0 | money, build, skel, run |
 | 978 | style | ogTripPg1css | 0 | 0 | 0 | 0 |  |
