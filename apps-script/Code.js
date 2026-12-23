@@ -257,7 +257,8 @@ var OG_SPLIT_PARTS_ = {
   Assets: 1,
   Merchant: 1,
   Courier: 1, CourierCss: 1, CourierJs: 1,
-  Register: 1, TrackAnim: 1
+  Register: 1, TrackAnim: 1,
+  I18nEn: 1
 };
 
 function ogPartText_(name) {
@@ -8639,7 +8640,7 @@ function sessionUser_(token){
 var PUSH = {
   PROJECT: 'ordergy-ed80c',
   SHEET: 'PushDevices',
-  HEADERS: ['InstallationID','UserID','Role','FCMToken','Platform','AppVersion','Active','CreatedAt','LastSeenAt'],
+  HEADERS: ['InstallationID','UserID','Role','FCMToken','Platform','AppVersion','Active','CreatedAt','LastSeenAt','Lang'],
   STAGES: {accepted:30*60000, pickup_arrived:15*60000, door_arrived:15*60000, courier_changed:30*60000, general:6*3600000, courier_10min:30*60000}
 };
 var OG_PUSH_ON_=null;function pushEnabled_(){ if(OG_PUSH_ON_===null)OG_PUSH_ON_=PropertiesService.getScriptProperties().getProperty('PUSH_ENABLED')==='true'; return OG_PUSH_ON_; }
@@ -8657,7 +8658,7 @@ function registerPushDevice(sessionToken, p){
   try{
     var sh=pushSheet_(), vals=sh.getDataRange().getValues(), now=new Date().toISOString(), row=-1;
     for(var i=1;i<vals.length;i++){ if(String(vals[i][0])===iid){row=i+1;break;} }
-    var rec=[iid,u.userID,u.role,tok,'android',String(p.appVersion||''),true,now,now];
+    var rec=[iid,u.userID,u.role,tok,'android',String(p.appVersion||''),true,now,now,p.lang==='en'?'en':'ar'];
     if(row<0) sh.appendRow(rec);
     else { rec[7]=vals[row-2][7]||now; sh.getRange(row,1,1,rec.length).setValues([rec]); }
     return {success:true};
@@ -8674,6 +8675,8 @@ function unregisterPushDevice(sessionToken, installationId){
 function pushBody_(token, d){
   return {message:{token:token, data:d, android:{priority:'HIGH', ttl:Math.max(60, Math.floor((Number(d.expiry)-Date.now())/1000))+'s'}}};
 }
+/* a phone whose app is set to English gets its title and body in English (chat texts stay as written) */
+function pushEn_(d){ var o={}; for(var k in d) o[k]=d[k]; if(o.title) o.title=ogTrEn_(o.title); if(o.body&&(!/^chat-/.test(o.eventId)||/^(عندك رسالة جديدة|📷 صورة|📍 موقع)/.test(o.body))) o.body=ogTrEn_(o.body); return o; }
 /* One event -> all active devices of the recipient. event: {eventId, userID, orderRef, stage, occurredAt, soundGroupId} */
 function sendPush_(ev){
   if(!pushEnabled_()) return {skipped:'disabled'};
@@ -8688,7 +8691,7 @@ function sendPush_(ev){
   for(var i=1;i<vals.length;i++){
     if((ev.userIDs?ev.userIDs.indexOf(String(vals[i][1]))<0:String(vals[i][1])!==String(ev.userID)) || vals[i][6]!==true) continue;
     reqs.push({url:'https://fcm.googleapis.com/v1/projects/'+PUSH.PROJECT+'/messages:send', method:'post', contentType:'application/json', muteHttpExceptions:true,
-      headers:{Authorization:'Bearer '+ScriptApp.getOAuthToken()}, payload:JSON.stringify(pushBody_(String(vals[i][3]), data))});
+      headers:{Authorization:'Bearer '+ScriptApp.getOAuthToken()}, payload:JSON.stringify(pushBody_(String(vals[i][3]), String(vals[i][9]||'')==='en'?pushEn_(data):data))});
     rows.push(i);
   }
   // all of the recipient's devices in parallel instead of one after the other

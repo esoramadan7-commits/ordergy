@@ -3,9 +3,10 @@
 import re,os
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 js=open(R+'/src/index/ogSkin.js').read().strip()
+st=open(R+'/src/index/ogSettings.js').read().strip()
 p=R+'/apps-script/Index.html';s=open(p).read()
-tag='<script id="ogSkin">'+js+'</script>'
-s=re.sub(r'\n<script id="ogSkin">.*?</script>','',s,flags=re.S)
+tag='<script id="ogSkin">'+js+'</script>\n<script id="ogSettings">'+st+'</script>'
+s=re.sub(r'\n<script id="(?:ogSkin|ogSettings)">.*?</script>','',s,flags=re.S)
 i=s.index('</script>',s.index('<script id="ogLangEngine">'))+9
 s=s[:i]+'\n'+tag+s[i:]
 open(p,'w').write(s);print('ogSkin',len(js))
