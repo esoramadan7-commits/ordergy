@@ -66,3 +66,5 @@ body:not(.home) main>section:first-child h1,body:not(.home) main>section:first-c
 .vg{gap:var(--sp-gap)!important}.vg b{margin-top:16px!important}.drs{gap:var(--sp-gap)!important}.dr b{padding-top:16px!important}.rules dl{gap:40px 8vw;margin-top:32px}.ty h2,.fe>p{margin-bottom:32px}
 /* very large text: long words may break instead of widening the page */
 .ec label,.lo .btn,.dr b{overflow-wrap:anywhere;min-width:0}.lo .btn{white-space:normal}.ec-g,.ec form{min-width:0}.e-t{grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))!important}
+/* dark text on the light wall of a full-screen photo */
+@media(min-width:821px){[data-mode=film] #journey .s-w>*{max-width:min(27rem,27vw)}[data-mode=film] #journey .s-w .set{gap:0 8px}[data-mode=film] #journey .s-w{--h:#111111;--t:#111111;--t2:#3a3a3a;color:#111}[data-mode=film] #journey .s-w .kk,[data-mode=film] #journey .s-w .hi{color:#6f4d00}}

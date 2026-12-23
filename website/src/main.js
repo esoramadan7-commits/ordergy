@@ -69,7 +69,7 @@ function render(q, dt) {
   if (!(s.seg === 'P' && t > .08 && t < .94)) film.draw(k, k2, m, (film.land ? f * .17 * rtl() : 0) + mo.sx * .005, (film.land ? 0 : f * .06) - mo.sy * .004, dt);
   const b = phone ? phone.frame(s.seg === 'P' ? t : 0, dt, tall()) : -1; if (b !== beatI) { beatI = b; $$(`.jr[data-r=${role}] .beats span`, home).forEach((e, j) => e.classList.toggle('on', j === b)) }
   for (const e of shots) { const j = +e.dataset.i, u = j === i ? (plans[i + 1]?.photo ? 1 : 1 - sm(.82, 1, t)) : j === i + 1 ? sm(.82, 1, t) : 0, on = u > .003; if (on !== e.on) { e.on = on; e.classList.toggle('on', on) } if (on) { const x = j === i ? t : 0; e.style.cssText = `--a:${u.toFixed(3)};--t:${x.toFixed(4)};--mx:${mo.sx.toFixed(3)};--my:${mo.sy.toFixed(3)}` } }
-  const lit = s.seg === 'V' && t > .16 && t < .9; if (lit !== wasLit) { wasLit = lit; document.body.classList.toggle('lit', lit) }
+  const lit = s.seg === 'V' && t > .16 && t < .9; document.body.classList.toggle('wall', s.seg === 'G' && t > .1 && t < .9); if (lit !== wasLit) { wasLit = lit; document.body.classList.toggle('lit', lit) }
   if (s.seg === 'V') { const v = $(`.jr[data-r=${role}] .vs`, home), n = v.children.length, u0 = cl((t - .17) / .6) * (n - 1), u = Math.floor(u0) + sm(.22, .78, u0 % 1), a = Math.round(u); v.style.setProperty('--u', u.toFixed(3)); if (a !== v.a) { v.a = a; [...v.children].forEach((e, j) => e.classList.toggle('on', j === a)) } }
   overlay(q, i, t); sound.tick(s.seg === 'P' ? .8 : k > .752 ? k + .152 : k)
 }
