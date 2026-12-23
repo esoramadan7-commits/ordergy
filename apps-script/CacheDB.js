@@ -24,6 +24,22 @@ function dbcBumpAll_() {
 
 /** Raw values of a sheet (row 0 = headers), from the cache copy when it is current. Dates come back as ISO strings. */
 function dbcValues_(sheet, name) {
+  var v = dbcLoad_(sheet, name);
+  if (v && v[0]) DBC_HDR_[name] = v[0].map(String);
+  return v;
+}
+var DBC_HDR_ = {};   // header rows seen in this execution
+/** Column names of a sheet without a sheet read when the table (or its header) was read moments ago. Callers re-read the sheet itself when a column is missing. */
+function dbcHeader_(name, read) {
+  if (DBC.OFF) return read();
+  if (DBC_HDR_[name]) return DBC_HDR_[name].slice();
+  var c = null, h = null;
+  try { c = CacheService.getScriptCache(); h = JSON.parse(c.get('DBH_' + name) || 'null'); } catch (e) {}
+  if (!h || !h.length) { h = read(); try { c.put('DBH_' + name, JSON.stringify(h), DBC.TTL_S); } catch (e) {} }
+  DBC_HDR_[name] = h;
+  return h.slice();
+}
+function dbcLoad_(sheet, name) {
   if (DBC.OFF) return sheet.getDataRange().getValues();
   var cache;
   try { cache = CacheService.getScriptCache(); } catch (e) { return sheet.getDataRange().getValues(); }

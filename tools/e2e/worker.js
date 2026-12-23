@@ -8,7 +8,7 @@ const scripts = files.map(f => new vm.Script(fs.readFileSync(path.join(dir, f), 
 const nap = ms => { if (ms > 0) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms) } };
 let stat = {};
 function rpc(op, ...a) {
-  stat[op] = (stat[op] || 0) + 1; nap((lat[op] || 0) * lat.scale);
+  stat[op] = (stat[op] || 0) + 1; if (process.env.OG_TRACE && lat.scale) process._rawDebug(String(Date.now() % 1e6).padStart(6), op, String(a[0] || '').slice(0, 40), new Error().stack.split('\n').filter(l => /\.js:\d+/.test(l) && !/worker\.js|node:/.test(l)).slice(0, 5).map(l => (l.match(/at (?:Object\.)?([\w.]+)/) || [])[1]).join('<')); nap((lat[op] || 0) * lat.scale);
   Atomics.store(flag, 0, 0); port.postMessage({ op, a }); let m;
   while (!(m = receiveMessageOnPort(port))) Atomics.wait(flag, 0, 0, 2000), Atomics.store(flag, 0, 0);
   if (m.message.e) throw new Error(m.message.e); return m.message.r;

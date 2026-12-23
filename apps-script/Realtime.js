@@ -29,18 +29,22 @@ var OG_RTS = {
   CACHE: 'rt_tok_v1'
 };
 
+var RT_PROPS_ = {};   // settings, read once per request
 function rtProp_(k) {
-  return PropertiesService.getScriptProperties().getProperty(k) || '';
+  if (RT_PROPS_[k] === undefined) RT_PROPS_[k] = PropertiesService.getScriptProperties().getProperty(k) || '';
+  return RT_PROPS_[k];
 }
 
 /** App-local secret. Generated once, never leaves Script Properties. */
 function rtSecret_() {
+  if (rtSecret_.memo) return rtSecret_.memo;
   var props = PropertiesService.getScriptProperties();
   var s = props.getProperty(OG_RTS.P_SECRET);
   if (!s) {
     s = Utilities.base64EncodeWebSafe(Utilities.getUuid() + Utilities.getUuid());
     props.setProperty(OG_RTS.P_SECRET, s);
   }
+  rtSecret_.memo = s;
   return s;
 }
 

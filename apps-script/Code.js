@@ -2104,17 +2104,21 @@ function ensureColumns_(sheetName, columns) {
   const missing = columns.filter(c => headers.indexOf(c) < 0);
   if (!missing.length) return headers;
   sheet.getRange(1, last + 1, 1, missing.length).setValues([missing]);
+  try { ogHdrMemo_[sheetName] = null; delete DBC_HDR_[sheetName]; CacheService.getScriptCache().remove('DBH_' + sheetName); } catch (e) {}
   return sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
 }
 
 var ogHdrMemo_ = {};
 function requireColumns_(sheetName, columns) {
-  // Header row memo for this execution only (globals reset per request): the sheet is read once, then re-read only if a column is missing.
+  // Header row memo for this execution only (globals reset per request). First answer comes from the table already loaded
+  // (no extra sheet read while holding the lock); the sheet itself is re-read if a column is missing.
   var headers = ogHdrMemo_[sheetName], missing = headers ? columns.filter(c => !headers.includes(c)) : [1];
   if (missing.length) {
     const sheet = getDB_().getSheetByName(sheetName);
     if (!sheet) throw new Error("الشيت غير موجود: " + sheetName + ". بلّغ الإدارة.");
-    headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
+    const read = () => sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
+    const known = headers ? null : dbcHeader_(sheetName, read);
+    headers = known && columns.every(c => known.includes(c)) ? known : read();
     ogHdrMemo_[sheetName] = headers;
     missing = columns.filter(c => !headers.includes(c));
   }
@@ -8610,7 +8614,7 @@ var PUSH = {
   HEADERS: ['InstallationID','UserID','Role','FCMToken','Platform','AppVersion','Active','CreatedAt','LastSeenAt'],
   STAGES: {accepted:30*60000, pickup_arrived:15*60000, door_arrived:15*60000, courier_changed:30*60000, general:6*3600000, courier_10min:30*60000}
 };
-function pushEnabled_(){ return PropertiesService.getScriptProperties().getProperty('PUSH_ENABLED')==='true'; }
+var OG_PUSH_ON_=null;function pushEnabled_(){ if(OG_PUSH_ON_===null)OG_PUSH_ON_=PropertiesService.getScriptProperties().getProperty('PUSH_ENABLED')==='true'; return OG_PUSH_ON_; }
 function pushSheet_(){
   var ss=getDB_(), sh=ss.getSheetByName(PUSH.SHEET);
   if(!sh){ sh=ss.insertSheet(PUSH.SHEET); sh.getRange(1,1,1,PUSH.HEADERS.length).setValues([PUSH.HEADERS]); }

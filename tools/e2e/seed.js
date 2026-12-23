@@ -1,0 +1,24 @@
+// Fills an isolated world with one order in every state, for merchant `m` and courier `c`. Returns {state: orderID}.
+module.exports = async (W, m = 'MER-1', c = 'COU-1') => { const sc = W.be.lat.scale; W.be.lat.scale = 0; const R = id => W.be.row('Orders', 'OrderID', id), pos = p => ({ lat: p[0], lng: p[1], accuracy: 8 }), out = {}, err = [];
+  const pin = o => { const x = String(o.PickupMapURL).match(/q=([\d.]+),([\d.]+)/); return [+x[1], +x[2]] }, door = o => [Number(o.DeliveryLat), Number(o.DeliveryLng)];
+  const mk = async x => { const id = (await W.order(m, x)).orderID; return id }, acc = async id => { await W.accept(c, id); return id };
+  const Q = {}; const pickAll = async (ids, timing) => { const o = R(ids[0]), p = pos(pin(o)), u = W.be.row('Users', 'UserID', o.MerchantID); for (const id of ids) await W.api(c, 'courierMarkArrived', { tripID: o.TripID, orderID: id, ...p }).catch(() => { }); await W.api(c, 'courierChoosePickupSettlement', { orderID: ids[0], orderIDs: ids, timing: timing || 'delivery', tripID: o.TripID, amount: ids.reduce((t, x) => t + Number(R(x).TotalAmount), 0), method: timing === 'cash' ? 'cash' : u.PayoutMethod, account: timing === 'cash' ? '' : u.PayoutAccount }); for (const id of ids) if (id !== Q.assigned) await W.api(c, 'courierUpdateOrderStatus', { orderID: id, status: 'PickedUp', ...p, position: p }) };
+  const pick = async (id, timing) => { if (timing) return pickAll([id], timing) };
+  const arr = id => W.api(c, 'courierArrivedAtDoor', { orderID: id, position: pos(door(R(id))) }), st = (id, status, x) => W.api(c, 'courierUpdateOrderStatus', { orderID: id, status, position: pos(door(R(id))), ...x });
+  const proof = id => W.api(c, 'courierSubmitSettlementProof', { orderID: id, txnRef: String(Math.random()).slice(2, 13) });
+  const step = async (n, f) => { try { out[n] = await f() } catch (e) { err.push(n + ': ' + e.message.slice(0, 160)) } };
+  for (const [n, x] of Object.entries({ settled: {}, partial: { partial: true, inspect: true, pieces: [{ name: 'بلوزة', price: 250 }, { name: 'بنطلون', price: 150 }] }, cancelFine: {}, waitMerchant: {}, door: { partial: true, inspect: true, pieces: [{ name: 'حذاء', price: 300 }, { name: 'شنطة', price: 100 }] }, assigned: { to: [30.0440, 31.2300], addr: 'شارع القصر العيني ٥، القاهرة' }, returned: {} })) await step('+' + n, async () => { Q[n] = await acc(await mk(x)) });
+  await step('cancelFine0', async () => { await W.api(m, 'merchantCancelOrder', { orderID: Q.cancelFine }) }); await step('pickAll', () => pickAll(['settled', 'partial', 'waitMerchant', 'door', 'returned', 'assigned'].map(k => Q[k])));
+  await step('settled', async () => { const id = Q.settled; await pick(id); await arr(id); await st(id, 'Delivered'); await proof(id); await W.api(m, 'merchantConfirmSettlement', { orderID: id }); await W.api(c, 'submitRating', { orderID: id, stars: 5, comment: 'تمام' }).catch(() => { }); return id });
+  await step('returned', async () => { const id = Q.returned; await pick(id); await arr(id); await st(id, 'Returned', { reason: 'العميل رفض', customerShip: 0 }); return id });
+  await step('partial', async () => { const id = Q.partial; await pick(id); await arr(id); await W.api(c, 'courierPartialDeliver', { orderID: id, results: ['received', 'rejected'], collectedAmount: 350, customerShip: 100, position: pos(door(R(id))) }); await proof(id).catch(() => { }); return id });
+  await step('cancelled', async () => { const id = await mk(); await W.api(m, 'merchantCancelOrder', { orderID: id }); return id });
+  await step('waitMerchant', async () => { const id = Q.waitMerchant; await pick(id); await arr(id); await st(id, 'Delivered'); await proof(id); return id });
+  await step('cashAsk', async () => { const id = await acc(await mk()); await pick(id, 'cash'); return id });
+  await step('door', async () => { const id = Q.door; await pick(id); await arr(id); return id });
+  await step('assigned', async () => Q.assigned);
+  await step('scheduled', async () => { const d = new Date(W.be.now() + 86400000); return mk({ scheduledDate: d.toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }), scheduledHour: 14, deliveryMode: 'scheduled' }) });
+  await step('vip', () => mk({ vip: true, collectTotal: 700 })); await step('fresh', () => mk());
+  await step('heavy', async () => (await W.api(m, 'merchantHeavyCreate', { customerName: 'مصنع', customerPhone: '01055550009', senderName: 'متجر النور', pickup: 'مخزن ١، مدينة نصر', delivery: 'شارع مصدق، الدقي', pickupLat: 30.0561, pickupLng: 31.3301, deliveryLat: 30.0384, deliveryLng: 31.2118, weightKg: 500, vehicle: 'truck,tricycle', price: 1000, clientRequestID: 'heavyseed0001' })).orderID);
+  await step('chat', async () => { await W.api(m, 'chatSend', { orderID: out.assigned, text: 'انت فين دلوقتي؟' }); await W.api(c, 'chatSend', { orderID: out.assigned, text: 'قدامي 10 دقايق' }); return 1 });
+  W.be.lat.scale = sc; return { ids: out, err } };
