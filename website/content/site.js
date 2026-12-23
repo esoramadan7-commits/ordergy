@@ -20,7 +20,7 @@ export const PRICE = {
   vip: 200,         // الأوردر العاجل
   courierPct: 80,   // نصيب المندوب من الشحن %
   freeOrders: 5,    // أول أوردرات للمندوب من غير عمولة
-  returnFee: 75, returnCourier: 60,   // رسوم المرتجع ونصيب المندوب منها
+  returnFee: 75, returnPlatform: 15,   // رسوم المرتجع كلها، ونصيب المنصة منها
   fine: 20,         // غرامة الإلغاء بعد القبول / الانتظار
   bonus: 100, bonusOrders: 15,        // بونص اليوم
   referral: 1,      // مكافأة الإحالة لكل أوردر

@@ -4,9 +4,11 @@
  "version": "1.0.0",
  "type": "module",
  "scripts": {
-  "build": "node build/sizes.mjs && vite build && node build/pages.mjs",
+  "build": "vite build && node build/pages.mjs",
   "dev": "npm run build && vite preview --port 5200",
-  "preview": "vite preview --port 5200"
+  "preview": "vite preview --port 5200",
+  "film:dev": "node film/sizes.mjs && vite --port 5300",
+  "film": "node film/render.mjs land && node film/render.mjs port && node film/pack.mjs"
  },
  "dependencies": {
   "@fontsource-variable/cairo": "^5.3.1",
@@ -17,6 +19,7 @@
   "@gltf-transform/cli": "^4.5.1",
   "meshoptimizer": "^1.3.0",
   "sharp": "^0.35.6",
-  "vite": "^8.4.5"
+  "vite": "^8.4.5",
+  "playwright": "*"
  }
 }

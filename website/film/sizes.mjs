@@ -1,0 +1,1 @@
+import fs from 'fs';const o={};for(const d of['models','tex'])for(const f of fs.readdirSync('film/'+d))if(f!=='sizes.json')o[d+'/'+f]=fs.statSync('film/'+d+'/'+f).size;fs.writeFileSync('film/models/sizes.json',JSON.stringify(o));

@@ -1,1 +1,0 @@
-import fs from 'fs';const o={};for(const d of['models','tex'])for(const f of fs.readdirSync('public/'+d))if(f!=='sizes.json')o[d+'/'+f]=fs.statSync('public/'+d+'/'+f).size;fs.writeFileSync('public/models/sizes.json',JSON.stringify(o));
