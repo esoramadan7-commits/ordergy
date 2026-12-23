@@ -47,6 +47,7 @@ async function swap(url, { push = true, keep = false } = {}) {
   try {
     doc = new DOMParser().parseFromString(await page(url), 'text/html');
   } catch { location.href = url; return }
+  if (!$('#main', doc)) { busy = false; location.href = url; return }
   const typed = keep ? $$('#main input,#main textarea').map(e => [e.id, e.value, e.checked]) : []; abs(doc, url); const y = scrollY; story?.destroy(); story = null; for (const s of ['#top', '#main', '#foot']) $(s).replaceWith(document.adoptNode($(s, doc))); document.title = doc.title; root.lang = doc.documentElement.lang; root.dir = doc.documentElement.dir; document.body.className = doc.body.className; $('meta[name=description]')?.setAttribute('content', $('meta[name=description]', doc)?.content || ''); here = String(url); if (push) try { history.pushState({}, '', url) } catch {}
   store.set('og-lang', root.lang); boot(); if (keep) scrollTo(0, y); else { scrollTo(0, 0); }
   for (const [id, v, on] of typed) { const e = id && document.getElementById(id); if (!e) continue; if (e.type === 'radio') { if (on) e.checked = true } else e.value = v; if (e.type !== 'radio' || on) e.dispatchEvent(new Event('input', { bubbles: true })) }

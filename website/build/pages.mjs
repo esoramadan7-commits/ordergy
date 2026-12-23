@@ -1,6 +1,7 @@
 // Writes every page as ready HTML (Arabic at the root, English under en/). Run after vite build.
 import fs from 'fs'; import { SITE, PRICE } from '../content/site.js'; import { HOME } from '../content/home.js'; import { NAV, MORE, COMMON } from '../content/common.js';
 import { story } from './story.mjs';
+import { home as newHome } from './new.mjs';
 import { MARK } from '../src/mark.js';
 import { LOGO, SEAMS, DASH } from '../src/world/logo.js';
 import { PAGES, vehicles } from './templates.mjs';
@@ -32,6 +33,6 @@ function page(id, L) {
 <script type="module" src="${b}assets/site.js?v=${V}"></script></body></html>`;
 }
 fs.mkdirSync('dist/en', { recursive: true }); const ids = ['index', ...Object.keys(PAGES)];
-for (const id of ids) for (const L of ['ar', 'en']) fs.writeFileSync(`dist/${L === 'en' ? 'en/' : ''}${id}.html`, page(id, L));
+for (const id of ids) for (const L of ['ar', 'en']) fs.writeFileSync(`dist/${L === 'en' ? 'en/' : ''}${id}.html`, id === 'index' ? newHome(L) : page(id, L));
 fs.writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${ids.flatMap(i => ['', 'en/'].map(l => `<url><loc>${SITE.domain}/${l}${i === 'index' ? '' : i + '.html'}</loc></url>`)).join('')}</urlset>`);
 fs.writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE.domain}/sitemap.xml\n`); console.log('pages', ids.length * 2);

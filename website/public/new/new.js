@@ -5,7 +5,8 @@ const c01 = x => x < 0 ? 0 : x > 1 ? 1 : x, seg = (p, a, b) => { const t = c01((
 const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add('on'), io.unobserve(e.target))), { threshold: .25 });
 $$('.wrap,.tx').forEach(e => io.observe(e));
 const top = $('#top'), nav = $('#nav'), mb = $('.mb'); const menu = o => { nav.classList.toggle('open', o); mb.setAttribute('aria-expanded', o) };
-mb.onclick = () => menu(!nav.classList.contains('open')); addEventListener('click', e => { if (!top.contains(e.target)) menu(false) }); addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { menu(false); mb.focus() } });
+mb.onclick = () => { my = scrollY; menu(!nav.classList.contains('open')) }; const more = $('.more', nav), mt = $('button', more), sub = o => { more.classList.toggle('open', o); mt.setAttribute('aria-expanded', o) }; let my = 0; mt.onclick = () => { my = scrollY; sub(!more.classList.contains('open')) }; addEventListener('scroll', () => { if (Math.abs(scrollY - my) > 40) { sub(false); menu(false) } }, { passive: true });
+addEventListener('click', e => { if (!top.contains(e.target)) menu(false); if (!more.contains(e.target)) sub(false) }); addEventListener('keydown', e => { if (e.key === 'Escape' && more.classList.contains('open')) { sub(false); if (!nav.classList.contains('open')) mt.focus() } if (e.key === 'Escape' && nav.classList.contains('open')) { menu(false); mb.focus() } });
 
 const hero = $('.hero'), end = $('.end'), stage = $('#stage'), secs = $$('main>section'), set = (e, k, v) => e.style.setProperty('--' + k, v.toFixed(4));
 // ---- الرحلة: الصفحة ثابتة، والكاميرا بتمشي ورا المندوب جوه الدايرة
@@ -14,9 +15,9 @@ const B = [0, .15, .31, .43, .69, .82, 1], stepAt = p => { let i = 0; while (i <
 const at = s => { const f = c01(s) * (G.p.length - 1), i = Math.min(G.p.length - 2, Math.floor(f)), t = f - i, a = G.p[i], b = G.p[i + 1]; return [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)] };
 // كاميرا كل خطوة: [الخطوة، مكان على الطريق أو «المندوب»، التقريب]
 const CAM = [[0, 'shop', 1], [1, 'shop', 1], [1.3, 'bike', 1.05], [2, 'bike', 1.15], [2.7, 'bike', 1.15], [3.25, 'bike', .85], [3.7, 'bike', .85], [4.05, 'home', 1.1], [4.9, 'home', 1.1], [5.45, 'mid', .305], [6, 'mid', .305]], shopP = [parseFloat(pm.style.left) / 100, parseFloat(pm.style.top) / 100 + .0325], homeP = [parseFloat(pu.style.left) / 100, parseFloat(pu.style.top) / 100 + .041], midP = [(shopP[0] + homeP[0]) / 2, .5];
-const goTo = p => tour.offsetTop + (tour.offsetHeight - innerHeight) * p, play = $('.play', tour); let auto = null; const stop = () => { auto = null; play.classList.remove('on'); play.lastElementChild.textContent = 'كمّل الرحلة' };
+const goTo = p => tour.offsetTop + (tour.offsetHeight - innerHeight) * p, play = $('.play', tour), W = JSON.parse(tour.dataset.play), say = i => { play.lastElementChild.textContent = W[i] }; let auto = null; const stop = () => { auto = null; play.classList.remove('on'); say(2) };
 nds.forEach((b, n) => b.onclick = () => { auto && stop(); scrollTo({ top: goTo(mix(B[n], B[n + 1], .6)), behavior: calm ? 'auto' : 'smooth' }) });
-play.onclick = () => { if (auto) return stop(); let p = c01((scrollY - tour.offsetTop) / (tour.offsetHeight - innerHeight)); if (p > .985) p = 0; auto = { p }; play.classList.add('on'); play.lastElementChild.textContent = 'وقّف الرحلة' };
+play.onclick = () => { if (auto) return stop(); let p = c01((scrollY - tour.offsetTop) / (tour.offsetHeight - innerHeight)); if (p > .985) p = 0; auto = { p }; play.classList.add('on'); say(1) };
 for (const e of ['wheel', 'touchmove', 'keydown']) addEventListener(e, x => { if (auto && !(e === 'keydown' && (x.key === 'Enter' || x.key === ' ' || x.key === 'Tab'))) stop() }, { passive: true });
 const act = {
   tour(s, p) {
@@ -64,7 +65,7 @@ float m=smoothstep(0.,1.,clamp(n*1.7-(1.-v.y)*.45-N(v*3.)*.25,0.,1.));vec3 o=mix
 let draw = null; if (!calm) try { draw = river() } catch (e) { console.warn(e) }
 measure(); addEventListener('resize', () => { measure(); paint(cur) }); addEventListener('load', () => { measure(); paint(cur) }); addEventListener('pointermove', e => { if (e.pointerType === 'mouse') tx = e.clientX / innerWidth * 2 - 1 }, { passive: true });
 let seen = -1; function loop(ms) {
-  const dt = ms - last; last = ms; if (auto) { auto.p += Math.min(dt, 60) / 26000; scrollTo(0, goTo(auto.p)); if (auto.p >= .999) { stop(); play.lastElementChild.textContent = 'شغّلها تاني' } } const y = scrollY; cur += (y - cur) * (1 - Math.exp(-Math.min(dt, 60) / 90)); if (Math.abs(y - cur) < .4) cur = y; const m = mx + (tx - mx) * .06; if (Math.abs(m - mx) > .0005) { mx = m; set(D, 'mx', mx) }
+  const dt = ms - last; last = ms; if (auto) { auto.p += Math.min(dt, 60) / 26000; scrollTo(0, goTo(auto.p)); if (auto.p >= .999) { stop(); say(3) } } const y = scrollY; cur += (y - cur) * (1 - Math.exp(-Math.min(dt, 60) / 90)); if (Math.abs(y - cur) < .4) cur = y; const m = mx + (tx - mx) * .06; if (Math.abs(m - mx) > .0005) { mx = m; set(D, 'mx', mx) }
   if (cur !== seen) paint(seen = cur); const H = innerHeight, E = geo.at(-1).y; if (draw && !document.hidden && (cur < H * 1.75 || cur > E - H)) draw(ms, dt, cur < H * 2 ? c01(cur / H) : 1); requestAnimationFrame(loop)
 }
 if (calm) { night = 0; geo.forEach(g => act[g.k]?.(g.s, 1)); stage.style.setProperty('--n', 0); const f = () => { paint(scrollY); set(stage, 'n', scrollY > geo.at(-1).y - innerHeight ? 1 : 0) }; f(); addEventListener('scroll', f, { passive: true }) } else requestAnimationFrame(loop);
