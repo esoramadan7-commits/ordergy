@@ -9,32 +9,31 @@ mb.onclick = () => { my = scrollY; menu(!nav.classList.contains('open')) }; cons
 addEventListener('click', e => { if (!top.contains(e.target)) menu(false); if (!more.contains(e.target)) sub(false) }); addEventListener('keydown', e => { if (e.key === 'Escape' && more.classList.contains('open')) { sub(false); if (!nav.classList.contains('open')) mt.focus() } if (e.key === 'Escape' && nav.classList.contains('open')) { menu(false); mb.focus() } });
 
 const hero = $('.hero'), end = $('.end'), stage = $('#stage'), secs = $$('main>section'), set = (e, k, v) => e.style.setProperty('--' + k, v.toFixed(4));
-// ---- الرحلة: الصفحة ثابتة، والكاميرا بتمشي ورا المندوب جوه الدايرة
-const tour = $('.tour'), arts = $$('article', tour), nds = $$('.nd', tour), chips = $$('.chip', tour), ring = $('.ring', tour), world = $('.world', tour), bike = $('.bike', tour), [pm, pc, pu] = $$('.pin', tour), G = JSON.parse(world.dataset.g), N = arts.length;
-const B = [0, .15, .31, .43, .69, .82, 1], stepAt = p => { let i = 0; while (i < N - 1 && p >= B[i + 1]) i++; return i + c01((p - B[i]) / (B[i + 1] - B[i])) }, mix = (a, b, t) => a + (b - a) * t;
-const at = s => { const f = c01(s) * (G.p.length - 1), i = Math.min(G.p.length - 2, Math.floor(f)), t = f - i, a = G.p[i], b = G.p[i + 1]; return [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)] };
-// كاميرا كل خطوة: [الخطوة، مكان على الطريق أو «المندوب»، التقريب]
-const CAM = [[0, 'shop', 1], [1, 'shop', 1], [1.3, 'bike', 1.05], [2, 'bike', 1.15], [2.7, 'bike', 1.15], [3.25, 'bike', .85], [3.7, 'bike', .85], [4.05, 'home', 1.1], [4.9, 'home', 1.1], [5.45, 'mid', .305], [6, 'mid', .305]], shopP = [parseFloat(pm.style.left) / 100, parseFloat(pm.style.top) / 100 + .0325], homeP = [parseFloat(pu.style.left) / 100, parseFloat(pu.style.top) / 100 + .041], midP = [(shopP[0] + homeP[0]) / 2, .5];
-const goTo = p => tour.offsetTop + (tour.offsetHeight - innerHeight) * p, play = $('.play', tour), W = JSON.parse(tour.dataset.play), say = i => { play.lastElementChild.textContent = W[i] }; let auto = null; const stop = () => { auto = null; play.classList.remove('on'); say(2) };
-nds.forEach((b, n) => b.onclick = () => { auto && stop(); scrollTo({ top: goTo(mix(B[n], B[n + 1], .6)), behavior: calm ? 'auto' : 'smooth' }) });
+// ---- الرحلة: الصفحة ثابتة، والصورة الكبيرة بتتبدل والشرح معاها
+const tour = $('.tour'), arts = $$('article', tour), nds = $$('.nd', tour), chips = $$('.chip', tour), frame = $('.frame', tour), lays = $$('.d', frame), slot = $('.slot', tour), open_ = $('.open', tour), N = arts.length, I = .13;
+const B = [I, .28, .42, .54, .72, .86, 1], stepAt = p => { let i = 0; while (i < N - 1 && p >= B[i + 1]) i++; return i + c01((p - B[i]) / (B[i + 1] - B[i])) }, mix = (a, b, t) => a + (b - a) * t;
+let fit = null; const fitFrame = () => { frame.style.transform = 'none'; const v = $('.v', tour).getBoundingClientRect(), f = frame.getBoundingClientRect(); slot.style.width = slot.offsetHeight * f.width / f.height + 'px'; const s = slot.getBoundingClientRect(); fit = { x: s.left - f.left, y: s.top - f.top, s: s.width / f.width || 1, r: innerWidth < 821 ? 22 : 28 } };
+const vids = on => lays.forEach((l, n) => $$('video', l).forEach((v, k) => { const go = !calm && on !== null && n === Math.floor(on) || (!calm && on !== null && on % 1 > .7 && n === Math.floor(on) + 1); if (go && v.paused) v.play().catch(() => { }); else if (!go && !v.paused) v.pause() }));
+const goTo = p => tour.offsetTop + (tour.offsetHeight - innerHeight) * p, play = $('.play', tour), W = JSON.parse(tour.dataset.play), say = i => { play.lastElementChild.textContent = W[i] }; let auto = null, still = 0; const stop = () => { auto = null; play.classList.remove('on'); say(2) };
+nds.forEach((b, n) => b.onclick = () => { if (calm) { still = n; act.tour(tour); return } auto && stop(); scrollTo({ top: goTo(mix(B[n], B[n + 1], .6)), behavior: calm ? 'auto' : 'smooth' }) });
 play.onclick = () => { if (auto) return stop(); let p = c01((scrollY - tour.offsetTop) / (tour.offsetHeight - innerHeight)); if (p > .985) p = 0; auto = { p }; play.classList.add('on'); say(1) };
 for (const e of ['wheel', 'touchmove', 'keydown']) addEventListener(e, x => { if (auto && !(e === 'keydown' && (x.key === 'Enter' || x.key === ' ' || x.key === 'Tab'))) stop() }, { passive: true });
 const act = {
   tour(s, p) {
-    const x = stepAt(p), i = Math.min(N - 1, Math.floor(x)); set(s, 'in', seg(p, -.12, 0)); set(ring, 'q', Math.min(1, x / N));
-    arts.forEach((e, n) => { e.classList.toggle('now', n === i); e.classList.toggle('past', n < i) }); nds.forEach((e, n) => { e.classList.toggle('ok', n <= i); n === i ? e.setAttribute('aria-current', 'step') : e.removeAttribute('aria-current') }); chips.forEach((e, n) => e.classList.toggle('now', n === i && (n || p > -.02)));
-    $$('dd', chips[0]).forEach((d, n) => set(d, 't', seg(x, .1 + n * .18, .3 + n * .18))); set(chips[0], 'd', seg(x, .58, .74));
-    const b = x < 3 ? G.s * seg(x, 1.15, 1.95) : mix(G.s, 1, seg(x, 3, 3.96)), q = at(b); bike.style.left = pc.style.left = q[0] * 100 + '%'; bike.style.top = pc.style.top = q[1] * 100 + '%'; bike.style.backgroundPosition = Math.round(Math.min(9, Math.max(0, (q[2] - 180) / 10))) / 9 * 100 + '% 0'; set(world, 'q', c01((b - G.s) / (1 - G.s)));
-    let n = 0; while (n < CAM.length - 2 && x >= CAM[n + 1][0]) n++; const A = CAM[n], C = CAM[n + 1], t = seg(x, A[0], C[0]), P = k => k === 'bike' ? [q[0], q[1] - .012] : k === 'shop' ? shopP : k === 'home' ? homeP : midP, a = P(A[1]), c = P(C[1]), k = mix(A[2], C[2], t);
-    world.style.transform = `scale(${k.toFixed(4)}) translate3d(${(-mix(a[0], c[0], t) * 100).toFixed(3)}%,${(-mix(a[1], c[1], t) * 100).toFixed(3)}%,0)`; set(world, 'k', k); set(pm, 'v', x < 1.1 ? 1 : x > 5 ? seg(x, 5.1, 5.4) : 1 - seg(x, 1.1, 1.3)); set(pc, 'v', seg(x, 1.05, 1.25) * (1 - seg(x, 1.9, 2.05)) + seg(x, 5.1, 5.4)); set(pu, 'v', seg(x, 3.9, 4.15) * (1 - seg(x, 5, 5.2)));
+    if (calm) p = mix(B[still], B[still + 1], .8); const x = stepAt(p), i = Math.min(N - 1, Math.floor(x)), in_ = calm || p >= I * .8, g = calm ? 1 : seg(p, I * .12, I * .92); if (!fit) fitFrame();
+    if (g < 1) { const k = mix(fit.s, 1, g); frame.style.transform = `translate3d(${mix(fit.x, 0, g).toFixed(1)}px,${mix(fit.y, 0, g).toFixed(1)}px,0) scale(${k.toFixed(4)})`; frame.style.borderRadius = mix(14, fit.r, g) / k + 'px' } else { frame.style.transform = frame.style.borderRadius = '' }
+    open_.style.opacity = 1 - seg(p, I * .1, I * .5); set(s, 's', seg(p, I * .7, I));
+    arts.forEach((e, n) => { e.classList.toggle('now', in_ && n === i); e.classList.toggle('past', n < i) }); nds.forEach((e, n) => { set(e, 'f', c01(x - n)); in_ && n === i ? e.setAttribute('aria-current', 'step') : e.removeAttribute('aria-current') }); chips.forEach((e, n) => e.classList.toggle('now', in_ && n === i && (n || x > .06)));
+    lays.forEach((l, n) => { if (n) { const r = seg(x, n - .13, n + .1); set(l, 'r', r); l.style.visibility = r ? 'visible' : 'hidden' } set(l, 'z', c01((x - n + .13) / 1.13)) }); set(lays[3], 'm', seg(x, 3.34, 3.44));
+    $$('dd', chips[0]).forEach((d, n) => set(d, 't', seg(x, .14 + n * .16, .32 + n * .16))); set(chips[0], 'd', seg(x, .56, .7)); vids(p > -.05 && p < 1.05 ? x : null);
   },
   rider2(s, p) { set(s, 'o', seg(p, -.25, .14)) },
   end(s, p) { night = seg(p, .12, .68); set(stage, 'n', night); set(s, 'c', seg(p, .5, .75)) },
 };
 let night = 0, cur = scrollY, mx = 0, tx = 0, last = 0, geo = [];
-const measure = () => { geo = secs.map(s => { const r = s.getBoundingClientRect(); return { s, k: s.classList[1] || s.classList[0], y: r.top + scrollY, h: r.height } }); cur = scrollY };
+const measure = () => { fitFrame(); geo = secs.map(s => { const r = s.getBoundingClientRect(); return { s, k: s.classList[1] || s.classList[0], y: r.top + scrollY, h: r.height } }); cur = scrollY };
 function paint(y) {
-  const H = innerHeight; for (const g of geo) { if (y + H * 1.3 < g.y || y > g.y + g.h + H * .3) continue; const p = g.k === 'hero' ? c01(y / H) : calm ? 1 : (y - g.y) / Math.max(1, g.h - H); set(g.s, 'p', c01(p)); act[g.k]?.(g.s, p) }
+  const H = innerHeight; for (const g of geo) { if (y + H * 1.3 < g.y || y > g.y + g.h + H * .3) { if (g.k === 'tour') vids(null); continue } const p = g.k === 'hero' ? c01(y / H) : calm ? 1 : (y - g.y) / Math.max(1, g.h - H); set(g.s, 'p', c01(p)); act[g.k]?.(g.s, p) }
   const at = geo.findLast(g => y + 36 >= g.y) || geo[0]; let tone = at.s.dataset.tone; top.classList.toggle('lt', tone === 'light'); top.classList.toggle('gs', y > 30);
   if (y < geo.at(-1).y - H) night = 0;
 }
@@ -63,7 +62,7 @@ float m=smoothstep(0.,1.,clamp(n*1.7-(1.-v.y)*.45-N(v*3.)*.25,0.,1.));vec3 o=mix
   return (ms, dt, z) => { if (!day || (night > 0 && !nt)) return; if (dt > 26 && dt < 200) { if (++slow > 45 && q > .6) { q *= .8; slow = 0; size() } } else if (slow) slow--; gl.uniform2f(u.r, cv.width, cv.height); gl.uniform1f(u.t, ms / 1000 % 1000); gl.uniform1f(u.n, night); gl.uniform1f(u.z, z); gl.drawArrays(gl.TRIANGLES, 0, 3); stage.classList.add('gl') };
 }
 let draw = null; if (!calm) try { draw = river() } catch (e) { console.warn(e) }
-measure(); addEventListener('resize', () => { measure(); paint(cur) }); addEventListener('load', () => { measure(); paint(cur) }); addEventListener('pointermove', e => { if (e.pointerType === 'mouse') tx = e.clientX / innerWidth * 2 - 1 }, { passive: true });
+measure(); addEventListener('resize', () => { measure(); paint(cur) }); document.fonts?.ready.then(() => { measure(); paint(cur) }); addEventListener('load', () => { measure(); paint(cur) }); addEventListener('pointermove', e => { if (e.pointerType === 'mouse') tx = e.clientX / innerWidth * 2 - 1 }, { passive: true });
 let seen = -1; function loop(ms) {
   const dt = ms - last; last = ms; if (auto) { auto.p += Math.min(dt, 60) / 26000; scrollTo(0, goTo(auto.p)); if (auto.p >= .999) { stop(); say(3) } } const y = scrollY; cur += (y - cur) * (1 - Math.exp(-Math.min(dt, 60) / 90)); if (Math.abs(y - cur) < .4) cur = y; const m = mx + (tx - mx) * .06; if (Math.abs(m - mx) > .0005) { mx = m; set(D, 'mx', mx) }
   if (cur !== seen) paint(seen = cur); const H = innerHeight, E = geo.at(-1).y; if (draw && !document.hidden && (cur < H * 1.75 || cur > E - H)) draw(ms, dt, cur < H * 2 ? c01(cur / H) : 1); requestAnimationFrame(loop)
