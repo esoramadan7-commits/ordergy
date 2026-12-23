@@ -1,0 +1,37 @@
+// The phone, in real 3D: titanium frame, glass, real app screens. Drag turns it.
+import * as T from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x) }, mix = (a, b, t) => a + (b - a) * t;
+const rr = (w, h, r) => { const s = new T.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); return s };
+export function createPhone({ gl, base, mark }) {
+  const S = new T.Scene(), pm = new T.PMREMGenerator(gl); S.environment = pm.fromScene(new RoomEnvironment(), .03).texture; S.environmentIntensity = .75; S.background = new T.Color(0xf7f7f7);
+  const key = new T.DirectionalLight(0xffffff, 2.2); key.position.set(2.5, 3, 4); const rim = new T.DirectionalLight(0xffc56a, 1.6); rim.position.set(-4, 1, -2); S.add(key, rim);
+  const P = new T.Group(); S.add(P); const W = .94, H = 2, D = .062, R = .15;
+  const metal = new T.MeshPhysicalMaterial({ color: 0x8b8a88, metalness: 1, roughness: .27, clearcoat: .3 }), g = new T.ExtrudeGeometry(rr(W, H, R), { depth: D, bevelEnabled: true, bevelThickness: .016, bevelSize: .014, bevelSegments: 5, curveSegments: 28 }); g.translate(0, 0, -D / 2); P.add(new T.Mesh(g, metal));
+  const glass = new T.MeshPhysicalMaterial({ color: 0x050506, roughness: .06, metalness: 0, clearcoat: 1, clearcoatRoughness: .03 }), fg = new T.ShapeGeometry(rr(W - .006, H - .006, R - .004), 28), front = new T.Mesh(fg, glass); front.position.z = D / 2 + .0165; P.add(front);
+  const back = new T.Mesh(fg, new T.MeshPhysicalMaterial({ color: 0x17181b, roughness: .5, metalness: .2, clearcoat: .4 })); back.rotation.y = Math.PI; back.position.z = -D / 2 - .0165; P.add(back);
+  const isl = new T.Mesh(new T.ExtrudeGeometry(rr(.42, .42, .11), { depth: .016, bevelEnabled: true, bevelSize: .006, bevelThickness: .006, bevelSegments: 3, curveSegments: 16 }), new T.MeshPhysicalMaterial({ color: 0x1d1e21, roughness: .22, clearcoat: 1 })); isl.rotation.y = Math.PI; isl.position.set(.2, .72, -D / 2 - .016); P.add(isl);
+  for (const [x, y] of [[.1, .1], [.1, -.1], [-.1, 0]]) { const l = new T.Mesh(new T.CylinderGeometry(.075, .078, .024, 32), metal), c = new T.Mesh(new T.CylinderGeometry(.058, .058, .027, 32), new T.MeshPhysicalMaterial({ color: 0x07080c, roughness: .03, clearcoat: 1, metalness: .4 })); for (const o of [l, c]) { o.rotation.x = Math.PI / 2; o.position.set(.2 - x, .72 + y, -D / 2 - .044); P.add(o) } }
+  for (const [x, y, h] of [[W / 2 + .014, .3, .26], [-W / 2 - .014, .42, .15], [-W / 2 - .014, .2, .15]]) { const b = new T.Mesh(new T.BoxGeometry(.012, h, .03), metal); b.position.set(x, y, 0); P.add(b) }
+  const lt = new T.TextureLoader(); { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 256; c.getContext('2d').drawImage(i, 0, 0, 256, 256); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const m = new T.Mesh(new T.PlaneGeometry(.34, .34), new T.MeshStandardMaterial({ map: t, transparent: true, roughness: .35 })); m.rotation.y = Math.PI; m.position.set(0, -.08, -D / 2 - .0175); P.add(m) }; i.src = 'data:image/svg+xml,' + encodeURIComponent(mark.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" ')) }
+  const sw = W - .034, sh = H - .034, U = { a: { value: null }, b: { value: null }, k: { value: 0 }, m: { value: 0 }, s: { value: new T.Vector2(sw, sh) }, gl: { value: 0 } };
+  const scr = new T.Mesh(new T.PlaneGeometry(sw, sh), new T.ShaderMaterial({ transparent: true, uniforms: U, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 u;uniform sampler2D a,b;uniform float k,m,gl;uniform vec2 s;
+    vec3 tx(sampler2D t,vec2 q){return texture2D(t,q).rgb;}
+    void main(){vec2 p=abs((u-.5)*s)-s*.5+.134;float d=length(max(p,0.))+min(max(p.x,p.y),0.)-.134;float al=1.-smoothstep(-fwidth(d),fwidth(d),d);if(al<.01)discard;vec3 c;
+      if(m<.5){float x=u.x;float e=1.-k;c=x>e?tx(b,vec2(u.x-e,u.y)):tx(a,vec2(u.x+k*.28,u.y))*(1.-.35*k);}
+      else{float r=length((u-vec2(.5,.02))*vec2(s.x/s.y,1.));c=r<k*1.25?tx(b,u):tx(a,u);}
+      float g=smoothstep(.0,.35,.5-abs(u.x*.8+u.y*.5+gl-.9))*.05;gl_FragColor=vec4(c+g,al);
+      #include <colorspace_fragment>
+    }` })); scr.position.z = D / 2 + .0178; P.add(scr);
+  const sc = document.createElement('canvas'); sc.width = sc.height = 128; const x = sc.getContext('2d'), gr = x.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, 'rgba(0,0,0,.22)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); const shd = new T.Mesh(new T.PlaneGeometry(1.7, .2), new T.MeshBasicMaterial({ map: new T.CanvasTexture(sc), transparent: true, depthWrite: false })); shd.position.set(0, -1.12, -.2); S.add(shd);
+  const cam = new T.PerspectiveCamera(26, 1, .1, 50), tex = {}, load = n => tex[n] ??= Object.assign(lt.load(`${base}screens/${n}.webp`), { colorSpace: T.SRGBColorSpace, anisotropy: 8, generateMipmaps: true }), cA = new T.Color(0xf7f7f7), cB = new T.Color(0x0a0a0a), v = new T.Vector3(); let names = [], yaw = 0, vel = 0, man = -1, was = 0, key2 = '';
+  return { scene: S, cam, get names() { return names },
+    load(list, L) { const k = L + list; if (k === key2) return; key2 = k; names = [...list.map(n => `${L}/${n}`), `${L}-dark/${list.at(-1)}`]; names.forEach(load); man = -1 },
+    spin(d) { vel += d }, tab(k, t) { man = k; was = t },
+    /** t 0..1; returns which screen is showing and how dark the room is */
+    frame(t, k, dt, asp) { if (man >= 0 && Math.abs(t - was) > .04) man = -1; const n = names.length; if (!n) return { i: 0, dark: 0 }; const u = cl((t - .06) / .86) * n, i0 = Math.min(n - 1, Math.floor(u)), w = i0 ? ss(0, .28, u - i0) : 1, dark = man >= 0 ? (man === n - 1 ? 1 : 0) : i0 === n - 1 ? ss(0, .4, u - i0) : 0, i = man >= 0 ? man : i0;
+      U.a.value = load(names[man >= 0 ? man : Math.max(0, i0 - 1)]); U.b.value = load(names[i]); U.k.value = man >= 0 ? 1 : w; U.m.value = i0 === n - 1 && man < 0 ? 1 : 0; S.background.lerpColors(cA, cB, dark); S.environmentIntensity = mix(.8, .38, dark); key.intensity = mix(2.2, .9, dark); rim.intensity = mix(1.2, 4.5, dark); shd.material.opacity = 1 - dark;
+      yaw += vel * dt; vel *= Math.pow(.02, dt); yaw *= Math.pow(.5, dt); const sway = Math.sin(u / n * Math.PI * 3) * .34, spin = (1 - ss(0, 1, k)) * -Math.PI * 1.15; P.rotation.set(mix(-.5, -.05, ss(0, 1, k)) + Math.cos(u * 1.7) * .05, sway + yaw + spin, sway * -.05); P.position.y = mix(-2.6, 0, ss(0, 1, k)) + (asp < .8 ? .16 : 0); U.gl.value = sway * .9 + yaw; shd.scale.x = .6 + .4 * Math.abs(Math.cos(P.rotation.y));
+      const zoom = ss(.26, .4, t) * (1 - ss(.6, .72, t)), z = asp < .8 ? 6.7 + (1 - Math.min(1, asp / .5)) * 1.8 : 6.35; cam.aspect = asp; cam.position.set(0, asp < .8 ? .02 : -.09 + zoom * .03, z - zoom * .55); cam.lookAt(0, asp < .8 ? .02 : -.09 + zoom * .03, 0); cam.updateProjectionMatrix(); return { i: Math.min(i, 3), dark, sway } },
+    point(x, y, z, w, h) { v.set(x, y, z).applyMatrix4(P.matrixWorld).project(cam); return [(v.x + 1) / 2 * w, (1 - v.y) / 2 * h, v.z] } };
+}

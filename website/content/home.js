@@ -34,8 +34,8 @@ export const HOME = {
         ], beats: ['شاشتك أول ما تفتح', 'القريب منك الأول', 'تروح لمين الأول', 'المشوار كله قدامك', 'محفظتك وكل جنيه فيها', 'وفاتح أو غامق، على مزاجك'] },
     },
     hud: { ex: 'مثال لمشوار', o: 'أوردر', km: 'كم', e: 'جنيه ليك', c: 'العميل دفع', sh: 'الشحن', m: 'إنت خدت', r: 'إنت خدت', g: 'عمولة أوردرجي', egp: 'ج' },
-    ui: { scroll: 'انزل لتحت', skip: 'عدّي الجزء ده', sound: 'الصوت', tip: 'اسحب الموبايل ولفّه، ودوس عليه تشوف شاشة تانية', lite: 'عايز صور بس من غير حركة', full: 'رجّع الحركة', menu: 'القائمة', open: 'افتح التطبيق', lang: 'EN' },
-    after: { h: 'محتاج إيه؟', l: [['merchants', 'أنا تاجر', 'الشحن وفلوسك والمرتجع'], ['couriers', 'أنا مندوب', 'التسجيل والمكسب والورق'], ['shipping-calculator', 'احسب الشحن', 'بكام وهتاخد كام'], ['earnings-calculator', 'هتكسب كام؟', 'في اليوم والشهر'], ['coverage', 'بتوصلوا فين؟', 'القاهرة والجيزة والمدن الجديدة'], ['how', 'إزاي بنشتغل؟', 'خطوة خطوة']] },
+    ui: { scroll: 'انزل لتحت', skip: 'عدّي الجزء ده', sound: 'الصوت', tip: 'اسحب الموبايل ولفّه، ودوس عليه تشوف شاشة تانية', lite: 'تقليل الحركة', full: 'رجّع الحركة', menu: 'القائمة', open: 'افتح التطبيق', lang: 'EN' },
+    after: { h: 'كل اللي محتاجه في مكان واحد', l: [['merchants', 'أنا تاجر', 'الشحن وفلوسك والمرتجع'], ['couriers', 'أنا مندوب', 'التسجيل والمكسب والورق'], ['shipping-calculator', 'احسب الشحن', 'بكام وهتاخد كام'], ['earnings-calculator', 'هتكسب كام؟', 'في اليوم والشهر'], ['coverage', 'بتوصلوا فين؟', 'القاهرة والجيزة والمدن الجديدة'], ['how', 'إزاي بنشتغل؟', 'خطوة خطوة']] },
   },
   en: {
     title: 'ORDERGY: from your store door to your customer’s door',
@@ -70,7 +70,7 @@ export const HOME = {
         ], beats: ['The first thing you see', 'Nearest to you first', 'Who to visit first', 'The whole trip in front of you', 'Your wallet, every pound', 'And light or dark, your call'] },
     },
     hud: { ex: 'Example trip figures', o: 'orders', km: 'km', e: 'EGP for you', c: 'The customer paid', sh: 'Shipping', m: 'You got', r: 'You got', g: 'ORDERGY’s commission', egp: 'EGP' },
-    ui: { scroll: 'Scroll to begin', skip: 'Skip the journey', sound: 'Sound', tip: 'Drag the phone to turn it, tap it for another screen', lite: 'Pictures only, no motion', full: 'Bring the motion back', menu: 'Menu', open: 'Open the app', lang: 'ع' },
-    after: { h: 'Where to?', l: [['merchants', 'I’m a merchant', 'Shipping, collection and returns'], ['couriers', 'I’m a courier', 'Sign-up, earnings and documents'], ['shipping-calculator', 'Price a shipment', 'The fee and your dues at once'], ['earnings-calculator', 'Work out my earnings', 'Your share per day and month'], ['coverage', 'Where do you deliver?', 'Cairo, Giza and the new cities'], ['how', 'How does it work?', 'From posting to collection, step by step']] },
+    ui: { scroll: 'Scroll to begin', skip: 'Skip the journey', sound: 'Sound', tip: 'Drag the phone to turn it, tap it for another screen', lite: 'Reduce motion', full: 'Bring the motion back', menu: 'Menu', open: 'Open the app', lang: 'ع' },
+    after: { h: 'Everything you need, in one place', l: [['merchants', 'I’m a merchant', 'Shipping, collection and returns'], ['couriers', 'I’m a courier', 'Sign-up, earnings and documents'], ['shipping-calculator', 'Price a shipment', 'The fee and your dues at once'], ['earnings-calculator', 'Work out my earnings', 'Your share per day and month'], ['coverage', 'Where do you deliver?', 'Cairo, Giza and the new cities'], ['how', 'How does it work?', 'From posting to collection, step by step']] },
   },
 };
