@@ -3720,6 +3720,8 @@ function merchantPublicOrder_(o, couriers, trips) {
     ReturnHandedOverAt: o.ReturnHandedOverAt || "",
     PartialReturnState: String(o.PartialReturnState || ""),
     PieceResults: String(o.PieceResults || ""),
+    OrderMode: String(o.OrderMode || "send"), SenderPhone: authStoredPhoneKey_(o.SenderPhone) || String(o.SenderPhone || ""),
+    Inspect: bool_(o.Inspect), PartialDelivery: bool_(o.PartialDelivery), Pieces: bool_(o.PartialDelivery) ? ogPartialPieces_(o) : [],
     CollectedAmount: num_(o.CollectedAmount),
     GoodsPaidEarly: goodsPaidEarly_(o),
     PartialGoodsRefund: partialGoodsRefund_(o),
@@ -3883,6 +3885,18 @@ function ogEnsureOrderCols_(cols) {
   if (miss.length) sh.getRange(1, lc + 1, 1, miss.length).setValues([miss]);
 }
 
+/** Name and price of every piece are required, and the prices must add up to the goods value. Used by create and edit. */
+function partialPiecesJson_(pieces, goodsValue) {
+  const arr = Array.isArray(pieces) ? pieces : [];
+  if (arr.length < 1 || arr.length > 20) throw new Error("عدد القطع لازم يكون من 1 إلى 20.");
+  if (arr.some(p => !p || String(p.price === undefined || p.price === null ? "" : p.price).trim() === "")) throw new Error("اكتب اسم وسعر كل قطعة.");
+  const clean = arr.map(p => ({name: cleanText_(p && p.name, 60), price: round2_(Number(p && p.price))}));
+  if (clean.some(p => !p.name || !isFinite(p.price) || p.price <= 0)) throw new Error("اكتب اسم وسعر كل قطعة.");
+  const piecesSum = round2_(clean.reduce((t, p) => t + p.price, 0));
+  if (piecesSum !== round2_(goodsValue)) throw new Error("مجموع القطع + الشحن لازم يساوي إجمالي المحصّل. راجع الإجمالي. لم يتم حفظ الأوردر.");
+  return JSON.stringify(clean);
+}
+
 function merchantCreateOrder(data) {
   data = data || {};
   const user = authRequireSession_(data.token, "merchant");
@@ -3914,7 +3928,7 @@ function merchantCreateOrder(data) {
     const isDel = data.custNoPin === "r";
     const txt = String(isDel ? data.delivery : data.pickup || "").slice(0, 300);
     const hits = geoGoogleSuggest_(txt, "", "") || [];
-    if (!hits.length) throw new Error("مقدرناش نحدد موقع عنوان العميل من الكتابة. زوّد تفاصيل العنوان أو حط الدبوس.");
+    if (!hits.length) throw new Error("مقدرناش نحدد موقع عنوان " + (isDel ? "العميل" : "المرسل") + " من الكتابة. زوّد تفاصيل العنوان أو حط الدبوس.");
     if (isDel) {
       data.deliveryLat = hits[0].lat; data.deliveryLng = hits[0].lon;
       data.pinConfirm = {confirmed: true, src: "suggest", lat: hits[0].lat, lng: hits[0].lon, addr: data.delivery};
@@ -4020,14 +4034,7 @@ function merchantCreateOrder(data) {
   if (partialFlag) {
     if (orderMode !== "send") throw new Error("التسليم الجزئي متاح لأوردرات الإرسال فقط.");
     if (shippingPayer !== "customer") throw new Error("التسليم الجزئي محتاج إجمالي تحصيل أكبر من 0.");
-    const arr = Array.isArray(data.pieces) ? data.pieces : [];
-    if (arr.length < 1 || arr.length > 20) throw new Error("عدد القطع لازم يكون من 1 إلى 20.");
-    if (arr.some(p => !p || String(p.price === undefined || p.price === null ? "" : p.price).trim() === "")) throw new Error("اكتب اسم وسعر كل قطعة.");
-    const clean = arr.map(p => ({name: cleanText_(p && p.name, 60), price: round2_(Number(p && p.price))}));
-    if (clean.some(p => !p.name || !isFinite(p.price) || p.price <= 0)) throw new Error("اكتب اسم وسعر كل قطعة.");
-    const piecesSum = round2_(clean.reduce((t, p) => t + p.price, 0));
-    if (piecesSum !== round2_(goodsValue)) throw new Error("مجموع القطع + الشحن لازم يساوي إجمالي المحصّل. راجع الإجمالي. لم يتم حفظ الأوردر.");
-    piecesJson = JSON.stringify(clean);
+    piecesJson = partialPiecesJson_(data.pieces, goodsValue);
   }
 
   return withLock_(() => {
@@ -9949,15 +9956,31 @@ function merchantUpdateOrder(data) {
     if (String(order.Status) !== "New") throw new Error("مينفعش تعدّل الأوردر بعد ما حالته بقت «" + String(order.Status) + "».");
     if (String(order.CourierID || "").trim()) throw new Error("مندوب قبل الأوردر، فمينفعش يتعدّل.");
     if (bool_(order.IsHeavy)) throw new Error("أوردر النقل التقيل بيتعدّل من شاشته.");
+    // A personal "receive" order never carries goods money: the shop was paid outside the app.
+    if (String(order.OrderMode) === "receive" && goodsValue > 0) throw new Error("الأوردر ده استلام وسعره مدفوع للمحل، فالتحصيل يكون الشحن بس (" + wp_.fee + " ج.م) أو 0.");
+    const extra = {};
+    if (data.senderPhone) {
+      const sender = phoneNorm_(data.senderPhone);
+      if (!/^01[0125][0-9]{8}$/.test(sender)) throw new Error("رقم المرسل غير صحيح.");
+      extra.SenderPhone = sender;
+    }
+    const partial = data.partial === undefined ? bool_(order.PartialDelivery) : data.partial === true;
+    if (partial || bool_(order.PartialDelivery) || data.inspect === true || bool_(order.Inspect)) {
+      if (partial && shippingPayer !== "customer") throw new Error("التسليم الجزئي محتاج إجمالي تحصيل أكبر من 0.");
+      ogEnsureOrderCols_(["Inspect", "PartialDelivery", "PiecesJSON"]);
+      extra.PartialDelivery = partial;
+      extra.PiecesJSON = partial ? partialPiecesJson_(data.partial === undefined ? ogPartialPieces_(order) : data.pieces, goodsValue) : "";
+      if (data.inspect !== undefined) extra.Inspect = data.inspect === true;
+    }
     coverageCheckNewOrder_(coordsFromUrl_(pickupMapURL), {lat: dLat, lng: dLng});
-    const changes = {
+    const changes = Object.assign(extra, {
       CustomerName: customerName, CustomerPhone: customerPhone,
       PickupArea: pickupArea, DeliveryArea: deliveryArea,
       PickupAddress: pickup, PickupMapURL: pickupMapURL,
       DeliveryAddress: delivery, DeliveryLat: dLat, DeliveryLng: dLng,
       TotalAmount: round2_(goodsValue),
       DeliveryFee: wp_.fee, CourierEarning: wp_.courier, PlatformFee: wp_.platform
-    };
+    });
     const hdr = requireHeaders_(APP.SHEETS.ORDERS);
     if (hdr.indexOf("ShippingPayer") >= 0) {
       changes.ShippingPayer = shippingPayer === "merchant" ? "merchant" : "";
@@ -9965,6 +9988,11 @@ function merchantUpdateOrder(data) {
       throw new Error("خاصية «الشحن على التاجر» غير جاهزة بعد. لم يتم تعديل الأوردر.");
     }
     updateOrder_(orderID, changes);
+    // The price above follows the VIP choice, so the VIP mark has to follow it too.
+    if (vipOrder_ !== isVipOrder_(order)) {
+      const sp = PropertiesService.getScriptProperties();
+      if (vipOrder_) sp.setProperty("VIP_" + orderID, new Date().toISOString()); else sp.deleteProperty("VIP_" + orderID);
+    }
     return {success: true, orderID: orderID, updated: true};
   });
 }
