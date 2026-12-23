@@ -13,7 +13,7 @@ function ttSpend_() {
   const props = PropertiesService.getScriptProperties();
   const cap = Math.min(TT.MAX_DAILY_CAP, Math.max(1, Math.floor(Number(props.getProperty("TOMTOM_DAILY_CAP")) || TT.DEFAULT_DAILY_CAP)));
   const key = "TT_USED_" + Utilities.formatDate(new Date(), APP.TIMEZONE, "yyyyMMdd");
-  const lock = LockService.getScriptLock();
+  const lock = ogInnerLock_();
   try { lock.waitLock(3000); } catch (e) { return false; }
   try {
     const used = Number(props.getProperty(key)) || 0;

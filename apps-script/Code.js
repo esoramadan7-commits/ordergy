@@ -917,6 +917,8 @@ function setup() {
 }
 
 function getDB_() {
+  // One Script Property read per request, not one per table read (8 to 12 of them in most calls).
+  if (getDB_.memo && getDB_.memoId) return getDB_.memo;
   const id = PropertiesService
     .getScriptProperties()
     .getProperty("SPREADSHEET_ID");
@@ -2023,8 +2025,14 @@ function adminGuard_() {
   }
 }
 
+// The script lock is one per project: a helper that takes it again inside withLock_ and then releases it would open the door to
+// another request while the outer change is still half done. Inside withLock_ the lock is already ours, so helpers get this stand-in.
+function ogInnerLock_() {
+  return OG_LOCK_DEPTH_ > 0 ? {waitLock: function () {}, tryLock: function () { return true; }, releaseLock: function () {}} : LockService.getScriptLock();
+}
+
 function withLock_(fn) {
-  const lock = LockService.getScriptLock();
+  const lock = ogInnerLock_();
   lock.waitLock(25000);
   OG_LOCK_DEPTH_++;
   try {
@@ -3094,7 +3102,7 @@ function geoSpend_(units, src) {
   const props = PropertiesService.getScriptProperties();
   const cap = Math.min(GEO.MAX_DAILY_CAP, Math.max(1, Math.floor(Number(props.getProperty("GEOAPIFY_DAILY_CAP")) || GEO.DEFAULT_DAILY_CAP)));
   const key = "GEO_USED_" + Utilities.formatDate(new Date(), APP.TIMEZONE, "yyyyMMdd");
-  const lock = LockService.getScriptLock();
+  const lock = ogInnerLock_();
   try { lock.waitLock(3000); } catch (e) { return false; }
   try {
     const used = Number(props.getProperty(key)) || 0;
@@ -3110,7 +3118,7 @@ function geoSpend_(units, src) {
 }
 
 function geoUserAllowed_(userID) {
-  const lock = LockService.getScriptLock();
+  const lock = ogInnerLock_();
   try { lock.waitLock(3000); } catch (e) { return false; }
   try {
     const cache = CacheService.getScriptCache();
@@ -3126,7 +3134,7 @@ function geoUserAllowed_(userID) {
 // (GEO.MAX_PER_SECOND) by waiting for the next second when it is full. Gives up (false) after a few tries or when the lock is busy.
 function geoSlot_() {
   for (let tries = 0; tries < 4; tries++) {
-    const lock = LockService.getScriptLock();
+    const lock = ogInnerLock_();
     try { lock.waitLock(3000); } catch (e) { return false; }
     let wait = 0;
     try {
@@ -3738,6 +3746,7 @@ function merchantPublicOrder_(o, couriers, trips) {
     ClaimWindowEndsAt: (String(o.Status) === "Returned" && o.ReturnConfirmedAt)
       ? new Date(Date.parse(String(o.ReturnConfirmedAt)) + APP.CLAIM_HOURS * 3600000).toISOString() : "",
     HasPickupPhoto: !!o.PickupPhotoFileID,
+    PickupArrivedAt: o.PickupArrivedAt || "",
     NavPickupAt: o.NavPickupAt || "",
     NavDoorAt: o.NavDoorAt || "",
     DoorArrivedAt: o.DoorArrivedAt || "",
@@ -4037,6 +4046,8 @@ function merchantCreateOrder(data) {
     piecesJson = partialPiecesJson_(data.pieces, goodsValue);
   }
 
+  // Ask the map service before taking the lock, so one merchant's order never makes everyone else wait for it.
+  try { const pk0_ = coordsFromUrl_(orderPickupMapURL); if (pk0_) dispatchRoadCached_([{lat: pk0_.lat, lng: pk0_.lng}, {lat: dLat, lng: dLng}]); } catch (e) {}
   return withLock_(() => {
     if (inspectFlag || partialFlag) ogEnsureOrderCols_(["Inspect", "PartialDelivery", "PiecesJSON"]);
     requireColumns_(APP.SHEETS.ORDERS, ["PickupArea", "DeliveryArea", "DeliveryLat", "DeliveryLng", "ScheduledDate", "ScheduledTime", "ScheduledFor", "TrackToken", "DeliveryCode", "CodeAttempts", "LinkSentAt", "LinkSentBy", "SenderPhone", "ClientRequestID", "OrderMode", "GoodsPayer", "GoodsPrepaidAt"]);
@@ -5470,7 +5481,7 @@ function dispatchEligible_(orders,user){
 }
 function dispatchPhysicalOrders_(orders,user){return orders.filter(o=>String(returnLeg_(o)?returnCarrierID_(o):o.CourierID)===String(user.UserID)&&dispatchPhysical_(o));}
 function dispatchProposal_(user,all,chosen,plan,tripID){
-  const id=Utilities.getUuid(),p={id:id,userID:String(user.UserID),ids:chosen.map(o=>String(o.OrderID)).sort(),tripID:String(tripID||''),at:Date.now(),policy:DISPATCH.POLICY,route:plan,snapshot:dispatchSnapshot_(dispatchEligible_(all,user).concat(dispatchPhysicalOrders_(all,user)))};
+  const id=Utilities.getUuid(),p={id:id,userID:String(user.UserID),ids:chosen.map(o=>String(o.OrderID)).sort(),tripID:String(tripID||''),at:Date.now(),policy:DISPATCH.POLICY,route:plan,snapshot:dispatchSnapshot_(chosen.concat(dispatchPhysicalOrders_(all,user)))};
   CacheService.getScriptCache().put('DP_'+id,JSON.stringify(p),DISPATCH.CACHE_SECONDS);return id;
 }
 function dispatchReadProposal_(user,data){
@@ -5481,7 +5492,10 @@ function dispatchReadProposal_(user,data){
   if(!p.route||!dispatchValidSequence_(p.route.stops))throw new Error('مسار الاقتراح غير صالح.');return p;
 }
 function dispatchAssertFresh_(proposal,user,orders){
-  const snapshot=dispatchSnapshot_(dispatchEligible_(orders,user).concat(dispatchPhysicalOrders_(orders,user)));
+  // Only the offered orders and the parcels he carries can make a proposal old. Other orders published, edited or taken meanwhile have nothing to do with it.
+  const chosen=proposal.ids.map(id=>orders.find(o=>String(o.OrderID)===id)).filter(Boolean);
+  if(chosen.length!==proposal.ids.length||chosen.some(o=>String(o.Status)!=='New'||o.CourierID))throw new Error('أحد الأوردرات اتقبل قبل كده أو لم يعد متاحًا.');
+  const snapshot=dispatchSnapshot_(chosen.concat(dispatchPhysicalOrders_(orders,user)));
   if(snapshot!==proposal.snapshot)throw new Error('الأوردرات أو مسار الرحلة اتغيّروا. حدّث الاقتراح قبل القبول.');
 }
 function dispatchPrepareAccept_(user,data){
@@ -7692,9 +7706,10 @@ function hoursCreateCheck_(pickup,delivery,schedule,demoFallback){
   if(schedule){const c0=hoursClock_(new Date(schedule.iso).getTime());if(!c0.open){let day=c0.day,ms=Utilities.parseDate(day+' 08:00',OPERATING_HOURS_.zone,'yyyy-MM-dd HH:mm').getTime();if(c0.at>=c0.closeAt){ms+=86400000;day=Utilities.formatDate(new Date(ms),OPERATING_HOURS_.zone,'yyyy-MM-dd');}schedule.date=day;schedule.time='08:00';schedule.iso=new Date(ms).toISOString();schedule.shiftedFromNight=true;}}
   const start=schedule?new Date(schedule.iso).getTime():Date.now(),clock=hoursClock_(start);
   if(!clock.open)throw new Error('اختار موعد حجز يبدأ من8 الصبح وقبل11 بالليل بتوقيت مصر.');
-  let road=geoRoutePoints_([pickup,delivery]);
-  /* DEMO ONLY (remove before launch): if routing fails for a demo account, use straight-line distance x1.3 at 30 km/h. */
-  if((!road||typeof road.seconds!=='number')&&demoFallback&&pickup&&delivery){road={seconds:haversineKm_(pickup,delivery)*1.3/30*3600};}
+  // Cached: the caller asks for the road before it takes the lock, and the same answer is reused for the couriers' offers.
+  let road=pickup&&delivery?dispatchRoadCached_([{lat:pickup.lat,lng:pickup.lng},{lat:delivery.lat,lng:delivery.lng}]):null;
+  // The road time here only answers "does it pass 11 PM". When the map service is busy or down the order is still saved, on a careful estimate (x1.5 at 25 km/h).
+  if((!road||typeof road.seconds!=='number')&&pickup&&delivery){road={seconds:haversineKm_(pickup,delivery)*(demoFallback?1.3/30:1.5/25)*3600};}
   if(!road||typeof road.seconds!=='number'||!isFinite(road.seconds)||road.seconds<0)throw new Error('تعذر التحقق من وقت الطريق. الطلب الجديد لم يُحفظ، جرّب تاني.');
   const when=schedule?start:Date.now();
   if(when+road.seconds*1000>clock.closeAt)throw new Error('حتى الطريق المباشر من الاستلام للتسليم متوقع يعدّي11 بالليل. اختار موعدًا مناسبًا ليوم تاني.');

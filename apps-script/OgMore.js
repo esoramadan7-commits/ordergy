@@ -423,8 +423,14 @@ function courierPartialDeliver(data) {
   data = data || {};
   var user = authRequireSession_(data.token, "courier");
   var res = Array.isArray(data.results) ? data.results.map(function (x) { return String(x) === "received" ? "received" : "rejected"; }) : [];
+  // One lock for the whole action: two quick taps can never both change the amount, and a repeat of a finished one gets the same answer.
+  return withLock_(function () {
   var o0 = getOrder_(data.orderID);
   if (!o0 || String(o0.CourierID) !== String(user.UserID)) throw new Error("الأوردر غير موجود.");
+  if (String(o0.Status) === "Delivered" && o0.PartialReturnState) {
+    var was = []; try { was = JSON.parse(String(o0.PieceResults || "[]")); } catch (e0) {}
+    return {success: true, duplicate: true, collected: num_(o0.CollectedAmount), rejected: was.filter(function (x) { return x !== "received"; }).length, received: was.filter(function (x) { return x === "received"; }).length, returnFee: num_(o0.ReturnFee) || APP.RETURN_FEE};
+  }
   if (String(o0.Status) !== "PickedUp") throw new Error("التسليم الجزئي بعد الاستلام من التاجر وعند باب العميل بس.");
   if (!bool_(o0.PartialDelivery)) throw new Error("الأوردر ده مش متفعّل فيه التسليم الجزئي.");
   var pieces = ogPartialPieces_(o0);
@@ -455,6 +461,7 @@ function courierPartialDeliver(data) {
     }));
     refreshTripStatus_(o.TripID);   // the pieces go back to the merchant, so the trip is not over yet
     return {success: true, collected: collected, rejected: nRej, received: nRec, returnFee: APP.RETURN_FEE};
+  });
   });
 }
 /** The courier hands the rejected pieces back: the merchant then confirms from their account. */

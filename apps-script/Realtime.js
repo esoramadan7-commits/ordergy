@@ -233,6 +233,8 @@ function ogInPool_(o) {
 /** Called after every order write. before = {} for a new order. */
 function ogOrderChanged_(before, after) {
   var pool = ogInPool_(before) !== ogInPool_(after), was = String(before.CourierID || ''), now = String(after.CourierID || '');
+  // an order waiting for a courier was edited: everyone who sees it must see the new price, address or time
+  if (!pool && ogInPool_(after)) pool = ['TotalAmount', 'DeliveryFee', 'CourierEarning', 'PickupAddress', 'PickupArea', 'PickupMapURL', 'DeliveryAddress', 'DeliveryArea', 'DeliveryLat', 'DeliveryLng', 'ScheduledFor', 'ShippingPayer', 'PiecesJSON'].some(function (k) { return String(after[k] == null ? '' : after[k]) !== String(before[k] == null ? '' : before[k]); });
   var ids = [after.MerchantID, was, now, after.ReturnCarrierID];
   if (String(after.ReturnTransferJSON || '') !== String(before.ReturnTransferJSON || '')) {   // a return moving between couriers is an offer too
     var rt = returnTransferRecord_(after) || {};
