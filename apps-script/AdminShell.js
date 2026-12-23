@@ -278,10 +278,45 @@ function joinersList_() {
   out.sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); });
   return out;
 }
+/** السجل: every merchant and courier whose invite was already sent (JS_<userID> holds the time), newest first. */
+function joinersSentLog_() {
+  var props = PropertiesService.getScriptProperties().getProperties(), g = getGroupLinks(), users = usersById_(), out = [];
+  Object.keys(props).forEach(function (k) {
+    if (k.indexOf("JS_") !== 0) return;
+    var u = users[k.slice(3)], role = u ? String(u.Role || "") : "";
+    if (!u || (role !== "courier" && role !== "merchant") || bool_(u.IsDemo)) return;
+    var link = role === "courier" ? g.courier : g.merchant, name = String(u.Name || u.StoreName || "");
+    out.push({userID: String(u.UserID), role: role, name: name, store: String(u.StoreName || ""), phone: String(u.Phone || ""), createdAt: String(u.CreatedAt || ""), sentAt: String(props[k] || ""),
+      hasLink: !!link, wa: link ? "https://wa.me/" + joinPhoneWa_(u.Phone) + "?text=" + encodeURIComponent(joinInviteText_(role, name, link)) : ""});
+  });
+  out.sort(function (a, b) { return String(b.sentAt).localeCompare(String(a.sentAt)); });
+  return out;
+}
 function adminPanelGetJoiners(data) {
   authRequireSession_((data || {}).token, "admin");
-  var l = joinersList_();
-  return {success: true, total: l.length, joiners: l.slice(0, 200)};
+  var l = joinersList_(), s = joinersSentLog_();
+  return {success: true, total: l.length, joiners: l.slice(0, 200), sentTotal: s.length, sent: s.slice(0, 1000)};
+}
+
+/** Several dashboard reads in one server call: every sheet is read once, so all the sections arrive together. Reads only. */
+var ADM_READS_ = {adminPanelGetNav: 1, adminPanelGetReports: 1, adminPanelGetCouriers: 1, adminPanelGetMerchants: 1, adminPanelGetComplaints: 1, adminPanelGetContests: 1, adminPanelGetRecharges: 1, adminPanelGetJoiners: 1,
+  adminPanelGetDocReviews: 1, adminPanelGetWaitlist: 1, adminPanelBonusList: 1, adminPanelGetSiteData: 1, adminPanelGetSpeed: 1, adminPanelGetReferrals: 1, adminPanelGetRatingComments: 1, adminPanelGetOrders: 1,
+  adminPanelGetActionRequired: 1, adminPanelGetGroupLinks: 1, adminPanelAiKeyStatus: 1, adminReferralFeed8: 1};
+function adminPanelGetMany(data) {
+  data = data || {};
+  authRequireSession_(data.token, "admin");
+  var g = (function () { return this; })() || globalThis, prev = ogReadScope211_;
+  ogReadScope211_ = {};
+  try {
+    return JSON.stringify((Array.isArray(data.calls) ? data.calls.slice(0, 24) : []).map(function (c) {
+      var n = String((c && c.n) || "");
+      try {
+        if (ADM_READS_[n] !== 1 || typeof g[n] !== "function") throw new Error("Call not allowed: " + n);
+        var d = (c && c.d) || {}; d.token = data.token;
+        return {ok: 1, r: g[n](d)};
+      } catch (e) { return {ok: 0, e: String((e && e.message) || e)}; }
+    }));
+  } finally { ogReadScope211_ = prev; }
 }
 function adminPanelMarkJoinerSent(data) {
   data = data || {};

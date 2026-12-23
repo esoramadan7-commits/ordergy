@@ -33,7 +33,7 @@ var busy=0,_at=attrs;attrs=function(el){busy=1;try{_at(el)}finally{busy=0}};
 var OP={childList:!0,subtree:!0,characterData:!0,attributes:!0,attributeFilter:AT},SH=[];
 /* banners live in shadow roots: same rules inside them */
 var aS=Element.prototype.attachShadow;aS&&(Element.prototype.attachShadow=function(o){var r=aS.call(this,o);SH.push(r);EN&&shOn(r);return r});
-function shOn(r){if(!r.__st){r.__st=document.createElement("style");r.__st.textContent=".txt{direction:ltr!important;text-align:left!important}.btn{direction:ltr!important}.btn svg{transform:scaleX(-1)}.chip{left:248px!important}"}scan(r);r.appendChild(r.__st);mo.observe(r,OP);setTimeout(function(){EN&&r.appendChild(r.__st)},0)}
+function shOn(r){if(!r.__st){r.__st=document.createElement("style");r.__st.textContent=".txt{direction:ltr!important;text-align:left!important}.btn{direction:ltr!important}.btn svg{transform:scaleX(-1)}.chip{left:248px!important;direction:ltr!important}.txt h1 em{text-transform:lowercase}"}scan(r);r.appendChild(r.__st);mo.observe(r,OP);setTimeout(function(){EN&&r.appendChild(r.__st)},0)}
 function on(){EN=!0;patch();scan(document.documentElement);mo.observe(document,OP);SH=SH.filter(function(r){return r.host&&r.host.isConnected});SH.forEach(shOn)}
 function off(){mo.disconnect();EN=!1;offR(document.documentElement);SH.forEach(function(r){r.__st&&r.__st.remove();offR(r)})}
 function offR(root){var w=document.createTreeWalker(root,5,null),x;while(x=w.nextNode()){if(3===x.nodeType){var v=gv(x),r=O.get(x);if(r&&r.n===v)dV.set.call(x,r.o);else if(!r&&/[A-Za-z]/.test(v)&&REV.has(v)&&!SKIP.test(x.parentNode.nodeName))dV.set.call(x,REV.get(v));O.delete(x)}else{var m=A.get(x);if(m){for(var a in m)x.getAttribute(a)===m[a].n&&x.setAttribute(a,m[a].o);A.delete(x)}}}}

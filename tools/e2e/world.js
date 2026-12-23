@@ -18,6 +18,7 @@ async function world(o = {}) {
   const tok = {}; for (const u of USERS) { const r = await be.call('authLogin', [{ phone: u.phone, password: PW, role: u.role }]); if (!r.token) throw Error('login ' + u.id + JSON.stringify(r)); tok[u.id] = r.token; if (u.role !== 'admin') await be.call('registerPushDevice', [r.token, { installationId: 'inst-' + u.id + '-0001', token: 'E2EPUSH-' + u.id + '-xxxxxxxxxxxxxxxx', appVersion: 'e2e' }]) }
   be.lat.scale = sc; be.T.calls.length = 0;
   const W = { be, tok, P, U: Object.fromEntries(USERS.map(u => [u.id, { ...u }])), pages: [], browser: null };
+  W.token = id => tok[id];
   W.api = (id, fn, a = {}) => be.call(fn, [{ token: tok[id], ...a }], id);
   W.fail = async (id, fn, a) => { try { const r = await W.api(id, fn, a); return r && r.success === false ? r.message || 'success:false' : null } catch (e) { return e.message } };
   W.pushTo = id => be.T.push.filter(p => p.token.includes(id + '-'));
