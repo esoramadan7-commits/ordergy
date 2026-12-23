@@ -1,6 +1,6 @@
 // أسماء الصفحات في القايمة وتحت الموقع
 export const NAV = ['merchants', 'couriers', 'pricing'];
-export const MORE = ['how', 'features', 'coverage', 'shipping-calculator', 'earnings-calculator', 'faq', 'about', 'contact'];
+export const MORE = ['how', 'features', 'coverage', 'shipping-calculator', 'earnings-calculator', 'faq', 'about', 'contact', 'login', 'terms', 'privacy'];
 export const COMMON = {
   ar: { more: 'المزيد', login: 'تسجيل الدخول', start: 'ابدأ الآن', top: { how: 'إزاي بنشتغل', pricing: 'الأسعار', coverage: 'بنوصّل فين', features: 'التطبيق', faq: 'الأسئلة الشائعة' }, nav: { index: 'الرئيسية', merchants: 'للتجار', couriers: 'للمناديب', how: 'بنشتغل إزاي', pricing: 'الشحن بكام', coverage: 'بنوصّل فين', 'shipping-calculator': 'احسب الشحن', 'earnings-calculator': 'المندوب هيكسب كام', features: 'التطبيق من جوه', faq: 'الأسئلة الشائعة', about: 'إحنا مين', contact: 'تواصل معنا', terms: 'الشروط والأحكام', privacy: 'بياناتك وخصوصيتك', login: 'ادخل أو اعمل حساب' },
     foot: 'بنوصّل أوردراتك بأمان، وفلوسك بتوصلك بسرعة.', osm: 'المشاهد المرسومة للتوضيح',
