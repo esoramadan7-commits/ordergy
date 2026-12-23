@@ -28,8 +28,8 @@ async function world(o = {}) {
   W.open = async (id, opt = {}) => {
     W.browser = W.browser || await chromium.launch(); const u = W.U[id], at = opt.at || u.at || P.shop;
     const ctx = await W.browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, locale: 'ar-EG', timezoneId: 'Africa/Cairo', serviceWorkers: 'block', hasTouch: true, isMobile: true, ...opt.ctx });
-    if (!opt.noGeo) await ctx.grantPermissions(['geolocation'], { origin: 'https://ordergy.test' }); await ctx.setGeolocation({ latitude: at[0], longitude: at[1], accuracy: 10 });
-    const page = await ctx.newPage(), me = { id, ctx, page, errs: [], net: 1, unk: [], calls: [] };
+    if (!opt.noGeo) await ctx.grantPermissions(['geolocation'], { origin: 'https://ordergy.test' }); const spot = { latitude: at[0], longitude: at[1], accuracy: 10 }; await ctx.setGeolocation(spot); const gps = setInterval(() => ctx.setGeolocation(spot).catch(() => clearInterval(gps)), 2000);
+    const page = await ctx.newPage(), me = { id, ctx, page, go: (la, ln) => { spot.latitude = la; spot.longitude = ln; return ctx.setGeolocation(spot) }, errs: [], net: 1, unk: [], calls: [] };
     page.on('pageerror', e => me.errs.push(String(e.message))); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) me.errs.push('console: ' + m.text()) });
     await page.exposeFunction('__node', async (n, a) => { if (!me.net) { await new Promise(r => setTimeout(r, 300)); return { __throw: 'NetworkError: Connection failure due to HTTP 0' } } const t = Date.now(); if (sc) await new Promise(r => setTimeout(r, 150)); let r; try { r = await be.call(n, a, id) } catch (e) { r = { __throw: e.message } } me.calls.push({ n, at: t, ms: Date.now() - t, e: r && r.__throw, b: n === 'ogBatch' ? a[0].map(x => x.n) : 0 }); return me.net ? r : { __throw: 'NetworkError: Connection failure due to HTTP 0' } });
     await page.addInitScript(({ off }) => {
