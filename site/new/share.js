@@ -29,4 +29,4 @@ const trip = s => {
   if (!calm) { addEventListener('scroll', on, { passive: true }); on(); new IntersectionObserver(([e]) => e.isIntersecting ? v.play().catch(() => { }) : v.pause(), { rootMargin: '20% 0px' }).observe(s) }
   B.forEach((b, k) => { b.onclick = () => scrollTo({ top: scrollY + top() + room() * (k + .5) / n, behavior: 'smooth' }) });
 };
-const find = () => { D.querySelectorAll('.vs').forEach(run); D.querySelectorAll('.rd').forEach(trip) }; find(); new MutationObserver(find).observe(D.body, { childList: true });
+const find = () => { D.querySelectorAll('.vs').forEach(run); D.querySelectorAll('.rd').forEach(trip); const m = D.querySelector('.mp'); if (m) import('./mer/merchant.js' + new URL(import.meta.url).search).then(x => x.start(m)) }; find(); new MutationObserver(find).observe(D.body, { childList: true });
