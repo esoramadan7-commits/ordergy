@@ -10483,7 +10483,10 @@ function merchantChangeCourier(data) {
     const target = users[String(data.courierID || "")];
     if (!target || String(target.Role) !== "courier") throw new Error("اختار مندوب صحيح.");
     if (String(target.UserID) === String(o.CourierID)) throw new Error("المندوب ده هو نفسه الحالي.");
-    const prev = users[String(o.CourierID || "")] || null;
+    if (o.SettlementProofRef || o.SettlementProofFileID) throw new Error("المندوب حوّل مبلغ البضاعة مقدمًا للأوردر ده. تواصل مع الإدارة لتغييره.");
+    const prev = users[String(o.CourierID || "")] || null, prevTrip = String(o.TripID || "");
+    // the new courier starts from zero: his own free-order slot, no arrival time or settlement choice left from the previous one
+    const free = launchInfo_(target.UserID, readTable_(APP.SHEETS.ORDERS)).availableSlots > 0;
     const now = authNow_();
     const tripID = newID_("TRP");
     requireColumns_(APP.SHEETS.TRIPS, ["TripName", "ArrivedAt", "ArrivedLat", "ArrivedLng", "LeftAt", "AdmissionJSON"].concat(DISPATCH_TRIP_COLUMNS_));
@@ -10497,8 +10500,12 @@ function merchantChangeCourier(data) {
       CourierID: String(target.UserID),
       Status: "Assigned",
       AssignedAt: now,
-      TripID: tripID
+      TripID: tripID,
+      PickupArrivedAt: "", PickupArrivedLat: "", PickupArrivedLng: "", PickupLeftAt: "", NavPickupAt: "", NavDoorAt: "",
+      SettlementMethod: "", SettlementTiming: "", SettlementStatus: "ChoicePending",
+      CommissionHeld: free ? 0 : orderPlatformFee_(o), CommissionStatus: free ? "Free" : "AwaitingHold", CommissionFree: free ? true : ""
     });
+    refreshTripStatus_(prevTrip);
     const log = courierChangeLogRead_(o.OrderID);
     log.push({
       at: now,
@@ -10512,7 +10519,6 @@ function merchantChangeCourier(data) {
       by: String(user.UserID)
     });
     PropertiesService.getScriptProperties().setProperty(courierChangeLogKey_(o.OrderID), JSON.stringify(log.slice(-20)));
-    try { pushOwnerStage_(String(o.OrderID), "courier_changed"); } catch (e) {}
     try { sn225RecordCourierChanged_(String(o.OrderID), true); } catch (e) {}
     try { pushCourierChangedCustomer_(String(o.OrderID), String(target.UserID)); } catch (e) {}
     return {
