@@ -9,11 +9,11 @@ export const JOURNEY = {
 };
 // real pictures: they replace the film in these scenes (public/photos/<name>.webp, made with tools-photos.mjs).
 // FACE = where the person stands across the picture, so phones keep them in the middle
-export const PHOTOS = { merchant: { A: 'merchant', B: 'shop', D: 'courier', G: 'customer' }, courier: { E: 'courier', D: 'shop', G: 'customer' } };
+export const PHOTOS = { merchant: { A: 'shop', B: 'shop', D: 'courier', G: 'customer' }, courier: { E: 'courier', D: 'shop', G: 'customer' } };
 // scenes that borrow another piece of film (only pieces without people are used: A the city, C and F the map, Z the night)
 export const PIECE = { merchant: { S: 'A', E: 'F' }, courier: {} };
 export const USED = ['A', 'C', 'F', 'Z'];
-export const FACE = { merchant: '6%', courier: '42%', customer: '45%', shop: '45%' };
+export const FACE = { courier: '42%', customer: '45%', shop: '45%' };
 // photos that fill the whole screen with an empty wall for the text (mirrored in English)
 export const WIDE = ['customer', 'shop'];
 export const SCREENS = { merchant: ['m_add', 'm_orders', 'm_order', 'm_notif', 'm_home'], courier: ['c_home', 'c_avail', 'c_trip', 'c_sum', 'c_wallet'] };
