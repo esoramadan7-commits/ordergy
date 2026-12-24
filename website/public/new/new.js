@@ -9,34 +9,19 @@ mb.onclick = () => { my = scrollY; menu(!nav.classList.contains('open')) }; cons
 addEventListener('click', e => { if (!top.contains(e.target)) menu(false); if (!more.contains(e.target)) sub(false) }); addEventListener('keydown', e => { if (e.key === 'Escape' && more.classList.contains('open')) { sub(false); if (!nav.classList.contains('open')) mt.focus() } if (e.key === 'Escape' && nav.classList.contains('open')) { menu(false); mb.focus() } });
 
 const hero = $('.hero'), end = $('.end'), stage = $('#stage'), secs = $$('main>section'), set = (e, k, v) => e.style.setProperty('--' + k, v.toFixed(4));
-// ---- الرحلة: الصفحة ثابتة، والصورة الكبيرة بتتبدل والشرح معاها
-const tour = $('.tour'), arts = $$('article', tour), nds = $$('.nd', tour), chips = $$('.chip', tour), frame = $('.frame', tour), lays = $$('.d', frame), slot = $('.slot', tour), open_ = $('.open', tour), N = arts.length, I = .13;
-const B = [I, .28, .42, .54, .72, .86, 1], stepAt = p => { let i = 0; while (i < N - 1 && p >= B[i + 1]) i++; return i + c01((p - B[i]) / (B[i + 1] - B[i])) }, mix = (a, b, t) => a + (b - a) * t;
-let fit = null; const fitFrame = () => { frame.style.transform = 'none'; const v = $('.v', tour).getBoundingClientRect(), f = frame.getBoundingClientRect(); slot.style.width = slot.offsetHeight * f.width / f.height + 'px'; const s = slot.getBoundingClientRect(); fit = { x: s.left - f.left, y: s.top - f.top, s: s.width / f.width || 1, r: innerWidth < 821 ? 22 : 28 } };
-const vids = on => lays.forEach((l, n) => $$('video', l).forEach((v, k) => { const go = !calm && on !== null && n === Math.floor(on) || (!calm && on !== null && on % 1 > .7 && n === Math.floor(on) + 1); if (go && v.paused) v.play().catch(() => { }); else if (!go && !v.paused) v.pause() }));
-const goTo = p => tour.offsetTop + (tour.offsetHeight - innerHeight) * p, play = $('.play', tour), W = JSON.parse(tour.dataset.play), say = i => { play.lastElementChild.textContent = W[i] }; let auto = null, still = 0; const stop = () => { auto = null; play.classList.remove('on'); say(2) };
-nds.forEach((b, n) => b.onclick = () => { if (calm) { still = n; act.tour(tour); return } auto && stop(); scrollTo({ top: goTo(mix(B[n], B[n + 1], .6)), behavior: calm ? 'auto' : 'smooth' }) });
-play.onclick = () => { if (auto) return stop(); let p = c01((scrollY - tour.offsetTop) / (tour.offsetHeight - innerHeight)); if (p > .985) p = 0; auto = { p }; play.classList.add('on'); say(1) };
-for (const e of ['wheel', 'touchmove', 'keydown']) addEventListener(e, x => { if (auto && !(e === 'keydown' && (x.key === 'Enter' || x.key === ' ' || x.key === 'Tab'))) stop() }, { passive: true });
+const mix = (a, b, t) => a + (b - a) * t;
 const act = {
-  tour(s, p) {
-    if (calm) p = mix(B[still], B[still + 1], .8); const x = stepAt(p), i = Math.min(N - 1, Math.floor(x)), in_ = calm || p >= I * .8, g = calm ? 1 : seg(p, I * .12, I * .92); if (!fit) fitFrame();
-    if (g < 1) { const k = mix(fit.s, 1, g); frame.style.transform = `translate3d(${mix(fit.x, 0, g).toFixed(1)}px,${mix(fit.y, 0, g).toFixed(1)}px,0) scale(${k.toFixed(4)})`; frame.style.borderRadius = mix(14, fit.r, g) / k + 'px' } else { frame.style.transform = frame.style.borderRadius = '' }
-    open_.style.opacity = 1 - seg(p, I * .1, I * .5); set(s, 's', seg(p, I * .7, I));
-    arts.forEach((e, n) => { e.classList.toggle('now', in_ && n === i); e.classList.toggle('past', n < i) }); nds.forEach((e, n) => { set(e, 'f', c01(x - n)); in_ && n === i ? e.setAttribute('aria-current', 'step') : e.removeAttribute('aria-current') }); chips.forEach((e, n) => e.classList.toggle('now', in_ && n === i && (n || x > .06)));
-    lays.forEach((l, n) => { if (n) { const r = seg(x, n - .13, n + .1); set(l, 'r', r); l.style.visibility = r ? 'visible' : 'hidden' } set(l, 'z', c01((x - n + .13) / 1.13)) }); set(lays[3], 'm', seg(x, 3.34, 3.44));
-    $$('dd', chips[0]).forEach((d, n) => set(d, 't', seg(x, .14 + n * .16, .32 + n * .16))); set(chips[0], 'd', seg(x, .56, .7)); vids(p > -.05 && p < 1.05 ? x : null);
-  },
-  cj(s, p) { cube?.set(p); if (cube) { const o = 1 - seg(p, .03, .1); hero.style.visibility = p > .23 ? 'hidden' : ''; set(hero, 'o', o) } },
+  cj(s, p) { cube?.set(p); if (cube) { const o = 1 - seg(p, .013, .043); hero.style.visibility = p > .1 ? 'hidden' : ''; set(hero, 'o', o) } },
   rider2(s, p) { set(s, 'o', seg(p, -.25, .14)) },
   end(s, p) { night = seg(p, .12, .68); set(stage, 'n', night); set(s, 'c', seg(p, .5, .75)) },
 };
 // ---- رحلة المكعب: بتتحمّل بعد الصفحة، ولو الجهاز مش مستحمل بتظهر صور وكلام عادي
 const cj = $('.cj'); let cube = null; if (cj) { const flat = () => { cj.classList.add('flat'); measure(); paint(cur) }; const go = () => import('./cube/cube.js').then(m => m.create(cj, new URL('./cube/', import.meta.url).href)).then(c => { cube = c; cj.classList.add('ok'); D.classList.add('dive'); measure(); paint(cur) }).catch(e => { console.warn(e); flat() }); if (calm) cj.classList.add('flat'); else document.readyState === 'complete' ? setTimeout(go, 200) : addEventListener('load', () => setTimeout(go, 200)) }
+$('.hero .go').onclick = e => { if (cj.classList.contains('flat')) return; e.preventDefault(); scrollTo({ top: (cj.offsetHeight - innerHeight) * .1, behavior: 'smooth' }) };
 let night = 0, cur = scrollY, mx = 0, tx = 0, last = 0, geo = [];
-const measure = () => { fitFrame(); geo = secs.map(s => { const r = s.getBoundingClientRect(); return { s, k: s === cj ? 'cj' : s.classList[1] || s.classList[0], y: r.top + scrollY, h: r.height } }); cur = scrollY };
+const measure = () => { geo = secs.map(s => { const r = s.getBoundingClientRect(); return { s, k: s === cj ? 'cj' : s.classList[1] || s.classList[0], y: r.top + scrollY, h: r.height } }); cur = scrollY };
 function paint(y) {
-  const H = innerHeight; for (const g of geo) { if (y + H * 1.3 < g.y || y > g.y + g.h + H * .3) { if (g.k === 'tour') vids(null); continue } const p = g.k === 'hero' ? c01(y / H) : calm ? 1 : (y - g.y) / Math.max(1, g.h - H); set(g.s, 'p', c01(p)); act[g.k]?.(g.s, p) }
+  const H = innerHeight; for (const g of geo) { if (y + H * 1.3 < g.y || y > g.y + g.h + H * .3) continue; const p = g.k === 'hero' ? c01(y / H) : calm ? 1 : (y - g.y) / Math.max(1, g.h - H); set(g.s, 'p', c01(p)); act[g.k]?.(g.s, p) }
   const at = geo.findLast(g => y + 36 >= g.y) || geo[0]; let tone = at.s.dataset.tone; top.classList.toggle('lt', tone === 'light'); top.classList.toggle('gs', y > 30);
   if (y < geo.at(-1).y - H) night = 0;
 }
@@ -82,7 +67,7 @@ const way = { at: [-1, -1] }; { const g = $$('.way .wt'), G = $$('.way linearGra
 let draw = null; if (!calm) try { draw = river() } catch (e) { console.warn(e) }
 measure(); addEventListener('resize', () => { measure(); paint(cur) }); document.fonts?.ready.then(() => { measure(); paint(cur) }); addEventListener('load', () => { measure(); paint(cur) }); addEventListener('pointermove', e => { if (e.pointerType === 'mouse') tx = e.clientX / innerWidth * 2 - 1 }, { passive: true });
 let seen = -1; function loop(ms) {
-  const dt = ms - last; last = ms; if (auto) { auto.p += Math.min(dt, 60) / 26000; scrollTo(0, goTo(auto.p)); if (auto.p >= .999) { stop(); say(3) } } const y = scrollY; cur += (y - cur) * (1 - Math.exp(-Math.min(dt, 60) / 90)); if (Math.abs(y - cur) < .4) cur = y; const m = mx + (tx - mx) * .06; if (Math.abs(m - mx) > .0005) { mx = m; set(D, 'mx', mx) }
-  if (cur !== seen) paint(seen = cur); const H = innerHeight, E = geo.at(-1).y; if (cur < H) way.go(ms); if (cube && !document.hidden) { const h = cj.offsetHeight, on = cur > 4 && cur < h; if (on) cube.frame(ms, dt); if (on !== cj._on) { cj._on = on; cj.classList.toggle('run', on) } cj.classList.toggle('grab', on && cube.x > 1.1) } if (draw && !document.hidden && (cur < H * 1.75 || cur > E - H)) draw(ms, dt, cur < H * 2 ? c01(cur / H) : 1); requestAnimationFrame(loop)
+  const dt = ms - last; last = ms; const y = scrollY; cur += (y - cur) * (1 - Math.exp(-Math.min(dt, 60) / 90)); if (Math.abs(y - cur) < .4) cur = y; const m = mx + (tx - mx) * .06; if (Math.abs(m - mx) > .0005) { mx = m; set(D, 'mx', mx) }
+  if (cur !== seen) paint(seen = cur); const H = innerHeight, E = geo.at(-1).y; if (cur < H) way.go(ms); if (cube && !document.hidden) { const h = cj.offsetHeight, on = cur > 4 && cur < h; if (on) cube.frame(ms, dt); if (on !== cj._on) { cj._on = on; cj.classList.toggle('run', on) } cj.classList.toggle('grab', on && cube.x > 1.1 && cube.x < 6.1); cj.classList.toggle('fin', on && cube.x > 6.48) } if (draw && !document.hidden && (cur < H * 1.75 || cur > E - H)) draw(ms, dt, cur < H * 2 ? c01(cur / H) : 1); requestAnimationFrame(loop)
 }
 if (calm) { night = 0; geo.forEach(g => act[g.k]?.(g.s, 1)); stage.style.setProperty('--n', 0); const f = () => { paint(scrollY); set(stage, 'n', scrollY > geo.at(-1).y - innerHeight ? 1 : 0) }; f(); addEventListener('scroll', f, { passive: true }) } else requestAnimationFrame(loop);
