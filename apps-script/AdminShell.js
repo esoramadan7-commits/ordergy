@@ -497,7 +497,7 @@ var OG_SITE_DEFAULTS_ = {
   instagram: "https://www.instagram.com/ordergy",
   tiktok: "https://www.tiktok.com/@ordergy",
   whatsapp: "", // empty = the support number
-  linkedin: "", // empty = not shown anywhere
+  linkedin: "https://linkedin.com/company/ordergy",
   website: "https://esoramadan7-commits.github.io/ordergy/"
 };
 function ogSiteRead_() {
