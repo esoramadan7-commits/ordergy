@@ -27,11 +27,14 @@ const act = {
     lays.forEach((l, n) => { if (n) { const r = seg(x, n - .13, n + .1); set(l, 'r', r); l.style.visibility = r ? 'visible' : 'hidden' } set(l, 'z', c01((x - n + .13) / 1.13)) }); set(lays[3], 'm', seg(x, 3.34, 3.44));
     $$('dd', chips[0]).forEach((d, n) => set(d, 't', seg(x, .14 + n * .16, .32 + n * .16))); set(chips[0], 'd', seg(x, .56, .7)); vids(p > -.05 && p < 1.05 ? x : null);
   },
+  cj(s, p) { cube?.set(p); if (cube) { const o = 1 - seg(p, .03, .1); hero.style.visibility = p > .23 ? 'hidden' : ''; set(hero, 'o', o) } },
   rider2(s, p) { set(s, 'o', seg(p, -.25, .14)) },
   end(s, p) { night = seg(p, .12, .68); set(stage, 'n', night); set(s, 'c', seg(p, .5, .75)) },
 };
+// ---- رحلة المكعب: بتتحمّل بعد الصفحة، ولو الجهاز مش مستحمل بتظهر صور وكلام عادي
+const cj = $('.cj'); let cube = null; if (cj) { const flat = () => { cj.classList.add('flat'); measure(); paint(cur) }; const go = () => import('./cube/cube.js').then(m => m.create(cj, new URL('./cube/', import.meta.url).href)).then(c => { cube = c; cj.classList.add('ok'); D.classList.add('dive'); measure(); paint(cur) }).catch(e => { console.warn(e); flat() }); if (calm) cj.classList.add('flat'); else document.readyState === 'complete' ? setTimeout(go, 200) : addEventListener('load', () => setTimeout(go, 200)) }
 let night = 0, cur = scrollY, mx = 0, tx = 0, last = 0, geo = [];
-const measure = () => { fitFrame(); geo = secs.map(s => { const r = s.getBoundingClientRect(); return { s, k: s.classList[1] || s.classList[0], y: r.top + scrollY, h: r.height } }); cur = scrollY };
+const measure = () => { fitFrame(); geo = secs.map(s => { const r = s.getBoundingClientRect(); return { s, k: s === cj ? 'cj' : s.classList[1] || s.classList[0], y: r.top + scrollY, h: r.height } }); cur = scrollY };
 function paint(y) {
   const H = innerHeight; for (const g of geo) { if (y + H * 1.3 < g.y || y > g.y + g.h + H * .3) { if (g.k === 'tour') vids(null); continue } const p = g.k === 'hero' ? c01(y / H) : calm ? 1 : (y - g.y) / Math.max(1, g.h - H); set(g.s, 'p', c01(p)); act[g.k]?.(g.s, p) }
   const at = geo.findLast(g => y + 36 >= g.y) || geo[0]; let tone = at.s.dataset.tone; top.classList.toggle('lt', tone === 'light'); top.classList.toggle('gs', y > 30);
@@ -80,6 +83,6 @@ let draw = null; if (!calm) try { draw = river() } catch (e) { console.warn(e) }
 measure(); addEventListener('resize', () => { measure(); paint(cur) }); document.fonts?.ready.then(() => { measure(); paint(cur) }); addEventListener('load', () => { measure(); paint(cur) }); addEventListener('pointermove', e => { if (e.pointerType === 'mouse') tx = e.clientX / innerWidth * 2 - 1 }, { passive: true });
 let seen = -1; function loop(ms) {
   const dt = ms - last; last = ms; if (auto) { auto.p += Math.min(dt, 60) / 26000; scrollTo(0, goTo(auto.p)); if (auto.p >= .999) { stop(); say(3) } } const y = scrollY; cur += (y - cur) * (1 - Math.exp(-Math.min(dt, 60) / 90)); if (Math.abs(y - cur) < .4) cur = y; const m = mx + (tx - mx) * .06; if (Math.abs(m - mx) > .0005) { mx = m; set(D, 'mx', mx) }
-  if (cur !== seen) paint(seen = cur); const H = innerHeight, E = geo.at(-1).y; if (cur < H) way.go(ms); if (draw && !document.hidden && (cur < H * 1.75 || cur > E - H)) draw(ms, dt, cur < H * 2 ? c01(cur / H) : 1); requestAnimationFrame(loop)
+  if (cur !== seen) paint(seen = cur); const H = innerHeight, E = geo.at(-1).y; if (cur < H) way.go(ms); if (cube && !document.hidden) { const h = cj.offsetHeight, on = cur > 4 && cur < h; if (on) cube.frame(ms, dt); if (on !== cj._on) { cj._on = on; cj.classList.toggle('run', on) } cj.classList.toggle('grab', on && cube.x > 1.1) } if (draw && !document.hidden && (cur < H * 1.75 || cur > E - H)) draw(ms, dt, cur < H * 2 ? c01(cur / H) : 1); requestAnimationFrame(loop)
 }
 if (calm) { night = 0; geo.forEach(g => act[g.k]?.(g.s, 1)); stage.style.setProperty('--n', 0); const f = () => { paint(scrollY); set(stage, 'n', scrollY > geo.at(-1).y - innerHeight ? 1 : 0) }; f(); addEventListener('scroll', f, { passive: true }) } else requestAnimationFrame(loop);
