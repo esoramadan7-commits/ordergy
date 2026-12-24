@@ -3,7 +3,7 @@ const { world } = require('../e2e/world.js'); let bad = 0; const ok = (c, n, d) 
 (async () => {
   const W = await world({ scale: 0, workers: 1 }), site = async () => { const r = await W.be.call('doGet', [{ parameter: { site: 'links' } }]).catch(e => ({ e: e.message })); return r }, get = async () => (await W.be.call('ogSiteData', [])).links;
   const A = (d) => W.api('ADM-1', 'adminPanelSaveSiteData', d), err = p => p.then(() => '', e => e.message); let L = await get();
-  ok(/facebook/.test(L.facebook) && /instagram/.test(L.instagram) && /tiktok/.test(L.tiktok) && L.linkedin === '', 'defaults: LinkedIn stays empty until a link is saved', L);
+  ok(/facebook/.test(L.facebook) && /instagram/.test(L.instagram) && /tiktok/.test(L.tiktok) && L.linkedin === 'https://linkedin.com/company/ordergy', 'defaults: all four pages, LinkedIn included', L);
   await A({ links: { facebook: 'facebook.com/new', whatsapp: '٠١٠٤٣٢٠٥٩٣٣', linkedin: 'https://www.linkedin.com/company/ordergy' } }); L = await get();
   ok(L.facebook === 'https://facebook.com/new' && L.whatsapp === 'https://wa.me/201043205933' && /linkedin/.test(L.linkedin) && /instagram/.test(L.instagram), 'saved links reach the apps, a phone number becomes a WhatsApp link', L);
   ok(/واتساب/.test(await err(A({ links: { whatsapp: '123' } }))) && !!(await err(A({ links: { linkedin: 'javascript:alert(1) x' } }))), 'bad number or bad link is refused', '');
