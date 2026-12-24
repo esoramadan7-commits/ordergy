@@ -496,6 +496,8 @@ var OG_SITE_DEFAULTS_ = {
   facebook: "https://www.facebook.com/profile.php?id=61596889226497",
   instagram: "https://www.instagram.com/ordergy",
   tiktok: "https://www.tiktok.com/@ordergy",
+  whatsapp: "", // empty = the support number
+  linkedin: "", // empty = not shown anywhere
   website: "https://esoramadan7-commits.github.io/ordergy/"
 };
 function ogSiteRead_() {
@@ -508,10 +510,24 @@ function ogSiteUrl_(v) {
   if (!/^https:\/\/[^\s<>"']+$/i.test(v) || v.length > 300) throw new Error("لينك غير صالح: " + v.slice(0, 40));
   return v;
 }
+function ogSiteWa_(v) {
+  v = String(v == null ? "" : v).trim();
+  var d = v.replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 1632; }).replace(/[\s()+-]/g, "");
+  if (!/^\d+$/.test(d)) return ogSiteUrl_(v);
+  if (/^01\d{9}$/.test(d)) d = "2" + d;
+  if (!/^[1-9]\d{9,14}$/.test(d)) throw new Error("رقم واتساب غير صحيح.");
+  return "https://wa.me/" + d;
+}
+function ogSiteLinksOut_() {
+  var o = {};
+  try { var L = ogSiteView_().links; ["facebook", "instagram", "whatsapp", "tiktok", "linkedin"].forEach(function (k) { o[k] = L[k] || ""; }); o = {links: o}; } catch (e) { o = {}; }
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
 function ogSiteView_() {
   var s = ogSiteRead_(), L = s.links || {}, a = rchAccounts_(), st = rchSettingsStatus_();
   var links = {};
   Object.keys(OG_SITE_DEFAULTS_).forEach(function (k) { links[k] = L[k] || OG_SITE_DEFAULTS_[k]; });
+  if (!links.whatsapp && st.supportWa) links.whatsapp = ogSiteWa_(st.supportWa);
   return {
     links: links,
     wallet: {vodafone: (a.vodafone && a.vodafone.id) || "", instapay: (a.instapay && a.instapay.id) || "", name: (a.vodafone && a.vodafone.name) || (a.instapay && a.instapay.name) || ""},
@@ -525,7 +541,7 @@ function adminPanelGetSiteData(data) { rchAsAdmin_(data); var v = ogSiteView_();
 function adminPanelSaveSiteData(data) {
   rchAsAdmin_(data); data = data || {};
   var links = {}, inL = data.links || {};
-  Object.keys(OG_SITE_DEFAULTS_).forEach(function (k) { var u = ogSiteUrl_(inL[k]); if (u) links[k] = u; });
+  Object.keys(OG_SITE_DEFAULTS_).forEach(function (k) { var u = k === "whatsapp" ? ogSiteWa_(inL[k]) : ogSiteUrl_(inL[k]); if (u) links[k] = u; });
   var extras = (Array.isArray(data.extras) ? data.extras : []).slice(0, 20).map(function (x) {
     return {label: String((x && x.label) || "").trim().slice(0, 60), value: String((x && x.value) || "").trim().slice(0, 300)};
   }).filter(function (x) { return x.label || x.value; });

@@ -179,6 +179,8 @@ const APP = {
 // =====================================================
 
 function doGet(e) {
+  // Public: the social links the web site shows. Same values the admin saves for the apps.
+  if (e && e.parameter && e.parameter.site === "links") return ogSiteLinksOut_();
   if (e && e.parameter && e.parameter.diag && typeof ogDiag_ === "function") { var dg = ogDiag_(e); if (dg) return dg; }
   if(e&&e.parameter&&e.parameter.part){
     var ogName_=String(e.parameter.part);

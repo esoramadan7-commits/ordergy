@@ -154,7 +154,7 @@ tr.miss=miss;tr.has=function(s){return toks(String(s).replace(MJ,"جم")).map(fu
    The app always works with its Arabic texts; only what is painted is translated, and the original is kept beside it.
    Dictionary: src/i18n/en.tsv -> apps-script/I18nEn.html, asked for only when English is chosen, then kept on the phone. */
 !function(){
-var VER="700acb69",EN=!1,L="ar",tr=null,AT=["placeholder","title","aria-label","alt"];
+var VER="b03d0c24",EN=!1,L="ar",tr=null,AT=["placeholder","title","aria-label","alt"];
 try{L="en"===localStorage.getItem("ordergy_lang")?"en":"ar"}catch(e){}
 window.ogLang=L;
 window.ogT=function(s){return s};window.ogPl=function(n,s){return s};
