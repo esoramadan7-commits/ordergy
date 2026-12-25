@@ -9,19 +9,33 @@ if (hasFcm) apply(plugin = "com.google.gms.google-services")
 
 android {
     namespace = "com.ordergy.app"
-    compileSdk = 34
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.ordergy.app"
         minSdk = 24
-        targetSdk = 34
-        versionCode = 2
-        versionName = "1.9"
+        targetSdk = 36
+        versionCode = 3
+        versionName = "2.0"
         buildConfigField("boolean", "HAS_FCM", hasFcm.toString())
         buildConfigField("String", "APP_URL", "\"https://script.google.com/macros/s/AKfycbx9kmmqqFTGaGXFjXY1XXjjDfLvAcCH6c9ctxHkA4DE7qku6je4f2jts4a4Z7eYQra_dQ/exec\"")
     }
     buildFeatures { buildConfig = true }
+    signingConfigs {
+        create("release") {
+            val ks = System.getenv("ORDERGY_KEYSTORE")
+            if (!ks.isNullOrEmpty()) {
+                storeFile = file(ks)
+                storePassword = System.getenv("ORDERGY_STORE_PASS")
+                keyAlias = System.getenv("ORDERGY_KEY_ALIAS")
+                keyPassword = System.getenv("ORDERGY_KEY_PASS")
+            }
+        }
+    }
     buildTypes {
-        release { isMinifyEnabled = false }
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
