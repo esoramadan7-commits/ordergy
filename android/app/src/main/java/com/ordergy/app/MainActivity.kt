@@ -8,9 +8,12 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.webkit.*
+import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : AppCompatActivity() {
     lateinit var web: WebView
@@ -22,7 +25,19 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         web = WebView(this)
-        setContentView(web)
+        // Android 16 (API 36) enforces edge-to-edge: pad the WebView by the system bars
+        // (and the keyboard) so the page is never drawn under the status/navigation bar.
+        val root = FrameLayout(this)
+        root.setBackgroundColor(0xFFF5B92E.toInt())
+        root.addView(web, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        setContentView(root)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
+            )
+            web.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
         web.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
