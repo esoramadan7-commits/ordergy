@@ -44,6 +44,7 @@ jobs:
   phone:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy: { fail-fast: false, matrix: { api: [26, 34, 36] } }
     steps:
       - uses: actions/checkout@v4
