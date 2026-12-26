@@ -1196,7 +1196,7 @@
 تفاصيل العنوان	Address details
 المسافة للعميل	Distance to customer
 آخر تحديث:	Last update:
-كيلو	km
+كيلو	kg
 وصول عندك	Arrival at your place
 وصول عند العميل	Arrival at the customer
 طلب رقم	Order No.
@@ -2881,7 +2881,7 @@ API للمتاجر	Store API
 تيك توك	TikTok
 تُسجل على حسابك	charged to your account
 ث	s
-ثابت للقاهرة والجيزة، لحد 3 كيلو	Fixed for Cairo and Giza, up to 3 km
+ثابت للقاهرة والجيزة، لحد 3 كيلو	Fixed for Cairo and Giza, up to 3 kg
 ثقيل	Heavy
 ثلاث رحلات تجريبية للعرض فقط. الأرقام والمناطق أمثلة، لا يمكن قبول الرحلات ولا تؤثر على الطلبات أو الرصيد.	Three demo trips for viewing only. Numbers and areas are examples. The trips can't be accepted and don't affect orders or balance.
 ثواني	seconds
@@ -5437,3 +5437,11 @@ referral: أرباح إحالة	referral: referral earnings
 النسخة الاحتياطية ماتمتش:	The backup did not finish:
 النسخة ناقصة:	The copy is incomplete:
 الأوردر ده خلص ومكان العميل مابقاش متاح.	This order is over and the customer’s location is no longer available.
+للأوردر لحد 3 كيلو، والـVIP	per order up to 3 kg, and VIP
+، وكل كيلو زيادة	, and each extra kg is
+المندوب بيتصل بالتاجر بعد 7 دقايق انتظار، وبيمشي بعد 10 دقايق، وبيتفرض	The courier calls the merchant after waiting 7 minutes, leaves after 10 minutes, and there is a fine of
+على التاجر.	on the merchant.
+على التاجر، منهم	charged to the merchant, of which
+عن كل أوردر يتسوّى لتاجر أو مندوب سجّل بكودك. الكود بيتحسب لمن لم يسجّل قبل كده.	for every settled order of a merchant or courier who joined with your code. The code counts for people who have not joined before.
+لك	You get
+للمنصة والباقي للمندوب.	goes to the platform and the rest to the courier.
