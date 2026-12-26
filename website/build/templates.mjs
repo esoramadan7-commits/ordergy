@@ -1,5 +1,5 @@
 // Markup of every page. Words live in content/pages.js, numbers and links in content/site.js.
-import { merchant } from './merchant.mjs';
+import { biz } from './biz.mjs';
 import fs from 'fs'; import { SITE, PRICE, VEHICLES } from '../content/site.js'; import { P } from '../content/pages.js';
 const TERMS = JSON.parse(fs.readFileSync('content/terms.json', 'utf8'));
 const fill = s => String(s).replace(/\{(\w+)\}/g, (m, k) => k in PRICE ? PRICE[k].toLocaleString('en-US') : m), esc = s => fill(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;').replace(/\n/g, '<br>');
@@ -19,12 +19,8 @@ const bars = n => '<u></u>'.repeat(n), ART = { id: (f, m) => `<div class="k-id">
 export const papers = (L, b = '@/') => { const i = N(L); return `<div class="vs dcs"><ul>${C.cards.map(([k, a, p]) => `<li><div class="dc">${ART[k](b + 'photos/face-courier.webp', ['نموذج', 'Sample'][i], b, i)}</div><b>${a[i]}</b><small>${p[i]}</small></li>`).join('')}</ul></div>` };
 export const vehicles = (L, c) => { const i = L === 'ar' ? 0 : 1, d = P.couriers.veh; return `<ul class="${c}">${d.show.map(([k, a, n]) => `<li><span class="vp">${LINE[k] ? `<svg viewBox="0 0 146 98" aria-hidden="true">${LINE[k]}</svg>` : `<img src="@/vehicles/${k}.webp" alt="" width="640" height="427" loading="lazy">`}</span><b>${esc(a[i])}</b><small>${esc(d.up[i]).replace('{n}', n)}</small></li>`).join('')}</ul>` };
 export const PAGES = {
-  merchants: mk('merchants')((d, t, L) => ({ body: merchant(L) })),
-  couriers: mk('couriers')((d, t, L) => ({ dark: 1, body: `<section class="ch"><img class="ch-b" src="@/photos/courier-bg.webp" alt=""><img class="ch-p" src="@/photos/courier.webp" alt="" width="1122" height="1402"><div>${heroText(L)}<div class="bs">${app(t(d.cta), '', 'register-courier')}${go('earnings-calculator', t(d.alt))}</div></div></section>
-${ride(L)}
-<section class="pay"><div class="pay-n"><b>${PRICE.courierPct * PRICE.ship / 100}</b><span>${t(d.pay.big)}</span></div><ul>${d.pay.l.map(([a, b]) => `<li class="rv"><b>${t(a)}</b><span>${t(b)}</span></li>`).join('')}</ul></section>
-<section class="veh"><h2>${t(d.veh.h)}</h2><p>${t(d.veh.p)}</p>${ring(L)}</section>
-<section class="doc"><h2>${t(d.doc.h)}</h2>${papers(L)}<div class="bs">${app(t(d.cta), '', 'register-courier')}</div></section>` })),
+  merchants: mk('merchants')((d, t, L) => ({ body: biz(L, 'merchants') })),
+  couriers: mk('couriers')((d, t, L) => ({ body: biz(L, 'couriers') })),
   how: mk('how')((d, t) => ({ body: `<section class="hw"><h1>${t(d.h)}</h1><p>${t(d.p)}</p><div class="tabs" role="tablist">${d.r.map((r, k) => `<button type="button" role="tab" id="hw-t${k}" aria-controls="hw-${k}" aria-selected="${!k}">${t(r)}</button>`).join('')}</div></section>
 ${[d.m, d.c].map((l, k) => `<section class="line" id="hw-${k}" role="tabpanel" aria-labelledby="hw-t${k}"${k ? ' hidden' : ''}><svg aria-hidden="true"><path class="l0"/><path class="l1"/><circle r="11"/></svg><ol>${l.map(([a, b]) => `<li><h2>${t(a)}</h2><p>${t(b)}</p></li>`).join('')}</ol></section>`).join('')}<section class="hw-e"><p>${t(d.end)}</p><div class="bs">${go('faq', t(['أسئلة تانية', 'More questions']), 'k')}</div></section>` })),
   coverage: mk('coverage')((d, t) => { const xy = (la, lo) => [((lo - 30.86) * 1050).toFixed(1), ((30.275 - la) * 1215).toFixed(1)]; const nile = [[30.28, 31.19], [30.20, 31.135], [30.13, 31.20], [30.09, 31.232], [30.05, 31.226], [30.01, 31.222], [29.96, 31.245], [29.91, 31.278], [29.86, 31.29]].map(p => xy(...p)); let q = 'M' + nile[0]; for (let k = 1; k < nile.length - 1; k++) { const a = nile[k], b = nile[k + 1]; q += `Q${a} ${(+a[0] + +b[0]) / 2},${(+a[1] + +b[1]) / 2}` } q += 'T' + nile.at(-1); const O = [2, 3, 1, 0, 7, 4, 5, 6, 8].map(k => xy(d.l[k][1], d.l[k][2])), r = [0]; // drawn west to east
