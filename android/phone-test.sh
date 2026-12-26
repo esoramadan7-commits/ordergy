@@ -16,7 +16,7 @@ adb logcat -c; r1=1; r2=1; for i in 1 2 3; do timeout 45 adb shell am start -W -
 timeout 20 adb shell svc wifi enable; timeout 20 adb shell svc data enable; sleep 8
 timeout 120 adb install -r s.apk; ok $? "update over the installed app"
 adb shell am start -n $P/.MainActivity --es ogOrder TEST --es ogOpen track; sleep 10; timeout 30 adb exec-out screencap -p > shots/after-update.png; timeout 20 adb shell pidof $P; ok $? "opens after the update, from a notification"
-adb logcat -d -b crash > shots/crash.txt; grep -q "$P" shots/crash.txt; [ $? != 0 ]; ok $? "no crash in the log"
+adb logcat -d -b crash > shots/crash.txt; grep "$P\|Caused by\|Exception" shots/crash.txt | head -12; grep -q "$P" shots/crash.txt; [ $? != 0 ]; ok $? "no crash in the log"
 # what the phone was showing, readable without the pictures
 adb shell dumpsys activity activities | grep -m3 -i 'ResumedActivity\|mFocused'; adb shell dumpsys webviewupdate 2>/dev/null | grep -m2 -i 'current webview'; timeout 40 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 && adb shell cat /sdcard/u.xml > shots/u.xml; grep -q 'Google Apps Script user' shots/u.xml && echo 'NOTE the Google bar is showing'; cat shots/u.xml | grep -o 'text="[^"]\{2,60\}"[^>]*bounds="[^"]*"' | sed 's/ resource-id.*bounds/ bounds/' | head -14
 exit $bad

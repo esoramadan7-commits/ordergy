@@ -18,7 +18,11 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.activity.OnBackPressedCallback
 import android.provider.MediaStore
 import android.view.View
+import android.view.Gravity
+import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
 import java.io.File
 
 class MainActivity : AppCompatActivity() {
@@ -33,7 +37,8 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(b: Bundle?) {
         installSplashScreen()
         super.onCreate(b)
-        web = WebView(this)
+        // a phone whose web engine is missing, switched off or updating right now: say so instead of closing
+        try { web = WebView(this) } catch (e: Exception) { noEngine(); return }
         val root = FrameLayout(this).apply { setBackgroundColor(0xFF111111.toInt()); addView(web) }
         setContentView(root)
         // Android 15+ draws under the system bars: keep the page clear of the bars, the notch and the keyboard
@@ -116,6 +121,15 @@ class MainActivity : AppCompatActivity() {
         else web.restoreState(b)
     }
 
+    /** Android System WebView cannot start: one line, and a button that opens it in the store or tries again. */
+    private fun noEngine() {
+        val d = resources.displayMetrics.density; val pad = (24 * d).toInt()
+        val t = TextView(this).apply { text = getString(R.string.eng_t); setTextColor(0xFFFFFFFF.toInt()); textSize = 18f; gravity = Gravity.CENTER; setPadding(0, 0, 0, pad) }
+        val b = Button(this).apply { text = getString(R.string.eng_b); setTextColor(0xFF111111.toInt()); setBackgroundColor(0xFFF5B92E.toInt())
+            setOnClickListener { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.webview"))) } catch (e: Exception) { recreate() } } }
+        setContentView(LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setBackgroundColor(0xFF111111.toInt()); setPadding(pad, pad, pad, pad); addView(t); addView(b) })
+    }
+
     private fun open() = web.loadUrl(BuildConfig.APP_URL)
     /** What the page asked for -> the phone permission it needs: camera, and microphone for calls. Nothing else is ever granted. */
     private fun wanted(r: PermissionRequest) = r.resources.mapNotNull { when (it) {
@@ -146,8 +160,8 @@ class MainActivity : AppCompatActivity() {
         getString(R.string.off_t) + "</h2><p style='color:#bbb'>" + getString(R.string.off_s) + "</p><a href='" + BuildConfig.APP_URL + "' style='margin:12px auto;padding:14px 30px;border-radius:14px;background:#F5B92E;color:#111;font-weight:700;text-decoration:none'>" + getString(R.string.off_b) + "</a>"
 
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); keepOpen(i) }
-    override fun onDestroy() { web.destroy(); super.onDestroy() }
-    override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); web.saveState(o) }
+    override fun onDestroy() { if (this::web.isInitialized) web.destroy(); super.onDestroy() }
+    override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); if (this::web.isInitialized) web.saveState(o) }
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(rc: Int, res: Int, d: Intent?) {

@@ -14,4 +14,6 @@
     <string name="off_s">اتأكد من النت وجرّب تاني</string>
     <string name="off_b">جرّب تاني</string>
     <string name="pick">اختار صورة</string>
+    <string name="eng_t">محرك الويب في الموبايل مش شغال. حدّث Android System WebView وافتح ORDERGY تاني</string>
+    <string name="eng_b">حدّث</string>
 </resources>

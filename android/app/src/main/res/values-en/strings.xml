@@ -14,4 +14,6 @@
     <string name="off_s">Check your connection and try again</string>
     <string name="off_b">Try again</string>
     <string name="pick">Choose a picture</string>
+    <string name="eng_t">The web engine on this phone is not running. Update Android System WebView and open ORDERGY again</string>
+    <string name="eng_b">Update</string>
 </resources>
