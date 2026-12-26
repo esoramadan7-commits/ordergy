@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ORDERGY</string>
+    <string name="ch_orders">Orders</string>
+    <string name="ch_money">Money</string>
+    <string name="ch_trip">Trip tracking</string>
+    <string name="trip_on">Following your location during the active trip</string>
+    <string name="p_accepted">A courier accepted your order</string>
+    <string name="p_pickup">The courier arrived at the pickup</string>
+    <string name="p_door">The courier arrived at the customer</string>
+    <string name="p_changed">The courier of your order changed</string>
+    <string name="p_new">There is an update on your orders</string>
+    <string name="off_t">No internet connection</string>
+    <string name="off_s">Check your connection and try again</string>
+    <string name="off_b">Try again</string>
+    <string name="pick">Choose a picture</string>
+</resources>

@@ -1,0 +1,12 @@
+// Launch countdown: shown to merchant, personal and courier until the launch time, server refuses orders before it, and it disappears by itself.
+const { world } = require('../e2e/world.js'), sl = ms => new Promise(r => setTimeout(r, ms)), S = process.env.OG_SHOTS; let bad = 0; const ok = (c, n, d) => { console.log((c ? '✅ ' : '❌ ') + n + (c ? '' : ' · ' + JSON.stringify(d || ''))); c || bad++ };
+(async () => {
+  const W = await world({ scale: 0, workers: 3, launch: '2027-01-11T00:00:00+02:00' }), up = p => p.evaluate(() => { const b = document.getElementById('ogLaunch'); return b ? b.innerText.replace(/\s+/g, ' ') : '' });
+  const c = await Promise.all(['MER-1', 'PER-1', 'COU-1'].map(u => W.open(u, { ctx: { deviceScaleFactor: 2 } }))); await sl(3000);
+  for (const x of c) { const t = await up(x.page); ok(/11 يناير 2027/.test(t) && /يوم.*ساعة.*دقيقة/.test(t), x.id + ': countdown page', t); if (S) await x.shot(S + '/launch-' + x.id + '.png'); ok(await x.page.evaluate(() => { const b = document.querySelector('#ogLaunch .lc-in'); return b.scrollHeight <= b.clientHeight + 1 && document.elementFromPoint(195, 800).closest('#ogLaunch') !== null }), x.id + ': covers the whole screen and fits') }
+  ok(/يوم الانطلاق/.test(await W.fail('MER-1', 'merchantCreateOrder', {})), 'server: no order before launch'); ok(/يوم الانطلاق/.test(await W.fail('COU-1', 'courierAcceptTrip', { settlementFlowVersion: '198', orderIDs: ['x'] })), 'server: no trip before launch');
+  await c[0].page.click('#ogLaunch button'); await sl(1500); ok(!(await up(c[0].page)) && await c[0].page.evaluate(() => /account|pickup/.test(merchantState.tab)), 'merchant can review the details'); await c[0].page.evaluate(() => merchantTab('home')); await sl(1800); ok(await up(c[0].page), 'leaving the details brings the page back');
+  await c[2].page.click('#ogLaunch button'); await sl(1200); ok(await c[2].page.evaluate(() => { const d = document.getElementById('ogDocsPg'); return !!d && !!document.elementFromPoint(195, 400).closest('#ogDocsPg') }), 'courier with missing papers lands on the documents page, above the countdown');
+  W.be.T.props['S:LAUNCH_AT'] = '0'; await c[1].page.evaluate(() => { merchantState.user = Object.assign({}, merchantState.user, { launchIn: 2, launchAt: Date.now() + 2000 }) }); await sl(4500); ok(!(await up(c[1].page)), 'disappears by itself at launch time');
+  c.forEach(x => ok(!x.errs.length, x.id + ': no JS errors', x.errs)); await W.close(); process.exit(bad ? 1 : 0)
+})().catch(e => { console.log('❌ ' + e.stack.slice(0, 400)); process.exit(1) });

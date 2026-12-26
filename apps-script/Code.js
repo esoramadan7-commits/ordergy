@@ -1120,6 +1120,15 @@ function authNow_() {
   return new Date().toISOString();
 }
 
+/* Launch day (Esraa 2026-12-27): until then every merchant, personal and courier account sees the countdown page and no new order or trip can start.
+ * Seconds left, 0 = open. Demo accounts and admins are never held. Script property LAUNCH_AT overrides the date ("0" = open now). */
+const LAUNCH_AT_ = "2027-01-11T00:00:00+02:00";
+function launchLeft_(user) {
+  if (!user || String(user.Role) === "admin" || bool_(user.IsDemo)) return 0;
+  const p = PropertiesService.getScriptProperties().getProperty("LAUNCH_AT"), at = p === "0" ? 0 : Date.parse(p || LAUNCH_AT_);
+  return isFinite(at) ? Math.max(0, Math.ceil((at - Date.now()) / 1000)) : 0;
+}
+function launchGate_(user) { if (launchLeft_(user) > 0) throw new Error("الأوردرات هتبدأ يوم الانطلاق. حسابك جاهز وهيفتح لوحده."); }
 function authPublicUser_(user) {
   return {
     userID: user.UserID,
@@ -1138,6 +1147,7 @@ function authPublicUser_(user) {
     payoutAccount: user.PayoutAccount,
     payoutName: user.PayoutName || "",
     verified: String(user.Verified).toLowerCase() === "true",
+    launchIn: launchLeft_(user), launchAt: Date.now() + launchLeft_(user) * 1000,
     nationalIDMasked: nationalIdMask_(user.NationalID),
     status: user.AccountStatus,
     hasPhoto: !!String(user.PhotoURL || "").trim(),
@@ -1373,6 +1383,52 @@ function authOtpHash_(code, phone, purpose, nonce) {
   );
 }
 
+/* Security review 2026-12-27.
+ * authCode6_: 6 digits from the UUID generator (cryptographic), not Math.random.
+ * authTry*: 8 wrong passwords for one account within 15 minutes pause that account's sign-in; a right password clears the count.
+ * authRevokeSessions_: signs every device of one account out (keepToken stays in). */
+function authCode6_() {
+  const n = parseInt(String(Utilities.getUuid()).replace(/-/g, "").slice(0, 8), 16);
+  return String((isFinite(n) ? n : Math.floor(Math.random() * 1000000)) % 1000000).padStart(6, "0");
+}
+const AUTH_TRY_MAX_ = 8, AUTH_TRY_SEC_ = 900, AUTH_MAIL_MAX_ = 10, AUTH_MAIL_SEC_ = 21600;
+function authTryKey_(id) { return "ATRY_" + String(id).toLowerCase().slice(0, 120); }
+function authTryCheck_(id) {
+  if (Number(CacheService.getScriptCache().get(authTryKey_(id)) || 0) >= AUTH_TRY_MAX_) throw new Error("محاولات غلط كتير. استنى ربع ساعة وجرّب تاني، أو استخدم «نسيت كلمة المرور».");
+}
+function authTryFail_(id) {
+  const ch = CacheService.getScriptCache(), k = authTryKey_(id);
+  ch.put(k, String(Number(ch.get(k) || 0) + 1), AUTH_TRY_SEC_);
+}
+function authTryClear_(id) { CacheService.getScriptCache().remove(authTryKey_(id)); }
+function authMailLimit_(email) {
+  const ch = CacheService.getScriptCache(), k = "AMAIL_" + String(email).toLowerCase().slice(0, 120), n = Number(ch.get(k) || 0);
+  if (n >= AUTH_MAIL_MAX_) throw new Error("طلبت أكواد كتير. جرّب تاني بعد كام ساعة.");
+  ch.put(k, String(n + 1), AUTH_MAIL_SEC_);
+}
+function authRevokeSessions_(userID, keepToken) {
+  const props = PropertiesService.getScriptProperties(), all = props.getProperties(), keep = keepToken ? authSessionKey_(String(keepToken)) : "";
+  Object.keys(all).forEach(function (k) {
+    if (k.indexOf("AUTH_SESSION_") !== 0 || k === keep) return;
+    try { if (String(JSON.parse(all[k]).userID) === String(userID)) props.deleteProperty(k); } catch (e) {}
+  });
+}
+/* Admin sign-in in two steps: off until the admin turns it on from the panel with a code that really arrived, so nobody can be locked out by a dead mailbox. */
+function admin2faKey_(id) { return "ADMIN_2FA_" + String(id); }
+function admin2faOn_(id) { return PropertiesService.getScriptProperties().getProperty(admin2faKey_(id)) === "1"; }
+function adminTwoStepStatus(data) { const u = authRequireSession_((data || {}).token, "admin"); return {on: admin2faOn_(u.UserID), email: authMaskEmail_(String(u.Email || ""))}; }
+function adminPanel2faStart(data) {
+  const u = authRequireSession_((data || {}).token, "admin");
+  authSendEmailOTP_(String(u.Email), authOtpCreate_(u.UserID, "ADM2FA"), "ADMIN");
+  return {success: true, email: authMaskEmail_(String(u.Email || ""))};
+}
+function adminPanel2faSet(data) {
+  const u = authRequireSession_((data || {}).token, "admin"), on = (data || {}).on === true;
+  authOtpVerify_(u.UserID, "ADM2FA", String((data || {}).code || "").trim());
+  PropertiesService.getScriptProperties().setProperty(admin2faKey_(u.UserID), on ? "1" : "0");
+  if (on) authRevokeSessions_(u.UserID, data.token);
+  return {success: true, on: on};
+}
 function authOtpCreate_(phone, purpose) {
   const props = PropertiesService.getScriptProperties();
   const key = authOtpKey_(purpose, phone);
@@ -1392,9 +1448,7 @@ function authOtpCreate_(phone, purpose) {
     }
   }
 
-  const code = String(
-    Math.floor(Math.random() * 1000000)
-  ).padStart(6, "0");
+  const code = authCode6_();
 
   const nonce = Utilities.getUuid();
 
@@ -1487,14 +1541,15 @@ function authEmail_(value) {
 }
 
 function authSendEmailOTP_(email, code, purpose, bindPhone) {
+  authMailLimit_(email);
   let magicUrl = "";
   if (bindPhone && (purpose === "REGISTER" || purpose === "RESET")) { try { magicUrl = ogMagicLink_(purpose, bindPhone, code); } catch (e) { magicUrl = ""; } }
   const subject = purpose === "REGISTER"
     ? "تأكيد البريد الإلكتروني - ORDERGY"
-    : (purpose === "CHANGE" ? "تأكيد تعديل بيانات الحساب - ORDERGY" : "استعادة كلمة المرور - ORDERGY");
+    : purpose === "ADMIN" ? "كود دخول الأدمن - ORDERGY" : (purpose === "CHANGE" ? "تأكيد تعديل بيانات الحساب - ORDERGY" : "استعادة كلمة المرور - ORDERGY");
   const intro = purpose === "REGISTER"
     ? "استخدم الكود التالي لتأكيد بريدك الإلكتروني وإكمال إنشاء حسابك:"
-    : (purpose === "CHANGE" ? "استخدم الكود التالي لتأكيد تعديل بيانات حسابك. لو مش إنت اللي طلبت، تجاهل الرسالة:" : "استخدم الكود التالي لإكمال استعادة كلمة المرور:");
+    : purpose === "ADMIN" ? "كود التحقق لدخول لوحة الأدمن. لو مش إنت اللي طلبت، غيّر كلمة المرور فورًا:" : (purpose === "CHANGE" ? "استخدم الكود التالي لتأكيد تعديل بيانات حسابك. لو مش إنت اللي طلبت، تجاهل الرسالة:" : "استخدم الكود التالي لإكمال استعادة كلمة المرور:");
   const html = '<div dir="rtl" style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:24px;color:#111">' +
     '<div style="background:#090909;color:#F5B92E;padding:18px;border-radius:14px;font-size:24px;font-weight:bold">ORDERGY</div>' +
     '<p style="font-size:16px;line-height:1.9">' + intro + '</p>' +
@@ -1717,7 +1772,7 @@ function authStartRegistrationLocked_(data) {
   };
   props.setProperty(authPendingKey_(phone), JSON.stringify(pending));
   if (journalKey) props.deleteProperty(journalKey);
-  const code = String(Math.floor(Math.random() * 1000000)).padStart(6, "0");
+  const code = authCode6_();
   const nonce = Utilities.getUuid();
   const record = {hash: authOtpHash_(code, phone, "REGISTER", nonce), nonce: nonce, createdAt: Date.now(), expiresAt: Date.now() + APP.AUTH.OTP_EXPIRY_MINUTES * 60000, attempts: 0, email: email};
   props.setProperty(key, JSON.stringify(record));
@@ -1741,7 +1796,7 @@ function authResendRegistrationOTP(data) {
   const key = authOtpKey_("REGISTER", phone);
   const oldRaw = props.getProperty(key);
   if (oldRaw && Date.now() - JSON.parse(oldRaw).createdAt < APP.AUTH.OTP_RESEND_SECONDS * 1000) throw new Error("انتظر دقيقة قبل طلب كود جديد.");
-  const code = String(Math.floor(Math.random() * 1000000)).padStart(6, "0");
+  const code = authCode6_();
   const nonce = Utilities.getUuid();
   props.setProperty(key, JSON.stringify({hash: authOtpHash_(code, phone, "REGISTER", nonce), nonce: nonce, createdAt: Date.now(), expiresAt: Date.now() + APP.AUTH.OTP_EXPIRY_MINUTES * 60000, attempts: 0}));
   authSendEmailOTP_(pending.email, code, "REGISTER", phone);
@@ -1849,6 +1904,8 @@ function authLogin(data) {
   // Keep phone sign-in compatible for existing clients. Other roles always require phone.
   const byEmail = data.email !== undefined && String(data.email || "").indexOf("@") >= 0;
   let user;
+  const tryID = byEmail ? authEmail_(data.email) : authPhone_(data.phone);
+  authTryCheck_(tryID);
   if (byEmail) {
     const email = authEmail_(data.email);
     const matches = readTable_(APP.SHEETS.USERS).filter(u => String(u.Email || "").trim().toLowerCase() === email);
@@ -1858,10 +1915,16 @@ function authLogin(data) {
     user = authFindUser_(authPhone_(data.phone));
   }
   if (user && user.Role !== role && role !== "admin" && user.Role !== "admin" && ["merchant", "personal", "courier"].includes(String(user.Role)) && authCheckPassword_(password, user)) return {success: false, roleMismatch: true, actualRole: String(user.Role)};
-  if (!user || user.Role !== role || !authCheckPassword_(password, user)) throw new Error(byEmail ? "البريد الإلكتروني أو كلمة المرور غير صحيح." : "رقم الموبايل أو كلمة المرور غير صحيح.");
+  if (!user || user.Role !== role || !authCheckPassword_(password, user)) { authTryFail_(tryID); throw new Error(byEmail ? "البريد الإلكتروني أو كلمة المرور غير صحيح." : "رقم الموبايل أو كلمة المرور غير صحيح."); }
+  authTryClear_(tryID);
   if (String(user.Verified).toLowerCase() !== "true") throw new Error("الحساب غير مؤكد.");
   if (user.AccountStatus === "PendingApproval") return {success: false, pendingApproval: true, message: "حساب المندوب قيد مراجعة الإدارة."};
   if (user.AccountStatus !== "Active") throw new Error("الحساب غير مفعّل.");
+  if (role === "admin" && admin2faOn_(user.UserID)) {
+    const code = String(data.code || "").trim();
+    if (!code) { authSendEmailOTP_(String(user.Email), authOtpCreate_(user.UserID, "ADMLOGIN"), "ADMIN"); return {success: false, twoFactor: true, email: authMaskEmail_(String(user.Email || ""))}; }
+    authOtpVerify_(user.UserID, "ADMLOGIN", code);
+  }
   const session = authCreateSession_(user);
   const result = {success: true, token: session.token, expiresAt: session.expiresAt, user: authPublicUser_(user)};
   if (data.includeDashboard === true && ["merchant", "personal"].includes(String(user.Role))) {
@@ -1928,7 +1991,7 @@ function authStartPasswordReset(data) {
   const key = authOtpKey_("RESET", phone);
   const oldRaw = props.getProperty(key);
   if (oldRaw && Date.now() - JSON.parse(oldRaw).createdAt < APP.AUTH.OTP_RESEND_SECONDS * 1000) throw new Error("انتظر دقيقة قبل طلب كود جديد.");
-  const code = String(Math.floor(Math.random() * 1000000)).padStart(6, "0");
+  const code = authCode6_();
   const nonce = Utilities.getUuid();
   props.setProperty(key, JSON.stringify({hash: authOtpHash_(code, phone, "RESET", nonce), nonce: nonce, createdAt: Date.now(), expiresAt: Date.now() + APP.AUTH.OTP_EXPIRY_MINUTES * 60000, attempts: 0}));
   authSendEmailOTP_(user.Email, code, "RESET", phone);
@@ -1975,6 +2038,8 @@ function authFinishPasswordReset(data) {
   const hashed = authCreatePassword_(String(data.password || ""));
   authUpdateUser_(user.UserID, {PasswordHash: hashed.hash, PasswordSalt: hashed.salt, HashIterations: hashed.iterations, UpdatedAt: authNow_()});
   props.deleteProperty(authResetKey_(phone));
+  authTryClear_(phone); if (user.Email) authTryClear_(String(user.Email));
+  authRevokeSessions_(user.UserID, ""); // a new password signs every other device out
   return {success: true, message: "تم تغيير كلمة المرور بنجاح."};
 }
 
@@ -3917,6 +3982,7 @@ function partialPiecesJson_(pieces, goodsValue) {
 function merchantCreateOrder(data) {
   data = data || {};
   const user = authRequireSession_(data.token, "merchant");
+  launchGate_(user);
   ogFineGate_(user);
   // A payout method and account are required before the first order: the courier pays the merchant to it.
   if (!COURIER_METHODS.includes(String(user.PayoutMethod || "")) || !String(user.PayoutAccount || "").trim()) throw new Error("ضيف وسيلة استلام التحويل (إنستاباي أو محفظة) من حسابك الأول، وبعدها اعمل الأوردر.");
@@ -5226,7 +5292,7 @@ function courierDashboardInner_(user) {
 
   return {
     success: true,
-    user: {name: user.Name, phone: user.Phone, nationalIDSet: !!String(user.NationalID||'').trim(), payoutMethod: String(user.PayoutMethod||''), payoutName: String((courierDossierRead_(user.UserID)||{}).payoutRecipientName||''), payoutTail: String(user.PayoutMethod||'')==='wallet' ? String(user.PayoutAccount||'').replace(/\D/g,'').slice(-4) : ''},
+    user: {launchIn: launchLeft_(user), launchAt: Date.now() + launchLeft_(user) * 1000, name: user.Name, phone: user.Phone, nationalIDSet: !!String(user.NationalID||'').trim(), payoutMethod: String(user.PayoutMethod||''), payoutName: String((courierDossierRead_(user.UserID)||{}).payoutRecipientName||''), payoutTail: String(user.PayoutMethod||'')==='wallet' ? String(user.PayoutAccount||'').replace(/\D/g,'').slice(-4) : ''},
     vehicle: courierVehicleView_(user),
     demoGPS572: !!(DEMO.SKIP_DOOR_CHECK && bool_(user.IsDemo)),
     demoHome227: bool_(user.IsDemo) && String(user.Phone)===String(DEMO.COURIER_PHONE),
@@ -5628,6 +5694,7 @@ function courierAcceptTripCore_(data) {
   data = data || {};
   if(String(data.settlementFlowVersion)!=="198")throw new Error("الصفحة دي إصدار قديم. حدّث الصفحة قبل قبول الرحلة عشان يظهر اختيار التسوية عند وصولك للتاجر.");
   const user = authRequireSession_(data.token, "courier");
+  launchGate_(user);
   const ids = Array.from(new Set((Array.isArray(data.orderIDs) ? data.orderIDs : []).map(String)));
   const myTripMax_ = ogTripMax_(user);
   if (ids.length < 1 || ids.length > myTripMax_) {
@@ -8741,6 +8808,24 @@ function courierSubmitComplaint(data) {
   });
 }
 
+/* Account deletion (Google Play requires a way to ask for it inside the app). It is a request: the admin gets it with the complaints; nothing is erased here. */
+function accountDeleteRequest(data) {
+  data = data || {};
+  const user = authRequireSession_(data.token), id = String(user.UserID), role = String(user.Role);
+  if (role === "admin") throw new Error("حساب الأدمن مش بيتحذف من هنا.");
+  authTryCheck_("DEL" + id);
+  if (!authCheckPassword_(String(data.password || ""), user)) { authTryFail_("DEL" + id); throw new Error("كلمة المرور غير صحيحة."); }
+  const live = readTable_(APP.SHEETS.ORDERS).some(o => (String(o.MerchantID) === id || String(o.CourierID) === id) && !["Delivered", "Returned", "Cancelled"].includes(String(o.Status)));
+  if (live) throw new Error("عندك أوردر لسه شغال. خلّصه أو الغيه الأول، وبعدها اطلب الحذف.");
+  const old = readTable_(APP.SHEETS.COMPLAINTS).some(x => String(x.UserID) === id && String(x.Reason) === "طلب حذف الحساب" && String(x.Status) === "Open");
+  if (old) return {success: true, already: true};
+  return complaintOnce_(id, ["طلب حذف الحساب"], complaintID => {
+    const now = authNow_();
+    appendStrict_(APP.SHEETS.COMPLAINTS, {ComplaintID: complaintID, UserID: id, Category: "حساب", Reason: "طلب حذف الحساب", OrderID: "",
+      Description: "صاحب الحساب طلب حذف حسابه وبياناته من الإعدادات.", Status: "Open", AdminReply: "", CreatedAt: now, UpdatedAt: now});
+  });
+}
+
 // v288: merchant contests. Weekly (Sat-Thu, 50 delivered orders = 100 EGP), monthly (calendar month, 500 delivered orders = 1000 EGP) and previous (ended ones). Read only. No prize payout is done here.
 function contestCfg_(kind) { return kind === "monthly" ? {goal: 500, prize: 1000} : {goal: 50, prize: 100}; }
 function contestRange_(kind, ref) {
@@ -9702,6 +9787,7 @@ function heavyOfferView_(f, users, rep) {
 function merchantHeavyCreate(data) {
   data = data || {};
   const user = authRequireSession_(data.token, "merchant");
+  launchGate_(user);
   ogFineGate_(user);
   const name = cleanText_(data.customerName, 80);
   if (!name) throw new Error("اسم المستلم مطلوب.");
@@ -10856,7 +10942,7 @@ function adminBroadcast234(data){
   return sn234BroadcastCore_(data.text, data.role);
 }
 // Owner-only manual path from the Apps Script editor.
-function adminBroadcastManual234(text, role){ return sn234BroadcastCore_(text, role); }
+function adminBroadcastManual234(text, role){ adminGuard_(); return sn234BroadcastCore_(text, role); }
 
 /* ===== OG_LIVE_234: one cheap delta call behind the live screens. Never returns a dashboard. ===== */
 var OG_LIVE_234 = {SENDER_SHEET: 'SenderNotifications', CACHE_SECONDS: 12, MAX_ITEMS: 60};

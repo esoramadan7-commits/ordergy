@@ -27,7 +27,16 @@ class Bridge(private val act: MainActivity) {
 
     @JavascriptInterface fun getFcmToken(): String = prefs.getString("fcm", "") ?: ""
 
-    @JavascriptInterface fun clearPushAccount() { prefs.edit().remove("fcm").apply() }
+    /** Signed out: the server already forgot this phone. The device token stays, so the next sign-in registers at once. */
+    @JavascriptInterface fun clearPushAccount() { prefs.edit().remove("ogOrder").remove("ogOpen").apply() }
+
+    /** The order of the notification the user tapped, once: "id|what to open", or "". */
+    @JavascriptInterface fun takeOpen(): String {
+        val id = prefs.getString("ogOrder", "") ?: ""; val open = prefs.getString("ogOpen", "") ?: ""
+        if (id.isEmpty() && open.isEmpty()) return ""
+        prefs.edit().remove("ogOrder").remove("ogOpen").apply()
+        return "$id|$open"
+    }
 
     @JavascriptInterface fun notificationPermissionState(): String {
         val on = NotificationManagerCompat.from(act).areNotificationsEnabled()

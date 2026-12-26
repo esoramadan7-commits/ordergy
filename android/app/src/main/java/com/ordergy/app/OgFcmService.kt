@@ -18,17 +18,24 @@ class OgFcmService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(m: RemoteMessage) {
-        val title = m.notification?.title ?: m.data["title"] ?: "أوردرجي"
-        val body = m.notification?.body ?: m.data["body"] ?: ""
+        // silent signals for the app itself, never a notification
+        val stage = m.data["stage"] ?: ""
+        if (stage == "tracking_grant") return
+        val fixed = when (stage) { "accepted" -> R.string.p_accepted; "pickup_arrived" -> R.string.p_pickup; "door_arrived" -> R.string.p_door; "courier_changed" -> R.string.p_changed; else -> R.string.p_new }
+        val title = m.notification?.title ?: m.data["title"] ?: getString(R.string.app_name)
+        val body = m.notification?.body ?: m.data["body"] ?: getString(fixed)
+        // the same event is shown once even if it is delivered twice
+        val ev = m.data["eventId"] ?: ""
+        val tag = if (ev.isEmpty()) System.currentTimeMillis().toString() else ev
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         // money sent or received: the approved cash sound; everything else keeps the phone's own sound
         val cash = m.data["sound"] == "cash"
         val ch = if (cash) "og_cash" else "og"
         val snd = Uri.parse("android.resource://$packageName/${R.raw.og_cash}")
-        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(ch, if (cash) "الفلوس" else "أوردرجي", NotificationManager.IMPORTANCE_HIGH).apply {
+        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(ch, getString(if (cash) R.string.ch_money else R.string.ch_orders), NotificationManager.IMPORTANCE_HIGH).apply {
             if (cash) setSound(snd, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build())
         })
-        val pi = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        nm.notify(System.currentTimeMillis().toInt(), NotificationCompat.Builder(this, ch).apply { if (cash) setSound(snd) }.setSmallIcon(R.mipmap.ic_launcher).setContentTitle(title).setContentText(body).setAutoCancel(true).setContentIntent(pi).build())
+        val pi = PendingIntent.getActivity(this, tag.hashCode(), Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("ogOrder", m.data["orderId"] ?: "").putExtra("ogOpen", m.data["open"] ?: ""), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        nm.notify(tag, 1, NotificationCompat.Builder(this, ch).apply { if (cash) setSound(snd) }.setSmallIcon(R.mipmap.ic_launcher).setContentTitle(title).setContentText(body).setAutoCancel(true).setContentIntent(pi).build())
     }
 }

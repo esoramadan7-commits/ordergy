@@ -1,4 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">أوردرجي</string>
+    <string name="app_name">ORDERGY</string>
+    <string name="ch_orders">الأوردرات</string>
+    <string name="ch_money">الفلوس</string>
+    <string name="ch_trip">تتبع الرحلة</string>
+    <string name="trip_on">بنتابع موقعك أثناء الرحلة الشغالة</string>
+    <string name="p_accepted">مندوب قبل الأوردر بتاعك</string>
+    <string name="p_pickup">المندوب وصل مكان الاستلام</string>
+    <string name="p_door">المندوب وصل عند العميل</string>
+    <string name="p_changed">المندوب بتاع الأوردر اتغير</string>
+    <string name="p_new">فيه تحديث جديد على أوردراتك</string>
+    <string name="off_t">مفيش اتصال بالإنترنت</string>
+    <string name="off_s">اتأكد من النت وجرّب تاني</string>
+    <string name="off_b">جرّب تاني</string>
+    <string name="pick">اختار صورة</string>
 </resources>
