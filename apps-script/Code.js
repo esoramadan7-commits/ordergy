@@ -922,9 +922,13 @@ function setup() {
 function getDB_() {
   // One Script Property read per request, not one per table read (8 to 12 of them in most calls).
   if (getDB_.memo && getDB_.memoId) return getDB_.memo;
-  const id = PropertiesService
-    .getScriptProperties()
-    .getProperty("SPREADSHEET_ID");
+  // Kept in the cache as well: it never changes, and each read counts towards Google's daily limit.
+  let id = null, ch = null;
+  try { ch = CacheService.getScriptCache(); id = ch.get("OG_DB_ID"); } catch (e) {}
+  if (!id) {
+    id = PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");
+    if (id && ch) { try { ch.put("OG_DB_ID", id, 3600); } catch (e) {} }
+  }
 
   if (!id) {
     throw new Error(
@@ -1410,7 +1414,7 @@ function authRevokeSessions_(userID, keepToken) {
   const props = PropertiesService.getScriptProperties(), all = props.getProperties(), keep = keepToken ? authSessionKey_(String(keepToken)) : "";
   Object.keys(all).forEach(function (k) {
     if (k.indexOf("AUTH_SESSION_") !== 0 || k === keep) return;
-    try { if (String(JSON.parse(all[k]).userID) === String(userID)) props.deleteProperty(k); } catch (e) {}
+    try { if (String(JSON.parse(all[k]).userID) === String(userID)) authSessionDel_(props, k); } catch (e) {}
   });
 }
 /* Admin sign-in in two steps: off until the admin turns it on from the panel with a code that really arrived, so nobody can be locked out by a dead mailbox. */
@@ -1613,6 +1617,18 @@ function ogMagicRedeem(data) {
 
 function authPendingKey_(phone) { return "PENDING_REG_" + phone; }
 function authSessionKey_(token) { return "AUTH_SESSION_" + token; }
+/* Every live poll read the session from Script Properties, which Google limits to 50,000 reads and writes a day. It is now read through the cache.
+   Whoever removes or changes a session must use authSessionDel_ / authSessionPut_, so a signed-out device stops at once. */
+function authSessionRead_(key) {
+  var ch = null, v = null;
+  try { ch = CacheService.getScriptCache(); v = ch.get("S:" + key); } catch (e) {}
+  if (v) return v;
+  v = PropertiesService.getScriptProperties().getProperty(key);
+  if (v && ch) { try { ch.put("S:" + key, v, 300); } catch (e) {} }
+  return v;
+}
+function authSessionPut_(props, key, value) { props.setProperty(key, value); try { CacheService.getScriptCache().put("S:" + key, value, 300); } catch (e) {} }
+function authSessionDel_(props, key) { props.deleteProperty(key); try { CacheService.getScriptCache().remove("S:" + key); } catch (e) {} }
 function authResetKey_(phone) { return "RESET_TICKET_" + phone; }
 
 function authSaveCourierFile_(fileData, userPhone, label) {
@@ -1864,7 +1880,7 @@ function authSessionMs_(role) { return (String(role) === "admin" ? APP.AUTH.ADMI
 function authCreateSession_(user) {
   const token = Utilities.getUuid().replace(/-/g, "") + Utilities.getUuid().replace(/-/g, "");
   const expiresAt = Date.now() + authSessionMs_(user.Role);
-  PropertiesService.getScriptProperties().setProperty(authSessionKey_(token), JSON.stringify({userID: user.UserID, role: user.Role, expiresAt: expiresAt}));
+  authSessionPut_(PropertiesService.getScriptProperties(), authSessionKey_(token), JSON.stringify({userID: user.UserID, role: user.Role, expiresAt: expiresAt}));
   return {token: token, expiresAt: new Date(expiresAt).toISOString()};
 }
 
@@ -1872,15 +1888,15 @@ function authRequireSession_(token, role) {
   token = String(token || "");
   if (!token || token.length < 40) throw new Error("انتهت جلسة الدخول. سجل الدخول مرة أخرى.");
   const props = PropertiesService.getScriptProperties();
-  const raw = props.getProperty(authSessionKey_(token));
+  const raw = authSessionRead_(authSessionKey_(token));
   if (!raw) throw new Error("جلسة الدخول غير صالحة. سجل الدخول مرة أخرى.");
   const session = JSON.parse(raw);
-  if (Date.now() > Number(session.expiresAt)) { props.deleteProperty(authSessionKey_(token)); throw new Error("انتهت جلسة الدخول. سجل الدخول مرة أخرى."); }
+  if (Date.now() > Number(session.expiresAt)) { authSessionDel_(props, authSessionKey_(token)); throw new Error("انتهت جلسة الدخول. سجل الدخول مرة أخرى."); }
   // Sliding session: an active session renews itself, so a reload never signs the user out.
   const sessionMs_ = authSessionMs_(session.role);
   if (Number(session.expiresAt) - Date.now() < sessionMs_ - 60 * 60 * 1000) {
     session.expiresAt = Date.now() + sessionMs_;
-    try { props.setProperty(authSessionKey_(token), JSON.stringify(session)); } catch (e) {}
+    try { authSessionPut_(props, authSessionKey_(token), JSON.stringify(session)); } catch (e) {}
   }
   // "personal" (an individual sending parcels now and then) shares the whole merchant layer:
   // a guard asking for "merchant" accepts both. Courier stays separate.
@@ -1889,7 +1905,7 @@ function authRequireSession_(token, role) {
   const user = authFindUserByID_(session.userID);
   if (!user || user.AccountStatus !== "Active" || String(user.Verified).toLowerCase() !== "true") throw new Error("الحساب غير نشط أو يحتاج موافقة الإدارة.");
   // A session never retains access from a previous live account role.
-  if (String(user.Role) !== String(session.role)) { props.deleteProperty(authSessionKey_(token)); throw new Error("نوع الحساب اتغير. سجل الدخول مرة أخرى."); }
+  if (String(user.Role) !== String(session.role)) { authSessionDel_(props, authSessionKey_(token)); throw new Error("نوع الحساب اتغير. سجل الدخول مرة أخرى."); }
   OG_ACTOR_ = String(user.UserID);
   return user;
 }
@@ -1962,7 +1978,7 @@ function authGetCurrentUserRaw_(data) {
 
 function authLogout(data) {
   const token = String((data || {}).token || "");
-  if (token) PropertiesService.getScriptProperties().deleteProperty(authSessionKey_(token));
+  if (token) authSessionDel_(PropertiesService.getScriptProperties(), authSessionKey_(token));
   return {success: true};
 }
 
@@ -3170,13 +3186,14 @@ function geoKey_() {
 }
 
 // Returns true and counts one credit if the daily cap still has room. The counter is per Cairo day.
+let GEO_BUSY_ = false; // this request could not count a route in time: busy, not failed, so nothing about it is remembered
 function geoSpend_(units, src) {
   units = Math.max(1, Math.floor(Number(units) || 1)); // counts REQUESTS (1 credit each for autocomplete and for a route under 500 km), not verified credits
   const props = PropertiesService.getScriptProperties();
   const cap = Math.min(GEO.MAX_DAILY_CAP, Math.max(1, Math.floor(Number(props.getProperty("GEOAPIFY_DAILY_CAP")) || GEO.DEFAULT_DAILY_CAP)));
   const key = "GEO_USED_" + Utilities.formatDate(new Date(), APP.TIMEZONE, "yyyyMMdd");
   const lock = ogInnerLock_();
-  try { lock.waitLock(3000); } catch (e) { return false; }
+  try { lock.waitLock(src === "route" ? 10000 : 3000); } catch (e) { GEO_BUSY_ = true; return false; }
   try {
     const used = Number(props.getProperty(key)) || 0;
     if (used + units > cap) return false;
@@ -5110,7 +5127,18 @@ function senderPhoneVisible_(o, trip) {
   return !!o.CourierID && String(o.CourierID) === String(trip.CourierID);
 }
 
+/* The courier needs the customer's number and address to do the job, not for ever. 48 hours after an order has ended, with nothing left open
+   (parcel to give back, payment still discussed), he keeps the first name and the area for his records and nothing more. */
+const CUSTOMER_KEEP_MS_ = 48 * 3600 * 1000;
+function customerDataOver_(o) {
+  const st = String(o.Status), end = Date.parse(o.CancelledAt || o.ReturnedAt || o.DeliveredAt || "");
+  if (["Delivered", "Returned", "Cancelled"].indexOf(st) < 0 || !isFinite(end) || Date.now() - end < CUSTOMER_KEEP_MS_) return false;
+  if (dispatchPhysical_(o) || String(o.PartialReturnState || "") === "AwaitingHandoff") return false;
+  return !/Disput/i.test(String(o.SettlementStatus || "")) && !/Open|Pending/i.test(String(o.ClaimStatus || ""));
+}
+function customerArea_(address) { const p = String(address || "").split(/[،,]/).map(s => s.trim()).filter(Boolean); return p.length > 1 ? p.slice(-2).join("، ") : ""; }
 function courierOrderView_(o, users, trip, viewerID) {
+  const over_ = customerDataOver_(o);
   viewerID=String(viewerID||(trip&&trip.CourierID)||o.CourierID);const transfer=returnTransferRecord_(o),transferred=!!(transfer&&transfer.state==="Committed"),isCarrier=returnCarrierID_(o)===viewerID,second=transferred&&viewerID!==String(o.CourierID);
   const merchant = users[String(o.MerchantID)] || {};
   const method = String(o.SettlementMethod || "");
@@ -5122,9 +5150,9 @@ function courierOrderView_(o, users, trip, viewerID) {
     MerchantID: o.MerchantID,
     PickupStopKey: courierPickupPublicKey224_(o),
     PickupArrivedAt: o.PickupArrivedAt || "",
-    DeliveryAddress: second?"":o.DeliveryAddress,
-    CustomerName: second?"":o.CustomerName,
-    CustomerPhone: second?"":(authStoredPhoneKey_(o.CustomerPhone) || String(o.CustomerPhone || "")),
+    DeliveryAddress: second?"":over_?customerArea_(o.DeliveryAddress):o.DeliveryAddress,
+    CustomerName: second?"":over_?String(o.CustomerName||"").trim().split(/\s+/)[0]:o.CustomerName,
+    CustomerPhone: second||over_?"":(authStoredPhoneKey_(o.CustomerPhone) || String(o.CustomerPhone || "")),
     MerchantName: merchant.StoreName || merchant.Name || "",
     MerchantPhone: senderPhoneVisible_(o, trip) ? String(o.SenderPhone || merchant.Phone || (bool_(o.IsDemo) ? "01000000002" : "") || "") : "",
     GoodsValue: num_(o.TotalAmount),
@@ -5633,18 +5661,20 @@ function dispatchRoadCached_(points){
   try{if(!DEMO_ROUTE_ON_&&(cache.get('DR_CAP_'+day)||cache.get('DR_FAIL_'+dispatchKey_(sig))))return null;}catch(e){}
   const props=PropertiesService.getScriptProperties(),used=Number(props.getProperty('GEO_USED_'+day))||0,cap=Math.min(GEO.MAX_DAILY_CAP,Math.max(1,Math.floor(Number(props.getProperty('GEOAPIFY_DAILY_CAP'))||GEO.DEFAULT_DAILY_CAP)));
   if(used+Math.max(1,points.length-1)>cap){try{cache.put('DR_CAP_'+day,'1',60);}catch(e){}return null;}
-  let r=geoRoutePoints_(points);
+  GEO_BUSY_=false;let r=geoRoutePoints_(points);const busy=!r&&GEO_BUSY_;
   /* DEMO ONLY (remove before launch): demo couriers get straight-line x1.3 at 30 km/h when routing fails. */
   if(!r&&DEMO_ROUTE_ON_){const ls=[];for(let i=0;i<points.length-1;i++)ls.push(Math.max(1,Math.round(haversineKm_(points[i],points[i+1])*1.3/30*3600)));r={seconds:ls.reduce((x,y)=>x+y,0),legSeconds:ls,line:[]};return r;}
-  try{if(r)cache.put(key,JSON.stringify({sig:sig,at:Date.now(),value:r}),GEO.ROUTE_CACHE_SECONDS);else cache.put('DR_FAIL_'+dispatchKey_(sig),'1',30);}catch(e){}return r;
+  try{if(r)cache.put(key,JSON.stringify({sig:sig,at:Date.now(),value:r}),GEO.ROUTE_CACHE_SECONDS);else if(!busy)cache.put('DR_FAIL_'+dispatchKey_(sig),'1',30);}catch(e){}return r;
 }
 function dispatchGroupsCached_(orders,users,cap,maxKg){maxKg=Number(maxKg)||0;cap=cap||APP.TRIP_MAX_ORDERS;
   const vm=vipMap_();const sig=dispatchSnapshot_(orders)+'|CAP:'+cap+'|KG:'+maxKg+'|W:'+orders.map(o=>ogTripKg_([o],[])).join(',')+'|VIP:'+orders.map(o=>String(o.OrderID)+':'+!!vm[String(o.OrderID)]).sort().join(',')+'|'+JSON.stringify(orders.map(o=>{const u=users[String(o.MerchantID)]||{};return [String(o.MerchantID),String(u.PayoutMethod||''),!!u.PayoutAccount];})),key='DG_'+dispatchKey_(sig+(DEMO_ROUTE_ON_?'|D':'')),cache=CacheService.getScriptCache();
   const kept=()=>{try{const h=JSON.parse(cache.get(key)||'null');if(h&&h.sig===sig){const by={};orders.forEach(o=>by[String(o.OrderID)]=o);h.value.groups.forEach(g=>g.orders=g.ids.map(id=>by[id]));return h.value;}}catch(e){}return null;};
   let k0=kept();if(k0)return k0;
-  /* many couriers opening the same list at once: the first one works the routes out, the others wait for that answer (12 s at most, then on their own) */
-  if(orders.length>1){try{const wk='W'+key;if(cache.get(wk)){for(let i=0;i<40&&cache.get(wk);i++){Utilities.sleep(300);k0=kept();if(k0)return k0;}k0=kept();if(k0)return k0;}else cache.put(wk,'1',20);}catch(e){}}
-  const value=dispatchGroups_(orders,users,dispatchRoadCached_,cap,maxKg);
+  /* many couriers opening the same list at once: the first one works the routes out, the others wait for that answer (18 s at most, then on their own) */
+  if(orders.length>1){try{const wk='W'+key,me=Utilities.getUuid();let mine=false;if(!cache.get(wk)){cache.put(wk,me,25);Utilities.sleep(250);mine=cache.get(wk)===me;} // pressed in the same instant: only the last one to sign works it out
+    if(!mine){for(let i=0;i<60&&cache.get(wk);i++){Utilities.sleep(300);k0=kept();if(k0)return k0;}k0=kept();if(k0)return k0;}}catch(e){}}
+  let missed=false;const value=dispatchGroups_(orders,users,points=>{const x=dispatchRoadCached_(points);if(!x&&GEO_BUSY_)missed=true;return x;},cap,maxKg);
+  if(missed){try{for(let i=0;i<15;i++){k0=kept();if(k0)return k0;Utilities.sleep(400);}}catch(e){}return value;} // an answer with a route missing only because of the rush is not kept
   try{cache.put(key,JSON.stringify({sig:sig,value:{complete:value.complete,groups:value.groups.map(g=>({ids:g.orders.map(o=>String(o.OrderID)),plan:g.plan,here:g.here}))}}),DISPATCH.CACHE_SECONDS);cache.remove('W'+key);}catch(e){}return value;
 }
 const DISPATCH_TRIP_COLUMNS_=['RoutePlan','RoutePlanUpdatedAt'];
@@ -7315,7 +7345,7 @@ function demoWipe_() {
     const all = props.getProperties();
     Object.keys(all).forEach(k => {
       if (k.indexOf("AUTH_SESSION_") === 0) {
-        try { if (userIDs[String(JSON.parse(all[k]).userID)]) props.deleteProperty(k); } catch (e) { /* not a session */ }
+        try { if (userIDs[String(JSON.parse(all[k]).userID)]) authSessionDel_(props, k); } catch (e) { /* not a session */ }
       }
     });
   }
@@ -7912,7 +7942,7 @@ function merchantConfirmContactChange(data) {
       const all = props.getProperties();
       Object.keys(all).forEach(function (k) {
         if (k.indexOf("AUTH_SESSION_") !== 0 || k === keep) return;
-        try { if (String(JSON.parse(all[k]).userID) === String(user.UserID)) props.deleteProperty(k); } catch (e) {}
+        try { if (String(JSON.parse(all[k]).userID) === String(user.UserID)) authSessionDel_(props, k); } catch (e) {}
       });
     }
   } finally { lock.releaseLock(); }
@@ -7945,7 +7975,7 @@ function merchantDowngradeToPersonal(data) {
     const all = props.getProperties();
     Object.keys(all).forEach(function (k) {
       if (k.indexOf("AUTH_SESSION_") !== 0) return;
-      try { const s = JSON.parse(all[k]); if (String(s.userID) === String(fresh.UserID)) { s.role = "personal"; props.setProperty(k, JSON.stringify(s)); } } catch (e) {}
+      try { const s = JSON.parse(all[k]); if (String(s.userID) === String(fresh.UserID)) { s.role = "personal"; authSessionPut_(props, k, JSON.stringify(s)); } } catch (e) {}
     });
   } finally { lock.releaseLock(); }
   return {success: true, role: "personal"};
@@ -7968,7 +7998,7 @@ function merchantUpgradeToMerchant(data) {
     const all = props.getProperties();
     Object.keys(all).forEach(function (k) {
       if (k.indexOf("AUTH_SESSION_") !== 0) return;
-      try { const s = JSON.parse(all[k]); if (String(s.userID) === String(user.UserID)) { s.role = "merchant"; props.setProperty(k, JSON.stringify(s)); } } catch (e) {}
+      try { const s = JSON.parse(all[k]); if (String(s.userID) === String(user.UserID)) { s.role = "merchant"; authSessionPut_(props, k, JSON.stringify(s)); } } catch (e) {}
     });
   } finally { lock.releaseLock(); }
   return {success: true, user: authPublicUser_(authFindUserByID_(user.UserID))};
@@ -8152,7 +8182,7 @@ function og58Ctx_(data) {
   try {
     const token = String(data.token || "");
     if (token.length < 40) return null;
-    const raw = PropertiesService.getScriptProperties().getProperty(authSessionKey_(token));
+    const raw = authSessionRead_(authSessionKey_(token));
     if (!raw) return null;
     const session = JSON.parse(raw);
     if (Date.now() > Number(session.expiresAt)) return null;
@@ -8436,7 +8466,7 @@ function adminApproveProfileRequest(requestID, idChecked) {
       const all = props.getProperties();
       Object.keys(all).forEach(function (k) {
         if (k.indexOf("AUTH_SESSION_") !== 0) return;
-        try { if (String(JSON.parse(all[k]).userID) === String(u.UserID)) props.deleteProperty(k); } catch (e) {}
+        try { if (String(JSON.parse(all[k]).userID) === String(u.UserID)) authSessionDel_(props, k); } catch (e) {}
       });
     } else if (r.Field === "name") {
       authUpdateUser_(u.UserID, {Name: cleanText_(r.NewValue, 60), UpdatedAt: authNow_()});
@@ -9128,6 +9158,7 @@ function courierPinInfo(data) {
   const user = authRequireSession_(data.token, "courier");
   const order = getOrder_(data.orderID);
   if (!order || String(order.CourierID) !== String(user.UserID)) throw new Error("الأوردر غير موجود.");
+  if (customerDataOver_(order)) throw new Error("الأوردر ده خلص ومكان العميل مابقاش متاح.");
   const saved = addrPinFind_(order.DeliveryAddress);
   return {
     success: true,

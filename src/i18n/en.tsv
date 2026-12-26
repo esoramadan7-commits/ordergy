@@ -5434,3 +5434,6 @@ referral: أرباح إحالة	referral: referral earnings
 حساب الأدمن مش بيتحذف من هنا.	The admin account cannot be deleted from here.
 طلب حذف الحساب	Account deletion request
 صاحب الحساب طلب حذف حسابه وبياناته من الإعدادات.	The account owner asked from Settings to delete the account and its data.
+النسخة الاحتياطية ماتمتش:	The backup did not finish:
+النسخة ناقصة:	The copy is incomplete:
+الأوردر ده خلص ومكان العميل مابقاش متاح.	This order is over and the customer’s location is no longer available.

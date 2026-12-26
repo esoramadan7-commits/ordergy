@@ -68,7 +68,8 @@ class MainActivity : AppCompatActivity() {
                 val u = r.url; val s = u.scheme ?: ""
                 val host = u.host ?: ""
                 if (s == "http" || s == "https") {
-                    if (s == "https" && ours(host)) return false
+                    // of our own host only the app itself: the website and the maps open in the browser
+                    if (s == "https" && ours(host) && (host != home.host || (u.path ?: "").startsWith(home.path ?: "/"))) return false
                     return open(u)
                 }
                 return open(u)
@@ -111,19 +112,20 @@ class MainActivity : AppCompatActivity() {
             try { com.google.firebase.messaging.FirebaseMessaging.getInstance().token.addOnSuccessListener {
                 getSharedPreferences("ordergy", Context.MODE_PRIVATE).edit().putString("fcm", it).apply() } } catch (e: Exception) {}
         }
-        if (b == null) home()
+        if (b == null) open()
         else web.restoreState(b)
     }
 
-    private fun home() = web.loadUrl(BuildConfig.APP_URL)
+    private fun open() = web.loadUrl(BuildConfig.APP_URL)
     /** What the page asked for -> the phone permission it needs: camera, and microphone for calls. Nothing else is ever granted. */
     private fun wanted(r: PermissionRequest) = r.resources.mapNotNull { when (it) {
         PermissionRequest.RESOURCE_VIDEO_CAPTURE -> it to Manifest.permission.CAMERA
         PermissionRequest.RESOURCE_AUDIO_CAPTURE -> it to Manifest.permission.RECORD_AUDIO
         else -> null } }.toMap()
     private fun has(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
-    /** Only Google's own pages, where the app lives, stay inside; "evilgoogle.com" does not count. */
-    private fun ours(h: String) = listOf("google.com", "googleusercontent.com").any { h == it || h.endsWith(".$it") }
+    /** Our own page (it holds the app without Google's bar) and Google's pages, where the app lives, stay inside; "evilgoogle.com" does not count. */
+    private val home = Uri.parse(BuildConfig.APP_URL)
+    private fun ours(h: String) = h == home.host || listOf("google.com", "googleusercontent.com").any { h == it || h.endsWith(".$it") }
 
     private fun keepOpen(i: Intent?) {
         val id = i?.getStringExtra("ogOrder") ?: ""; val open = i?.getStringExtra("ogOpen") ?: ""
