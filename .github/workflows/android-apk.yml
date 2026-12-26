@@ -28,6 +28,19 @@ jobs:
             android/app/build/outputs/bundle/release/*.aab
             android/app/build/outputs/apk/debug/*.apk
             android/app/build/outputs/mapping/release/mapping.txt
+  # the unsigned files on a branch of their own (no history kept), so the owner can fetch and sign them
+  files:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: ordergy-android, path: out }
+      - run: |
+          sha=$(git rev-parse HEAD); mkdir pack; find out -name '*.apk' -o -name '*.aab' | grep -v debug | xargs -I{} cp {} pack/; echo "$sha" > pack/SOURCE.txt
+          cd pack && git init -q -b build && git add -A && git -c user.name=ordergy-build -c user.email=build@users.noreply.github.com commit -q -m "Unsigned Android build of $sha"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" build:android-build
   phone:
     needs: build
     runs-on: ubuntu-latest
