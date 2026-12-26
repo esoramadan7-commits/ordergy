@@ -8,12 +8,9 @@ const top = $('#top'), nav = $('#nav'), mb = $('.mb'); const menu = o => { nav.c
 mb.onclick = () => { my = scrollY; menu(!nav.classList.contains('open')) }; const more = $('.more', nav), mt = $('button', more), sub = o => { more.classList.toggle('open', o); mt.setAttribute('aria-expanded', o) }; let my = 0; mt.onclick = () => { my = scrollY; sub(!more.classList.contains('open')) }; addEventListener('scroll', () => { if (Math.abs(scrollY - my) > 40) { sub(false); menu(false) } }, { passive: true });
 addEventListener('click', e => { if (!top.contains(e.target)) menu(false); if (!more.contains(e.target)) sub(false) }); addEventListener('keydown', e => { if (e.key === 'Escape' && more.classList.contains('open')) { sub(false); if (!nav.classList.contains('open')) mt.focus() } if (e.key === 'Escape' && nav.classList.contains('open')) { menu(false); mb.focus() } });
 
-const hero = $('.hero'), end = $('.end'), stage = $('#stage'), secs = $$('main>section'), set = (e, k, v) => e.style.setProperty('--' + k, v.toFixed(4));
+const hero = $('.hero'), stage = $('#stage'), secs = $$('main>section'), set = (e, k, v) => e.style.setProperty('--' + k, v.toFixed(4));
 const mix = (a, b, t) => a + (b - a) * t;
-const act = {
-  rider2(s, p) { set(s, 'o', seg(p, -.25, .14)) },
-  end(s, p) { night = seg(p, .12, .68); set(stage, 'n', night); set(s, 'c', seg(p, .5, .75)) },
-};
+const act = {};
 let night = 0, cur = scrollY, mx = 0, tx = 0, last = 0, geo = [];
 const measure = () => { geo = secs.map(s => { const r = s.getBoundingClientRect(); return { s, k: s.classList[1] || s.classList[0], y: r.top + scrollY, h: r.height } }); cur = scrollY };
 function paint(y) {
@@ -52,7 +49,7 @@ float m=smoothstep(0.,1.,clamp(n*1.7-(1.-v.y)*.45-N(v*3.)*.25,0.,1.));vec3 o=mix
   gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) return null; gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const a = gl.getAttribLocation(P, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
   const U = k => gl.getUniformLocation(P, k), u = { r: U('r'), t: U('t'), n: U('n'), z: U('z'), h: U('h2') }; gl.uniform1i(U('A'), 0); gl.uniform1i(U('B'), 1);
   const tex = (i, img) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v) };
-  const im = $$('img', stage); let day = false, nt = false, q = Math.min(devicePixelRatio, 1.5), slow = 0; im[0].decode().then(() => { tex(0, im[0]); day = true }).catch(() => { }); const nl = () => im[1].decode().then(() => { tex(1, im[1]); nt = true }).catch(() => { }); im[1].loading = 'eager'; nl();
+  const im = $$('img', stage); let day = false, nt = false, q = Math.min(devicePixelRatio, 1.5), slow = 0; im[0].decode().then(() => { tex(0, im[0]); day = true }).catch(() => { }); 
   const size = () => { cv.width = Math.round(cv.clientWidth * q); cv.height = Math.round(cv.clientHeight * q); gl.viewport(0, 0, cv.width, cv.height) }; size(); addEventListener('resize', size);
   cv.addEventListener('webglcontextlost', () => { stage.classList.remove('gl'); day = false });
   return (ms, dt, z) => { if (!day || (night > 0 && !nt)) return; if (dt > 26 && dt < 200) { if (++slow > 45 && q > .6) { q *= .8; slow = 0; size() } } else if (slow) slow--; gl.uniform2f(u.r, cv.width, cv.height); gl.uniform1f(u.t, ms / 1000 % 1000); gl.uniform1f(u.n, night); gl.uniform1f(u.z, z); gl.uniform2f(u.h, way.at[0], way.at[1]); gl.drawArrays(gl.TRIANGLES, 0, 3); stage.classList.add('gl') };
@@ -64,9 +61,9 @@ let draw = null; if (!calm) try { draw = river() } catch (e) { console.warn(e) }
 measure(); addEventListener('resize', () => { measure(); paint(cur) }); document.fonts?.ready.then(() => { measure(); paint(cur) }); addEventListener('load', () => { measure(); paint(cur) }); addEventListener('pointermove', e => { if (e.pointerType === 'mouse') tx = e.clientX / innerWidth * 2 - 1 }, { passive: true });
 let seen = -1; function loop(ms) {
   const dt = ms - last; last = ms; const y = scrollY; cur += (y - cur) * (1 - Math.exp(-Math.min(dt, 60) / 90)); if (Math.abs(y - cur) < .4) cur = y; const m = mx + (tx - mx) * .06; if (Math.abs(m - mx) > .0005) { mx = m; set(D, 'mx', mx) }
-  if (cur !== seen) paint(seen = cur); const H = innerHeight, E = geo.at(-1).y; if (cur < H) way.go(ms); if (draw && !document.hidden && (cur < H * 1.75 || cur > E - H)) draw(ms, dt, cur < H * 2 ? c01(cur / H) : 1); requestAnimationFrame(loop)
+  if (cur !== seen) paint(seen = cur); const H = innerHeight; if (cur < H) way.go(ms); if (draw && !document.hidden && (cur < H * 1.75)) draw(ms, dt, cur < H * 2 ? c01(cur / H) : 1); requestAnimationFrame(loop)
 }
-if (calm) { night = 0; geo.forEach(g => act[g.k]?.(g.s, 1)); stage.style.setProperty('--n', 0); const f = () => { paint(scrollY); set(stage, 'n', scrollY > geo.at(-1).y - innerHeight ? 1 : 0) }; f(); addEventListener('scroll', f, { passive: true }) } else requestAnimationFrame(loop);
+if (calm) { night = 0; geo.forEach(g => act[g.k]?.(g.s, 1)); stage.style.setProperty('--n', 0); const f = () => paint(scrollY); f(); addEventListener('scroll', f, { passive: true }) } else requestAnimationFrame(loop);
 
 // ---- الفيلم: بيشتغل بالصوت لما تدوس بس، وبيقف لو نزلت عنه
 { const f = $('.flm-v'), v = $('video', f), stop = () => { f.classList.remove('on'); v.controls = false }, play = () => { f.classList.add('on'); v.controls = true; v.play().catch(stop) }; $('button', f).onclick = play; v.onended = () => { document.fullscreenElement && document.exitFullscreen(); stop(); v.load() };
