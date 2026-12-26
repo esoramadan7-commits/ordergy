@@ -1,5 +1,5 @@
 // Writes every page as ready HTML (Arabic at the root, English under en/). Run after vite build.
-import fs from 'fs'; import { SITE, PRICE } from '../content/site.js'; import { HOME } from '../content/home.js'; import { NAV, MORE, COMMON } from '../content/common.js';
+import fs from 'fs'; import { SITE, PRICE } from '../content/site.js'; import { HOME } from '../content/home.js'; import { NAV, MORE, REST, COMMON } from '../content/common.js';
 import { story } from './story.mjs';
 import { home as newHome } from './new.mjs';
 import { MARK } from '../src/mark.js';
@@ -28,11 +28,12 @@ function page(id, L) {
 <link rel="canonical" href="${url(L)}"><link rel="alternate" hreflang="ar" href="${url('ar')}"><link rel="alternate" hreflang="en" href="${url('en')}"><meta property="og:title" content="ORDERGY"><meta property="og:description" content="${T(P.desc)}"><meta property="og:type" content="website"><meta property="og:image" content="${SITE.domain}/og.jpg">
 <link rel="icon" href="${b}icon.png">${[L === 'ar' && 'cairo-arabic-wght-normal', 'inter-latin-opsz-normal'].filter(Boolean).map(f => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${b}assets/${f}.woff2">`).join('')}<link rel="stylesheet" href="${b}assets/${css}?v=${V}"><link rel="stylesheet" href="${b}new/share.css?v=${V}"><link rel="stylesheet" href="${b}new/mer/merchant.css?v=${V}"><script>document.documentElement.dataset.mode='${id === 'index' ? 'film' : 'page'}'</script>${P.ld ? `<script type="application/ld+json">${JSON.stringify(P.ld)}</script>` : ''}</head>
 <body class="${id === 'index' ? 'home dk' : P.dark ? 'dk p-' + id : 'p-' + id}"><header id="top"><div class="bar"><a class="logo" href="index.html" aria-label="ORDERGY">${mark()}<span>ORDER<i>GY</i></span></a><nav class="nav" aria-label="${U.menu}">${nav}</nav><div class="acts"><a class="ic" data-lang href="${o}${id}.html" hreflang="${L === 'ar' ? 'en' : 'ar'}" aria-label="${L === 'ar' ? 'English' : 'العربية'}">${U.lang}</a><a class="lg" href="${start('login')}" target="_blank" rel="noopener">${C.login}</a><a class="btn" href="${SITE.app}" target="_blank" rel="noopener">${C.start}</a><button type="button" class="ic mb" aria-expanded="false" aria-label="${U.menu}"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button></div></div></header>
-<main id="main" tabindex="-1">${P.body.replaceAll('@/', b).replace('@MARK', `<g transform="scale(1)">${mark('#141210', '#b98a58').replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`).replace('@LOGO', `<span class="logo">${mark('#111', '#fff')}<span>ORDERGY</span></span>`).replace('@BIG', mark()).replaceAll('@MK', mark())}</main>
+<main id="main" tabindex="-1">${P.body.replaceAll('@/', b).replace('@MARK', `<g transform="scale(1)">${mark('#141210', '#b98a58').replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`).replace('@LOGO', `<span class="logo">${mark('#111', '#fff')}<span>ORDERGY</span></span>`).replace('@BIG', mark()).replaceAll('@MK', mark())}${id === 'contact' ? `<nav class="rest" aria-label="${C.more}">${REST.map(na).join('')}</nav>` : ''}</main>
 <footer id="foot" hidden></footer><script type="module" src="${b}new/share.js?v=${V}"></script>
 <script type="module" src="${b}assets/site.js?v=${V}"></script></body></html>`;
 }
 fs.mkdirSync('dist/en', { recursive: true }); const ids = ['index', ...Object.keys(PAGES)];
 for (const id of ids) for (const L of ['ar', 'en']) fs.writeFileSync(`dist/${L === 'en' ? 'en/' : ''}${id}.html`, id === 'index' ? newHome(L) : page(id, L));
+for (const d of ['', 'en/']) fs.writeFileSync(`dist/${d}pricing.html`, '<!DOCTYPE html><meta charset="utf-8"><title>ORDERGY</title><meta http-equiv="refresh" content="0;url=index.html"><a href="index.html">ORDERGY</a>'); // removed page: old links go home
 fs.writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${ids.flatMap(i => ['', 'en/'].map(l => `<url><loc>${SITE.domain}/${l}${i === 'index' ? '' : i + '.html'}</loc></url>`)).join('')}</urlset>`);
 fs.writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE.domain}/sitemap.xml\n`); console.log('pages', ids.length * 2);
