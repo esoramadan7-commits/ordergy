@@ -44,3 +44,7 @@
 /* أول الصفحة من غير صورة */
 .bz .bz-h{height:auto;min-height:0;padding:168px 24px 118px;text-align:center}.bz .bz-h .q-sl,.bz .bz-h .q-tx,.bz .bz-h .q-hb{position:static}.bz .bz-h .q-sl::after{display:none}.bz .bz-h .q-tx{padding:0}.bz .bz-h .q-tx :is(h1,h2),.bz .bz-h .q-tx p{text-shadow:none;text-wrap:balance}.bz .bz-h .q-hb{margin-top:28px}
 @media(max-width:820px){.bz .bz-h{padding:128px 18px 56px}}
+/* الكروت من غير صور أشخاص، والخطوات بشاشات التطبيق بس */
+.bz .q-two article{min-height:0}.bz .q-two article>div{width:auto;padding-inline-end:26%}.bz .q-sw{width:24%}
+.bz .q-be .q-b1 span{margin:0;border-radius:0;display:flex;justify-content:center;padding:6px 16px 0}.bz .q-be .q-b1 img{width:min(68%,230px);height:max-content;object-fit:fill;border:5px solid #111;border-radius:24px}
+@media(max-width:820px){.bz .q-two article{min-height:0}.bz .q-two article>div{width:auto;padding-inline-end:26%}.bz .q-be .q-b1 span{height:280px}}
