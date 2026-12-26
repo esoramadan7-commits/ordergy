@@ -29,7 +29,7 @@ function adminPanelGetNav(data) {
   try { readTable_(RCH.SHEETS.REQ).forEach(function (r) { if (String(r.Status) === "ManualReview") recharge++; }); } catch (e) { recharge = 0; }
   var joiners = 0; try { joiners = joinersList_().length; } catch (e) { joiners = 0; }
   var docs = 0; try { docs = docReviewList_().length; } catch (e) { docs = 0; }
-  return {success: true, complaints: complaints, recharge: recharge, joiners: joiners, docs: docs};
+  return {success: true, complaints: complaints, recharge: recharge, joiners: joiners, docs: docs, playLink: !!((ogSiteRead_().links || {}).googleplay)};
 }
 
 /** Reports. data.days: 7, 30 or 90 (default 7). */
@@ -498,7 +498,8 @@ var OG_SITE_DEFAULTS_ = {
   tiktok: "https://www.tiktok.com/@ordergy",
   whatsapp: "", // empty = the support number
   linkedin: "https://linkedin.com/company/ordergy",
-  website: "https://esoramadan7-commits.github.io/ordergy/"
+  website: "https://esoramadan7-commits.github.io/ordergy/",
+  googleplay: "" // empty = the app is not on Google Play yet: the site says "soon" and the admin gets a to-do
 };
 function ogSiteRead_() {
   try { return JSON.parse(PropertiesService.getScriptProperties().getProperty("OG_SITE_JSON") || "{}") || {}; } catch (e) { return {}; }
@@ -520,7 +521,7 @@ function ogSiteWa_(v) {
 }
 function ogSiteLinksOut_() {
   var o = {};
-  try { var L = ogSiteView_().links; ["facebook", "instagram", "whatsapp", "tiktok", "linkedin"].forEach(function (k) { o[k] = L[k] || ""; }); o = {links: o}; } catch (e) { o = {}; }
+  try { var L = ogSiteView_().links; ["facebook", "instagram", "whatsapp", "tiktok", "linkedin", "googleplay"].forEach(function (k) { o[k] = L[k] || ""; }); o = {links: o}; } catch (e) { o = {}; }
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 function ogSiteView_() {
@@ -542,6 +543,7 @@ function adminPanelSaveSiteData(data) {
   rchAsAdmin_(data); data = data || {};
   var links = {}, inL = data.links || {};
   Object.keys(OG_SITE_DEFAULTS_).forEach(function (k) { var u = k === "whatsapp" ? ogSiteWa_(inL[k]) : ogSiteUrl_(inL[k]); if (u) links[k] = u; });
+  if (links.googleplay && !/^https:\/\/play\.google\.com\/store\/apps\//i.test(links.googleplay)) throw new Error("لينك جوجل بلاي لازم يبدأ بـ https://play.google.com/store/apps/");
   var extras = (Array.isArray(data.extras) ? data.extras : []).slice(0, 20).map(function (x) {
     return {label: String((x && x.label) || "").trim().slice(0, 60), value: String((x && x.value) || "").trim().slice(0, 300)};
   }).filter(function (x) { return x.label || x.value; });
