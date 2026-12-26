@@ -10,7 +10,7 @@ const VI = {
 export const facts = (l, b, app) => {
   const T = (a, e) => l === 'ar' ? a : e, hd = (h, p) => `<h2>${h}</h2><p class="fx-p">${p}</p>`, btn = (role, t, c = '') => `<a class="btn ${c}" href="${app('register-' + role)}" ${NT}>${t}</a>`;
   const list = a => `<ul class="fx-l">${a.map(([h, p]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg><div><b>${h}</b><span>${p}</span></div></li>`).join('')}</ul>`, scr = (n, a) => `<img src="${b}screens/${l}/${n}.webp" alt="${a}" width="560" height="1212" loading="lazy" decoding="async">`;
-  const nums = [[ship, T('جنيه الشحن', 'EGP shipping'), T(`لحد ${R.baseKg} كيلو`, `Up to ${R.baseKg} kg`)], [R.courierPct + '%', T('نصيب المندوب', 'For the courier'), T('من رسوم الشحن', 'Of the shipping fee')], [9, T('مناطق', 'Areas'), T('القاهرة والجيزة والمدن الجديدة', 'Cairo, Giza and the new cities')], [15, T('ساعة في اليوم', 'Hours a day'), T('من 8 الصبح لـ11 بالليل', 'From 8 am to 11 pm')]];
+  const nums = [[ship, T('جنيه الشحن', 'EGP shipping'), T(`لحد ${R.baseKg} كيلو`, `Up to ${R.baseKg} kg`)], [9, T('مناطق', 'Areas'), T('القاهرة والجيزة والمدن الجديدة', 'Cairo, Giza and the new cities')], [15, T('ساعة في اليوم', 'Hours a day'), T('من 8 الصبح لـ11 بالليل', 'From 8 am to 11 pm')]];
   const steps = [
     [T('التاجر بينشر الأوردر', 'The merchant posts the order'), T('بيحدد مكان العميل والوزن والمبلغ، وسعر الشحن بيظهر قبل ما يأكد', 'They set the customer, weight and total, and see the shipping price before confirming')],
     [T('أقرب مندوب بيوافق', 'The nearest courier accepts'), T('الأوردر بيروح الأول للمناديب في حدود 15 كيلو من المحل، ومكسبهم مكتوب عليه', 'It goes first to couriers within 15 km of the shop, with their pay written on it')],
