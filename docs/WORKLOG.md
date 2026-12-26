@@ -48,3 +48,4 @@
 | 2026-12-23 08:13 | Open notes: trips count, cancelled due, nearby standard orders | 18د 0ث |
 | 2026-12-23 12:54 | Personal account yellow frame | 53د 33ث |
 | 2026-12-26 15:32 | صوت الكاش لكل المعاملات المالية | 9د 58ث |
+| 2026-12-26 16:03 | نشر صوت الكاش | 10د 53ث |
