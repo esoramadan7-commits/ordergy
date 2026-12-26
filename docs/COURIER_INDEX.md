@@ -4,7 +4,7 @@
 |---|---|---|---|---|---|---|---|
 | 1 | script | - | 90 | 0 | 0 | 0 | ogEM |
 | 3 | script | - | 694 | 0 | 0 | 0 | ogFailMsg_ |
-| 5 | script | - | 68410 | 0 | 0 | 0 | el, unlock |
+| 5 | script | - | 68500 | 0 | 0 | 0 | el, unlock |
 | 7 | script | - | 449 | 0 | 0 | 0 |  |
 | 9 | script | - | 1438 | 0 | 1 | 0 | start, one, scan |
 | 11 | script | - | 199788 | 9 | 0 | 11 | courierEsc, courierMoneyHtml_, ogPl_, ogTripName_, courierMoney, courierToastMessage, cour |
@@ -157,3 +157,4 @@
 | 1151 | script | ogLivePush | 1384 | 0 | 0 | 0 | run |
 | 1158 | script | ogSwitch | 26143 | 1 | 0 | 3 | css, mem, list, byId, fresh, old, exp, cur, step, left, trip, asking, spread, close, pill, |
 | 1243 | script | ogOfferCard | 12872 | 0 | 0 | 38 |  |
+| 1262 | script | ogCash | 316 | 0 | 0 | 0 |  |

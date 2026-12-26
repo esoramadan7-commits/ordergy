@@ -182,7 +182,7 @@ function topupAutoMatch_(topupID) {
   updateRowWhere_(RCH.SHEETS.TRF, function (x) { return String(x.TransferID) === String(tr.TransferID); },
     {VerifyStatus: "Matched", Used: "Y", Note: "topup " + t.TopupID});
   rchAudit_("auto", "topup-credited", String(t.TopupID), String(tr.TransferID), "ledger " + ledgerID + " " + amt + "pt");
-  try { sendPush_({eventId: "top-" + t.TopupID, userID: t.CourierID, orderRef: String(t.TopupID), stage: "general", occurredAt: String(Date.now()), title: "تم شحن رصيدك", body: "تمت إضافة " + amount + " ج لرصيدك."}); } catch (e) {}
+  try { sendPush_({eventId: "top-" + t.TopupID, sound: "cash", userID: t.CourierID, orderRef: String(t.TopupID), stage: "general", occurredAt: String(Date.now()), title: "تم شحن رصيدك", body: "تمت إضافة " + amount + " ج لرصيدك."}); } catch (e) {}
   return {ok: true, ledgerID: ledgerID};
 }
 /** A transfer arrived: see whether a pending manual top-up is waiting for it. Inside withLock_. */
@@ -274,7 +274,7 @@ function rchFinishStates_(req, trf, ledgerID) {
 }
 function rchNotifyCredited_(req) {
   try {
-    sendPush_({eventId: "rch-" + req.RechargeID, userID: req.CourierID, orderRef: req.DisplayNo, stage: "general",
+    sendPush_({eventId: "rch-" + req.RechargeID, sound: "cash", userID: req.CourierID, orderRef: req.DisplayNo, stage: "general",
       occurredAt: String(Date.now()), title: "تم شحن رصيدك", body: "تمت إضافة " + rchPounds_(req.AmountPiasters) + " ج لرصيدك."});
   } catch (e) { /* push is best effort */ }
 }

@@ -8687,7 +8687,7 @@ function sendPush_(ev){
   var data={eventId:String(ev.eventId), orderRef:String(ev.orderRef||''), orderId:String(ev.orderId||ev.orderRef||''), open:String(ev.open||'order_details'), stage:ev.stage,
             occurredAt:String(ev.occurredAt), expiry:String(Number(ev.occurredAt)+PUSH.STAGES[ev.stage])};
   if(ev.stage==='general'||ev.stage==='courier_10min'){ if(!ev.title||!ev.body) return {skipped:'no_text'}; data.title=String(ev.title).slice(0,120); data.body=String(ev.body).slice(0,600); }
-  if(ev.soundGroupId) data.soundGroupId=String(ev.soundGroupId);   data.sound=({accepted:'accept',pickup_arrived:'pickup',door_arrived:'door'})[ev.stage]||'beep';
+  if(ev.soundGroupId) data.soundGroupId=String(ev.soundGroupId);   data.sound=({accepted:'accept',pickup_arrived:'pickup',door_arrived:'door'})[ev.stage]||'beep'; if(ev.sound) data.sound=String(ev.sound);
   if(Number(data.expiry)<=Date.now()) return {skipped:'expired'};
   var reqs=[], rows=[];
   for(var i=1;i<vals.length;i++){
@@ -10785,7 +10785,7 @@ function sn234PhonePush_(ownerID, stage, text, eventID){
     if(!T) return;
     var body=T[1]; if(String(stage)==='wallet_moved'&&text) body=T[1]+' ('+String(text)+')';
     if(!body) return;
-    sendPush_({eventId:'sn234-'+String(eventID), userID:String(ownerID), orderRef:'', stage:'general', occurredAt:Date.now(), title:T[0], body:body});
+    sendPush_({eventId:'sn234-'+String(eventID), userID:String(ownerID), orderRef:'', stage:'general', sound:String(stage)==='wallet_moved'?'cash':'', occurredAt:Date.now(), title:T[0], body:body});
   }catch(e){ /* push is best-effort */ }
 }
 // Courier rows live in the courier's own notification table (CourierNotifications), which is what
