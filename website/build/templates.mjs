@@ -1,4 +1,5 @@
 // Markup of every page. Words live in content/pages.js, numbers and links in content/site.js.
+import { cu } from './cu.mjs';
 import { ob } from './ob.mjs';
 import { biz } from './biz.mjs';
 import fs from 'fs'; import { SITE, PRICE, VEHICLES } from '../content/site.js'; import { P } from '../content/pages.js';
@@ -21,7 +22,7 @@ export const papers = (L, b = '@/') => { const i = N(L); return `<div class="vs 
 export const vehicles = (L, c) => { const i = L === 'ar' ? 0 : 1, d = P.couriers.veh; return `<ul class="${c}">${d.show.map(([k, a, n]) => `<li><span class="vp">${LINE[k] ? `<svg viewBox="0 0 146 98" aria-hidden="true">${LINE[k]}</svg>` : `<img src="@/vehicles/${k}.webp" alt="" width="640" height="427" loading="lazy">`}</span><b>${esc(a[i])}</b><small>${esc(d.up[i]).replace('{n}', n)}</small></li>`).join('')}</ul>` };
 export const PAGES = {
   merchants: mk('merchants')((d, t, L) => ({ body: ob(L) })),
-  couriers: mk('couriers')((d, t, L) => ({ body: biz(L, 'couriers') })),
+  couriers: mk('couriers')((d, t, L) => ({ body: cu(L) })),
   how: mk('how')((d, t, L) => ({ body: `<section class="hw"><h1>${t(d.h)}</h1><p>${t(d.p)}</p><div class="tabs" role="tablist">${d.r.map((r, k) => `<button type="button" role="tab" id="hw-t${k}" aria-controls="hw-${k}" aria-selected="${!k}">${t(r)}</button>`).join('')}</div></section>
 ${[d.m, d.c].map((l, k) => `<section class="line" id="hw-${k}" role="tabpanel" aria-labelledby="hw-t${k}"${k ? ' hidden' : ''}><svg aria-hidden="true"><path class="l0"/><path class="l1"/><circle r="11"/></svg><ol>${l.map(([a, b], q) => `<li><div><h2>${t(a)}</h2><p>${t(b)}</p></div><span class="hw-s"><img src="@/screens/${L}/h_${'mc'[k]}${q + 1}.webp" alt="${t(['شاشة من التطبيق: ', 'App screen: '])}${t(a)}" width="520" height="800" loading="lazy" decoding="async"></span></li>`).join('')}</ol></section>`).join('')}` })),
   coverage: mk('coverage')((d, t) => { const xy = (la, lo) => [((lo - 30.86) * 1050).toFixed(1), ((30.275 - la) * 1215).toFixed(1)]; const nile = [[30.28, 31.19], [30.20, 31.135], [30.13, 31.20], [30.09, 31.232], [30.05, 31.226], [30.01, 31.222], [29.96, 31.245], [29.91, 31.278], [29.86, 31.29]].map(p => xy(...p)); let q = 'M' + nile[0]; for (let k = 1; k < nile.length - 1; k++) { const a = nile[k], b = nile[k + 1]; q += `Q${a} ${(+a[0] + +b[0]) / 2},${(+a[1] + +b[1]) / 2}` } q += 'T' + nile.at(-1); const O = [2, 3, 1, 0, 7, 4, 5, 6, 8].map(k => xy(d.l[k][1], d.l[k][2])), r = [0]; // drawn west to east

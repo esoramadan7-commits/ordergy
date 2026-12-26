@@ -190,6 +190,58 @@ def price(L):  # تيكت سعر واقف: الرقم من PRICE.ship (ob.mjs ب
     if L == 'en': u = text('EGP', .14, -d / 2 - .02, z0 - .38, .3, BK, .025)
     else: u = text(chr(0x62c), -.5, -d / 2 - .02, z0 + .06, .84, BK, .025); u.data.font = bpy.data.fonts.load(D + 'cairo-x.ttf')
     u.data.bevel_depth = .006; return 1.35, 1.36
+def logo(x, y, z, w, rz=0):  # لوجو أوردرجي على سطح واقف
+    LG = bpy.data.materials.get('lgx')
+    if not LG: LG = mat('lgx', '#FFFFFF', .4); q = LG.node_tree.nodes['Principled BSDF']; i = LG.node_tree.nodes.new('ShaderNodeTexImage'); i.image = bpy.data.images.load(D + 'logo.png'); LG.node_tree.links.new(i.outputs[0], q.inputs['Base Color']); LG.node_tree.links.new(i.outputs[1], q.inputs['Alpha'])
+    o = plate(0, 0, 0, w, w * 760 / 1024, .01, 0, LG, True); o.location = (x, y, z); o.rotation_euler = (0, 0, rz); o.visible_shadow = False
+def side(P, w, m, bev=.05, r=.08, y=0, seg=6):  # شكل جانبي بأركان ملفوفة ممدود بالعرض
+    pts = []; n = len(P)
+    for i, p in enumerate(P):
+        p = Vector(p[:2]); q = P[i][2] if len(P[i]) > 2 else r; a, b = Vector(P[i - 1][:2]) - p, Vector(P[(i + 1) % n][:2]) - p; q = min(q, a.length * .48, b.length * .48); s, e = p + a.normalized() * q, p + b.normalized() * q
+        for k in range(11): u = k / 10; pts.append((1 - u) ** 2 * s + 2 * u * (1 - u) * p + u * u * e)
+    me = bpy.data.meshes.new('p'); bm = bmesh.new(); f = bm.faces.new([bm.verts.new((v.x, -w / 2, v.y)) for v in pts]); e = bmesh.ops.extrude_face_region(bm, geom=[f]); bmesh.ops.translate(bm, verts=[v for v in e['geom'] if isinstance(v, bmesh.types.BMVert)], vec=(0, w, 0)); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new('p', me); S.collection.objects.link(o); o.location = (0, y, 0); return fin(o, m, bev, seg)
+def ring(x, y, z, R0, r, m, rot=(pi / 2, 0, 0)):
+    bpy.ops.mesh.primitive_torus_add(major_radius=R0, minor_radius=r, major_segments=96, minor_segments=24, location=(x, y, z), rotation=rot); return fin(bpy.context.object, m)
+def wheel(x, y, r, w, s):
+    RB = bpy.data.materials.get('rbx') or mat('rbx', '#141416', .8); cyl(x, y, r, r, w, RB, .035, 'y'); cyl(x, y + s * .012, r, r * .62, w, GR, .012, 'y'); cyl(x, y + s * .02, r, r * .5, w, BK, .01, 'y'); cyl(x, y + s * .03, r, r * .2, w, YE, .01, 'y')
+def lamp(): M = bpy.data.materials.get('lmp') or mat('lmp', '#FFF6DC', .15); b = M.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = lin('#FFF1C9'); b.inputs['Emission Strength'].default_value = .6; return M
+def bag():  # شنطة ظهر للي ماشي أو راكب مواصلات
+    box(0, 0, .05, 1.02, .72, 1.2, BK, .12); box(0, -.02, .93, 1.05, .74, .05, YE, .02); box(0, -.36, .13, .84, .1, .46, BK, .05); box(0, -.415, .5, .7, .012, .022, YE, .004); logo(0, -.3615, .755, .4)
+    for s in (-1, 1): box(s * .515, -.02, .16, .06, .4, .42, BK, .03); curve([(s * .3, .34 + .34 * sin(t), .2 + .95 * t / pi) for t in [k * pi / 24 for k in range(25)]], .05, YE); box(s * .5, -.2, .5, .04, .05, .36, YE, .01)
+    curve([(-.17 + .34 * k / 20, .1, 1.24 + .14 * sin(pi * k / 20)) for k in range(21)], .032, YE); return 1.4, 1.12
+def cycle():
+    r = .44
+    for x in (-.68, .68):
+        ring(x, 0, r, r - .03, .036, BK); ring(x, 0, r, r - .075, .018, YE); cyl(x, 0, r, .05, .12, CHR, .01, 'y')
+        for k in range(14): t = k * 2 * pi / 14; curve([(x, 0, r), (x + (r - .08) * cos(t), 0, r + (r - .08) * sin(t))], .004, CHR)
+    A, B, C, H, E = (-.68, 0, r), (-.1, 0, .36), (-.3, 0, 1.0), (.47, 0, 1.0), (.5, 0, .86)
+    for p, q, w in ((B, C, .034), (C, H, .034), (B, E, .038)): curve([p, q], w, YE)
+    for s in (-1, 1): curve([(-.68, s * .06, r), (-.1, s * .03, .36)], .02, YE); curve([(-.68, s * .06, r), (-.28, s * .03, .93)], .018, YE); curve([(.68, s * .06, r), (.52, s * .06, .8), (.49, s * .02, .86)], .024, BK)
+    curve([(.52, 0, .8), (.45, 0, 1.14)], .036, YE); curve([(.38 - .12 * cos(t) * 0 - .1 * abs(cos(t)) ** 2, -.32 * cos(t), 1.17 + .03 * abs(cos(t))) for t in [k * pi / 20 for k in range(21)]], .02, BK)
+    for s in (-1, 1): curve([(.28, s * .32, 1.2), (.16, s * .33, 1.2)], .03, BK)
+    curve([(-.3, 0, .98), (-.325, 0, 1.08)], .024, CHR); side([(-.52, 1.09), (-.1, 1.1), (-.12, 1.15), (-.35, 1.17), (-.52, 1.18)], .2, BK, .035, .05)
+    cyl(-.1, 0, .36, .13, .03, BK, .006, 'y'); curve([(-.1, -.08, .36), (.02, -.08, .2)], .017, CHR); box(.03, -.13, .175, .13, .1, .03, BK, .008); curve([(-.1, .08, .36), (-.22, .08, .52)], .017, CHR); box(-.22, .13, .51, .13, .1, .03, BK, .008)
+    for s in (-1, 1): curve([(-.68, s * .09, r), (-.8, s * .12, .93)], .012, BK)
+    box(-.84, 0, .93, .5, .3, .03, BK, .01); box(-.86, 0, .97, .54, .5, .46, BK, .04); box(-.86, 0, 1.34, .555, .515, .035, YE, .012); logo(-.86, -.2512, 1.14, .34); logo(-1.1312, 0, 1.14, .34, -pi / 2); box(.56, 0, .93, .1, .1, .1, BK, .03); box(.612, 0, .945, .02, .075, .07, lamp(), .008); return 1.3, 1.3
+def car():
+    side([(-1.2, .24), (1.22, .24), (1.27, .5, .1), (1.16, .68, .16), (.62, .78, .2), (-1.12, .8, .12), (-1.24, .55, .1)], 1.04, YE, .09, .1)
+    GL = mat('glc', '#1B1E24', .08, 0, 1); side([(-1.02, .74), (.68, .74), (.26, 1.17, .16), (-.72, 1.18, .2)], .9, GL, .07, .06); side([(-.8, 1.13), (.3, 1.13), (.22, 1.205, .06), (-.68, 1.215, .06)], .84, YE, .03, .05)
+    for s in (-1, 1):
+        side([(-.2, .76), (-.12, .76), (-.12, 1.17), (-.2, 1.17)], .012, YE, .004, .01, s * .452); box(-.16, s * .521, .3, .008, .004, .42, BK, .001)
+        for x in (.06, -.62): box(x, s * .524, .62, .14, .012, .025, BK, .005)
+        box(.42, s * .56, .78, .1, .12, .075, YE, .025)
+        for x in (-.74, .76): cyl(x, s * .44, .25, .275, .17, BK, .02, 'y'); wheel(x, s * .46, .235, .17, s)
+        box(1.2, s * .36, .5, .07, .2, .1, lamp(), .03); box(-1.215, s * .38, .52, .05, .16, .1, mat('tl', '#C8281E', .25), .02)
+    box(1.235, 0, .3, .06, .7, .12, BK, .03); box(-.24, 0, 1.2, .66, .62, .035, BK, .012); box(-.26, 0, 1.235, .56, .5, .27, BK, .04); box(-.26, 0, 1.45, .575, .515, .025, YE, .008); logo(-.26, -.2512, 1.355, .26); return 1.5, 1.38
+def truck():
+    box(-.1, 0, .22, 2.3, .5, .1, BK, .02); side([(.62, .26), (1.24, .26), (1.27, .72, .08), (1.12, 1.18, .12), (.62, 1.2, .08)], .96, YE, .07, .05)
+    GL = mat('glc', '#1B1E24', .08, 0, 1); side([(.76, .76), (1.12, .76), (1.02, 1.09), (.76, 1.09)], .985, GL, .01, .05); o = box(1.205, 0, .77, .02, .8, .35, GL, .008); o.rotation_euler = (0, -radians(18), 0)
+    box(-.36, 0, .33, 1.72, 1.06, 1.12, BK, .04); box(-.36, 0, 1.39, 1.735, 1.075, .05, YE, .014); box(-.36, 0, .36, 1.735, 1.075, .05, YE, .014); logo(-.36, -.5312, .92, .82); logo(-.36, .5312, .92, .82, pi); logo(-1.2212, 0, .92, .7, -pi / 2)
+    for s in (-1, 1):
+        for x in (-.78, .9): wheel(x, s * .43, .25, .18, s)
+        box(1.255, s * .33, .42, .03, .18, .1, lamp(), .012); box(1.12, s * .54, .74, .05, .1, .2, BK, .02)
+    box(1.265, 0, .27, .05, .9, .1, BK, .02); return 1.45, 1.42
 CHR = mat('chr', '#D8D8DC', .18, 1)
 z, R = price(name[-2:]) if name.startswith('price') else phone(name[-2:]) if name.startswith('phone') else globals()[name.split('-')[0]]()
 # الاستوديو: أرضية بتاخد الضل بس، وسوفت بوكس فوق وجنب
@@ -199,7 +251,7 @@ def area(loc, sx, sy, p, c=(1, 1, 1)):
     l = bpy.data.lights.new('l', 'AREA'); l.shape = 'RECTANGLE'; l.size = sx; l.size_y = sy; l.energy = p; l.color = c; o = bpy.data.objects.new('l', l); S.collection.objects.link(o); o.location = loc; o.rotation_euler = (Vector((0, 0, z / 2)) - o.location).to_track_quat('-Z', 'Y').to_euler()
 area((-2.6, -2.2, 5.0), 5, 5, 215); area((4.2, -1.6, 2.2), .9, 3.6, 85); area((0, 4.2, 3.4), 4, 1.2, 110)
 cam = bpy.data.cameras.new('c'); cam.lens = 85; co = bpy.data.objects.new('c', cam); S.collection.objects.link(co); S.camera = co
-dist = R * 85 / 18 * 1.16; ta = Vector((0, 0, z * .47)); e = {'pin': .5, 'money': .42, 'parcel': .36, 'bike': .16, 'scooter': .24, 'inspect': .46, 'partial': .36}.get(name.split('-')[0], .2); co.location = ta + Vector((0, -cos(e), sin(e))) * dist; co.rotation_euler = (ta - co.location).to_track_quat('-Z', 'Y').to_euler()
+dist = R * 85 / 18 * 1.16; ta = Vector((0, 0, z * .47)); e = {'pin': .5, 'money': .42, 'parcel': .36, 'bike': .16, 'scooter': .24, 'inspect': .46, 'partial': .36, 'bag': .22, 'cycle': .18, 'car': .3, 'truck': .24}.get(name.split('-')[0], .2); co.location = ta + Vector((0, -cos(e), sin(e))) * dist; co.rotation_euler = (ta - co.location).to_track_quat('-Z', 'Y').to_euler()
 S.render.engine = 'CYCLES'; c = S.cycles; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .05; c.use_denoising = True; c.max_bounces = 4; S.render.use_persistent_data = True; S.render.film_transparent = True; S.render.resolution_x = S.render.resolution_y = size; S.render.image_settings.file_format = 'PNG'; S.render.image_settings.color_mode = 'RGBA'; S.view_settings.view_transform = 'Khronos PBR Neutral'
 if len(a) > 5: S.render.threads_mode = 'FIXED'; S.render.threads = int(a[5])
 OB = [o for o in S.objects if o.type in ('MESH', 'CURVE', 'FONT') and o is not FL]; os.makedirs(os.path.dirname(out), exist_ok=True)
