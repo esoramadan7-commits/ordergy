@@ -48,4 +48,5 @@ html body #top .btn{white-space:nowrap}
 
 /* زرار تحميل التطبيق من جوجل بلاي */
 .gp{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 18px;border-radius:14px;background:#0A0A0A;border:1px solid rgba(255,255,255,.28);color:#fff!important;text-decoration:none;text-align:start;direction:ltr;width:max-content}.gp svg{width:26px;height:26px;flex:none}.gp span{display:grid;line-height:1.15}.gp small{font:500 11px/1.4 Inter,Cairo,sans-serif;color:#d6d6d6;opacity:1;margin:0}.gp b{font:700 17px/1.15 Inter,sans-serif;color:#fff}.gp[href]:hover{border-color:#FFBC24}.bz .ob-h :is(.gp,.bz-b){margin:22px 0 0!important;vertical-align:middle}.bz .ob-h .gp{margin-inline:12px!important}.q-fc .gp{margin-top:14px}
-@media(max-width:820px){.bz .ob-h .gp{margin:12px auto 0!important;display:flex}.hero .gp{height:44px;padding:0 13px}.hero .gp b{font-size:15px}.hero .gp svg{width:22px;height:22px}}
+.hero .bs .gp{height:58px;padding:0 24px}.hero .bs .gp b{font-size:20px}.hero .bs .gp small{font-size:12px}.hero .bs .gp svg{width:30px;height:30px}
+@media(max-width:820px){.bz .ob-h .gp{margin:12px auto 0!important;display:flex}}
