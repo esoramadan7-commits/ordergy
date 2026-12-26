@@ -4178,7 +4178,7 @@ function merchantCreateOrder(data) {
     appendStrict_(APP.SHEETS.ORDERS, newRow);
     ogLiveBust_();
     try { ogOrderChanged_({}, newRow); } catch (e) {}
-    if (vipOrder_) { try { PropertiesService.getScriptProperties().setProperty('VIP_' + orderID, new Date().toISOString()); } catch (e) {} }
+    if (vipOrder_) { try { PropertiesService.getScriptProperties().setProperty('VIP_' + orderID, new Date().toISOString()); OG_VIPM_ = null; } catch (e) {} }
     return {success: true, orderID: orderID, order: orderReceiptView_(newRow)};
   });
 }
@@ -5530,7 +5530,8 @@ function dispatchSegKm_(p,a,b){const k=111.32,c=Math.cos(p.lat*Math.PI/180),px=p
 function dispatchNearRoute_(order,here,stops,km,tail){const pts=[here].concat(stops.map(s=>({lat:s.lat,lng:s.lng})));const near=p=>{if(!p)return false;if(tail&&stops.length&&haversineKm_(p,pts[pts.length-1])<=tail)return true;if(pts.length<2)return haversineKm_(p,pts[0])<=km;for(let i=0;i<pts.length-1;i++)if(dispatchSegKm_(p,pts[i],pts[i+1])<=km)return true;return false;};return near(dispatchPickup_(order))&&near(dispatchPoint_(order.DeliveryLat,order.DeliveryLng));}
 function dispatchMerchantReady_(o,users){const u=users[String(o.MerchantID)];return !!(u&&COURIER_METHODS.includes(String(u.PayoutMethod))&&u.PayoutAccount);}
 function dispatchPayoutMethods_(list,users){return COURIER_METHODS.filter(m=>list.every(o=>{const u=users[String(o.MerchantID)];return u&&u.PayoutMethod===m&&u.PayoutAccount;}));}
-function dispatchGroups_(orders,users,route,cap){cap=cap||APP.TRIP_MAX_ORDERS;
+/* maxKg: what the courier's vehicle may carry. A group stops growing there, so he is never offered a trip he is not allowed to take while the rest stays as another trip. */
+function dispatchGroups_(orders,users,route,cap,maxKg){cap=cap||APP.TRIP_MAX_ORDERS;
   const pool=orders.slice().sort((a,b)=>(Number(isVipOrder_(b))-Number(isVipOrder_(a)))||String(a.CreatedAt).localeCompare(String(b.CreatedAt))||String(a.OrderID).localeCompare(String(b.OrderID)));
   const groups=[];let complete=true;const realRoute=route||geoRoutePoints_,checked=points=>{const r=realRoute(points);if(!r)complete=false;return r;};
   while(pool.length){
@@ -5539,7 +5540,7 @@ function dispatchGroups_(orders,users,route,cap){cap=cap||APP.TRIP_MAX_ORDERS;
     const list=[seed];if(!plan)complete=false;
     if(plan){
       for(let i=0;i<pool.length&&list.length<cap;){
-        const o=pool[i];if(!dispatchMerchantReady_(o,users)){i++;continue;}
+        const o=pool[i];if(!dispatchMerchantReady_(o,users)||(maxKg&&ogTripKg_(list.concat([o]),[])>maxKg)){i++;continue;}
         const next=dispatchInsert_(plan,o,point,checked,false);
         if(next){list.push(o);pool.splice(i,1);plan=next;}else{i++;}
       }
@@ -5556,7 +5557,9 @@ function dispatchFreshLocation_(userID,maxAgeS){
   return p&&isFinite(age)&&age>=0&&age<=(maxAgeS||SPV.MAX_LOCATION_AGE_S)?dispatchPoint_(p.lat,p.lng):null;
 }
 function dispatchSnapshot_(orders){return JSON.stringify(orders.map(o=>[String(o.OrderID),String(o.Status),String(o.CourierID||''),String(o.TripID||''),String(o.PickupMapURL||''),String(o.DeliveryLat),String(o.DeliveryLng),String(o.MerchantID),String(o.TotalAmount),String(o.CreatedAt),String(o.ScheduledFor||''),String(o.IsDemo||''),String(o.ReturnHandedOverAt||''),String(o.MerchantReturnConfirmed||''),String(o.ReturnCarrierID||''),String(o.ReturnCarrierTripID||''),String(o.ReturnTransferAt||'')]).sort((a,b)=>a[0].localeCompare(b[0])));}
-function vipMap_(){try{const all=PropertiesService.getScriptProperties().getProperties(),m={};Object.keys(all).forEach(k=>{if(k.indexOf('VIP_')===0&&k.indexOf('VIP_FEE')!==0)m[k.slice(4)]=all[k];});return m;}catch(e){return {};}}
+/* read once per request: it used to be read again for every order in the list */
+var OG_VIPM_=null;
+function vipMap_(){if(OG_VIPM_)return OG_VIPM_;try{const all=PropertiesService.getScriptProperties().getProperties(),m={};Object.keys(all).forEach(k=>{if(k.indexOf('VIP_')===0&&k.indexOf('VIP_FEE')!==0)m[k.slice(4)]=all[k];});return OG_VIPM_=m;}catch(e){return {};}}
 function isVipOrder_(o,map){return !!(map||vipMap_())[String(o.OrderID)];}
 /** VIP radius by age: 0-2 min 7 km, 2-4 min 10 km, after 4 min 15 km. A courier without a fresh position (older than 5 min) sees no VIP order. */
 function vipRadiusKm_(iso){const age=(Date.now()-Date.parse(iso))/60000;if(!isFinite(age)||age<0)return 7;return age<2?7:age<4?10:15;}
@@ -5635,11 +5638,14 @@ function dispatchRoadCached_(points){
   if(!r&&DEMO_ROUTE_ON_){const ls=[];for(let i=0;i<points.length-1;i++)ls.push(Math.max(1,Math.round(haversineKm_(points[i],points[i+1])*1.3/30*3600)));r={seconds:ls.reduce((x,y)=>x+y,0),legSeconds:ls,line:[]};return r;}
   try{if(r)cache.put(key,JSON.stringify({sig:sig,at:Date.now(),value:r}),GEO.ROUTE_CACHE_SECONDS);else cache.put('DR_FAIL_'+dispatchKey_(sig),'1',30);}catch(e){}return r;
 }
-function dispatchGroupsCached_(orders,users,cap){cap=cap||APP.TRIP_MAX_ORDERS;
-  const vm=vipMap_();const sig=dispatchSnapshot_(orders)+'|CAP:'+cap+'|VIP:'+orders.map(o=>String(o.OrderID)+':'+!!vm[String(o.OrderID)]).sort().join(',')+'|'+JSON.stringify(orders.map(o=>{const u=users[String(o.MerchantID)]||{};return [String(o.MerchantID),String(u.PayoutMethod||''),!!u.PayoutAccount];})),key='DG_'+dispatchKey_(sig+(DEMO_ROUTE_ON_?'|D':'')),cache=CacheService.getScriptCache();
-  try{const h=JSON.parse(cache.get(key)||'null');if(h&&h.sig===sig){const by={};orders.forEach(o=>by[String(o.OrderID)]=o);h.value.groups.forEach(g=>g.orders=g.ids.map(id=>by[id]));return h.value;}}catch(e){}
-  const value=dispatchGroups_(orders,users,dispatchRoadCached_,cap);
-  try{cache.put(key,JSON.stringify({sig:sig,value:{complete:value.complete,groups:value.groups.map(g=>({ids:g.orders.map(o=>String(o.OrderID)),plan:g.plan,here:g.here}))}}),DISPATCH.CACHE_SECONDS);}catch(e){}return value;
+function dispatchGroupsCached_(orders,users,cap,maxKg){maxKg=Number(maxKg)||0;cap=cap||APP.TRIP_MAX_ORDERS;
+  const vm=vipMap_();const sig=dispatchSnapshot_(orders)+'|CAP:'+cap+'|KG:'+maxKg+'|W:'+orders.map(o=>ogTripKg_([o],[])).join(',')+'|VIP:'+orders.map(o=>String(o.OrderID)+':'+!!vm[String(o.OrderID)]).sort().join(',')+'|'+JSON.stringify(orders.map(o=>{const u=users[String(o.MerchantID)]||{};return [String(o.MerchantID),String(u.PayoutMethod||''),!!u.PayoutAccount];})),key='DG_'+dispatchKey_(sig+(DEMO_ROUTE_ON_?'|D':'')),cache=CacheService.getScriptCache();
+  const kept=()=>{try{const h=JSON.parse(cache.get(key)||'null');if(h&&h.sig===sig){const by={};orders.forEach(o=>by[String(o.OrderID)]=o);h.value.groups.forEach(g=>g.orders=g.ids.map(id=>by[id]));return h.value;}}catch(e){}return null;};
+  let k0=kept();if(k0)return k0;
+  /* many couriers opening the same list at once: the first one works the routes out, the others wait for that answer (12 s at most, then on their own) */
+  if(orders.length>1){try{const wk='W'+key;if(cache.get(wk)){for(let i=0;i<40&&cache.get(wk);i++){Utilities.sleep(300);k0=kept();if(k0)return k0;}k0=kept();if(k0)return k0;}else cache.put(wk,'1',20);}catch(e){}}
+  const value=dispatchGroups_(orders,users,dispatchRoadCached_,cap,maxKg);
+  try{cache.put(key,JSON.stringify({sig:sig,value:{complete:value.complete,groups:value.groups.map(g=>({ids:g.orders.map(o=>String(o.OrderID)),plan:g.plan,here:g.here}))}}),DISPATCH.CACHE_SECONDS);cache.remove('W'+key);}catch(e){}return value;
 }
 const DISPATCH_TRIP_COLUMNS_=['RoutePlan','RoutePlanUpdatedAt'];
 function dispatchTripColumnsState_(){adminGuard_();const sheet=getDB_().getSheetByName(APP.SHEETS.TRIPS);if(!sheet)throw new Error('شيت Trips غير موجود.');const lastCol=sheet.getLastColumn(),headers=lastCol?sheet.getRange(1,1,1,lastCol).getValues()[0].map(String):[];if(!headers.includes('TripID'))throw new Error('جدول Trips غير صالح.');return {sheet:sheet,lastCol:lastCol,missing:DISPATCH_TRIP_COLUMNS_.filter(c=>!headers.includes(c))};}
@@ -5654,7 +5660,7 @@ function courierGetAvailableOrdersCore_(data) {
   const orders=readTable_(APP.SHEETS.ORDERS),ratings=readTable_(APP.SHEETS.RATINGS),users=usersById_(),summary=courierSummary_(user,orders,ratings),active=courierActiveCount_(orders,user.UserID),credit=creditInfo_(user,orders),launch=launchInfo_(user.UserID,orders),gate=courierGate_(orders,user.UserID),balance=round2_(user.Balance);
   // After the launch-offer free orders are used up, a courier whose balance (plus any veteran credit) cannot cover even one 20 EGP commission sees no offers, only a top-up prompt.
   if(launch.availableSlots<=0&&balance+credit.allowance<APP.PLATFORM_FEE)return {success:true,available:true,offers:[],returnTransfers:{offers:[]},topupNeeded:true,balance:balance,need:APP.PLATFORM_FEE,note:'رصيدك '+balance+' ج.م مش كفاية لعمولة المنصة ('+APP.PLATFORM_FEE+' ج.م). اشحن رصيدك علشان تكمّل شغل.'};
-  const operatingClock=hoursClock_();const eligible=operatingClock.open?dispatchEligible_(orders,user):[],tripMax_=ogTripMax_(user),grouped=dispatchGroupsCached_(eligible,users,tripMax_),physical=dispatchPhysicalOrders_(orders,user),offers=[];let note=operatingClock.open?'':'الطلبات والرحلات الجديدة بتبدأ من الساعة 8 الصبح، وبنستهدف إنهاء التوصيل الساعة 11 بالليل بتوقيت مصر. الشحنات اللي خرجت للتوصيل والمرتجعات والتسويات بتفضل شغالة بشكل طبيعي.';
+  const operatingClock=hoursClock_();const eligible=operatingClock.open?dispatchEligible_(orders,user):[],tripMax_=ogTripMax_(user),grouped=dispatchGroupsCached_(eligible,users,tripMax_,ogVehicleMaxKg_(user)),physical=dispatchPhysicalOrders_(orders,user),offers=[];let note=operatingClock.open?'':'الطلبات والرحلات الجديدة بتبدأ من الساعة 8 الصبح، وبنستهدف إنهاء التوصيل الساعة 11 بالليل بتوقيت مصر. الشحنات اللي خرجت للتوصيل والمرتجعات والتسويات بتفضل شغالة بشكل طبيعي.';
   const add=(list,plan,tripID)=>{
     if(!plan||active+list.length>tripMax_)return;
     const goods=round2_(list.reduce((s,o)=>s+num_(o.TotalAmount),0)),methods=dispatchPayoutMethods_(list,users);let blocked='';
@@ -10129,7 +10135,7 @@ function merchantUpdateOrder(data) {
     // The price above follows the VIP choice, so the VIP mark has to follow it too.
     if (vipOrder_ !== isVipOrder_(order)) {
       const sp = PropertiesService.getScriptProperties();
-      if (vipOrder_) sp.setProperty("VIP_" + orderID, new Date().toISOString()); else sp.deleteProperty("VIP_" + orderID);
+      if (vipOrder_) sp.setProperty("VIP_" + orderID, new Date().toISOString()); else sp.deleteProperty("VIP_" + orderID); OG_VIPM_ = null;
     }
     return {success: true, orderID: orderID, updated: true};
   });
