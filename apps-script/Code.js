@@ -1120,6 +1120,15 @@ function authNow_() {
   return new Date().toISOString();
 }
 
+/* Launch day (Esraa 2026-12-27): until then every merchant, personal and courier account sees the countdown page and no new order or trip can start.
+ * Seconds left, 0 = open. Demo accounts and admins are never held. Script property LAUNCH_AT overrides the date ("0" = open now). */
+const LAUNCH_AT_ = "2027-01-11T00:00:00+02:00";
+function launchLeft_(user) {
+  if (!user || String(user.Role) === "admin" || bool_(user.IsDemo)) return 0;
+  const p = PropertiesService.getScriptProperties().getProperty("LAUNCH_AT"), at = p === "0" ? 0 : Date.parse(p || LAUNCH_AT_);
+  return isFinite(at) ? Math.max(0, Math.ceil((at - Date.now()) / 1000)) : 0;
+}
+function launchGate_(user) { if (launchLeft_(user) > 0) throw new Error("الأوردرات هتبدأ يوم الانطلاق. حسابك جاهز وهيفتح لوحده."); }
 function authPublicUser_(user) {
   return {
     userID: user.UserID,
@@ -1138,6 +1147,7 @@ function authPublicUser_(user) {
     payoutAccount: user.PayoutAccount,
     payoutName: user.PayoutName || "",
     verified: String(user.Verified).toLowerCase() === "true",
+    launchIn: launchLeft_(user), launchAt: Date.now() + launchLeft_(user) * 1000,
     nationalIDMasked: nationalIdMask_(user.NationalID),
     status: user.AccountStatus,
     hasPhoto: !!String(user.PhotoURL || "").trim(),
@@ -3917,6 +3927,7 @@ function partialPiecesJson_(pieces, goodsValue) {
 function merchantCreateOrder(data) {
   data = data || {};
   const user = authRequireSession_(data.token, "merchant");
+  launchGate_(user);
   ogFineGate_(user);
   // A payout method and account are required before the first order: the courier pays the merchant to it.
   if (!COURIER_METHODS.includes(String(user.PayoutMethod || "")) || !String(user.PayoutAccount || "").trim()) throw new Error("ضيف وسيلة استلام التحويل (إنستاباي أو محفظة) من حسابك الأول، وبعدها اعمل الأوردر.");
@@ -5226,7 +5237,7 @@ function courierDashboardInner_(user) {
 
   return {
     success: true,
-    user: {name: user.Name, phone: user.Phone, nationalIDSet: !!String(user.NationalID||'').trim(), payoutMethod: String(user.PayoutMethod||''), payoutName: String((courierDossierRead_(user.UserID)||{}).payoutRecipientName||''), payoutTail: String(user.PayoutMethod||'')==='wallet' ? String(user.PayoutAccount||'').replace(/\D/g,'').slice(-4) : ''},
+    user: {launchIn: launchLeft_(user), launchAt: Date.now() + launchLeft_(user) * 1000, name: user.Name, phone: user.Phone, nationalIDSet: !!String(user.NationalID||'').trim(), payoutMethod: String(user.PayoutMethod||''), payoutName: String((courierDossierRead_(user.UserID)||{}).payoutRecipientName||''), payoutTail: String(user.PayoutMethod||'')==='wallet' ? String(user.PayoutAccount||'').replace(/\D/g,'').slice(-4) : ''},
     vehicle: courierVehicleView_(user),
     demoGPS572: !!(DEMO.SKIP_DOOR_CHECK && bool_(user.IsDemo)),
     demoHome227: bool_(user.IsDemo) && String(user.Phone)===String(DEMO.COURIER_PHONE),
@@ -5628,6 +5639,7 @@ function courierAcceptTripCore_(data) {
   data = data || {};
   if(String(data.settlementFlowVersion)!=="198")throw new Error("الصفحة دي إصدار قديم. حدّث الصفحة قبل قبول الرحلة عشان يظهر اختيار التسوية عند وصولك للتاجر.");
   const user = authRequireSession_(data.token, "courier");
+  launchGate_(user);
   const ids = Array.from(new Set((Array.isArray(data.orderIDs) ? data.orderIDs : []).map(String)));
   const myTripMax_ = ogTripMax_(user);
   if (ids.length < 1 || ids.length > myTripMax_) {
@@ -9702,6 +9714,7 @@ function heavyOfferView_(f, users, rep) {
 function merchantHeavyCreate(data) {
   data = data || {};
   const user = authRequireSession_(data.token, "merchant");
+  launchGate_(user);
   ogFineGate_(user);
   const name = cleanText_(data.customerName, 80);
   if (!name) throw new Error("اسم المستلم مطلوب.");
