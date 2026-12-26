@@ -9,7 +9,7 @@ body.p-merchants #top{font-family:CairoL,Cairo,sans-serif}.mp :is(h1,h2,h3,h4,p,
 /* الهيدر */
 body.p-merchants .bar{background:none!important}body.p-merchants .bar::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(255,255,255,.82);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);box-shadow:0 1px 0 rgba(0,0,0,.07);opacity:0;transition:opacity .4s}body.p-merchants.scd .bar::before{opacity:1}body.p-merchants.menu .bar::before{opacity:0}
 body.p-merchants .lgn{display:none}@media(min-width:1081px){body.p-merchants .lgn{display:inline-flex;align-items:center;min-height:44px;padding:0 .9rem;font-size:var(--fs-nav);font-weight:500;color:inherit;text-decoration:none}}
-body.p-merchants .bar{transition:color .4s}body.p-merchants.mdk:not(.menu) .bar{color:#fff!important}body.p-merchants.mdk .bar::before{background:rgba(11,11,12,.78);box-shadow:0 1px 0 rgba(255,255,255,.08)}
+body.p-merchants .bar{transition:color .4s}body.mdk:not(.menu) .bar{color:#fff!important}body.p-merchants.mdk .bar::before{background:rgba(11,11,12,.78);box-shadow:0 1px 0 rgba(255,255,255,.08)}
 .v,.v picture,.v img,.v video{position:absolute;inset:0;width:100%;height:100%}.v img,.v video{object-fit:cover}.v{overflow:hidden;background:#111}.v video{opacity:0;transition:opacity .6s}.v video.on{opacity:1}@media(min-width:821px),(orientation:landscape){[lang=en] .fl-en{scale:-1 1}}
 .mb-b.wh{background:#fff}.mb-b.wh:hover{background:#EDEDEA}
 /* طبقات الصور: الأبعاد من حجم الصورة عشان الطبقات تفضل راكبة على بعض */
