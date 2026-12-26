@@ -1,4 +1,5 @@
 // Markup of every page. Words live in content/pages.js, numbers and links in content/site.js.
+import { ig } from './ig.mjs';
 import { biz } from './biz.mjs';
 import fs from 'fs'; import { SITE, PRICE, VEHICLES } from '../content/site.js'; import { P } from '../content/pages.js';
 const TERMS = JSON.parse(fs.readFileSync('content/terms.json', 'utf8'));
@@ -19,7 +20,7 @@ const bars = n => '<u></u>'.repeat(n), ART = { id: (f, m) => `<div class="k-id">
 export const papers = (L, b = '@/') => { const i = N(L); return `<div class="vs dcs"><ul>${C.cards.map(([k, a, p]) => `<li><div class="dc">${ART[k](b + 'photos/face-courier.webp', ['نموذج', 'Sample'][i], b, i)}</div><b>${a[i]}</b><small>${p[i]}</small></li>`).join('')}</ul></div>` };
 export const vehicles = (L, c) => { const i = L === 'ar' ? 0 : 1, d = P.couriers.veh; return `<ul class="${c}">${d.show.map(([k, a, n]) => `<li><span class="vp">${LINE[k] ? `<svg viewBox="0 0 146 98" aria-hidden="true">${LINE[k]}</svg>` : `<img src="@/vehicles/${k}.webp" alt="" width="640" height="427" loading="lazy">`}</span><b>${esc(a[i])}</b><small>${esc(d.up[i]).replace('{n}', n)}</small></li>`).join('')}</ul>` };
 export const PAGES = {
-  merchants: mk('merchants')((d, t, L) => ({ body: biz(L, 'merchants') })),
+  merchants: mk('merchants')((d, t, L) => ({ dark: 1, body: ig(L) })),
   couriers: mk('couriers')((d, t, L) => ({ body: biz(L, 'couriers') })),
   how: mk('how')((d, t) => ({ body: `<section class="hw"><h1>${t(d.h)}</h1><p>${t(d.p)}</p><div class="tabs" role="tablist">${d.r.map((r, k) => `<button type="button" role="tab" id="hw-t${k}" aria-controls="hw-${k}" aria-selected="${!k}">${t(r)}</button>`).join('')}</div></section>
 ${[d.m, d.c].map((l, k) => `<section class="line" id="hw-${k}" role="tabpanel" aria-labelledby="hw-t${k}"${k ? ' hidden' : ''}><svg aria-hidden="true"><path class="l0"/><path class="l1"/><circle r="11"/></svg><ol>${l.map(([a, b]) => `<li><h2>${t(a)}</h2><p>${t(b)}</p></li>`).join('')}</ol></section>`).join('')}<section class="hw-e"><p>${t(d.end)}</p><div class="bs">${go('faq', t(['أسئلة تانية', 'More questions']), 'k')}</div></section>` })),
