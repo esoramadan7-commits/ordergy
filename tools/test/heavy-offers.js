@@ -5,7 +5,7 @@ const stub = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive
 const base = { console, Math, Date, JSON, String, Number, Object, Array, Set, Map, isFinite, isNaN, parseFloat, parseInt, RegExp, Error, Infinity, NaN };
 const ctx = vm.createContext(new Proxy(base, { get: (t, k) => k in t ? t[k] : (typeof k === 'symbol' ? undefined : stub), has: () => true, set: (t, k, v) => { t[k] = v; return true } }));
 vm.runInContext(['Code.js', 'Realtime.js'].map(rd).join('\n') + '\n;this.X={APP};', ctx);
-const S = ctx.X.APP.SHEETS, db = {}, props = {}, push = [], sig = []; let me = '', seq = 0; Object.values(S).forEach(n => db[n] = []);
+const S = ctx.X.APP.SHEETS, db = {}, props = { LAUNCH_AT: '0' }, push = [], sig = []; let me = '', seq = 0; Object.values(S).forEach(n => db[n] = []);
 const J = x => JSON.parse(JSON.stringify(x)), set = (n, f) => { ctx[n] = f }, car = { T: { type: 'truck' }, Q: { type: 'truck', kind: 'quarter' }, R: { type: 'tricycle' }, B: { type: 'motorcycle' }, A: { type: 'car' } };
 set('readTable_', n => (db[n] || []).map(J)); set('authFindUserByID_', id => J(db[S.USERS].find(u => u.UserID === String(id)) || null)); set('usersById_', () => Object.fromEntries(db[S.USERS].map(u => [u.UserID, J(u)])));
 set('authRequireSession_', (t, role) => { const u = ctx.authFindUserByID_(me); if (role && u.Role !== role) throw Error('role'); return u }); set('getOrder_', id => J(db[S.ORDERS].find(o => o.OrderID === id) || null));
