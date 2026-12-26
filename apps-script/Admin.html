@@ -141,7 +141,7 @@ window.dispOpen=function(id){
      '<div class="racand"><b style="direction:rtl">الأوردر والرحلة</b>'+ln('الرحلة',d.tripName||d.tripID)+ln('قيمة البضاعة',d.goods+' ج')+ln('رسوم التوصيل',d.deliveryFee+' ج')+ln('العميل',d.customer+(d.customerPhone?' · '+d.customerPhone:''))+ln('من',d.pickup)+ln('إلى',d.delivery)+ln('أُنشئ',d.createdAt)+ln('تم الاستلام',d.pickedUpAt)+ln('تم التسليم',d.deliveredAt)+'</div>'+
      '<div class="racand"><b style="direction:rtl">التحويل والاعتراض</b>'+ln('الوسيلة',d.method==='instapay'?'إنستاباي':d.method==='wallet'?'محفظة':d.method)+ln('رقم العملية',d.txnRef)+ln('رُفع الإثبات',d.proofAt)+(d.proofUrl?'<div class="rad" style="margin-top:6px"><a href="'+E(d.proofUrl)+'" target="_blank" rel="noopener">فتح صورة الإثبات</a></div>':'')+ln('فُتح الاعتراض',d.openedAt)+ln('من',d.openedBy==='merchant'?'التاجر':'المندوب')+ln('السبب',d.note)+'</div>'+
      '<label>ملاحظة القرار (بتظهر للتاجر كرد على الشكوى)</label><input id="dpNote" maxlength="300" style="direction:rtl">'+
-     '<div class="raer" id="dpEr"></div><div class="rarow"><button class="rab" type="button" id="dpOk" onclick="dispGo(\''+E(d.orderID)+'\',\'confirm\')">قبول التحويل وتسوية الأوردر</button><button class="rab rag" type="button" id="dpNo" onclick="dispGo(\''+E(d.orderID)+'\',\'reject\')">رفض الإثبات</button><button class="rab rag" type="button" onclick="rchMClose()">إغلاق</button></div>');
+     '<div class="raer" id="dpEr"></div><div class="rarow"><button class="rab rag" type="button" id="dpNo" onclick="dispGo(\''+E(d.orderID)+'\',\'reject\')">رفض الإثبات</button><button class="rab rag" type="button" onclick="rchMClose()">إغلاق</button><button class="rab" type="button" id="dpOk" onclick="dispGo(\''+E(d.orderID)+'\',\'confirm\')">قبول التحويل وتسوية الأوردر</button></div>');
   },function(m){alert(m)});
 };
 window.dispGo=function(id,dec){
@@ -149,10 +149,10 @@ window.dispGo=function(id,dec){
   if(a)a.disabled=true;if(b)b.disabled=true;if(e)e.textContent='';
   run('adminPanelResolveDispute',{token:TOKEN,orderID:id,decision:dec,note:n?n.value.trim():''},function(){rchMClose()},function(mm){if(a)a.disabled=false;if(b)b.disabled=false;if(e)e.textContent=mm});
 };
-window.trfPaidAsk=function(i){var x=D.items[i];if(!x)return;modal('<h3>تأكيد التحويل</h3><div class="rad">حوّلتي '+E(String(x.action.args[2]))+' ج على '+E(String(x.action.args[1]))+'؟ هيتسجل الطلب كمنتهي.</div><div class="raer" id="tfEr"></div><div class="rarow"><button class="rab" type="button" id="tfOk" onclick="trfPaidGo(\''+E(String(x.action.args[0]))+'\')">تم التحويل</button><button class="rab rag" type="button" onclick="rchMClose()">إلغاء</button></div>')};
+window.trfPaidAsk=function(i){var x=D.items[i];if(!x)return;modal('<h3>تأكيد التحويل</h3><div class="rad">حوّلتي '+E(String(x.action.args[2]))+' ج على '+E(String(x.action.args[1]))+'؟ هيتسجل الطلب كمنتهي.</div><div class="raer" id="tfEr"></div><div class="rarow"><button class="rab rag" type="button" onclick="rchMClose()">إلغاء</button><button class="rab" type="button" id="tfOk" onclick="trfPaidGo(\''+E(String(x.action.args[0]))+'\')">تم التحويل</button></div>')};
 window.trfPaidGo=function(id){var b=document.getElementById('tfOk');if(b)b.disabled=true;run('adminPanelTransferDone',{token:TOKEN,id:id},function(){rchMClose()},function(mm){if(b)b.disabled=false;var e=document.getElementById('tfEr');if(e)e.textContent=mm})};
 window.rchCopy=function(i){var x=D.items[i];if(!x||!x.copy)return;try{navigator.clipboard.writeText(String(x.copy))}catch(e){}};
-window.refPaidAsk=function(i){var x=D.items[i];if(!x)return;modal('<h3>تأكيد الدفع</h3><div class="rad">حوّلتي '+E(String(x.action.args[2]))+' ج على '+E(String(x.action.args[1]))+'؟ هيتسجل المبلغ كمدفوع للمُحيل.</div><div class="raer" id="rfEr"></div><div class="rarow"><button class="rab" type="button" id="rfOk" onclick="refPaidGo(\''+E(String(x.action.args[0]))+'\')">تم الدفع</button><button class="rab rag" type="button" onclick="rchMClose()">إلغاء</button></div>')};
+window.refPaidAsk=function(i){var x=D.items[i];if(!x)return;modal('<h3>تأكيد الدفع</h3><div class="rad">حوّلتي '+E(String(x.action.args[2]))+' ج على '+E(String(x.action.args[1]))+'؟ هيتسجل المبلغ كمدفوع للمُحيل.</div><div class="raer" id="rfEr"></div><div class="rarow"><button class="rab rag" type="button" onclick="rchMClose()">إلغاء</button><button class="rab" type="button" id="rfOk" onclick="refPaidGo(\''+E(String(x.action.args[0]))+'\')">تم الدفع</button></div>')};
 window.refPaidGo=function(id){var b=document.getElementById('rfOk');if(b)b.disabled=true;run('adminPanelReferralPaid',{token:TOKEN,id:id},function(){rchMClose();try{if(window.loadReferrals)window.loadReferrals()}catch(e){}},function(mm){if(b)b.disabled=false;var e=document.getElementById('rfEr');if(e)e.textContent=mm})};
 function modal(inner){var m=document.getElementById('rchM');if(m)m.remove();m=document.createElement('div');m.id='rchM';m.className='rchm';m.innerHTML='<div class="rabx">'+inner+'</div>';document.body.appendChild(m)}
 window.rchMClose=function(){var m=document.getElementById('rchM');if(m)m.remove();rchActLoad()};
@@ -164,7 +164,7 @@ window.rchSettings=function(){
      '<label>رقم فودافون كاش</label><input id="rchVf" inputmode="tel" value="'+E(s.vodafone)+'" autocomplete="off">'+
      '<label>اسم صاحب الحساب (اختياري، بيظهر للمندوب)</label><input id="rchNm" value="'+E(s.accountName)+'" style="direction:rtl">'+
      '<label>رقم واتساب الدعم (غير رقمك الشخصي)</label><input id="rchWa" inputmode="tel" value="'+E(s.supportWa)+'" autocomplete="off">'+
-     '<div class="raer" id="rchEr"></div><div class="rarow"><button class="rab" type="button" id="rchSv" onclick="rchSettingsSave()">حفظ</button><button class="rab rag" type="button" onclick="rchMClose()">إلغاء</button></div>');
+     '<div class="raer" id="rchEr"></div><div class="rarow"><button class="rab rag" type="button" onclick="rchMClose()">إلغاء</button><button class="rab" type="button" id="rchSv" onclick="rchSettingsSave()">حفظ</button></div>');
   },function(m){alert(m)});
 };
 window.rchSettingsSave=function(){
@@ -180,7 +180,7 @@ window.rchGroups=function(){
      '<label>رابط جروب المناديب</label><input id="rchGc" class="ltr" dir="ltr" value="'+E(s.courier)+'" placeholder="https:\/\/chat.whatsapp.com/..." autocomplete="off">'+
      '<label>عدد أعضاء جروب التجار (بيظهر في البانر)</label><input id="rchGmn" class="ltr" dir="ltr" inputmode="numeric" value="'+E(s.merchantCount||'')+'" placeholder="1250" autocomplete="off">'+
      '<label>عدد أعضاء جروب المناديب (بيظهر في البانر)</label><input id="rchGcn" class="ltr" dir="ltr" inputmode="numeric" value="'+E(s.courierCount||'')+'" placeholder="1250" autocomplete="off">'+
-     '<div class="raer" id="rchEr"></div><div class="rarow"><button class="rab" type="button" id="rchSv" onclick="rchGroupsSave()">حفظ</button><button class="rab rag" type="button" onclick="rchMClose()">إلغاء</button></div>');
+     '<div class="raer" id="rchEr"></div><div class="rarow"><button class="rab rag" type="button" onclick="rchMClose()">إلغاء</button><button class="rab" type="button" id="rchSv" onclick="rchGroupsSave()">حفظ</button></div>');
   },function(m){alert(m)});
 };
 window.rchGroupsSave=function(){
