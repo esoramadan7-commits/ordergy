@@ -31,6 +31,6 @@ export const fleet = L => {
 // آخر الصفحة: أعمدة زي المواقع الكبيرة، وكل لينك مرة واحدة. نفس الفوتر في الرئيسية والتجار والمناديب
 export const siteFoot = L => {
   const T = (a, e) => L === 'ar' ? a : e, n = COMMON[L].nav, a = (id, t) => `<li><a href="${id}.html">${t || n[id]}</a></li>`, r = (role, t) => `<li><a href="${SITE.app}?start=register-${role}" ${NT}>${t}</a></li>`;
-  const cols = [[T('ابدأ معانا', 'Get started'), r('merchant', T('سجّل كتاجر', 'Sign up as a merchant')) + r('courier', T('انضم كمندوب', 'Join as a courier'))], [T('اعرف أكتر', 'Learn more'), a('how') + a('features') + a('coverage')], [T('الحاسبات', 'Calculators'), a('shipping-calculator') + a('earnings-calculator')], [T('المساعدة', 'Help'), a('faq') + a('contact', T('الشكاوى والتواصل', 'Complaints and contact'))]];
-  return `<footer class="sf" data-tone="dark"><div class="sf-c">${cols.map(([h, l]) => `<nav aria-label="${h}"><h3>${h}</h3><ul>${l}</ul></nav>`).join('')}</div><div class="sf-b"><small>© 2026 ORDERGY</small><ul>${a('about')}${a('terms')}${a('privacy')}</ul></div></footer>`;
+  const cols = [[T('ابدأ معانا', 'Get started'), r('merchant', T('سجّل كتاجر', 'Sign up as a merchant')) + r('courier', T('انضم كمندوب', 'Join as a courier'))], [T('اعرف أكتر', 'Learn more'), a('how') + a('features') + a('coverage') + a('about')], [T('الحاسبات', 'Calculators'), a('shipping-calculator') + a('earnings-calculator')], [T('المساعدة', 'Help'), a('faq') + a('contact', T('الشكاوى والتواصل', 'Complaints and contact')) + a('terms') + a('privacy')]];
+  return `<footer class="sf" data-tone="dark"><div class="sf-c">${cols.map(([h, l]) => `<nav aria-label="${h}"><h3>${h}</h3><ul>${l}</ul></nav>`).join('')}</div></footer>`;
 };
