@@ -3186,13 +3186,14 @@ function geoKey_() {
 }
 
 // Returns true and counts one credit if the daily cap still has room. The counter is per Cairo day.
+let GEO_BUSY_ = false; // this request could not count a route in time: busy, not failed, so nothing about it is remembered
 function geoSpend_(units, src) {
   units = Math.max(1, Math.floor(Number(units) || 1)); // counts REQUESTS (1 credit each for autocomplete and for a route under 500 km), not verified credits
   const props = PropertiesService.getScriptProperties();
   const cap = Math.min(GEO.MAX_DAILY_CAP, Math.max(1, Math.floor(Number(props.getProperty("GEOAPIFY_DAILY_CAP")) || GEO.DEFAULT_DAILY_CAP)));
   const key = "GEO_USED_" + Utilities.formatDate(new Date(), APP.TIMEZONE, "yyyyMMdd");
   const lock = ogInnerLock_();
-  try { lock.waitLock(3000); } catch (e) { return false; }
+  try { lock.waitLock(src === "route" ? 10000 : 3000); } catch (e) { GEO_BUSY_ = true; return false; }
   try {
     const used = Number(props.getProperty(key)) || 0;
     if (used + units > cap) return false;
@@ -5660,18 +5661,20 @@ function dispatchRoadCached_(points){
   try{if(!DEMO_ROUTE_ON_&&(cache.get('DR_CAP_'+day)||cache.get('DR_FAIL_'+dispatchKey_(sig))))return null;}catch(e){}
   const props=PropertiesService.getScriptProperties(),used=Number(props.getProperty('GEO_USED_'+day))||0,cap=Math.min(GEO.MAX_DAILY_CAP,Math.max(1,Math.floor(Number(props.getProperty('GEOAPIFY_DAILY_CAP'))||GEO.DEFAULT_DAILY_CAP)));
   if(used+Math.max(1,points.length-1)>cap){try{cache.put('DR_CAP_'+day,'1',60);}catch(e){}return null;}
-  let r=geoRoutePoints_(points);
+  GEO_BUSY_=false;let r=geoRoutePoints_(points);const busy=!r&&GEO_BUSY_;
   /* DEMO ONLY (remove before launch): demo couriers get straight-line x1.3 at 30 km/h when routing fails. */
   if(!r&&DEMO_ROUTE_ON_){const ls=[];for(let i=0;i<points.length-1;i++)ls.push(Math.max(1,Math.round(haversineKm_(points[i],points[i+1])*1.3/30*3600)));r={seconds:ls.reduce((x,y)=>x+y,0),legSeconds:ls,line:[]};return r;}
-  try{if(r)cache.put(key,JSON.stringify({sig:sig,at:Date.now(),value:r}),GEO.ROUTE_CACHE_SECONDS);else cache.put('DR_FAIL_'+dispatchKey_(sig),'1',30);}catch(e){}return r;
+  try{if(r)cache.put(key,JSON.stringify({sig:sig,at:Date.now(),value:r}),GEO.ROUTE_CACHE_SECONDS);else if(!busy)cache.put('DR_FAIL_'+dispatchKey_(sig),'1',30);}catch(e){}return r;
 }
 function dispatchGroupsCached_(orders,users,cap,maxKg){maxKg=Number(maxKg)||0;cap=cap||APP.TRIP_MAX_ORDERS;
   const vm=vipMap_();const sig=dispatchSnapshot_(orders)+'|CAP:'+cap+'|KG:'+maxKg+'|W:'+orders.map(o=>ogTripKg_([o],[])).join(',')+'|VIP:'+orders.map(o=>String(o.OrderID)+':'+!!vm[String(o.OrderID)]).sort().join(',')+'|'+JSON.stringify(orders.map(o=>{const u=users[String(o.MerchantID)]||{};return [String(o.MerchantID),String(u.PayoutMethod||''),!!u.PayoutAccount];})),key='DG_'+dispatchKey_(sig+(DEMO_ROUTE_ON_?'|D':'')),cache=CacheService.getScriptCache();
   const kept=()=>{try{const h=JSON.parse(cache.get(key)||'null');if(h&&h.sig===sig){const by={};orders.forEach(o=>by[String(o.OrderID)]=o);h.value.groups.forEach(g=>g.orders=g.ids.map(id=>by[id]));return h.value;}}catch(e){}return null;};
   let k0=kept();if(k0)return k0;
-  /* many couriers opening the same list at once: the first one works the routes out, the others wait for that answer (12 s at most, then on their own) */
-  if(orders.length>1){try{const wk='W'+key;if(cache.get(wk)){for(let i=0;i<40&&cache.get(wk);i++){Utilities.sleep(300);k0=kept();if(k0)return k0;}k0=kept();if(k0)return k0;}else cache.put(wk,'1',20);}catch(e){}}
-  const value=dispatchGroups_(orders,users,dispatchRoadCached_,cap,maxKg);
+  /* many couriers opening the same list at once: the first one works the routes out, the others wait for that answer (18 s at most, then on their own) */
+  if(orders.length>1){try{const wk='W'+key,me=Utilities.getUuid();let mine=false;if(!cache.get(wk)){cache.put(wk,me,25);Utilities.sleep(250);mine=cache.get(wk)===me;} // pressed in the same instant: only the last one to sign works it out
+    if(!mine){for(let i=0;i<60&&cache.get(wk);i++){Utilities.sleep(300);k0=kept();if(k0)return k0;}k0=kept();if(k0)return k0;}}catch(e){}}
+  let missed=false;const value=dispatchGroups_(orders,users,points=>{const x=dispatchRoadCached_(points);if(!x&&GEO_BUSY_)missed=true;return x;},cap,maxKg);
+  if(missed){try{for(let i=0;i<15;i++){k0=kept();if(k0)return k0;Utilities.sleep(400);}}catch(e){}return value;} // an answer with a route missing only because of the rush is not kept
   try{cache.put(key,JSON.stringify({sig:sig,value:{complete:value.complete,groups:value.groups.map(g=>({ids:g.orders.map(o=>String(o.OrderID)),plan:g.plan,here:g.here}))}}),DISPATCH.CACHE_SECONDS);cache.remove('W'+key);}catch(e){}return value;
 }
 const DISPATCH_TRIP_COLUMNS_=['RoutePlan','RoutePlanUpdatedAt'];
