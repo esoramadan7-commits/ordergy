@@ -71,3 +71,7 @@ let seen = -1; function loop(ms) {
   if (cur !== seen) paint(seen = cur); const H = innerHeight, E = geo.at(-1).y; if (cur < H) way.go(ms); if (cube && !document.hidden) { const h = cj.offsetHeight, on = cur > 4 && cur < h; if (on) cube.frame(ms, dt); if (on !== cj._on) { cj._on = on; cj.classList.toggle('run', on) } cj.classList.toggle('grab', on && cube.x > 1.1 && cube.x < 6.1); cj.classList.toggle('fin', on && cube.x > 6.48) } if (draw && !document.hidden && (cur < H * 1.75 || cur > E - H)) draw(ms, dt, cur < H * 2 ? c01(cur / H) : 1); requestAnimationFrame(loop)
 }
 if (calm) { night = 0; geo.forEach(g => act[g.k]?.(g.s, 1)); stage.style.setProperty('--n', 0); const f = () => { paint(scrollY); set(stage, 'n', scrollY > geo.at(-1).y - innerHeight ? 1 : 0) }; f(); addEventListener('scroll', f, { passive: true }) } else requestAnimationFrame(loop);
+
+{const f=document.querySelector('.flm-v');if(f){const v=f.querySelector('video'),stop=()=>{f.classList.remove('on');v.controls=false};f.querySelector('button').onclick=()=>{f.classList.add('on');v.controls=true;v.play().catch(stop)};v.onended=()=>{stop();v.load()};new IntersectionObserver(e=>{e[0].isIntersecting||v.paused||v.pause()}).observe(f)}}
+
+document.querySelector('.flm-l')?.addEventListener('click',e=>{e.preventDefault();const s=document.querySelector('#film');scrollTo({top:s.getBoundingClientRect().top+scrollY,behavior:'instant'});s.querySelector('.flm-v button').click()});
