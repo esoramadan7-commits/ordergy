@@ -1416,7 +1416,7 @@ function authRevokeSessions_(userID, keepToken) {
 /* Admin sign-in in two steps: off until the admin turns it on from the panel with a code that really arrived, so nobody can be locked out by a dead mailbox. */
 function admin2faKey_(id) { return "ADMIN_2FA_" + String(id); }
 function admin2faOn_(id) { return PropertiesService.getScriptProperties().getProperty(admin2faKey_(id)) === "1"; }
-function adminPanel2faStatus(data) { const u = authRequireSession_((data || {}).token, "admin"); return {on: admin2faOn_(u.UserID), email: authMaskEmail_(String(u.Email || ""))}; }
+function adminTwoStepStatus(data) { const u = authRequireSession_((data || {}).token, "admin"); return {on: admin2faOn_(u.UserID), email: authMaskEmail_(String(u.Email || ""))}; }
 function adminPanel2faStart(data) {
   const u = authRequireSession_((data || {}).token, "admin");
   authSendEmailOTP_(String(u.Email), authOtpCreate_(u.UserID, "ADM2FA"), "ADMIN");
@@ -8805,6 +8805,24 @@ function courierSubmitComplaint(data) {
       Reason: title || category, OrderID: orderID, Description: description, AttachmentURLs: attachmentURLs,
       Status: "Open", AdminReply: "", CreatedAt: now, UpdatedAt: now
     });
+  });
+}
+
+/* Account deletion (Google Play requires a way to ask for it inside the app). It is a request: the admin gets it with the complaints; nothing is erased here. */
+function accountDeleteRequest(data) {
+  data = data || {};
+  const user = authRequireSession_(data.token), id = String(user.UserID), role = String(user.Role);
+  if (role === "admin") throw new Error("حساب الأدمن مش بيتحذف من هنا.");
+  authTryCheck_("DEL" + id);
+  if (!authCheckPassword_(String(data.password || ""), user)) { authTryFail_("DEL" + id); throw new Error("كلمة المرور غير صحيحة."); }
+  const live = readTable_(APP.SHEETS.ORDERS).some(o => (String(o.MerchantID) === id || String(o.CourierID) === id) && !["Delivered", "Returned", "Cancelled"].includes(String(o.Status)));
+  if (live) throw new Error("عندك أوردر لسه شغال. خلّصه أو الغيه الأول، وبعدها اطلب الحذف.");
+  const old = readTable_(APP.SHEETS.COMPLAINTS).some(x => String(x.UserID) === id && String(x.Reason) === "طلب حذف الحساب" && String(x.Status) === "Open");
+  if (old) return {success: true, already: true};
+  return complaintOnce_(id, ["طلب حذف الحساب"], complaintID => {
+    const now = authNow_();
+    appendStrict_(APP.SHEETS.COMPLAINTS, {ComplaintID: complaintID, UserID: id, Category: "حساب", Reason: "طلب حذف الحساب", OrderID: "",
+      Description: "صاحب الحساب طلب حذف حسابه وبياناته من الإعدادات.", Status: "Open", AdminReply: "", CreatedAt: now, UpdatedAt: now});
   });
 }
 

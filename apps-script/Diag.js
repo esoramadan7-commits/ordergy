@@ -1,7 +1,8 @@
 // TEMP DIAGNOSTIC (remove after measuring): ?diag=<token> returns row counts and read times of each sheet. No data leaves, only counts and milliseconds.
-var OG_DIAG_TOKEN_ = 'ekjgxw5taqbsm9l4cnhydi23z817poru';
+// The token lives in Script properties only (this code is public). No property = the page is off.
 function ogDiag_(e) {
-  if (!e || !e.parameter || e.parameter.diag !== OG_DIAG_TOKEN_) return null;
+  var tk = PropertiesService.getScriptProperties().getProperty('OG_DIAG_TOKEN');
+  if (!tk || tk.length < 20 || !e || !e.parameter || e.parameter.diag !== tk) return null;
   if (e.parameter.errs) return ContentService.createTextOutput(CacheService.getScriptCache().get('OG_CLIENT_ERRS') || '[]');
   var out = {}, t0 = Date.now();
   var ss = getDB_(); out.openMs = Date.now() - t0;

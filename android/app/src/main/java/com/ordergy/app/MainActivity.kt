@@ -11,27 +11,52 @@ import android.webkit.*
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.activity.OnBackPressedCallback
+import android.provider.MediaStore
+import android.view.View
+import android.widget.FrameLayout
+import java.io.File
 
 class MainActivity : AppCompatActivity() {
     lateinit var web: WebView
     private var chooser: ValueCallback<Array<Uri>>? = null
+    private var shot: Uri? = null
+    private var camAsk: PermissionRequest? = null
     private var geoOrigin: String? = null
     private var geoCb: GeolocationPermissions.Callback? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(b: Bundle?) {
+        installSplashScreen()
         super.onCreate(b)
         web = WebView(this)
-        setContentView(web)
+        val root = FrameLayout(this).apply { setBackgroundColor(0xFF111111.toInt()); addView(web) }
+        setContentView(root)
+        // Android 15+ draws under the system bars: keep the page clear of the bars, the notch and the keyboard
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v: View, i ->
+            val s = i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime())
+            v.setPadding(s.left, s.top, s.right, s.bottom); WindowInsetsCompat.CONSUMED
+        }
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() { if (web.canGoBack()) web.goBack() else moveTaskToBack(true) }
+        })
+        keepOpen(intent)
         web.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
             databaseEnabled = true
             setGeolocationEnabled(true)
             mediaPlaybackRequiresUserGesture = false
+            allowFileAccess = false
+            allowContentAccess = true
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             javaScriptCanOpenWindowsAutomatically = true
             setSupportMultipleWindows(false)
-            userAgentString = userAgentString + " OrdergyApp/1.0"
+            userAgentString = userAgentString + " OrdergyApp/" + BuildConfig.VERSION_NAME
         }
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true)
@@ -43,10 +68,13 @@ class MainActivity : AppCompatActivity() {
                 val u = r.url; val s = u.scheme ?: ""
                 val host = u.host ?: ""
                 if (s == "http" || s == "https") {
-                    if (host.endsWith("google.com") || host.endsWith("googleusercontent.com")) return false
+                    if (s == "https" && ours(host)) return false
                     return open(u)
                 }
                 return open(u)
+            }
+            override fun onReceivedError(v: WebView, r: WebResourceRequest, e: WebResourceError) {
+                if (r.isForMainFrame) v.loadDataWithBaseURL(null, offlinePage(), "text/html", "utf-8", null)
             }
             private fun open(u: Uri): Boolean {
                 return try { startActivity(Intent(Intent.ACTION_VIEW, u)); true } catch (e: Exception) { true }
@@ -62,14 +90,20 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             override fun onPermissionRequest(r: PermissionRequest) {
-                if (r.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE) && ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-                    ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.CAMERA), 13)
+                runOnUiThread {
+                    val need = wanted(r)
+                    if (!ours(r.origin.host ?: "") || need.isEmpty()) r.deny()
+                    else if (need.values.all { has(it) }) r.grant(need.keys.toTypedArray())
+                    else { camAsk = r; ActivityCompat.requestPermissions(this@MainActivity, need.values.toTypedArray(), 13) }
                 }
-                runOnUiThread { r.grant(r.resources) }
             }
             override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
-                chooser?.onReceiveValue(null); chooser = cb
-                return try { startActivityForResult(p.createIntent(), 21); true } catch (e: Exception) { chooser = null; false }
+                chooser?.onReceiveValue(null); chooser = cb; shot = null
+                val image = p.acceptTypes.isEmpty() || p.acceptTypes.any { it.isEmpty() || it.startsWith("image") || it.startsWith(".") }
+                val cam = if (image) cameraIntent() else null
+                return try {
+                    startActivityForResult(if (p.isCaptureEnabled && cam != null) cam else Intent.createChooser(p.createIntent(), getString(R.string.pick)).apply { if (cam != null) putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(cam)) }, 21); true
+                } catch (e: Exception) { chooser = null; false }
             }
         }
 
@@ -77,24 +111,54 @@ class MainActivity : AppCompatActivity() {
             try { com.google.firebase.messaging.FirebaseMessaging.getInstance().token.addOnSuccessListener {
                 getSharedPreferences("ordergy", Context.MODE_PRIVATE).edit().putString("fcm", it).apply() } } catch (e: Exception) {}
         }
-        if (b == null) web.loadUrl(BuildConfig.APP_URL + (intent?.data?.let { "?" + (it.query ?: "") } ?: ""))
+        if (b == null) home()
         else web.restoreState(b)
     }
 
-    override fun onNewIntent(i: Intent) { super.onNewIntent(i); i.data?.let { web.loadUrl(BuildConfig.APP_URL + "?" + (it.query ?: "")) } }
+    private fun home() = web.loadUrl(BuildConfig.APP_URL)
+    /** What the page asked for -> the phone permission it needs: camera, and microphone for calls. Nothing else is ever granted. */
+    private fun wanted(r: PermissionRequest) = r.resources.mapNotNull { when (it) {
+        PermissionRequest.RESOURCE_VIDEO_CAPTURE -> it to Manifest.permission.CAMERA
+        PermissionRequest.RESOURCE_AUDIO_CAPTURE -> it to Manifest.permission.RECORD_AUDIO
+        else -> null } }.toMap()
+    private fun has(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
+    /** Only Google's own pages, where the app lives, stay inside; "evilgoogle.com" does not count. */
+    private fun ours(h: String) = listOf("google.com", "googleusercontent.com").any { h == it || h.endsWith(".$it") }
+
+    private fun keepOpen(i: Intent?) {
+        val id = i?.getStringExtra("ogOrder") ?: ""; val open = i?.getStringExtra("ogOpen") ?: ""
+        if (id.isNotEmpty() || open.isNotEmpty()) getSharedPreferences("ordergy", Context.MODE_PRIVATE).edit().putString("ogOrder", id).putString("ogOpen", open).apply()
+    }
+
+    /** A photo from the camera straight into the page. Needs the camera permission because the app declares it. */
+    private fun cameraIntent(): Intent? {
+        if (!has(Manifest.permission.CAMERA)) { ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.CAMERA), 13); return null }
+        return try {
+            val dir = File(cacheDir, "shots").apply { mkdirs(); listFiles()?.forEach { if (System.currentTimeMillis() - it.lastModified() > 3_600_000L) it.delete() } }
+            val u = FileProvider.getUriForFile(this, "$packageName.files", File(dir, "p" + System.currentTimeMillis() + ".jpg")); shot = u
+            Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, u).addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        } catch (e: Exception) { null }
+    }
+
+    private fun offlinePage() = "<meta name=viewport content='width=device-width'><body dir=auto style='margin:0;height:100vh;display:grid;place-content:center;text-align:center;font-family:sans-serif;background:#111;color:#fff'><h2>" +
+        getString(R.string.off_t) + "</h2><p style='color:#bbb'>" + getString(R.string.off_s) + "</p><a href='" + BuildConfig.APP_URL + "' style='margin:12px auto;padding:14px 30px;border-radius:14px;background:#F5B92E;color:#111;font-weight:700;text-decoration:none'>" + getString(R.string.off_b) + "</a>"
+
+    override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); keepOpen(i) }
+    override fun onDestroy() { web.destroy(); super.onDestroy() }
     override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); web.saveState(o) }
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(rc: Int, res: Int, d: Intent?) {
-        if (rc == 21) { chooser?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, d)); chooser = null }
+        if (rc == 21) { 
+            val picked = WebChromeClient.FileChooserParams.parseResult(res, d); val s = shot
+            chooser?.onReceiveValue(if (!picked.isNullOrEmpty()) picked else if (res == RESULT_OK && s != null) arrayOf(s) else null); chooser = null; shot = null
+        }
         else super.onActivityResult(rc, res, d)
     }
 
     override fun onRequestPermissionsResult(rc: Int, p: Array<out String>, g: IntArray) {
         super.onRequestPermissionsResult(rc, p, g)
         if (rc == 12) { geoCb?.invoke(geoOrigin, g.isNotEmpty() && g[0] == PackageManager.PERMISSION_GRANTED, false); geoCb = null }
+        if (rc == 13) { camAsk?.let { r -> val ok = wanted(r).filterValues { has(it) }.keys.toTypedArray(); if (ok.isNotEmpty()) r.grant(ok) else r.deny() }; camAsk = null }
     }
-
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() { if (web.canGoBack()) web.goBack() else super.onBackPressed() }
 }

@@ -775,13 +775,13 @@ setTimeout(function(){if(!DONE){DONE=true;load()}},1500);
 </script>
 <script id="og2fa27">(function(){
 /* Settings card: two-step sign-in for the admin. Turned on or off only with a code that arrived by email. */
-function put(){var sec=document.getElementById('nvs-settings');if(!sec||document.getElementById('og2faCard')||!TOKEN)return;
+function put(){var sec=document.getElementById('nvs-settings');if(!sec||!sec.offsetParent||document.getElementById('og2faCard')||!TOKEN)return;
 var c=document.createElement('div');c.className='nv-card';c.id='og2faCard';c.style.marginTop='14px';
 c.innerHTML='<div class="nv-ct"><div class="nv-h">الدخول بخطوتين</div></div><p style="color:#555;font-size:15px;line-height:1.9;margin:0 0 10px">بعد كلمة المرور بيوصلك كود على إيميلك. كده محدش يقدر يدخل اللوحة حتى لو عرف كلمة المرور.</p><div id="og2faSt" role="status" style="font-size:14.5px;margin-bottom:8px;color:#777">بشوف الحالة…</div><input id="og2faIn" class="ltr" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="الكود من الإيميل" aria-label="الكود من الإيميل" style="width:100%;box-sizing:border-box;margin-bottom:8px;display:none"><button type="button" class="nv-btn" id="og2faBtn" disabled>…</button>';
 sec.appendChild(c);var st=c.querySelector('#og2faSt'),inp=c.querySelector('#og2faIn'),b=c.querySelector('#og2faBtn'),on=false,wait=false;
 function draw(m){b.disabled=false;inp.style.display=wait?'':'none';b.textContent=wait?'تأكيد الكود':on?'إيقاف':'تفعيل';st.textContent=m||(on?'✅ شغال':'⚪ مش مفعّل');}
 function bad(m){b.disabled=false;st.textContent='❌ '+m}
-run('adminPanel2faStatus',{token:TOKEN},function(r){on=!!(r&&r.on);draw()},bad);
+/* straight to the server: run() would empty the saved sections */google.script.run.withSuccessHandler(function(r){on=!!(r&&r.on);draw()}).withFailureHandler(function(e){bad(e&&e.message||'تعذر الاتصال')}).adminTwoStepStatus({token:TOKEN});
 b.onclick=function(){if(wait&&!/^[0-9]{6}$/.test(inp.value.trim()))return bad('اكتبي الكود 6 أرقام');b.disabled=true;
 if(!wait)return run('adminPanel2faStart',{token:TOKEN},function(r){wait=true;draw('بعتنا كود على '+r.email);inp.focus()},bad);
 run('adminPanel2faSet',{token:TOKEN,code:inp.value.trim(),on:!on},function(r){on=r.on;wait=false;inp.value='';draw()},bad)}}

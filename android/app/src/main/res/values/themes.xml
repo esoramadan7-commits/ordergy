@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="og_black">#111111</color>
+    <color name="og_yellow">#F2B632</color>
     <style name="Theme.Ordergy" parent="Theme.AppCompat.Light.NoActionBar">
-        <item name="android:statusBarColor">#F5B92E</item>
-        <item name="android:windowBackground">#FFFFFF</item>
+        <item name="android:windowBackground">@color/og_black</item>
+    </style>
+    <style name="Theme.Ordergy.Start" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/og_black</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_splash</item>
+        <item name="postSplashScreenTheme">@style/Theme.Ordergy</item>
     </style>
 </resources>
