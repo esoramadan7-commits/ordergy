@@ -688,7 +688,7 @@ function rchActivate_(reason) {
   return {state: state, newDevice: newDevice, trigger: trig, mode: rchMode_()};
 }
 function rchActivationStatus_() {
-  var st = rchSettingsStatus_(), devs = readTable_(RCH.SHEETS.DEV), now = Date.now();
+  var st = rchSettingsStatus_(), devs = getDB_().getSheetByName(RCH.SHEETS.DEV) ? readTable_(RCH.SHEETS.DEV) : [], now = Date.now(); // no receiver phone was ever paired: the settings still open
   var seen = devs.map(function (d) { var t = Date.parse(d.LastSeenAt || ""); return isNaN(t) ? null : Math.round((now - t) / 60000); }).filter(function (x) { return x !== null; });
   var silent = seen.length ? Math.min.apply(null, seen) : null;
   var state = rchMode_() === "LIVE" ? "live" : (!st.complete ? "needs_settings" : "needs_device");

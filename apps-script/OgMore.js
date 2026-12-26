@@ -174,7 +174,7 @@ function ogmCreateForMerchant_(user, order) {
     var r = merchantCreateOrder(payload);
     return { ok: true, orderID: r && r.orderID, duplicate: !!(r && r.duplicate), address: hit.label };
   } finally {
-    try { ogmProps_().deleteProperty(authSessionKey_(sess.token)); } catch (e) { }
+    try { authSessionDel_(ogmProps_(), authSessionKey_(sess.token)); } catch (e) { }
   }
 }
 
