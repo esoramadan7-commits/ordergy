@@ -17,7 +17,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { flip(box, false); D
 // زرار جوجل بلاي: اللينك من لوحة الأدمن (?site=links). من غير لينك بيقول «قريبًا» ومش بيتداس
 let play = ''; const okPlay = u => /^https:\/\/play\.google\.com\/store\/apps\/[^\s<>"']+$/.test(u || ''); try { const p = localStorage.getItem('ogPlay'); if (okPlay(p)) play = p } catch { }
 const GP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path style="fill:#00C3FF;stroke:none" d="M4 2.600v18.800L13.400 12z"/><path style="fill:#00E676;stroke:none" d="M4 2.600 13.400 12l3-3L5.300 2.300A1 1 0 0 0 4 2.600z"/><path style="fill:#FF3A44;stroke:none" d="M4 21.400 13.400 12l3 3-11.100 6.700a1 1 0 0 1-1.300-.3z"/><path style="fill:#FFD400;stroke:none" d="M13.400 12l3-3 4.200 2.300a.9.9 0 0 1 0 1.500L16.400 15z"/></svg>';
-const gp = () => { const e = D.documentElement.lang === 'en'; for (const h of D.querySelectorAll('.hero .bs, .ob-h .ob-t, .fx-f, .bz-f .q-fc>div')) { let b = h.querySelector('.gp'); if (!b) { b = D.createElement('a'); b.className = 'gp'; h.append(b) } b.innerHTML = GP + `<span><small>${play ? (e ? 'Get the app on' : 'حمّل التطبيق من') : (e ? 'Coming soon on' : 'قريبًا على')}</small><b dir="ltr">Google Play</b></span>`; if (play) { b.href = play; b.target = '_blank'; b.rel = 'noopener' } else b.removeAttribute('href') } };
+const gp = () => { const e = D.documentElement.lang === 'en'; for (const h of D.querySelectorAll('.hero .bs, .ob-h .ob-t, .bz-h .q-hb')) { let b = h.querySelector('.gp'); if (!b) { b = D.createElement('a'); b.className = 'gp'; h.append(b) } b.innerHTML = GP + `<span><small>${play ? (e ? 'Get the app on' : 'حمّل التطبيق من') : (e ? 'Coming soon on' : 'قريبًا على')}</small><b dir="ltr">Google Play</b></span>`; if (play) { b.href = play; b.target = '_blank'; b.rel = 'noopener' } else b.removeAttribute('href') } };
 gp();
 
 // سلايدر الورق: بيمشي لوحده، بيقف لما تقف عليه، وبيتسحب بالصباع
@@ -40,3 +40,6 @@ const trip = s => {
   B.forEach((b, k) => { b.onclick = () => scrollTo({ top: scrollY + top() + room() * (k + .5) / n, behavior: 'smooth' }) });
 };
 const find = () => { D.querySelectorAll('.vs').forEach(run); D.querySelectorAll('.rd').forEach(trip); const m = D.querySelector('.mp'); if (m) import('./mer/merchant.js' + new URL(import.meta.url).search).then(x => x.start(m)) }; find(); new MutationObserver(find).observe(D.body, { childList: true });
+
+// زرار الفاتح والداكن: نفس الاختيار في كل الصفحات
+for (const b of document.querySelectorAll('.thm')) { const r = document.documentElement, on = () => r.dataset.theme === 'dark'; b.setAttribute('aria-pressed', on()); b.onclick = () => { const t = on() ? 'light' : 'dark'; r.dataset.theme = t; try { localStorage.setItem('og-theme', t) } catch { } b.setAttribute('aria-pressed', on()); document.querySelector('meta[name=theme-color]').content = on() ? '#000000' : '#ffffff' } }
