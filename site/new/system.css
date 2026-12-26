@@ -139,3 +139,4 @@ body input[type=range]{--c:var(--bd)}body :is(.er,.sc-er){color:var(--err)}
 :root body .gp.gp small{color:#D2D2D7}:root body :is(.e-w,.e-m){color:var(--tx)}:root body .skip{background:var(--bg);color:var(--tx)}
 :root body .bz #bz-two{background:var(--bg);border-radius:0;margin-top:0}
 :root body .fq summary::after,:root body .fq summary i{color:var(--tx2);stroke:var(--tx2)}
+:root body .hw-e p{max-width:36em;line-height:1.8}
