@@ -16,7 +16,7 @@ var k=t.map(function(x){return x.k}).join(" ");if(k in IDX)return;IDX[k]=b;pn&&(
 /* counted nouns: "3 ..." / "15 ..." -> right singular or plural */
 var N={};[["order","اوردر اوردرات اوردرين طلب طلبات"],["trip","رحله رحلات"],["day","يوم ايام"],["min","دقيقه دقايق دقائق د"],["hour","ساعه ساعات س"],["sec","ثانيه ثواني ث"],["courier","مندوب مناديب مندوبين"],["rating","تقييم تقييمات"],["item","قطعه قطع"],["stop","محطه محطات"],["message","رساله رسايل رسائل"],["notification","اشعار اشعارات"],["shipment","شحنه شحنات"],["photo","صوره صور"],["return","مرتجع مرتجعات"],["document","مستند مستندات"],["month","شهر شهور"],["person","شخص اشخاص"],["time","مره مرات"],["fine","غرامه غرامات"],["point","نقطه نقاط"],["offer","عرض عروض"],["merchant","تاجر تجار"],["delivery","توصيله توصيلات تسليمه تسليمات"],["digit","رقم ارقام"],["action","اجراء اجراءات"],["chat","محادثه محادثات"],["complaint","شكوي شكاوي"],["field","خانه خانات"],["step","خطوه خطوات"],["member","عضو"],["week","اسبوع اسابيع"],["star","نجمه نجوم"],["settlement","تسويه تسويات"],["customer","عميل عملاء"],["attempt","محاوله محاولات"]].forEach(function(x){x[1].split(" ").forEach(function(w){N[w]=x[0]})});
 function pl(w,n){return 1===n||"min"===w||"sec"===w?w:"person"===w?"people":"delivery"===w?"deliveries":w+"s"}
-var UN={"ج":"EGP","جم":"EGP","جنيه":"EGP","جنيها":"EGP","كم":"km","كيلو":"km","كجم":"kg","م":"m","متر":"m","ص":"AM"};
+var UN={"ج":"EGP","جم":"EGP","جنيه":"EGP","جنيها":"EGP","كم":"km","كيلو":"kg","كجم":"kg","م":"m","متر":"m","ص":"AM"};
 var ONLY={"ج":"EGP","جم":"EGP","كم":"km","كجم":"kg","د":"min","م":"m","ث":"s"};
 var KEEP=/^(I\b|I['\u2019]|[A-Z]{2,}|InstaPay|WhatsApp|Vodafone|Google|Standard|Heavy Cargo|Egypt|Cairo|Giza|Facebook|Android|Excel|Chrome|Safari|Saturday|Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|January|February|March|April|May\b|June|July|August|September|October|November|December|Ahmed|Esraa)/;
 var ROLE=/^(المندوب|التاجر|العميل|المرسل|المستلم|المتجر|للعميل|للتاجر|للمندوب|اهلا|مرحبا|تمام|مشوار|من|الي|في|عند|مع)$/;
@@ -38,7 +38,7 @@ var nA=ks.filter(function(y){return"a"===y.t}).length;M+=nA;L=Math.max(L,nA);if(
 if(done)continue;
 if("a"!==x.t){put(lat(x.r).replace(/^(.)/,"$1"),x.e);i++;continue}
 var pr=t[i-1],n1=pr&&"#"===pr.t&&/^\s*$/.test(s.slice(pr.e,x.s))?pr:null,w=null;
-if(n1){if("م"===x.k)w=/:/.test(n1.r)||/^\s*$/.test(s.slice(x.e))&&/\d:\d/.test(n1.r)?"PM":t[i+1]&&"كم"===t[i+1].k?"m":"m";else if("ص"===x.k)w="AM";else if("كيلو"===x.k)w="km";else if(N[x.k])w=pl(N[x.k],Number(lat(n1.r).replace(/,/g,"")));else w=UN[x.k]||null}
+if(n1){if("م"===x.k)w=/:/.test(n1.r)||/^\s*$/.test(s.slice(x.e))&&/\d:\d/.test(n1.r)?"PM":t[i+1]&&"كم"===t[i+1].k?"m":"m";else if("ص"===x.k)w="AM";else if("كيلو"===x.k)w="kg";else if(N[x.k])w=pl(N[x.k],Number(lat(n1.r).replace(/,/g,"")));else w=UN[x.k]||null}
 if(w){M++;put(w,x.e);i++;continue}
 U++;var g=gap(s.slice(pos,x.s));out+=(/[A-Za-z]$/.test(out)&&!g?" ":"")+g+x.r;pos=x.e;i++}
 out+=gap(s.slice(pos));
