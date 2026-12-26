@@ -174,8 +174,24 @@ def partial():
     carton(-.62, .1, 0, 1.0, .8, .62, .06); carton(-.56, .1, .622, .78, .62, .48, -.12); carton(.66, -.18, 0, .72, .6, .46, -.22)
     badge(-.08, -.42, 1.02, GN, [(-.11, 0), (-.03, -.085), (.12, .085)])
     badge(.94, -.62, .56, BK, [(.1, -.07), (.1, .02), (.07, .055), (.03, .065), (-.11, .065)]); curve([(.94 - .04, -.665, .56 + .13), (.94 - .115, -.665, .56 + .065), (.94 - .04, -.665, .56)], .026, WH); return 1.25, 1.42
+def price(L):  # تيكت سعر واقف: الرقم من PRICE.ship (ob.mjs بيقف لو السعر اتغير)
+    w, h, d = 2.15, 1.25, .2; z0 = .02 + h / 2; me = bpy.data.meshes.new('p'); bm = bmesh.new(); r = .16; pts = []
+    C = [(w / 2, h / 2), (-w / 2 + .3, h / 2), (-w / 2 - .12, h / 2 - .36), (-w / 2 - .12, -h / 2 + .36), (-w / 2 + .3, -h / 2), (w / 2, -h / 2)]
+    for i, p in enumerate(C):
+        p = Vector(p); a, b = (Vector(C[i - 1]) - p).normalized(), (Vector(C[(i + 1) % 6]) - p).normalized(); an = a.angle(b); q = r / tan(an / 2); c = p + (a + b).normalized() * (r / sin(an / 2)); s, e = p + a * q - c, p + b * q - c; g = s.angle(e); sg = 1 if s.x * e.y - s.y * e.x > 0 else -1
+        for k in range(13): t = sg * g * k / 12; pts.append((c.x + s.x * cos(t) - s.y * sin(t), -d / 2, c.y + s.x * sin(t) + s.y * cos(t)))
+    f = bm.faces.new([bm.verts.new(p) for p in pts]); e = bmesh.ops.extrude_face_region(bm, geom=[f]); bmesh.ops.translate(bm, verts=[v for v in e['geom'] if isinstance(v, bmesh.types.BMVert)], vec=(0, d, 0)); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new('p', me); S.collection.objects.link(o); o.location = (0, 0, z0); fin(o, YE, .045, 6)
+    hx = -w / 2 + .14
+    for s in (-1, 1): bpy.ops.mesh.primitive_torus_add(major_radius=.095, minor_radius=.026, major_segments=64, minor_segments=20, location=(hx, s * d / 2, z0), rotation=(pi / 2, 0, 0)); fin(bpy.context.object, CHR)
+    cyl(hx, 0, z0, .09, d + .004, BK, .002, 'y')
+    P = [(hx - .02 - .62 * sin(t) * (.35 + .65 * sin(t / 2)), .02 + .12 * cos(t * 1.5), z0 + .62 * (1 - cos(t)) * .62) for t in [k * pi * 1.92 / 40 for k in range(41)]]; curve(P, .021, BK)
+    t = text('100', .14 if L == 'en' else .38, -d / 2 - .02, z0 + (.13 if L == 'en' else 0), .92 if L == 'en' else .84, BK, .025); t.data.bevel_depth = .008; t.data.bevel_resolution = 3
+    if L == 'en': u = text('EGP', .14, -d / 2 - .02, z0 - .38, .3, BK, .025)
+    else: u = text(chr(0x62c), -.5, -d / 2 - .02, z0 + .06, .84, BK, .025); u.data.font = bpy.data.fonts.load(D + 'cairo-x.ttf')
+    u.data.bevel_depth = .006; return 1.35, 1.36
 CHR = mat('chr', '#D8D8DC', .18, 1)
-z, R = phone(name[-2:]) if name.startswith('phone') else globals()[name.split('-')[0]]()
+z, R = price(name[-2:]) if name.startswith('price') else phone(name[-2:]) if name.startswith('phone') else globals()[name.split('-')[0]]()
 # الاستوديو: أرضية بتاخد الضل بس، وسوفت بوكس فوق وجنب
 bpy.ops.mesh.primitive_plane_add(size=40); FL = bpy.context.object; FL.is_shadow_catcher = True
 W = bpy.data.worlds.new('w'); S.world = W; W.use_nodes = True; W.node_tree.nodes['Background'].inputs[0].default_value = (1, .99, .97, 1); W.node_tree.nodes['Background'].inputs[1].default_value = .62

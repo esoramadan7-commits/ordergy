@@ -1,11 +1,12 @@
 // صفحة التاجر: مميزات بس (كلام Esraa بالنص)، مجسم لكل ميزة على خط أفقي متموّج. لفّات المجسمات من tools-objects
-import { SITE } from '../content/site.js'; import { foot } from './biz.mjs';
-const N = { scooter: [27, 1100], inspect: [25, 800], partial: [25, 800] };
+import { SITE, PRICE as R } from '../content/site.js'; import { foot } from './biz.mjs';
+const N = { scooter: [27, 1100], inspect: [25, 800], partial: [25, 800], price: [25, 800] };
+if (R.ship !== 100) throw new Error('السعر اتغير: لازم مجسم «100 ج» يترندر من جديد (tools-objects/obj.py price)');
 export const ob = L => {
   const T = (a, e) => L === 'ar' ? a : e, cta = `<a class="bz-b" href="${SITE.app}?start=register-merchant" target="_blank" rel="noopener">${T('سجّل كتاجر', 'Sign up as a merchant')}</a>`;
   const obj = (k, alt, c = '') => { const [n, s] = N[k.split('-')[0]] || [25, 760]; return `<div class="ob-o ${c}" data-k="${k}" data-n="${n}" role="img" aria-label="${alt}"><img src="@/new/ob/${k}/${String(n >> 1).padStart(2, '0')}.webp" alt="" width="${s}" height="${s}" ${c ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"><canvas width="${s}" height="${s}"></canvas></div>` };
   const S = [
-    ['parcel', T('كرتونة شحن', 'A parcel'), T('سعر شحن ثابت', 'One fixed shipping price'), T('لأي مكان', 'Wherever it goes')],
+    ['price-' + L, T('100 جنيه', '100 EGP'), T('سعر شحن ثابت', 'One fixed shipping price'), T('لأي مكان', 'Wherever it goes')],
     ['money', T('فلوس', 'Money'), T('دفع مقدم من المندوب', 'Paid upfront by the courier'), T('أو تحصيل لحظي لحظة استلام العميل', 'Or collected the moment your customer receives it')],
     ['pin', T('دبوس على خريطة', 'A pin on a map'), T('تتبع مباشر', 'Live tracking'), T('على الخريطة لايف', 'On the map, as it moves')],
     ['inspect', T('كرتونة مفتوحة وعدسة', 'An open box and a magnifier'), T('متاح معاينة', 'Inspection available'), ''],

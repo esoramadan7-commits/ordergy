@@ -1,7 +1,7 @@
 import glob,os,shutil,sys
 from concurrent.futures import ProcessPoolExecutor
 from comp import comp
-W='/home/user/ordergy/website/public/new/ob/';N={'scooter-ar':27,'scooter-en':27,'inspect':25,'partial':25,'pin':25,'parcel':25,'money':25};ph=len(sys.argv)>1
+W='/home/user/ordergy/website/public/new/ob/';N={'scooter-ar':27,'scooter-en':27,'inspect':25,'partial':25,'pin':25,'price-ar':25,'price-en':25,'money':25};ph=len(sys.argv)>1
 if __name__=='__main__':
     J=[]
     for k,n in N.items():
