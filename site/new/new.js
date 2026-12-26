@@ -11,13 +11,13 @@ addEventListener('click', e => { if (!top.contains(e.target)) menu(false); if (!
 const hero = $('.hero'), end = $('.end'), stage = $('#stage'), secs = $$('main>section'), set = (e, k, v) => e.style.setProperty('--' + k, v.toFixed(4));
 const mix = (a, b, t) => a + (b - a) * t;
 const act = {
-  cj(s, p) { cube?.set(p); if (cube) { const o = 1 - seg(p, .013, .043); hero.style.visibility = p > .1 ? 'hidden' : ''; set(hero, 'o', o) } },
+  cj(s, p) { film?.set(p); if (film) { const o = 1 - seg(p, .013, .043); hero.style.visibility = p > .1 ? 'hidden' : ''; set(hero, 'o', o) } },
   rider2(s, p) { set(s, 'o', seg(p, -.25, .14)) },
   end(s, p) { night = seg(p, .12, .68); set(stage, 'n', night); set(s, 'c', seg(p, .5, .75)) },
 };
-// ---- رحلة المكعب: بتتحمّل بعد الصفحة، ولو الجهاز مش مستحمل بتظهر صور وكلام عادي
-const cj = $('.cj'); let cube = null; if (cj) { const flat = () => { cj.classList.add('flat'); measure(); paint(cur) }; const go = () => import('./cube/cube.js').then(m => m.create(cj, new URL('./cube/', import.meta.url).href)).then(c => { cube = c; cj.classList.add('ok'); D.classList.add('dive'); measure(); paint(cur) }).catch(e => { console.warn(e); flat() }); if (calm) cj.classList.add('flat'); else document.readyState === 'complete' ? setTimeout(go, 200) : addEventListener('load', () => setTimeout(go, 200)) }
-$('.hero .go').onclick = e => { if (cj.classList.contains('flat')) return; e.preventDefault(); scrollTo({ top: (cj.offsetHeight - innerHeight) * .1, behavior: 'smooth' }) };
+// ---- رحلة الفيلم: بتتحمّل بعد الصفحة، ولو الجهاز مش مستحمل بتظهر صور وكلام عادي
+const cj = $('.cj'); let film = null; if (cj) { const flat = () => { cj.classList.add('flat'); measure(); paint(cur) }; const go = () => import('./film.js').then(m => m.create(cj, new URL(`./film/${small.matches ? 'm' : 'd'}.mp4?v=1`, import.meta.url).href)).then(c => { film = c; cj.classList.add('ok'); D.classList.add('dive'); measure(); paint(cur) }).catch(e => { console.warn(e); flat() }); if (calm) cj.classList.add('flat'); else document.readyState === 'complete' ? setTimeout(go, 200) : addEventListener('load', () => setTimeout(go, 200)) }
+$('.hero .go').onclick = e => { if (cj.classList.contains('flat')) return; e.preventDefault(); scrollTo({ top: (cj.offsetHeight - innerHeight) * .08, behavior: 'smooth' }) };
 let night = 0, cur = scrollY, mx = 0, tx = 0, last = 0, geo = [];
 const measure = () => { geo = secs.map(s => { const r = s.getBoundingClientRect(); return { s, k: s === cj ? 'cj' : s.classList[1] || s.classList[0], y: r.top + scrollY, h: r.height } }); cur = scrollY };
 function paint(y) {
@@ -68,10 +68,9 @@ let draw = null; if (!calm) try { draw = river() } catch (e) { console.warn(e) }
 measure(); addEventListener('resize', () => { measure(); paint(cur) }); document.fonts?.ready.then(() => { measure(); paint(cur) }); addEventListener('load', () => { measure(); paint(cur) }); addEventListener('pointermove', e => { if (e.pointerType === 'mouse') tx = e.clientX / innerWidth * 2 - 1 }, { passive: true });
 let seen = -1; function loop(ms) {
   const dt = ms - last; last = ms; const y = scrollY; cur += (y - cur) * (1 - Math.exp(-Math.min(dt, 60) / 90)); if (Math.abs(y - cur) < .4) cur = y; const m = mx + (tx - mx) * .06; if (Math.abs(m - mx) > .0005) { mx = m; set(D, 'mx', mx) }
-  if (cur !== seen) paint(seen = cur); const H = innerHeight, E = geo.at(-1).y; if (cur < H) way.go(ms); if (cube && !document.hidden) { const h = cj.offsetHeight, on = cur > 4 && cur < h; if (on) cube.frame(ms, dt); if (on !== cj._on) { cj._on = on; cj.classList.toggle('run', on) } cj.classList.toggle('grab', on && cube.x > 1.1 && cube.x < 6.1); cj.classList.toggle('fin', on && cube.x > 6.48) } if (draw && !document.hidden && (cur < H * 1.75 || cur > E - H)) draw(ms, dt, cur < H * 2 ? c01(cur / H) : 1); requestAnimationFrame(loop)
+  if (cur !== seen) paint(seen = cur); const H = innerHeight, E = geo.at(-1).y; if (cur < H) way.go(ms); if (film && !document.hidden) { const h = cj.offsetHeight, on = cur > 4 && cur < h; if (on) film.frame(ms, dt); if (on !== cj._on) { cj._on = on; cj.classList.toggle('run', on) } cj.classList.toggle('fin', on && film.t > 55.6) } if (draw && !document.hidden && (cur < H * 1.75 || cur > E - H)) draw(ms, dt, cur < H * 2 ? c01(cur / H) : 1); requestAnimationFrame(loop)
 }
 if (calm) { night = 0; geo.forEach(g => act[g.k]?.(g.s, 1)); stage.style.setProperty('--n', 0); const f = () => { paint(scrollY); set(stage, 'n', scrollY > geo.at(-1).y - innerHeight ? 1 : 0) }; f(); addEventListener('scroll', f, { passive: true }) } else requestAnimationFrame(loop);
 
-{const f=document.querySelector('.flm-v');if(f){const v=f.querySelector('video'),stop=()=>{f.classList.remove('on');v.controls=false};f.querySelector('button').onclick=()=>{f.classList.add('on');v.controls=true;v.play().catch(stop)};v.onended=()=>{stop();v.load()};new IntersectionObserver(e=>{e[0].isIntersecting||v.paused||v.pause()}).observe(f)}}
-
-document.querySelector('.flm-l')?.addEventListener('click',e=>{e.preventDefault();const s=document.querySelector('#film');scrollTo({top:s.getBoundingClientRect().top+scrollY,behavior:'instant'});s.querySelector('.flm-v button').click()});
+// ---- الفيلم بالصوت: بيفتح فوق الصفحة لما تدوس بس
+{ const d = $('.flm'), v = $('video', d), shut = () => d.close(); $('.flm-l').onclick = e => { e.preventDefault(); d.showModal(); v.play().catch(() => { }) }; $('button', d).onclick = shut; d.onclick = e => { if (e.target === d) shut() }; d.onclose = () => v.pause(); v.onended = shut }
