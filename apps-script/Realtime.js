@@ -276,7 +276,7 @@ function ogPushOwnerNews_(before, after, turned) {
   else if (turned('SettlementStatus', 'AwaitingMerchant')) { key = 'proof-' + String(after.SettlementSubmittedAt || ''); title = 'المندوب بعت إثبات التحويل'; body = 'راجع فلوس الأوردر ' + ref + ' وأكّد وصولها.'; }
   else if (after.ReturnHandedOverAt && !before.ReturnHandedOverAt) { key = 'back'; title = 'المندوب سلّمك المرتجع'; body = 'أكّد استلام مرتجع الأوردر ' + ref + '.'; }
   if (title) ogPushQueue_(function () {
-    sendPush_({ eventId: 'own-' + ref + '-' + key, userID: owner, orderRef: ref, orderId: ref, open: 'order_details', stage: 'general', occurredAt: Date.now(), title: title, body: body });
+    sendPush_({ eventId: 'own-' + ref + '-' + key, userID: owner, orderRef: ref, orderId: ref, open: 'order_details', stage: 'general', sound: /^proof-/.test(key) ? 'cash' : '', occurredAt: Date.now(), title: title, body: body });
   });
 }
 

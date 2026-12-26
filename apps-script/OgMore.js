@@ -407,7 +407,7 @@ function ogFinePayCredit_(req, trf, merchant, rechargeID, transferID, actor) {
   rchFinishStates_(req, trf, topLed_ || ("FINES:" + ids.length));
   rchAudit_(actor, topLed_ ? "topup" : "fines-paid", rechargeID, transferID, ids.join(",") + " fines " + cum + "EGP, balance " + rest_ + "EGP");
   try {
-    sendPush_({eventId: "rchf-" + rechargeID, userID: String(merchant.UserID), orderRef: req.DisplayNo, stage: "general",
+    sendPush_({eventId: "rchf-" + rechargeID, sound: "cash", userID: String(merchant.UserID), orderRef: req.DisplayNo, stage: "general",
       occurredAt: String(Date.now()), title: "تم سداد الغرامات", body: "اتسدد " + cum + " ج وحسابك اتفتح لإضافة أوردرات."});
   } catch (e) {}
   return {ok: true, fines: ids};
