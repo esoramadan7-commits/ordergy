@@ -1,0 +1,130 @@
+import bpy, sys, os, bmesh
+from math import *
+from mathutils import Vector
+D = '/tmp/claude-0/s/542711748857/scratchpad/obj/'
+a = sys.argv[1:]
+name, size, spp, out, frames = a[0], int(a[1]), int(a[2]), a[3], [float(x) for x in a[4].split(',')]
+bpy.ops.wm.read_factory_settings(use_empty=True)
+S = bpy.context.scene
+def lin(h): return tuple(((c / 12.92) if c <= .04045 else ((c + .055) / 1.055) ** 2.4) for c in (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))) + (1,)
+def mat(n, col, r=.5, m=0, coat=0, img=None, em=0):
+    M = bpy.data.materials.new(n); M.use_nodes = True; N = M.node_tree.nodes; b = N['Principled BSDF']
+    b.inputs['Base Color'].default_value = lin(col); b.inputs['Roughness'].default_value = r; b.inputs['Metallic'].default_value = m; b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = .12
+    if img:
+        t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(img); t.extension = 'EXTEND'
+        if em: b.inputs['Base Color'].default_value = (0, 0, 0, 1); M.node_tree.links.new(t.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = em
+        else: M.node_tree.links.new(t.outputs[0], b.inputs['Base Color'])
+    return M
+YE, BK, WH = mat('ye', '#FFB800', .32, 0, .5), mat('bk', '#101012', .38, 0, .35), mat('wh', '#F4F2EE', .45, 0, .2)
+GR, GN, GD = mat('gr', '#C9C7C2', .5), mat('gn', '#1E9E5A', .5), mat('gd', '#F2A90A', .24, .85)
+KR, KD = mat('kr', '#C08A54', .85), mat('kd', '#A87442', .9)
+root = bpy.data.objects.new('root', None); S.collection.objects.link(root)
+def fin(o, m, bev=0, seg=5, smooth=True):
+    o.data.materials.clear(); o.data.materials.append(m)
+    if bev: b = o.modifiers.new('b', 'BEVEL'); b.width = bev; b.segments = seg; b.limit_method = 'ANGLE'; b.angle_limit = .6
+    if smooth:
+        for p in o.data.polygons: p.use_smooth = True
+        w = o.modifiers.new('n', 'WEIGHTED_NORMAL'); w.keep_sharp = True
+    o.parent = root; return o
+def box(x, y, z, sx, sy, sz, m, bev=.02):  # المركز في x,y والقاعدة على z
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(x, y, z + sz / 2)); o = bpy.context.object; o.scale = (sx, sy, sz); bpy.ops.object.transform_apply(location=False, rotation=False); return fin(o, m, bev)
+def cyl(x, y, z, r, h, m, bev=.01, ax='z', v=96):
+    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=h, vertices=v, location=(x, y, z + (h / 2 if ax == 'z' else 0)), rotation=(0, 0, 0) if ax == 'z' else (pi / 2, 0, 0)); return fin(bpy.context.object, m, bev, 4)
+def plate(x, y, z, w, h, r, d, m, uv=False):  # لوح بأركان دايرية واقف، وشه لـ -y
+    me = bpy.data.meshes.new('p'); bm = bmesh.new(); pts = []
+    for cx, cz, s in ((w / 2 - r, h / 2 - r, 0), (-w / 2 + r, h / 2 - r, 90), (-w / 2 + r, -h / 2 + r, 180), (w / 2 - r, -h / 2 + r, 270)):
+        for i in range(17): t = radians(s + i * 90 / 16); pts.append((cx + r * cos(t), 0, cz + r * sin(t)))
+    f = bm.faces.new([bm.verts.new(p) for p in pts]); 
+    if f.normal.y > 0 or True: bm.normal_update()
+    if f.normal.y > 0: f.normal_flip()
+    if uv:
+        L = bm.loops.layers.uv.new('u')
+        for l in f.loops: l[L].uv = (l.vert.co.x / w + .5, l.vert.co.z / h + .5)
+    if d:
+        e = bmesh.ops.extrude_face_region(bm, geom=[f]); vs = [q for q in e['geom'] if isinstance(q, bmesh.types.BMVert)]; bmesh.ops.translate(bm, verts=vs, vec=(0, d, 0)); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('p', me); S.collection.objects.link(o); o.location = (x, y, z); return fin(o, m, min(.018, d * .3) if d else 0, 4)
+def text(s, x, y, z, h, m, d=.006, rz=0, rx=pi / 2):
+    c = bpy.data.curves.new('t', 'FONT'); c.body = s; c.font = bpy.data.fonts.load('/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'); c.size = h; c.extrude = d; c.align_x = 'CENTER'; c.align_y = 'CENTER'; o = bpy.data.objects.new('t', c); S.collection.objects.link(o); o.location = (x, y, z); o.rotation_euler = (rx, 0, rz); c.materials.append(m); o.parent = root; return o
+Hh, el, look = 1, .22, 70
+def parcel():
+    box(0, 0, 0, 1.5, 1.15, .95, KR, .018); box(0, 0, -.003, .2, 1.156, .956, YE, .018)
+    box(-.752, 0, .2, .004, .62, .46, WH, .001); [box(-.756, .03 * 0 + dy, .5 - i * .075, .003, w, .028, BK, .001) for i, (w, dy) in enumerate([(.46, .02), (.34, .08), (.4, .05)])]
+    box(-.756, -.16 * 0, .235, .003, .46, .05, YE, .001)
+    text('ORDERGY', -.44, -.578, .16, .115, BK, .001); return .95, 1.0
+def shop():
+    box(0, -.06, 0, 2.1, 1.62, .09, GR, .03); box(0, .16, .09, 1.9, 1.06, 1.36, WH, .035); box(0, .16, 1.45, 2.0, 1.14, .1, BK, .025)
+    box(0, -.39, 1.13, 1.7, .05, .24, BK, .02); text('SHOP', 0, -.418, 1.25, .15, YE, .006)
+    box(-.32, -.375, .22, 1.02, .04, .66, BK, .015); GL = mat('gl', '#FFD98A', .3); b = GL.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = lin('#FFC96A'); b.inputs['Emission Strength'].default_value = .55; box(-.32, -.392, .265, .94, .02, .57, GL, .008)
+    box(.56, -.375, .09, .5, .04, .8, BK, .015); box(.56, -.392, .13, .42, .02, .72, GL, .008); cyl(.4, -.42, .46, .018, .16, YE, .005)
+    n = 9; w = 1.9 / n  # التندة
+    for i in range(n):
+        m = YE if i % 2 == 0 else WH; x0 = -.95 + i * w; me = bpy.data.meshes.new('a'); bm = bmesh.new(); P = [(-.36, 1.12), (-.52, 1.075), (-.68, 1.0), (-.8, .9)]
+        V = [[bm.verts.new((x0 + s * w, y, z)) for y, z in P] for s in (0.0, 1.0)]
+        for j in range(3): bm.faces.new((V[0][j], V[0][j + 1], V[1][j + 1], V[1][j]))
+        L = [bm.verts.new((x0 + w / 2 - cos(t) * w / 2, -.802, .9 - .03 - sin(t) * w * .42)) for t in [k * pi / 12 for k in range(13)]]; bm.faces.new([V[0][3]] + L + [V[1][3]]); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('a', me); S.collection.objects.link(o); q = o.modifiers.new('s', 'SOLIDIFY'); q.thickness = .025; fin(o, m, 0)
+    box(-.5, -.62, .09, .34, .28, .24, KR, .01); box(-.5, -.62, .089, .06, .283, .243, YE, .01); box(-.52, -.62, .331, .24, .22, .17, KR, .01); box(-.52, -.62, .33, .045, .223, .173, YE, .01); return 1.55, 1.25
+def pin():
+    box(0, 0, 0, 1.9, 1.9, .12, mat('mp', '#DEDAD2', .7), .05); RD = mat('rd', '#FFFFFF', .7)
+    for q, w in ((-.5, .13), (.42, .09)): box(q, 0, .112, w, 1.84, .012, RD, .004); box(0, q * .9, .112, 1.84, w, .0125, RD, .004)
+    PK = mat('pk', '#9CCB9F', .7); box(-.72, .66, .112, .24, .4, .02, PK, .008); box(.7, -.68, .112, .34, .34, .02, PK, .008)
+    for x, y, w, d, h in ((-.05, .7, .5, .32, .16), (.7, .1, .28, .42, .22), (-.76, 0, .22, .5, .14), (-.02, -.74, .5, .3, .12), (.7, .7, .3, .32, .13), (-.76, -.74, .22, .28, .18)): box(x, y, .115, w, d, h, WH, .025)
+    c = bpy.data.curves.new('r', 'CURVE'); c.dimensions = '3D'; c.bevel_depth = .03; c.bevel_resolution = 8; s = c.splines.new('POLY'); R = [(-.5, -.92), (-.5, -.45), (.42, -.45), (.42, .378), (0.0, .378)]; s.points.add(len(R) - 1)
+    for i, (x, y) in enumerate(R): s.points[i].co = (x, y, .14, 1)
+    o = bpy.data.objects.new('r', c); S.collection.objects.link(o); c.materials.append(YE); o.parent = root
+    r, zc = .36, 1.16; tz = .16; dd = zc - tz; th = asin(r / dd); prof = [(.0, tz)] + [(r * cos(t), zc + r * sin(t)) for t in [-pi / 2 + (pi / 2 - th) + k * (pi / 2 + th) / 40 for k in range(41)]]; prof[1:1] = [(.018, tz + .015)]; prof[-1] = (0, zc + r)
+    me = bpy.data.meshes.new('n'); bm = bmesh.new(); seg = 96; rings = [[bm.verts.new((x * cos(u), .378 + x * sin(u), z)) for u in [k * 2 * pi / seg for k in range(seg)]] if x > 1e-4 else [bm.verts.new((0, .378, z))] for x, z in prof]
+    for A, B in zip(rings, rings[1:]):
+        for k in range(seg):
+            k2 = (k + 1) % seg; bm.faces.new((A[0], B[k2], B[k]) if len(A) == 1 else (A[k], A[k2], B[0]) if len(B) == 1 else (A[k], A[k2], B[k2], B[k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('n', me); S.collection.objects.link(o); fin(o, YE)
+    cyl(0, .378, zc, .17, .735, mat('wd', '#FFFFFF', .35), .012, 'y'); return 1.5, 1.32
+def phone(L):
+    w, h = .92, 1.96; plate(0, -.055, h / 2 + .02, w, h, .15, .11, BK); plate(0, -.0565, h / 2 + .02, w - .05, h - .05, .128, 0, mat('sc', '#000000', .2, 0, 0, D + 'scr-%s.png' % L, 1.0), True)
+    plate(0, .056, h / 2 + .02, w - .09, h - .09, .11, .004, mat('bk2', '#1A1A1D', .55)); box(w / 2, 0, 1.3, .016, .04, .2, GR, .006)
+    for i in (0, 1): cyl(.27, .068, 1.72 - i * .24, .1, .05, BK, .012, 'y'); cyl(.27, .095, 1.72 - i * .24, .062, .01, GR, .003, 'y')
+    text('ORDERGY', 0, .064, .9, .12, YE, .001, pi); return 2.0, 1.15
+def money():
+    import random; random.seed(4)
+    def coin(x, y, z): 
+        cyl(x, y, z, .36, .085, GD, .016); bpy.ops.mesh.primitive_torus_add(major_radius=.29, minor_radius=.014, major_segments=96, location=(x, y, z + .085)); fin(bpy.context.object, GD)
+    for i in range(9): coin(.55 + random.uniform(-.02, .02), -.05 + random.uniform(-.02, .02), i * .086)
+    for i in range(5): coin(.12 + random.uniform(-.02, .02), -.62 + random.uniform(-.015, .015), i * .086)
+    for i in range(3):
+        for k in range(9): o = box(-.5 + random.uniform(-.012, .012), .12 + random.uniform(-.012, .012), i * .2 + k * .0205, 1.12, .62, .019, GN if k % 2 else mat('g%d%d' % (i, k), '#38B374', .6), .004); 
+        box(-.5, .12, i * .2 - .002, .2, .635, .19, WH, .008)
+    z = .588; box(-.5, .12, z, .2, .637, .004, WH, .001); LG = mat('lg', '#BFE6CF', .6)
+    for x in (-.86, -.14): cyl(x, .12, z - .002, .12, .004, LG, .001)
+    return .8, 1.15
+def bike():
+    bpy.ops.import_scene.gltf(filepath=D + 'bike.glb'); T = [o for o in S.objects if o.parent is None and o is not root]
+    for o in T: o.parent = root
+    for m in bpy.data.materials:
+        b = m.node_tree and m.node_tree.nodes.get('Principled BSDF')
+        if not b: continue
+        if m.name == 'boxlogo':
+            for l in list(b.inputs['Base Color'].links): m.node_tree.links.remove(l)
+            b.inputs['Base Color'].default_value = lin('#101012')
+        if m.name == 'gold': b.inputs['Base Color'].default_value = lin('#FFB800'); b.inputs['Metallic'].default_value = 0
+        if m.name == 'paint': b.inputs['Base Color'].default_value = lin('#FFB800'); b.inputs['Metallic'].default_value = 0; b.inputs['Roughness'].default_value = .25; b.inputs['Coat Weight'].default_value = 1
+    bpy.context.view_layer.update(); lb = bpy.data.objects.get('dbox_boxlogo'); q = [lb.matrix_world @ Vector(c) for c in lb.bound_box]; mn = [min(p[i] for p in q) for i in range(3)]; mx = [max(p[i] for p in q) for i in range(3)]; print('LOGO', mn, mx); bx = bpy.data.objects.get('dbox_boxshell'); q = [bx.matrix_world @ Vector(c) for c in bx.bound_box]; s0 = [min(p[i] for p in q) for i in range(3)]; s1 = [max(p[i] for p in q) for i in range(3)]; print('SHELL', s0, s1)
+    zc = (mn[2] + mx[2]) / 2; h = (s1[0] - s0[0]) * .16; xc = (s0[0] + s1[0]) / 2
+    for sg in (-1, 1): text('ORDERGY', xc, (s0[1] - .001) if sg < 0 else (s1[1] + .001), zc, h, YE, .0015, 0 if sg < 0 else pi)
+    text('ORDERGY', mn[0] - .001, (mn[1] + mx[1]) / 2, zc, h, YE, .0015, -pi / 2); return 1.37, 1.12
+z, R = phone(name[-2:]) if name.startswith('phone') else globals()[name]()
+# الاستوديو: أرضية بتاخد الضل بس، وسوفت بوكس فوق وجنب
+bpy.ops.mesh.primitive_plane_add(size=40); FL = bpy.context.object; FL.is_shadow_catcher = True
+W = bpy.data.worlds.new('w'); S.world = W; W.use_nodes = True; W.node_tree.nodes['Background'].inputs[0].default_value = (1, .99, .97, 1); W.node_tree.nodes['Background'].inputs[1].default_value = .62
+def area(loc, sx, sy, p, c=(1, 1, 1)):
+    l = bpy.data.lights.new('l', 'AREA'); l.shape = 'RECTANGLE'; l.size = sx; l.size_y = sy; l.energy = p; l.color = c; o = bpy.data.objects.new('l', l); S.collection.objects.link(o); o.location = loc; o.rotation_euler = (Vector((0, 0, z / 2)) - o.location).to_track_quat('-Z', 'Y').to_euler()
+area((-2.6, -2.2, 5.0), 5, 5, 215); area((4.2, -1.6, 2.2), .9, 3.6, 85); area((0, 4.2, 3.4), 4, 1.2, 110)
+cam = bpy.data.cameras.new('c'); cam.lens = 85; co = bpy.data.objects.new('c', cam); S.collection.objects.link(co); S.camera = co
+dist = R * 85 / 18 * 1.16; ta = Vector((0, 0, z * .47)); e = {'pin': .5, 'money': .42, 'parcel': .36, 'bike': .16}.get(name, .2); co.location = ta + Vector((0, -cos(e), sin(e))) * dist; co.rotation_euler = (ta - co.location).to_track_quat('-Z', 'Y').to_euler()
+S.render.engine = 'CYCLES'; c = S.cycles; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .05; c.use_denoising = True; c.max_bounces = 4; S.render.use_persistent_data = True; S.render.film_transparent = True; S.render.resolution_x = S.render.resolution_y = size; S.render.image_settings.file_format = 'PNG'; S.render.image_settings.color_mode = 'RGBA'; S.view_settings.view_transform = 'Khronos PBR Neutral'
+if len(a) > 5: S.render.threads_mode = 'FIXED'; S.render.threads = int(a[5])
+OB = [o for o in S.objects if o.type in ('MESH', 'CURVE', 'FONT') and o is not FL]; os.makedirs(os.path.dirname(out), exist_ok=True)
+for sh in (0, 1):
+    FL.hide_render = not sh; S.render.resolution_x = S.render.resolution_y = size // 4 if sh else size; c.samples = 48 if sh else spp
+    for o in OB: o.visible_camera = not sh
+    for f in frames:
+        root.rotation_euler = (0, 0, radians(f)); S.render.filepath = out + ('s' if sh else 'o') + '%+06.1f.png' % f
+        if not os.path.exists(S.render.filepath): bpy.ops.render.render(write_still=True)
