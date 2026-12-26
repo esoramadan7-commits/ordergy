@@ -1,18 +1,15 @@
-// صفحة التاجر بالمجسمات: مجسم واحد في كل جزء على خلفية هادية، وكلام قليل. الصور لفّات متصورة جاهزة (tools/objects). كل رقم من content/site.js
-import { SITE, PRICE as R } from '../content/site.js'; import { foot, ic } from './biz.mjs';
-const NT = 'target="_blank" rel="noopener"', n = x => x.toLocaleString('en-US'), N = { bike: 41, 'phone-ar': 17, 'phone-en': 17 };
+// صفحة التاجر: مميزات بس (كلام Esraa بالنص)، مجسم لكل ميزة على خط أفقي متموّج. لفّات المجسمات من tools-objects
+import { SITE } from '../content/site.js'; import { foot } from './biz.mjs';
+const N = { scooter: [27, 1100], inspect: [25, 800], partial: [25, 800] };
 export const ob = L => {
-  const T = (a, e) => L === 'ar' ? a : e, egp = T('جنيه', 'EGP'), cta = `<a class="bz-b" href="${SITE.app}?start=register-merchant" ${NT}>${T('سجّل كتاجر', 'Sign up as a merchant')}</a>`, more = (h, t) => `<a class="bz-m" href="${h}">${t}${ic('go')}</a>`;
-  const obj = (k, alt, c = '') => `<div class="ob-o ${c}" data-k="${k}" data-n="${N[k] || 25}" role="img" aria-label="${alt}"><img src="@/new/ob/${k}/${String((N[k] || 25) >> 1).padStart(2, '0')}.webp" alt="" width="760" height="760" ${c ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"><canvas width="760" height="760"></canvas></div>`;
+  const T = (a, e) => L === 'ar' ? a : e, cta = `<a class="bz-b" href="${SITE.app}?start=register-merchant" target="_blank" rel="noopener">${T('سجّل كتاجر', 'Sign up as a merchant')}</a>`;
+  const obj = (k, alt, c = '') => { const [n, s] = N[k.split('-')[0]] || [25, 760]; return `<div class="ob-o ${c}" data-k="${k}" data-n="${n}" role="img" aria-label="${alt}"><img src="@/new/ob/${k}/${String(n >> 1).padStart(2, '0')}.webp" alt="" width="${s}" height="${s}" ${c ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"><canvas width="${s}" height="${s}"></canvas></div>` };
   const S = [
-    ['shop', T('محل', 'A shop'), T('انشر الأوردر من محلك', 'Post the order from your shop'), T('أقرب مندوب ليك يوافق عليه وييجي ياخده', 'The nearest courier accepts it and comes for it'), '', ''],
-    ['parcel', T('كرتونة شحن', 'A parcel'), `${n(R.ship)} ${egp} ${T(`لحد ${R.baseKg} كيلو`, `up to ${R.baseKg} kg`)}`, T(`وكل كيلو زيادة ${R.extraKg} جنيه، لحد ${R.maxKg} كيلو`, `Then ${R.extraKg} EGP for each extra kg, up to ${R.maxKg} kg`), 'shipping-calculator.html', T('احسب الشحن', 'Price a shipment')],
-    ['pin', T('دبوس على خريطة', 'A pin on a map'), T('تابعه على الخريطة', 'Follow it on the map'), T('وابعت لعميلك لينك يشوف منه الأوردر فين', 'And send your customer a link to follow it too'), 'coverage.html', T('بنوصّل فين', 'Coverage')],
-    ['money', T('فلوس', 'Money'), T('فلوسك كاش أو تحويل', 'Paid in cash or by transfer'), T('كاش وقت الاستلام، أو تحويل بعد التسليم', 'Cash at pickup, or a transfer after delivery'), '', ''],
-    ['phone-' + L, T('تطبيق أوردرجي', 'The ORDERGY app'), T('كل أوردراتك قدامك', 'All your orders in one place'), T('الأوردرات والحسابات والمندوب، من موبايلك', 'Orders, accounts and your courier, from your phone'), '', '']];
-  const F = [[T('الأوردر المستعجل VIP', 'An urgent VIP order'), `${n(R.vip)} ${egp}`], [T('المرتجع فوق التوصيل', 'Return fee on top of delivery'), `${n(R.returnFee)} ${egp}`], [T('الإلغاء قبل ما مندوب يوافق', 'Cancelling before a courier accepts'), T('من غير رسوم', 'No charge')], [T('الإلغاء بعد ما يوافق', 'Cancelling after that'), `${n(R.fine)} ${egp}`], [T('أقصى قيمة للشحنة', 'Highest shipment value'), `${n(R.maxValue)} ${egp}`], [T('المواعيد', 'Hours'), T('8 الصبح لـ11 بالليل', '8 am to 11 pm')]];
-  return `<div class="bz ob"><section class="ob-w" aria-label="${T('رحلة الأوردر', 'The order journey')}"><div class="ob-p"><div class="ob-k"><svg class="ob-c" aria-hidden="true"><path/><path/></svg><div class="ob-h"><div class="ob-t in"><h1>${T('من محلك لباب عميلك', 'From your shop to their door')}</h1><p>${T('مندوب ييجي ياخد أوردراتك ويوصّلها في القاهرة والجيزة', 'A courier picks up your orders and delivers them across Cairo and Giza')}</p>${cta}</div>${obj('bike', T('موتوسيكل أوردرجي', 'The ORDERGY motorcycle'), 'ob-big')}</div>
-${S.map(([k, alt, h, p, l, lt]) => `<div class="ob-s"><div class="ob-t"><h2>${h}</h2><p>${p}</p>${l ? more(l, lt) : ''}</div>${obj(k, alt)}</div>`).join('')}</div></div></section>
-<section class="ob-f"><h2>${T('أرقام تهمك', 'Good to know')}</h2><dl>${F.map(([a, v]) => `<div><dt>${a}</dt><dd>${v}</dd></div>`).join('')}</dl><div class="ob-l">${more('terms.html', T('كل الشروط', 'All terms'))}${more('faq.html', T('الأسئلة الشائعة', 'Questions'))}</div></section>
-<section class="ob-e"><h2>${T('جاهز تبعت أول أوردر؟', 'Ready for your first order?')}</h2>${cta}</section>${foot(L, cta, T)}</div>`;
+    ['parcel', T('كرتونة شحن', 'A parcel'), T('سعر شحن ثابت', 'One fixed shipping price'), T('لأي مكان', 'Wherever it goes')],
+    ['money', T('فلوس', 'Money'), T('دفع مقدم من المندوب', 'Paid upfront by the courier'), T('أو تحصيل لحظي لحظة استلام العميل', 'Or collected the moment your customer receives it')],
+    ['pin', T('دبوس على خريطة', 'A pin on a map'), T('تتبع مباشر', 'Live tracking'), T('على الخريطة لايف', 'On the map, as it moves')],
+    ['inspect', T('كرتونة مفتوحة وعدسة', 'An open box and a magnifier'), T('متاح معاينة', 'Inspection available'), ''],
+    ['partial', T('كراتين استلمها العميل وكرتونة راجعة', 'Boxes kept and one box returned'), T('متاح تسليم جزئي', 'Partial delivery available'), '']];
+  return `<div class="bz ob"><section class="ob-w" aria-label="${T('مميزات أوردرجي للتجار', 'ORDERGY features for merchants')}"><div class="ob-p"><div class="ob-k"><svg class="ob-c" aria-hidden="true"><path/><path/></svg><div class="ob-h"><div class="ob-t in"><h1>${T('من بابك لباب عميلك', 'From your door to theirs')}</h1>${cta}</div>${obj('scooter-' + L, T('سكوتر أوردرجي', 'The ORDERGY scooter'), 'ob-big')}</div>
+${S.map(([k, alt, h, p]) => `<div class="ob-s"><div class="ob-t"><h2>${h}</h2>${p ? `<p>${p}</p>` : ''}</div>${obj(k, alt)}</div>`).join('')}</div></div></section>${foot(L, cta, T)}</div>`;
 };

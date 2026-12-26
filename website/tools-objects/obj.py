@@ -110,7 +110,72 @@ def bike():
     zc = (mn[2] + mx[2]) / 2; h = (s1[0] - s0[0]) * .16; xc = (s0[0] + s1[0]) / 2
     for sg in (-1, 1): text('ORDERGY', xc, (s0[1] - .001) if sg < 0 else (s1[1] + .001), zc, h, YE, .0015, 0 if sg < 0 else pi)
     text('ORDERGY', mn[0] - .001, (mn[1] + mx[1]) / 2, zc, h, YE, .0015, -pi / 2); return 1.37, 1.12
-z, R = phone(name[-2:]) if name.startswith('phone') else globals()[name]()
+def scooter():
+    bpy.ops.import_scene.gltf(filepath=D + 'hf/g/9dc0ed72.glb'); piv = bpy.data.objects.new('piv', None); S.collection.objects.link(piv); T = [o for o in S.objects if o.parent is None and o not in (root, piv)]
+    for o in T: o.parent = piv
+    piv.parent = root; piv.rotation_euler = (0, 0, pi / 2); piv.location = (-.12, 0, -.065)
+    BL, RB, RM, CH, AL = mat('bl', '#121214', .42, 0, .25), mat('rb', '#0E0E0F', .75), mat('rm', '#2A2A2E', .32, .8), mat('ch', '#E8E8EA', .14, 1), mat('al', '#8E8E93', .3, 1)
+    PT = mat('pt', '#FFB800', .22, 0, 1); PT.node_tree.nodes['Principled BSDF'].inputs['Coat Roughness'].default_value = .04
+    PB = mat('pb', '#FFB800', .22, 0, 1); N = PB.node_tree.nodes; K = PB.node_tree.links; b = N['Principled BSDF']; b.inputs['Coat Roughness'].default_value = .04
+    tc = N.new('ShaderNodeTexCoord'); tc.object = piv; sp = N.new('ShaderNodeSeparateXYZ'); K.new(tc.outputs['Object'], sp.inputs[0])
+    def mth(op, a, c): 
+        m = N.new('ShaderNodeMath'); m.operation = op
+        for q, v in enumerate((a, c)):
+            if isinstance(v, (int, float)): m.inputs[q].default_value = v
+            elif v is not None: K.new(v, m.inputs[q])
+        return m.outputs[0]
+    X, Y, Z = sp.outputs; ax = mth('ABSOLUTE', X, None); wd = mth('ADD', .035, mth('MULTIPLY', mth('SUBTRACT', Z, .60), .42)); inn = mth('LESS_THAN', ax, wd); m1 = mth('MULTIPLY', mth('MULTIPLY', inn, mth('GREATER_THAN', Z, .60)), mth('LESS_THAN', Y, -.70))
+    low = mth('LESS_THAN', Z, mth('ADD', .33, mth('MULTIPLY', mth('ADD', Y, .6), .10))); msk = mth('MAXIMUM', m1, mth('MULTIPLY', low, mth('GREATER_THAN', Y, -.55)))
+    mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; K.new(msk, mx.inputs['Factor']); mx.inputs[6].default_value = lin('#FFB800'); mx.inputs[7].default_value = lin('#121214'); K.new(mx.outputs[2], b.inputs['Base Color'])
+    A = {4: PB, 13: PT, 30: BL, 28: BL, 5: BL, 6: BL, 8: mat('st', '#161618', .5, 0, .2), 64: RB, 15: RB, 24: RB, 16: RM, 25: RM, 26: AL, 18: RM, 20: YE, 22: AL, 32: AL, 34: CH, 36: AL, 38: BL, 40: BL, 41: CH, 43: BL, 45: RB, 47: BL, 10: PT, 49: CH, 51: CH, 60: AL}
+    for o in list(S.objects):
+        if o.name.startswith('Object_') and o.type == 'MESH':
+            n = int(o.name.split('_')[1].split('.')[0])
+            if n in (62, 58): bpy.data.objects.remove(o); continue
+            if n in A: o.data.materials.clear(); o.data.materials.append(A[n])
+    bpy.context.view_layer.update()
+    # الصندوق فوق الكرسي الوراني
+    cx, bz = -.80, .865; box(cx, 0, bz, .56, .54, .46, BL, .035); box(cx, 0, bz + .455, .575, .555, .018, YE, .008); box(cx, 0, bz + .47, .585, .565, .085, BL, .035); box(cx, 0, bz + .548, .30, .05, .012, YE, .005); box(cx + .02, 0, bz - .03, .48, .36, .035, RM, .01)
+    for s in (-1, 1): box(cx + .1, s * .1, bz - .16, .03, .03, .15, RM, .006); box(cx + .16, s * .2, bz + .42, .05, .165 * 0 + .03, .07, RM, .008) if 0 else None
+    bpy.context.view_layer.update()
+    LG = mat('lgo', '#FFFFFF', .4); t = LG.node_tree.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(D + 'logo.png'); q = LG.node_tree.nodes['Principled BSDF']; LG.node_tree.links.new(t.outputs[0], q.inputs['Base Color']); LG.node_tree.links.new(t.outputs[1], q.inputs['Alpha'])
+    for x, y, r in ((cx, -.2712, 0), (cx, .2712, pi), (cx - .2812, 0, -pi / 2)): o = plate(0, 0, 0, .42, .42 * 760 / 1024, .01, 0, LG, True); o.location = (x, y, bz + .225); o.rotation_euler = (0, 0, r); o.visible_shadow = False
+    return 1.5, 1.2
+def curve(P, w, m, y=0):
+    c = bpy.data.curves.new('k', 'CURVE'); c.dimensions = '3D'; c.bevel_depth = w; c.bevel_resolution = 6; c.use_fill_caps = True; s = c.splines.new('POLY'); s.points.add(len(P) - 1)
+    for i, p in enumerate(P): s.points[i].co = (*p, 1)
+    o = bpy.data.objects.new('k', c); S.collection.objects.link(o); c.materials.append(m); o.parent = root; return o
+def carton(x, y, z, sx, sy, sz, rz=0):
+    L = [box(0, 0, 0, sx, sy, sz, KR, .016), box(0, 0, -.002, .16 * sx, sy + .006, sz + .005, YE, .016), text('ORDERGY', -.28 * sx, -sy / 2 - .002, sz * .2, .1 * sx, BK, .001)]
+    e = bpy.data.objects.new('e', None); S.collection.objects.link(e); e.parent = root; e.location = (x, y, z); e.rotation_euler = (0, 0, rz)
+    for o in L: o.parent = e
+def inspect():
+    w, d, h, k = 1.3, 1.0, .72, .035; KI = mat('ki', '#A87442', .9)
+    box(0, 0, 0, w, d, .03, KI, .005)
+    for s in (-1, 1): box(0, s * (d / 2 - k / 2), 0, w, k, h, KR, .008); box(s * (w / 2 - k / 2), 0, 0, k, d - .01, h, KR, .008)
+    def flap(s, ax, a):
+        L = .42; o = box(0, 0, 0, w - .02 if ax == 'y' else L, L if ax == 'y' else d - .02, .028, KR, .008)
+        for v in o.data.vertices: v.co = v.co + (Vector((0, s * L / 2, 0)) if ax == 'y' else Vector((s * L / 2, 0, 0)))
+        o.location = (0, s * (d / 2 - .01), h - .01) if ax == 'y' else (s * (w / 2 - .01), 0, h - .01); o.rotation_euler = (s * a, 0, 0) if ax == 'y' else (0, -s * a, 0)
+    flap(-1, 'y', -.28); flap(1, 'y', .85); flap(-1, 'x', -.3); flap(1, 'x', -.3)
+    text('ORDERGY', -.3, -d / 2 - .002, .17, .14, BK, .001); box(.3, -d / 2 - .001, .1, .34, .004, .26, WH, .001); [box(.3 - x, -d / 2 - .004, .3 - i * .055, q, .003, .022, BK, .001) for i, (q, x) in enumerate([(.26, 0), (.2, .03), (.23, .015)])]
+    TS = mat('ts', '#FFFFFF', .8); 
+    for i, (m, dx) in enumerate(((BK, 0), (TS, .01), (YE, -.01), (TS, .012), (YE, 0))): box(dx, 0, .16 + i * .115, 1.02, .78, .11, m, .045)
+    box(0, -.02, .735, .3, .2, .012, BK, .004)
+    r = .34; e = bpy.data.objects.new('e', None); S.collection.objects.link(e); e.parent = root; e.location = (.42, -.18, 1.22); e.rotation_euler = (radians(-22), radians(-38), 0); L = []
+    bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=.042, major_segments=128, minor_segments=24, rotation=(pi / 2, 0, 0)); L.append(fin(bpy.context.object, BK))
+    G = mat('gls', '#EAF6FF', .03); g = G.node_tree.nodes['Principled BSDF']; g.inputs['Alpha'].default_value = .22; L.append(cyl(0, 0, 0, r - .02, .02, G, .004, 'y')); L[-1].visible_shadow = False
+    L += [cyl(0, 0, -r - .09, .035, .12, CHR, .006), cyl(0, 0, -r - .56, .06, .48, YE, .03)]
+    for o in L: o.parent = e
+    return 1.6, 1.22
+def badge(x, y, z, m, P):
+    cyl(x, y, z, .25, .07, m, .02, 'y'); curve([(x + a, y - .045, z + b) for a, b in P], .026, WH)
+def partial():
+    carton(-.62, .1, 0, 1.0, .8, .62, .06); carton(-.56, .1, .622, .78, .62, .48, -.12); carton(.66, -.18, 0, .72, .6, .46, -.22)
+    badge(-.08, -.42, 1.02, GN, [(-.11, 0), (-.03, -.085), (.12, .085)])
+    badge(.94, -.62, .56, BK, [(.1, -.07), (.1, .02), (.07, .055), (.03, .065), (-.11, .065)]); curve([(.94 - .04, -.665, .56 + .13), (.94 - .115, -.665, .56 + .065), (.94 - .04, -.665, .56)], .026, WH); return 1.25, 1.42
+CHR = mat('chr', '#D8D8DC', .18, 1)
+z, R = phone(name[-2:]) if name.startswith('phone') else globals()[name.split('-')[0]]()
 # الاستوديو: أرضية بتاخد الضل بس، وسوفت بوكس فوق وجنب
 bpy.ops.mesh.primitive_plane_add(size=40); FL = bpy.context.object; FL.is_shadow_catcher = True
 W = bpy.data.worlds.new('w'); S.world = W; W.use_nodes = True; W.node_tree.nodes['Background'].inputs[0].default_value = (1, .99, .97, 1); W.node_tree.nodes['Background'].inputs[1].default_value = .62
@@ -118,7 +183,7 @@ def area(loc, sx, sy, p, c=(1, 1, 1)):
     l = bpy.data.lights.new('l', 'AREA'); l.shape = 'RECTANGLE'; l.size = sx; l.size_y = sy; l.energy = p; l.color = c; o = bpy.data.objects.new('l', l); S.collection.objects.link(o); o.location = loc; o.rotation_euler = (Vector((0, 0, z / 2)) - o.location).to_track_quat('-Z', 'Y').to_euler()
 area((-2.6, -2.2, 5.0), 5, 5, 215); area((4.2, -1.6, 2.2), .9, 3.6, 85); area((0, 4.2, 3.4), 4, 1.2, 110)
 cam = bpy.data.cameras.new('c'); cam.lens = 85; co = bpy.data.objects.new('c', cam); S.collection.objects.link(co); S.camera = co
-dist = R * 85 / 18 * 1.16; ta = Vector((0, 0, z * .47)); e = {'pin': .5, 'money': .42, 'parcel': .36, 'bike': .16}.get(name, .2); co.location = ta + Vector((0, -cos(e), sin(e))) * dist; co.rotation_euler = (ta - co.location).to_track_quat('-Z', 'Y').to_euler()
+dist = R * 85 / 18 * 1.16; ta = Vector((0, 0, z * .47)); e = {'pin': .5, 'money': .42, 'parcel': .36, 'bike': .16, 'scooter': .24, 'inspect': .46, 'partial': .36}.get(name.split('-')[0], .2); co.location = ta + Vector((0, -cos(e), sin(e))) * dist; co.rotation_euler = (ta - co.location).to_track_quat('-Z', 'Y').to_euler()
 S.render.engine = 'CYCLES'; c = S.cycles; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .05; c.use_denoising = True; c.max_bounces = 4; S.render.use_persistent_data = True; S.render.film_transparent = True; S.render.resolution_x = S.render.resolution_y = size; S.render.image_settings.file_format = 'PNG'; S.render.image_settings.color_mode = 'RGBA'; S.view_settings.view_transform = 'Khronos PBR Neutral'
 if len(a) > 5: S.render.threads_mode = 'FIXED'; S.render.threads = int(a[5])
 OB = [o for o in S.objects if o.type in ('MESH', 'CURVE', 'FONT') and o is not FL]; os.makedirs(os.path.dirname(out), exist_ok=True)
