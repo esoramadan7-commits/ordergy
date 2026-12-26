@@ -1,6 +1,6 @@
 // حركة الصفحة: السكرول بيحرك كل مشهد قدام ولورا، والنيل والسحاب بيتحركوا جوه الصورة الحقيقية نفسها
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], D = document.documentElement;
-const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, small = matchMedia('(max-width:820px)');
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, small = matchMedia('(max-width:734px)');
 const c01 = x => x < 0 ? 0 : x > 1 ? 1 : x, seg = (p, a, b) => { const t = c01((p - a) / (b - a)); return t * t * (3 - 2 * t) };
 const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add('on'), io.unobserve(e.target))), { threshold: .25 });
 $$('.wrap,.tx').forEach(e => io.observe(e));
