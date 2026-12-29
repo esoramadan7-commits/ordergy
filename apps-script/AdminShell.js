@@ -32,6 +32,50 @@ function adminPanelGetNav(data) {
   return {success: true, complaints: complaints, recharge: recharge, joiners: joiners, docs: docs, playLink: !!((ogSiteRead_().links || {}).googleplay)};
 }
 
+/**
+ * The owner's real net profit per day, read from the money that actually moved (never from fixed prices):
+ * + commission taken from couriers' wallets, + the platform's share of returns, + courier cancel fees, + fines that were paid
+ * - the couriers' share of those fines, - daily bonuses, - referral earnings, - contest prizes.
+ * A courier's free launch orders move no money, so they never appear here; their count and value are returned apart (waived).
+ * Commission still held on orders that are not settled yet is not profit: it is returned as pending.
+ */
+var NET_PARTS_ = ["commission", "returns", "cancelFees", "fines", "fineShares", "bonuses", "referrals", "prizes"];
+function adminNetProfit_(users, orders) {
+  var days = {}, demoOrder = {}, waived = {}, pending = 0;
+  var demo = function (id) { var u = users[String(id)]; return !!(u && bool_(u.IsDemo)); };
+  var add = function (at, part, v) { var d = cairoDay_(at); if (!d || !v) return; var r = days[d] = days[d] || {}; r[part] = (r[part] || 0) + v; };
+  orders.forEach(function (o) {
+    if (!shellRealOrder_(o, users) || demo(o.CourierID)) { demoOrder[String(o.OrderID)] = 1; return; }
+    if (String(o.CommissionStatus) === "Held") pending += num_(o.CommissionHeld) || orderPlatformFee_(o);
+    if (bool_(o.CommissionFree) && String(o.Status) === "Delivered") { var d = cairoDay_(o.DeliveredAt); if (d) { var w = waived[d] = waived[d] || {n: 0, v: 0}; w.n++; w.v += orderPlatformFee_(o); } }
+  });
+  var skip = function (userID, orderID) { return demo(userID) || !!demoOrder[String(orderID || "")]; };
+  readTable_(APP.SHEETS.LEDGER).forEach(function (l) {
+    if (skip(l.UserID, l.OrderID)) return;
+    var t = String(l.Type), ref = String(l.Reference || ""), a = Math.abs(num_(l.Amount));
+    if (t === "DEDUCT") add(l.CreatedAt, "commission", a);
+    else if (t === "RETURNFEE") add(l.CreatedAt, ref === "courier-cancel-fee" ? "cancelFees" : "returns", a);
+    else if (t === "BONUS") add(l.CreatedAt, "bonuses", -a);
+    else if (t === "TOPUP" && /^merchant-(wait|cancel)-fee-share/.test(ref)) add(l.CreatedAt, "fineShares", -a);
+  });
+  try { readTable_(APP.SHEETS.FINES).forEach(function (f) { if (String(f.Status) === "Paid" && !skip(f.UserID, f.OrderID)) add(f.ReviewedAt || f.CreatedAt, "fines", num_(f.Amount)); }); } catch (e) {}
+  try { readTable_(APP.SHEETS.REFERRALS).forEach(function (r) { if (["Accrued", "Paid"].indexOf(String(r.Status)) >= 0 && !skip(r.ReferrerID, r.OrderID)) add(r.CreatedAt, "referrals", -num_(r.Amount)); }); } catch (e) {}
+  try { ogTrfRows_().forEach(function (r) { if (/^contest:/.test(String(r.Note || "")) && ["Requested", "Done"].indexOf(String(r.Status)) >= 0 && !demo(r.UserID)) add(r.CreatedAt, "prizes", -(Number(r.Amount) || 0)); }); } catch (e) {}
+  return {
+    sum: function (list) {
+      var out = {total: 0, parts: {}, waived: {count: 0, amount: 0}, pending: round2_(pending)};
+      NET_PARTS_.forEach(function (k) { out.parts[k] = 0; });
+      list.forEach(function (d) {
+        if (days[d]) NET_PARTS_.forEach(function (k) { out.parts[k] += days[d][k] || 0; });
+        if (waived[d]) { out.waived.count += waived[d].n; out.waived.amount += waived[d].v; }
+      });
+      NET_PARTS_.forEach(function (k) { out.parts[k] = round2_(out.parts[k]); out.total += out.parts[k]; });
+      out.total = round2_(out.total); out.waived.amount = round2_(out.waived.amount);
+      return out;
+    }
+  };
+}
+
 /** Reports. data.days: 7, 30 or 90 (default 7). */
 function adminPanelGetReports(data) {
   data = data || {};
@@ -43,17 +87,18 @@ function adminPanelGetReports(data) {
   var users = usersById_();
   var perDay = {};
   days.forEach(function (d) { perDay[d] = {created: 0, delivered: 0}; });
-  var st = {Delivered: 0, Returned: 0, Cancelled: 0, Active: 0}, prevCreated = 0, created = 0;
+  var st = {Delivered: 0, Returned: 0, Cancelled: 0, CancelledFine: 0, Active: 0}, prevCreated = 0, created = 0;
   var collected = 0, settled = 0, delivFees = 0;
-  var merch = {}, cour = {};
-  readTable_(APP.SHEETS.ORDERS).forEach(function (o) {
+  var merch = {}, cour = {}, orders = readTable_(APP.SHEETS.ORDERS), fined = {};
+  try { readTable_(APP.SHEETS.FINES).forEach(function (f) { if (String(f.Type) === "CANCEL_AFTER_ACCEPT" && String(f.Status) !== "Reversed") fined[String(f.OrderID)] = 1; }); } catch (e) {}
+  orders.forEach(function (o) {
     if (!shellRealOrder_(o, users)) return;
     var cd = cairoDay_(o.CreatedAt);
     if (cd && prevDays[cd]) prevCreated++;
     if (cd && perDay[cd]) {
       perDay[cd].created++; created++;
       var s = String(o.Status);
-      if (s === "Delivered") st.Delivered++; else if (s === "Returned") st.Returned++; else if (s === "Cancelled") st.Cancelled++; else st.Active++;
+      if (s === "Delivered") st.Delivered++; else if (s === "Returned") st.Returned++; else if (s === "Cancelled") { st.Cancelled++; if (fined[String(o.OrderID)]) st.CancelledFine++; } else st.Active++;
     }
     var dd = String(o.Status) === "Delivered" ? cairoDay_(o.DeliveredAt) : "";
     if (dd && perDay[dd]) {
@@ -87,12 +132,15 @@ function adminPanelGetReports(data) {
       else if (String(r.Status) === "ManualReview") topReview++;
     });
   } catch (e) {}
+  var profit = adminNetProfit_(users, orders), net = profit.sum(days);
+  net.previous = profit.sum(Object.keys(prevDays)).total;
   var deliveredN = st.Delivered, closed = st.Delivered + st.Returned;
   return {
     success: true, days: n, from: first, to: days[days.length - 1],
-    orders: {created: created, previous: prevCreated, delivered: st.Delivered, returned: st.Returned, cancelled: st.Cancelled, active: st.Active,
+    orders: {created: created, previous: prevCreated, delivered: st.Delivered, returned: st.Returned, cancelled: st.Cancelled, cancelledFine: st.CancelledFine, active: st.Active,
       deliveredRate: closed ? Math.round(st.Delivered * 100 / closed) : null},
-    perDay: days.map(function (d) { return {day: d, created: perDay[d].created, delivered: perDay[d].delivered}; }),
+    net: net,
+    perDay: days.map(function (d) { return {day: d, created: perDay[d].created, delivered: perDay[d].delivered, net: profit.sum([d]).total}; }),
     cash: {collected: round2_(collected), settled: round2_(settled), remaining: round2_(collected - settled)},
     topups: {count: topCount, amount: round2_(topSum), review: topReview},
     topMerchants: Object.keys(merch).map(function (k) { return merch[k]; }).sort(function (a, b) { return b.orders - a.orders || b.value - a.value; }).slice(0, 5)
