@@ -3800,7 +3800,7 @@ function merchantPublicOrder_(o, couriers, trips) {
     CourierName: courier ? courier.Name : "",
     CourierID: o.CourierID || "",
     CourierPhoto: courier ? String(courier.PhotoURL || "") : "",
-    CourierChange: (function(){try{var lg_=courierChangeLogRead_(o.OrderID);return lg_.length?lg_[lg_.length-1]:null}catch(e){return null}})(),
+    CourierChange: courierChangeView_(o, couriers),
     CourierChangeAllowed: courierChangeAllowed_(o),
     CourierPhone: courier ? (function(){try{var d_=courierDossierRead_(courier.UserID)||{};var ty_=String((d_.vehicle||{}).type||"");return courierVehicleLight_(ty_)?"":courier.Phone}catch(e){return courier.Phone}})() : "",
     SettlementMethod: o.SettlementMethod || "",
@@ -10581,9 +10581,16 @@ function courierChangeLogRead_(orderID) {
     return [];
   }
 }
-function courierChangeAllowed_(o) {
-  const st = String((o || {}).Status || "");
-  return (st === "New" || st === "Assigned") && !String((o || {}).PickedUpAt || "");
+/** The merchant never picks or swaps couriers by hand (Esraa, 2026-12-29): a courier changes only through the couriers' own switch. */
+function courierChangeAllowed_(o) { return false; }
+/** What the order details and the tracking page draw as "the courier changed": the last recorded change, or a finished return switch. null when nothing changed. */
+function courierChangeView_(o, users) {
+  try {
+    const lg = courierChangeLogRead_(o.OrderID), p = returnTransferRecord_(o);
+    if (!(p && p.state === "Committed")) return lg.length ? lg[lg.length - 1] : null;
+    const by = users || usersById_(), a = by[String(p.sourceID)] || {}, b = by[String(p.targetID)] || {};
+    return { at: p.committedAt || "", fromID: String(p.sourceID || ""), fromName: String(a.Name || p.sourceName || ""), fromPhoto: String(a.PhotoURL || ""), toID: String(p.targetID || ""), toName: String(b.Name || p.targetName || ""), toPhoto: String(b.PhotoURL || ""), reason: "" };
+  } catch (e) { return null; }
 }
 function merchantCourierChoices(data) {
   data = data || {};
@@ -10610,7 +10617,7 @@ function merchantCourierChoices(data) {
     currentName: cur ? String(cur.Name || "") : "",
     currentPhoto: cur ? String(cur.PhotoURL || "") : "",
     history: history.slice(-10),
-    couriers: list
+    couriers: courierChangeAllowed_(o) ? list : []
   };
 }
 function merchantChangeCourier(data) {
