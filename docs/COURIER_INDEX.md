@@ -109,7 +109,7 @@
 | 625 | style | ogn-css | 2238 | 0 | 0 | 5 |  |
 | 625 | script | ogCrPro26 | 19818 | 4 | 0 | 0 | esc, call, ico, when, dayName, skel, empty, close, sheet, store, load, avOn, avPaint, avCl |
 | 697 | script | ogHdrAddr26js | 1945 | 1 | 0 | 0 | paint |
-| 704 | script | ogDs26 | 22310 | 1 | 0 | 215 | tiles, bot, cnt, htabs, pill |
+| 704 | script | ogDs26 | 22541 | 1 | 0 | 215 | tiles, bot, cnt, htabs, zk, pill |
 | 767 | style | ogFx26css | 1916 | 0 | 0 | 31 |  |
 | 768 | script | ogFx26js | 2154 | 0 | 0 | 0 | clear, apply, look |
 | 774 | script | ogTop26 | 2173 | 1 | 0 | 15 | bd, close, open |
