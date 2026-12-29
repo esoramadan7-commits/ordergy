@@ -7,7 +7,7 @@
 | 5 | script | - | 59522 | 0 | 0 | 0 | el, unlock |
 | 7 | script | - | 449 | 0 | 0 | 0 |  |
 | 9 | script | - | 1438 | 0 | 1 | 0 | start, one, scan |
-| 11 | script | - | 198497 | 9 | 0 | 11 | courierEsc, courierMoneyHtml_, ogPl_, ogTripName_, courierMoney, courierToastMessage, cour |
+| 11 | script | - | 198449 | 9 | 0 | 11 | courierEsc, courierMoneyHtml_, ogPl_, ogTripName_, courierMoney, courierToastMessage, cour |
 | 21 | script | - | 1964 | 0 | 1 | 0 | toast, legacy, add, sch |
 | 23 | script | - | 2141 | 0 | 0 | 0 | courierRecordNotice_, courierRecordRead_, courierRecordUpload_ |
 | 25 | script | - | 6393 | 0 | 0 | 0 | ogStBody_, ogStTitle_, ogStGo_, courierPickupSettlement_, courierResumePickupSettlement_ |
@@ -156,8 +156,8 @@
 | 1160 | script | ogPickPrefetch | 1329 | 1 | 0 | 0 | tripOf |
 | 1163 | script | ogLivePush | 1384 | 0 | 0 | 0 | run |
 | 1170 | script | ogSwitch | 26143 | 1 | 0 | 3 | css, mem, list, byId, fresh, old, exp, cur, step, left, trip, asking, spread, close, pill, |
-| 1255 | script | ogOfferCard | 12872 | 0 | 0 | 38 |  |
-| 1274 | script | ogCash | 316 | 0 | 0 | 0 |  |
-| 1275 | style | ogWorkMapCss | 2451 | 0 | 0 | 0 |  |
-| 1280 | script | ogWorkMapJs | 4951 | 2 | 0 | 0 | lib, ords, zones, km, pick, msg, draw, load, close, key |
-| 1300 | script | ogTripEnd | 1164 | 1 | 0 | 0 | T, over, scan |
+| 1255 | script | ogOfferCard | 15538 | 0 | 0 | 53 |  |
+| 1278 | script | ogCash | 316 | 0 | 0 | 0 |  |
+| 1279 | style | ogWorkMapCss | 2451 | 0 | 0 | 0 |  |
+| 1284 | script | ogWorkMapJs | 4951 | 2 | 0 | 0 | lib, ords, zones, km, pick, msg, draw, load, close, key |
+| 1304 | script | ogTripEnd | 1164 | 1 | 0 | 0 | T, over, scan |
