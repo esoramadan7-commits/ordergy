@@ -222,6 +222,7 @@ function complaintGet_(id) {
 /** The admin opened a complaint: its owner sees "تمت المراجعة", even before any reply. The first opening counts. */
 function adminComplaintOpen(data) {
   data = data || {};
+  crmPass_("help");
   authRequireSession_(data.token, "admin");
   ensureColumns_(APP.SHEETS.COMPLAINTS, ["SeenAt", "ThreadJSON"]);
   return withLock_(function () {
@@ -236,6 +237,7 @@ function adminComplaintOpen(data) {
 /** The admin reply from the dashboard. It lands in the complaint page of the courier or the merchant at once. close = also mark it solved. */
 function adminComplaintReply(data) {
   data = data || {};
+  crmPass_("help");
   authRequireSession_(data.token, "admin");
   var text = cleanText_(data.text, 500);
   if (!text) throw new Error("اكتب الرد.");
@@ -354,7 +356,7 @@ var ADM_READS_ = {adminPanelGetNav: 1, adminPanelGetReports: 1, adminPanelGetCou
   adminPanelGetActionRequired: 1, adminPanelGetGroupLinks: 1, adminPanelAiKeyStatus: 1, adminPanelMailKeyStatus: 1, adminReferralFeed8: 1, adminPanelGetDash: 1, adminPanelGetTable: 1};
 function adminPanelGetMany(data) {
   data = data || {};
-  authRequireSession_(data.token, "admin");
+  var crmMe = crmUser_(data);
   var g = (function () { return this; })() || globalThis, prev = ogReadScope211_;
   ogReadScope211_ = {};
   try {
@@ -362,7 +364,9 @@ function adminPanelGetMany(data) {
       var n = String((c && c.n) || "");
       try {
         if (ADM_READS_[n] !== 1 || typeof g[n] !== "function") throw new Error("Call not allowed: " + n);
+        if (!crmReadOk_(crmMe.job, n)) throw new Error("القسم ده مش ضمن صلاحياتك.");
         var d = (c && c.d) || {}; d.token = data.token;
+        crmPass_(CRM_READS_[n] || "");
         return {ok: 1, r: g[n](d)};
       } catch (e) { return {ok: 0, e: String((e && e.message) || e)}; }
     }));
@@ -414,7 +418,7 @@ function adminPanelGetDocReviews(data) {
   });
   return {success: true, couriers: list};
 }
-function adminPanelGetCourierProfile(data) {
+function adminPanelGetCourierProfile(data) { crmPass_("tms");
   authRequireSession_((data || {}).token, "admin");
   var u = authFindUserByID_(String((data || {}).userID || ""));
   if (!u || String(u.Role) !== "courier") throw new Error("المندوب غير موجود.");
@@ -429,7 +433,7 @@ function adminPanelGetCourierProfile(data) {
     vehicle: {type: String(v.type || ""), brand: String(v.brand || ""), model: String(v.model || ""), year: String(v.year || ""), color: String(v.color || ""), plate: String(v.plate || "")},
     docs: L};
 }
-function adminPanelGetDocImage(data) {
+function adminPanelGetDocImage(data) { crmPass_("tms");
   authRequireSession_((data || {}).token, "admin");
   var u = authFindUserByID_(String((data || {}).userID || ""));
   if (!u || String(u.Role) !== "courier") throw new Error("المندوب غير موجود.");
@@ -459,7 +463,7 @@ function docNotify_(u, key, act, note) {
     ogSigQueue_([u.UserID]);
   } catch (e) { /* the review itself is already saved */ }
 }
-function adminPanelReviewDoc(data) {
+function adminPanelReviewDoc(data) { crmPass_("tms");
   authRequireSession_((data || {}).token, "admin");
   data = data || {};
   var key = String(data.key || ""), act = String(data.action || "");
@@ -518,6 +522,7 @@ function adminPanelGetWaitlist(data) {
 }
 
 function adminComplaintFile(data) {
+  crmPass_("help");
   authRequireSession_((data || {}).token, "admin");
   var id = String((data || {}).fileId || "");
   if (!/^[A-Za-z0-9_-]{10,}$/.test(id)) throw new Error("\u0645\u0644\u0641 \u063a\u064a\u0631 \u0635\u062d\u064a\u062d.");
