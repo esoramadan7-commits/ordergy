@@ -70,3 +70,4 @@
 | 2026-12-26 23:36 | عداد الانطلاق في التطبيق | 80د 55ث |
 | 2026-12-29 13:18 | Admin dashboard redesign: audit + prototype | 31د 15ث |
 | 2026-12-29 14:51 | Admin dashboard phase 3: apply to all pages | 20د 38ث |
+| 2026-12-29 21:04 | CRM: apply approved design to the real admin | 72د 3ث |
