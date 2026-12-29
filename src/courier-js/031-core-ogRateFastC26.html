@@ -253,7 +253,7 @@ function ntMark(ixs){var a=ntLoad(),ids=[];ixs.forEach(function(i){if(a[i]){a[i]
 /* a tap always ends somewhere: the order itself, the trip, the open offers, or a clear message */
 var NG=0;
 function ntFind(id,tid){var ts=((window.courierState||{}).trips||{}).trips||[],f=null;ts.forEach(function(t){if(!f&&(tid&&String(t.tripID)===tid||id&&(t.orders||[]).some(function(o){return String(o.OrderID)===id})))f=t});return f}
-function ntGo(e,id){id=String(id||"");var tid=String(e.tripID||""),cs=window.courierState||{},k=++NG,asked=0;
+window.ogNtGo=ntGo;function ntGo(e,id){id=String(id||"");var tid=String(e.tripID||""),cs=window.courierState||{},k=++NG,asked=0;
  if(e.proof){try{var pk=ntKey().replace("og_cnotif240_","og_pfrd_"),rd=JSON.parse(localStorage.getItem(pk)||"{}")||{};rd[String(e.orderID)]=1;localStorage.setItem(pk,JSON.stringify(rd))}catch(x){}return window.__ogN246open&&__ogN246open(e)}
  if(!id&&!tid){cs.tripTop26=e.k==="new"?"avail":ntFind0()?"live":"hist";cs.tripSection227=cs.tripTop26==="hist"?"done":"active";return courierTab("trips")}
  function show(){var t=ntFind(e.k==="trip"&&tid?"":id,tid)||ntFind(id,"");if(!t)return 0;var on=t.status==="Active";cs.tripTop26=on?"live":"hist";cs.tripSection227=on?"active":"done";courierTab("trips");try{if(e.k==="trip"||!id){on?window.ogRouteOpen&&ogRouteOpen(t.tripID,2):window.ogTripDet_&&ogTripDet_(t.tripID)}else ogc3Det(id)}catch(x){}return 1}

@@ -1561,7 +1561,7 @@ function authSendEmailOTP_(email, code, purpose, bindPhone) {
     '<div style="font-size:32px;letter-spacing:8px;font-weight:bold;text-align:center;background:#FFF4D8;padding:20px;border-radius:12px">' + code + '</div>' +
     (magicUrl ? '<p style="text-align:center;margin:18px 0"><a href="' + magicUrl + '" style="display:inline-block;background:#111;color:#fff;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 28px;border-radius:12px">اضغط هنا لفتح ORDERGY وإدخال الكود تلقائيًا</a></p><p style="color:#777;font-size:12px;text-align:center">الرابط يعمل مرة واحدة فقط ولمدة ' + APP.AUTH.OTP_EXPIRY_MINUTES + ' دقائق.</p>' : '') +
     '<p style="color:#777;font-size:13px">الكود صالح لمدة ' + APP.AUTH.OTP_EXPIRY_MINUTES + ' دقائق. لا تشاركه مع أي شخص.</p></div>';
-  MailApp.sendEmail(email, subject, intro + "\n" + code + (magicUrl ? "\n\nأو افتح الرابط (يعمل مرة واحدة): " + magicUrl : ""), {htmlBody: html, name: "ORDERGY"});
+  ogMailSend_(email, subject, intro + "\n" + code + (magicUrl ? "\n\nأو افتح الرابط (يعمل مرة واحدة): " + magicUrl : ""), html);
 }
 
 // ---- One-tap verification link: single-use, short-lived, bound to the pending code ----

@@ -9,7 +9,7 @@ function start(o = {}) {
   let off = o.off || 0, holder = 0, waiters = [], onSig = [], n = 0; const now = () => Date.now() + off;
   const cell = (s, c, v) => { if (v && v.__d) return v; if (typeof v !== 'string') return v; if (v[0] === "'") return v.slice(1); if ((T.fmt[s] || {})[c] === '@') return v; if (/^\s*-?\d+(\.\d+)?\s*$/.test(v) && v.trim().length < 16) return Number(v); if (/^(true|false)$/i.test(v)) return v.toLowerCase() === 'true'; if (/^\d{4}-\d\d-\d\d$/.test(v)) return { __d: new Date(v + 'T00:00:00+02:00').toISOString() }; if (/^\d{1,2}:\d\d$/.test(v)) return { __d: '1899-12-30T' + v.padStart(5, '0') + ':00.000Z' }; return v };
   const dim = s => { const R = T.sheets[s]; let r = R.length; while (r && R[r - 1].every(c => c === '' || c === undefined)) r--; let w = 0; for (let i = 0; i < r; i++) for (let k = R[i].length; k > w; k--) if (R[i][k - 1] !== '' && R[i][k - 1] !== undefined) { w = k; break } return [r, w] };
-  const net = q => { T.urls.push(q); const u = q.url, ok = (b, c = 200) => ({ code: c, body: typeof b === 'string' ? b : JSON.stringify(b) });
+  const net = q => { T.urls.push(q); const u = q.url, ok = (b, c = 200) => ({ code: c, body: typeof b === 'string' ? b : JSON.stringify(b) }); if (T.net) { const r = T.net(q); if (r) return r }
     if (o.net) { const r = o.net(q); if (r) return r }
     if (/fcm\.googleapis/.test(u)) { const m = JSON.parse(q.payload).message; T.push.push({ at: Date.now(), token: m.token, ...m.data, message: m }); return ok({ name: 'x' }) }
     if (/firebasedatabase/.test(u)) { const p = u.replace(/^https:\/\/[^/]+\//, '').replace(/\.json.*/, ''), v = q.payload ? JSON.parse(q.payload) : null; T.sig.push({ at: Date.now(), path: p, v }); onSig.forEach(f => f(p, v)); return ok(v || {}) }

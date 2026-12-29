@@ -228,7 +228,7 @@ function ogAdmKeep_(t){try{t?localStorage.setItem('ORDERGY_ADMIN_TOKEN',t):local
 (function(){var t='';try{t=localStorage.getItem('ORDERGY_ADMIN_TOKEN')||''}catch(e){}if(t.length<40)return;document.getElementById('loginBox').classList.add('hidden');var go=function(){TOKEN=t;ogRegisterPush_(TOKEN,'admin');document.getElementById('app').classList.remove('hidden');load()};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',function(){setTimeout(go,0)}):setTimeout(go,0)})();
 function esc(v){return String(v==null?'':v).replace(/&/g,'\x26amp;').replace(/</g,'\x26lt;').replace(/>/g,'\x26gt;').replace(/"/g,'\x26quot;').replace(/'/g,'\x26#39;')}
 /* Fast dashboard: every section is read ahead in one server call and kept, so it opens at once; a newer copy replaces it quietly. */
-var AC={},AI={},AQ=null,AL={},AR_=/^(adminPanelGet(Nav|Reports|Couriers|Merchants|Complaints|Contests|Recharges|Joiners|DocReviews|Waitlist|SiteData|Speed|Referrals|RatingComments|Orders|ActionRequired|GroupLinks)|adminPanelBonusList|adminPanelAiKeyStatus|adminReferralFeed8)$/,ACT=0;
+var AC={},AI={},AQ=null,AL={},AR_=/^(adminPanelGet(Nav|Reports|Couriers|Merchants|Complaints|Contests|Recharges|Joiners|DocReviews|Waitlist|SiteData|Speed|Referrals|RatingComments|Orders|ActionRequired|GroupLinks)|adminPanelBonusList|adminPanelAiKeyStatus|adminPanelMailKeyStatus|adminReferralFeed8)$/,ACT=0;
 function acKey(fn,d){var o={};Object.keys(d||{}).sort().forEach(function(k){if(k!=='token')o[k]=d[k]});return fn+JSON.stringify(o)}
 function acSave(){clearTimeout(ACT);ACT=setTimeout(function(){try{TOKEN?localStorage.setItem('ORDERGY_ADMIN_SNAP',JSON.stringify(AC)):localStorage.removeItem('ORDERGY_ADMIN_SNAP')}catch(e){}},600)}
 try{if((localStorage.getItem('ORDERGY_ADMIN_TOKEN')||'').length>=40)AC=JSON.parse(localStorage.getItem('ORDERGY_ADMIN_SNAP')||'{}')||{};Object.keys(AC).forEach(function(k){AC[k].t=0})}catch(e){AC={}}
@@ -837,6 +837,18 @@ c.innerHTML='<div class="nv-ct"><div class="nv-h">النسخة الاحتياط�
 sec.appendChild(c);show();if(!last&&!msg)call('adminBackupStatus',{},got,function(){});
 c.querySelector('#ogBkBtn').onclick=function(){var b=this;b.disabled=true;msg='باخد النسخة…';show();call('adminBackupRun',{force:true},function(r){b.disabled=false;msg='';got(r)},function(m){b.disabled=false;msg='❌ '+m;show()})}}
 setInterval(put,1500)})();</script>
+<script id="ogMailKey29">(function(){
+/* Settings card: the free Brevo key, so the sign-in codes do not stop at Google's daily limit. */
+function put(){var sec=document.getElementById('nvs-settings');if(!sec||document.getElementById('ogMailKeyCard')||!TOKEN)return;
+var c=document.createElement('div');c.className='nv-card';c.id='ogMailKeyCard';c.style.marginTop='14px';
+c.innerHTML='<div class="nv-ct"><div class="nv-h">إيميلات الأكواد (Brevo مجاني، 300 في اليوم)</div></div><p style="color:#555;font-size:15px;line-height:1.9;margin:0 0 10px">اعمل حساب على brevo.com، وأكد إيميلك من Senders، وخد المفتاح من SMTP & API ← API Keys والصقه هنا. لو Brevo وقفت، الإيميلات بترجع تتبعت من جوجل لوحدها.</p><div id="ogMailKeySt" role="status" style="font-size:14.5px;margin-bottom:8px;color:#777">بشوف الحالة…</div><input id="ogMailKeyIn" class="ltr" type="password" autocomplete="off" aria-label="مفتاح Brevo" placeholder="xkeysib-…" style="width:100%;box-sizing:border-box;margin-bottom:8px"><div style="display:flex;gap:8px;direction:rtl;justify-content:flex-end"><button type="button" class="nv-btn" id="ogMailKeyDel" hidden style="background:#fff;color:#b91c1c;border:1px solid #e5e5e5">امسح المفتاح</button><button type="button" class="nv-btn" id="ogMailKeyBtn">حفظ وتجربة</button></div>';
+sec.appendChild(c);var st=c.querySelector('#ogMailKeySt'),inp=c.querySelector('#ogMailKeyIn'),b=c.querySelector('#ogMailKeyBtn'),d=c.querySelector('#ogMailKeyDel');
+function show(r){d.hidden=!(r&&r.saved);st.style.color=r&&r.saved?(r.error?'#b45309':'#15803d'):'#777';st.textContent=!(r&&r.saved)?'⚪ مفيش مفتاح لسه، الأكواد بتتبعت من جوجل':r.error?'⚠️ آخر محاولة من Brevo فشلت ('+r.error+') والإيميل اتبعت من جوجل':'✅ شغال من '+r.sender+' (المفتاح آخره ****'+r.tail+')'}
+function bad(m){b.disabled=d.disabled=false;st.textContent='❌ '+m;st.style.color='#b91c1c'}
+function save(k){b.disabled=d.disabled=true;st.style.color='#777';st.textContent=k?'بجرب المفتاح…':'بمسح…';run('adminPanelMailKeySave',{token:TOKEN,key:k},function(r){b.disabled=d.disabled=false;inp.value='';show(r)},bad)}
+run('adminPanelMailKeyStatus',{token:TOKEN},show,bad);
+b.onclick=function(){var k=inp.value.trim();k?save(k):bad('الصق المفتاح الأول')};d.onclick=function(){save('')}}
+setInterval(put,1500);})();</script>
 <script id="ogAiKey26">(function(){
 /* Settings card: paste the free Gemini key for the smart assistant. */
 function put(){var sec=document.getElementById('nvs-settings');if(!sec||document.getElementById('ogAiKeyCard')||!TOKEN)return;
