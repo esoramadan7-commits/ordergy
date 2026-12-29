@@ -680,7 +680,7 @@ function ogTrfActionItems_(){
   return ogTrfRows_().filter(function(r){ return String(r.Status)==="Requested"; }).map(function(r){
     return {id:String(r.RequestID), source:"transfer", severity:"high",
       title:"طلب تحويل: " + String(r.Name||r.UserID) + " (" + (String(r.Role)==="courier"?"مندوب":"تاجر") + ")",
-      detail:(Number(r.Amount)||0) + " ج · " + (String(r.Method)==="instapay"?"InstaPay ":"محفظة ") + String(r.Account||"-") + (r.Note ? " · " + String(r.Note) : ""),
+      detail:(Number(r.Amount)||0) + " ج · " + (String(r.Method)==="instapay"?"InstaPay ":"محفظة ") + String(r.Account||"-") + (r.Note ? " · " + String(r.Note).replace(/^(contest:\S+ · |referral: ?)/, "") : ""),
       ageMin:Math.max(0, Math.round((now - Date.parse(String(r.CreatedAt||"")))/60000)),
       copy:String(r.Account||""), action:{label:"تم التحويل", fn:"trfdone", args:[String(r.RequestID), String(r.Account||""), Number(r.Amount)||0]}};
   });
