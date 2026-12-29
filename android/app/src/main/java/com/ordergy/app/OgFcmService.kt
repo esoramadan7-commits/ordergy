@@ -28,14 +28,16 @@ class OgFcmService : FirebaseMessagingService() {
         val ev = m.data["eventId"] ?: ""
         val tag = if (ev.isEmpty()) System.currentTimeMillis().toString() else ev
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        // money sent or received: the approved cash sound; everything else keeps the phone's own sound
+        // money sent or received: the approved cash sound; everything else: the ORDERGY notification sound.
+        // A channel's sound can't be changed once it exists, so the orders channel has a new id and the old one is removed.
         val cash = m.data["sound"] == "cash"
-        val ch = if (cash) "og_cash" else "og"
-        val snd = Uri.parse("android.resource://$packageName/${R.raw.og_cash}")
+        val ch = if (cash) "og_cash" else "og_orders"
+        val snd = Uri.parse("android.resource://$packageName/${if (cash) R.raw.og_cash else R.raw.og_notify}")
+        if (Build.VERSION.SDK_INT >= 26) nm.deleteNotificationChannel("og")
         if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(ch, getString(if (cash) R.string.ch_money else R.string.ch_orders), NotificationManager.IMPORTANCE_HIGH).apply {
-            if (cash) setSound(snd, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build())
+            setSound(snd, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build())
         })
         val pi = PendingIntent.getActivity(this, tag.hashCode(), Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("ogOrder", m.data["orderId"] ?: "").putExtra("ogOpen", m.data["open"] ?: ""), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        nm.notify(tag, 1, NotificationCompat.Builder(this, ch).apply { if (cash) setSound(snd) }.setSmallIcon(R.mipmap.ic_launcher).setContentTitle(title).setContentText(body).setAutoCancel(true).setContentIntent(pi).build())
+        nm.notify(tag, 1, NotificationCompat.Builder(this, ch).setSound(snd).setSmallIcon(R.mipmap.ic_launcher).setContentTitle(title).setContentText(body).setAutoCancel(true).setContentIntent(pi).build())
     }
 }
