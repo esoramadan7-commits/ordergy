@@ -156,7 +156,7 @@
 | 1160 | script | ogPickPrefetch | 1329 | 1 | 0 | 0 | tripOf |
 | 1163 | script | ogLivePush | 1384 | 0 | 0 | 0 | run |
 | 1170 | script | ogSwitch | 26143 | 1 | 0 | 3 | css, mem, list, byId, fresh, old, exp, cur, step, left, trip, asking, spread, close, pill, |
-| 1255 | script | ogOfferCard | 15538 | 0 | 0 | 53 |  |
+| 1255 | script | ogOfferCard | 17206 | 0 | 0 | 54 |  |
 | 1278 | script | ogCash | 316 | 0 | 0 | 0 |  |
 | 1279 | style | ogWorkMapCss | 2451 | 0 | 0 | 0 |  |
 | 1284 | script | ogWorkMapJs | 4951 | 2 | 0 | 0 | lib, ords, zones, km, pick, msg, draw, load, close, key |

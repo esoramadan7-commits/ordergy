@@ -43,7 +43,8 @@ var NET_PARTS_ = ["commission", "returns", "cancelFees", "fines", "fineShares", 
 function adminNetProfit_(users, orders) {
   var days = {}, demoOrder = {}, waived = {}, pending = 0;
   var demo = function (id) { var u = users[String(id)]; return !!(u && bool_(u.IsDemo)); };
-  var add = function (at, part, v) { var d = cairoDay_(at); if (!d || !v) return; var r = days[d] = days[d] || {}; r[part] = (r[part] || 0) + v; };
+  var moves = [];   // the same amounts one by one (time, part, value, order, person), for the filters of the home page
+  var add = function (at, part, v, orderID, userID) { var d = cairoDay_(at); if (!d || !v) return; moves.push([at, part, v, String(orderID || ""), String(userID || "")]); var r = days[d] = days[d] || {}; r[part] = (r[part] || 0) + v; };
   orders.forEach(function (o) {
     if (!shellRealOrder_(o, users) || demo(o.CourierID)) { demoOrder[String(o.OrderID)] = 1; return; }
     if (String(o.CommissionStatus) === "Held") pending += num_(o.CommissionHeld) || orderPlatformFee_(o);
@@ -53,15 +54,16 @@ function adminNetProfit_(users, orders) {
   readTable_(APP.SHEETS.LEDGER).forEach(function (l) {
     if (skip(l.UserID, l.OrderID)) return;
     var t = String(l.Type), ref = String(l.Reference || ""), a = Math.abs(num_(l.Amount));
-    if (t === "DEDUCT") add(l.CreatedAt, "commission", a);
-    else if (t === "RETURNFEE") add(l.CreatedAt, ref === "courier-cancel-fee" ? "cancelFees" : "returns", a);
-    else if (t === "BONUS") add(l.CreatedAt, "bonuses", -a);
-    else if (t === "TOPUP" && /^merchant-(wait|cancel)-fee-share/.test(ref)) add(l.CreatedAt, "fineShares", -a);
+    if (t === "DEDUCT") add(l.CreatedAt, "commission", a, l.OrderID, l.UserID);
+    else if (t === "RETURNFEE") add(l.CreatedAt, ref === "courier-cancel-fee" ? "cancelFees" : "returns", a, l.OrderID, l.UserID);
+    else if (t === "BONUS") add(l.CreatedAt, "bonuses", -a, "", l.UserID);
+    else if (t === "TOPUP" && /^merchant-(wait|cancel)-fee-share/.test(ref)) add(l.CreatedAt, "fineShares", -a, l.OrderID, l.UserID);
   });
-  try { readTable_(APP.SHEETS.FINES).forEach(function (f) { if (String(f.Status) === "Paid" && !skip(f.UserID, f.OrderID)) add(f.ReviewedAt || f.CreatedAt, "fines", num_(f.Amount)); }); } catch (e) {}
-  try { readTable_(APP.SHEETS.REFERRALS).forEach(function (r) { if (["Accrued", "Paid"].indexOf(String(r.Status)) >= 0 && !skip(r.ReferrerID, r.OrderID)) add(r.CreatedAt, "referrals", -num_(r.Amount)); }); } catch (e) {}
-  try { ogTrfRows_().forEach(function (r) { if (/^contest:/.test(String(r.Note || "")) && ["Requested", "Done"].indexOf(String(r.Status)) >= 0 && !demo(r.UserID)) add(r.CreatedAt, "prizes", -(Number(r.Amount) || 0)); }); } catch (e) {}
+  try { readTable_(APP.SHEETS.FINES).forEach(function (f) { if (String(f.Status) === "Paid" && !skip(f.UserID, f.OrderID)) add(f.ReviewedAt || f.CreatedAt, "fines", num_(f.Amount), f.OrderID, f.UserID); }); } catch (e) {}
+  try { readTable_(APP.SHEETS.REFERRALS).forEach(function (r) { if (["Accrued", "Paid"].indexOf(String(r.Status)) >= 0 && !skip(r.ReferrerID, r.OrderID)) add(r.CreatedAt, "referrals", -num_(r.Amount), r.OrderID, r.ReferrerID); }); } catch (e) {}
+  try { ogTrfRows_().forEach(function (r) { if (/^contest:/.test(String(r.Note || "")) && ["Requested", "Done"].indexOf(String(r.Status)) >= 0 && !demo(r.UserID)) add(r.CreatedAt, "prizes", -(Number(r.Amount) || 0), "", r.UserID); }); } catch (e) {}
   return {
+    moves: moves,
     sum: function (list) {
       var out = {total: 0, parts: {}, waived: {count: 0, amount: 0}, pending: round2_(pending)};
       NET_PARTS_.forEach(function (k) { out.parts[k] = 0; });
@@ -349,14 +351,14 @@ function adminPanelGetJoiners(data) {
 /** Several dashboard reads in one server call: every sheet is read once, so all the sections arrive together. Reads only. */
 var ADM_READS_ = {adminPanelGetNav: 1, adminPanelGetReports: 1, adminPanelGetCouriers: 1, adminPanelGetMerchants: 1, adminPanelGetComplaints: 1, adminPanelGetContests: 1, adminPanelGetRecharges: 1, adminPanelGetJoiners: 1,
   adminPanelGetDocReviews: 1, adminPanelGetWaitlist: 1, adminPanelBonusList: 1, adminPanelGetSiteData: 1, adminPanelGetSpeed: 1, adminPanelGetReferrals: 1, adminPanelGetRatingComments: 1, adminPanelGetOrders: 1,
-  adminPanelGetActionRequired: 1, adminPanelGetGroupLinks: 1, adminPanelAiKeyStatus: 1, adminPanelMailKeyStatus: 1, adminReferralFeed8: 1};
+  adminPanelGetActionRequired: 1, adminPanelGetGroupLinks: 1, adminPanelAiKeyStatus: 1, adminPanelMailKeyStatus: 1, adminReferralFeed8: 1, adminPanelGetDash: 1, adminPanelGetTable: 1};
 function adminPanelGetMany(data) {
   data = data || {};
   authRequireSession_(data.token, "admin");
   var g = (function () { return this; })() || globalThis, prev = ogReadScope211_;
   ogReadScope211_ = {};
   try {
-    return JSON.stringify((Array.isArray(data.calls) ? data.calls.slice(0, 24) : []).map(function (c) {
+    return JSON.stringify((Array.isArray(data.calls) ? data.calls.slice(0, 40) : []).map(function (c) {
       var n = String((c && c.n) || "");
       try {
         if (ADM_READS_[n] !== 1 || typeof g[n] !== "function") throw new Error("Call not allowed: " + n);
