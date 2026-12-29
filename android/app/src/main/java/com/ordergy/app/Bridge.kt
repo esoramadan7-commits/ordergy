@@ -28,7 +28,7 @@ class Bridge(private val act: MainActivity) {
     @JavascriptInterface fun getFcmToken(): String = prefs.getString("fcm", "") ?: ""
 
     /** Signed out: the server already forgot this phone. The device token stays, so the next sign-in registers at once. */
-    @JavascriptInterface fun clearPushAccount() { prefs.edit().remove("ogOrder").remove("ogOpen").apply() }
+    @JavascriptInterface fun clearPushAccount() { prefs.edit().remove("ogOrder").remove("ogOpen").remove("bubble").apply() }
 
     /** The order of the notification the user tapped, once: "id|what to open", or "". */
     @JavascriptInterface fun takeOpen(): String {
@@ -104,6 +104,19 @@ class NativeBridge(private val act: Activity) {
             val i = Intent(act, TripLocationService::class.java).putExtra("sid", sid).putExtra("grant", g).putExtra("exp", exp)
             ContextCompat.startForegroundService(act, i)
         } catch (e: Exception) {}
+    }
+
+    /** The page says when the floating circle is needed: {"on":true,"n":2,"open":"avail","id":"","txt":"..."}. */
+    @JavascriptInterface fun setBubble(json: String) {
+        try { org.json.JSONObject(json); act.getSharedPreferences("ordergy", Context.MODE_PRIVATE).edit().putString("bubble", json).apply() } catch (e: Exception) {}
+    }
+
+    @JavascriptInterface fun bubblePermission(): String = if (Settings.canDrawOverlays(act)) "yes" else "no"
+
+    @JavascriptInterface fun openBubbleSettings() {
+        act.runOnUiThread {
+            try { act.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + act.packageName))) } catch (e: Exception) {}
+        }
     }
 
     @JavascriptInterface fun stopTripTracking() {

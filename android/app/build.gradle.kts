@@ -14,8 +14,8 @@ android {
         applicationId = "com.ordergy.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 6
-        versionName = "2.0.3"
+        versionCode = 7
+        versionName = "2.1.0"
         buildConfigField("boolean", "HAS_FCM", hasFcm.toString())
         buildConfigField("String", "APP_URL", "\"https://esoramadan7-commits.github.io/ordergy/app/\"")
     }

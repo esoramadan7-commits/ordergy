@@ -5,6 +5,9 @@
     <string name="ch_money">الفلوس</string>
     <string name="ch_trip">تتبع الرحلة</string>
     <string name="trip_on">بنتابع موقعك أثناء الرحلة الشغالة</string>
+    <string name="ch_bubble">الدايرة العايمة</string>
+    <string name="bubble_on">أوردرجي شغال معاك</string>
+    <string name="bubble_open">افتح أوردرجي</string>
     <string name="p_accepted">مندوب قبل الأوردر بتاعك</string>
     <string name="p_pickup">المندوب وصل مكان الاستلام</string>
     <string name="p_door">المندوب وصل عند العميل</string>

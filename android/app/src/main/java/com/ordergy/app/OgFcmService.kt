@@ -24,6 +24,7 @@ class OgFcmService : FirebaseMessagingService() {
         val fixed = when (stage) { "accepted" -> R.string.p_accepted; "pickup_arrived" -> R.string.p_pickup; "door_arrived" -> R.string.p_door; "courier_changed" -> R.string.p_changed; else -> R.string.p_new }
         val title = m.notification?.title ?: m.data["title"] ?: getString(R.string.app_name)
         val body = m.notification?.body ?: m.data["body"] ?: getString(fixed)
+        BubbleService.push(body, m.data["orderId"] ?: "", m.data["open"] ?: "")
         // the same event is shown once even if it is delivered twice
         val ev = m.data["eventId"] ?: ""
         val tag = if (ev.isEmpty()) System.currentTimeMillis().toString() else ev

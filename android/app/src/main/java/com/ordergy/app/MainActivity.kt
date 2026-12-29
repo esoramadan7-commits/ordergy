@@ -160,6 +160,12 @@ class MainActivity : AppCompatActivity() {
         getString(R.string.off_t) + "</h2><p style='color:#bbb'>" + getString(R.string.off_s) + "</p><a href='" + BuildConfig.APP_URL + "' style='margin:12px auto;padding:14px 30px;border-radius:14px;background:#F5B92E;color:#111;font-weight:700;text-decoration:none'>" + getString(R.string.off_b) + "</a>"
 
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); keepOpen(i) }
+    /** Leaving the app: the circle appears when there is work. Back in the app: it goes away. */
+    override fun onPause() { if (!isFinishing && !isChangingConfigurations && !childOpen) BubbleService.show(this); super.onPause() }
+    override fun onResume() { super.onResume(); childOpen = false; BubbleService.hide(this) }
+    private var childOpen = false
+    @Deprecated("Deprecated in Java")
+    override fun startActivityForResult(i: Intent, rc: Int, o: Bundle?) { childOpen = rc == 21; @Suppress("DEPRECATION") super.startActivityForResult(i, rc, o) }
     override fun onDestroy() { if (this::web.isInitialized) web.destroy(); super.onDestroy() }
     override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); if (this::web.isInitialized) web.saveState(o) }
 

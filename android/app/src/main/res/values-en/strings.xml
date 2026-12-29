@@ -5,6 +5,9 @@
     <string name="ch_money">Money</string>
     <string name="ch_trip">Trip tracking</string>
     <string name="trip_on">Following your location during the active trip</string>
+    <string name="ch_bubble">Floating circle</string>
+    <string name="bubble_on">ORDERGY is working with you</string>
+    <string name="bubble_open">Open ORDERGY</string>
     <string name="p_accepted">A courier accepted your order</string>
     <string name="p_pickup">The courier arrived at the pickup</string>
     <string name="p_door">The courier arrived at the customer</string>
