@@ -1,0 +1,10 @@
+<script id="ogTripEnd">!function(){if(window.__ogTrE)return;window.__ogTrE=1;
+/* a finished trip leaves "running" at once and opens in the history */
+var was={};function T(s){return(window.ogT||String)(s)}
+function over(o){var s=String(o.Status);return s==="Cancelled"||s==="Canceled"||(s==="Delivered"&&!/^Awaiting(Handoff|MerchantConfirm)$/.test(String(o.PartialReturnState||"")))||(s==="Returned"&&!!(o.ReturnConfirmed||o.ReturnTransferredAway))}
+function scan(){try{var cs=window.courierState,ts=cs&&cs.trips&&cs.trips.trips;if(!ts)return;var on=0,end=0,now={};
+ts.forEach(function(t){var a=t.orders||[];if(t.status==="Active"&&a.length&&a.every(over))t.status="Completed";if(t.status==="Active"){on++;now[t.tripID]=1}else if(was[t.tripID])end=1});was=now;
+if(end&&!on&&cs.tab==="trips"&&(cs.tripTop26||"live")==="live"){cs.tripTop26="hist";cs.tripSection227="done";setTimeout(function(){try{courierRender();courierToastMessage(T("الرحلة خلصت وبقت في السجل"))}catch(e){}},0)}}catch(e){}}
+window.ogAfterRender_&&ogAfterRender_(scan);setInterval(scan,1000);
+window.ogCallHook_&&ogCallHook_({re:/^courierSavePinFix$/,ok:function(){try{window.ogRtReload&&ogRtReload()}catch(e){}}});
+}();</script>

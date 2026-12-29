@@ -1545,7 +1545,7 @@ API للمتاجر	Store API
 أوبترا	^Optra
 أوبل	^Opel
 أوردر أو أكتر في اليوم، مش شرط المركز الأول. البونص بيتعتمد من الإدارة بعد نهاية اليوم.	orders or more in a day, no need to be first. The admin approves the bonus after the day ends.
-أوردر اتسند لك	An order was assigned to you
+معاك أوردر جديد	You have a new order
 أوردر النقل التقيل بيتعدّل من شاشته.	Heavy cargo orders are edited from their own screen.
 أوردر النهارده واستلم بونص	orders today and get a bonus
 أوردر بدون موقع على الخريطة	Order without a location on the map
@@ -1720,7 +1720,6 @@ API للمتاجر	Store API
 اتسجلت عليك غرامة تأخير	You got a late fine
 اتسجّل	Saved
 اتسلّم	Delivered
-اتسند لك أوردر	An order was assigned to you
 اتصل بالمندوب الحالي	Call the current courier
 اتعدّل الطلب.	The order was updated.
 اتعدّل الطلب، والعروض القديمة اتقفلت عشان المناديب يقدّموا على البيانات الجديدة.	The order was updated, and old offers were closed so couriers can offer on the new details.
@@ -3097,7 +3096,7 @@ API للمتاجر	Store API
 رجّعنالك بياناتك. اكتب كلمة المرور تاني وكمّل.	We restored your details. Enter the password again and continue.
 رحلات	trips
 رحلات جديدة قريبة منك دلوقتي	new trips near you now
-رحلة اتسندت لك — اضغط تفتح رحلاتي.	A trip was assigned to you. Tap to open My trips.
+معاك رحلة جديدة، اضغط وشوفها.	You have a new trip. Tap to see it.
 رحلة الأوردر	Order journey
 رحلة جديدة	New trip
 رحلة جديدة متاحة	A new trip is available
@@ -5478,3 +5477,13 @@ referral: أرباح إحالة	referral: referral earnings
 رخصة المركبة من الضهر	Vehicle license, back
 رخصة القيادة من الوش	Driving license, front
 رخصة القيادة من الضهر	Driving license, back
+روح استلمه من التاجر	Go pick it up from the merchant
+حدد المكان	Set location
+كلم التاجر	Contact the merchant
+فاضل أوردر مكانه مش متحدد	1 order left with no location
+فاضل أوردرات مكانها مش متحدد	Orders left with no location
+حدد مكان العميل على الخريطة عشان تكمّل الرحلة	Set the customer's place on the map to finish the trip
+الأوردر ده مابقاش معاك	This order is no longer with you
+مقدرناش نفتح الأوردر، جرّب تاني.	We could not open the order. Try again.
+الرحلة خلصت وبقت في السجل	Trip finished and moved to history
+ناقص المكان	Location missing
