@@ -13,7 +13,8 @@ def add(p):
         t=re.sub(r'\s+',' ',t).strip()
         if AR.search(t) and not re.search(r'[{}=\\\[\]|]',t) and len(t)<700: out.add(t)
 if 'server' in sys.argv:
-    fs=[f for f in glob.glob(R+'apps-script/*.js') if not re.search('Seed|Benchmark|Diag|Assistant|I18n',f)]
+    # Crm.js talks to the staff in the dashboard only (Arabic)
+    fs=[f for f in glob.glob(R+'apps-script/*.js') if not re.search(r'Seed|Benchmark|Diag|Assistant|I18n|/Crm\.js',f)]
     for f in fs:
         add(re.sub(r'(?m)(^|[;}\s])//.*$','',re.sub(r'/\*.*?\*/','',open(f).read(),flags=re.S)))
 else:

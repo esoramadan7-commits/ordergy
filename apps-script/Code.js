@@ -1908,6 +1908,7 @@ function authRequireSession_(token, role) {
   // A session never retains access from a previous live account role.
   if (String(user.Role) !== String(session.role)) { authSessionDel_(props, authSessionKey_(token)); throw new Error("نوع الحساب اتغير. سجل الدخول مرة أخرى."); }
   OG_ACTOR_ = String(user.UserID);
+  if (role === "admin" && typeof crmGate_ === "function") crmGate_(user);   // staff roles (Crm.js): a limited role only passes for its own systems
   return user;
 }
 
@@ -6992,7 +6993,7 @@ function adminPanelGetOrders(data) {
   return {success: true, orders: orders, storeName: user.Name};
 }
 
-function adminPanelMarkLinkSent(data) {
+function adminPanelMarkLinkSent(data) { crmPass_("oms");
   data = data || {};
   authRequireSession_(data.token, "admin");
   return markLinkSent_(String(data.orderID || ""), "admin");

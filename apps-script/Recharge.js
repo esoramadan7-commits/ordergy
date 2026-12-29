@@ -415,6 +415,7 @@ function rchSweep() {
     rchReconcile_();
   });
   try { rchEnsureActive_("sweep"); } catch (e) {}
+  if (typeof crmSweep_ === "function") crmSweep_();   // staff task reminders and the CRM rules
 }
 /** Ledger is the truth: a TOPUP row with Reference RCH:<id> but a request not Completed means the finishing step failed. Repair it. */
 function rchReconcile_() {
