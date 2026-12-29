@@ -437,6 +437,26 @@ function adminPanelGetDocImage(data) {
   var b = DriveApp.getFileById(id).getBlob();
   return {success: true, data: "data:" + b.getContentType() + ";base64," + Utilities.base64Encode(b.getBytes())};
 }
+/** Every answer on a paper reaches the courier at once, in the bell and on the phone, worded for that paper. */
+var DOC_NAME_ = {photo: "صورتك الشخصية", idFront: "وش البطاقة", idBack: "ضهر البطاقة", video: "فيديو السيلفي", vehiclePhotoFront: "صورة المركبة من قدام", vehiclePhotoBack: "صورة المركبة من ورا",
+  vehicleLicenseFront: "رخصة المركبة من الوش", vehicleLicenseBack: "رخصة المركبة من الضهر", drivingLicenseFront: "رخصة القيادة من الوش", drivingLicenseBack: "رخصة القيادة من الضهر", criminalRecord: "الفيش والتشبيه"};
+function docMessage_(u, key, act, note) {
+  var n = DOC_NAME_[key] || "المستند", why = String(note || "").trim().slice(0, 200);
+  if (act === "reject") return [n + ": محتاجين نسخة تانية", (why ? "السبب: " + why + ". " : "") + "ارفعها تاني من حسابي وهنراجعها على طول."];
+  if (courierVerified_(u)) return ["مبروك، الإدارة قبلت ورقك كله", "حسابك بقى موثّق والعلامة الزرقا ظهرت جنب اسمك. يلا على أول رحلة، ربنا يوسّع رزقك."];
+  var L = courierDocList_(u);
+  if (key === "criminalRecord") return ["مبروك، الفيش اتقبل", "خطوة مهمة في ثقة التجار فيك. كمّل كده."];
+  if (L.every(function (x) { return x.state === "done"; })) return ["مبروك، الإدارة قبلت ورقك", "تقدر تستقبل رحلات دلوقتي. ارفع الفيش من حسابي عشان تاخد العلامة الزرقا."];
+  return [n + ": اتقبلت", "خطوة كمان وتبقى جاهز. هنبلغك أول ما باقي ورقك يتراجع."];
+}
+function docNotify_(u, key, act, note) {
+  try {
+    var m = docMessage_(authFindUserByID_(u.UserID) || u, key, act, note), id = "doc-" + u.UserID + "-" + key + "-" + Date.now();
+    sn234CourierPush_(String(u.UserID), "doc_review", "", authNow_(), m[0] + "\n" + m[1], id);
+    ogPushQueue_(function () { sendPush_({eventId: id, userID: String(u.UserID), orderRef: "", open: "home", stage: "general", occurredAt: Date.now(), title: m[0], body: m[1]}); });
+    ogSigQueue_([u.UserID]);
+  } catch (e) { /* the review itself is already saved */ }
+}
 function adminPanelReviewDoc(data) {
   authRequireSession_((data || {}).token, "admin");
   data = data || {};
@@ -453,9 +473,7 @@ function adminPanelReviewDoc(data) {
     if (key === "criminalRecord") {
       d.recordApproved = act === "approve"; d.recordRejected = act === "reject"; d.recordReviewedAt = authNow_();
       PropertiesService.getScriptProperties().setProperty(courierDossierKey_(u.UserID), JSON.stringify(d));
-      ogSigQueue_([u.UserID]);
-      ogPushQueue_(function () { sendPush_({eventId: "doc-" + u.UserID + "-" + key + "-" + Date.now(), userID: String(u.UserID), orderRef: "", open: "home", stage: "general", occurredAt: Date.now(),
-        title: act === "reject" ? "الفيش محتاج يترفع تاني" : "الفيش اتقبل", body: act === "reject" ? String(data.note || "").slice(0, 200) || "ارفع صورة أوضح من حسابي." : "مستند الفيش والتشبيه اتوافق عليه."}); });
+      docNotify_(u, key, act, data.note);
       return {success: true};
     }
     if (act === "approve") { d.docsOk[key] = true; d.docsRejected[key] = false; }
@@ -463,11 +481,7 @@ function adminPanelReviewDoc(data) {
     var L2 = courierDocList_(u);
     if (act === "approve" && L2.every(function (x) { return x.state === "done"; })) d.docsApprovedAt = authNow_();
     PropertiesService.getScriptProperties().setProperty(courierDossierKey_(u.UserID), JSON.stringify(d));
-    // the courier learns the result at once: a rejected document (with the reason), or the file fully approved
-    ogSigQueue_([u.UserID]);
-    if (act === "reject" || d.docsApprovedAt && L2.every(function (x) { return x.state === "done"; }))
-      ogPushQueue_(function () { sendPush_({eventId: "doc-" + u.UserID + "-" + key + "-" + Date.now(), userID: String(u.UserID), orderRef: "", open: "home", stage: "general", occurredAt: Date.now(),
-        title: act === "reject" ? "مستند محتاج يترفع تاني" : "مستنداتك اتقبلت", body: act === "reject" ? String(it.label || "") + (d.docsRejectNote[key] ? " · " + d.docsRejectNote[key] : "") : "تقدر تستقبل رحلات دلوقتي."}); });
+    docNotify_(u, key, act, data.note);
     return {success: true};
   });
 }

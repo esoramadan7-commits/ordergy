@@ -143,10 +143,11 @@ const APP = {
   TRIP_MAX_ORDERS: 10,
   MAX_ACTIVE_ORDERS: 10,
   LEVELS: [
-    {name: "مبتدئ", min: 0, cap: 1000},
+    // by delivered orders only, ratings have no part in it (Esraa, Dec 29)
+    {name: "جديد", min: 0, cap: 1000},
     {name: "منتظم", min: 20, cap: 3000},
-    {name: "محترف", min: 75, cap: 7000},
-    {name: "مميز", min: 200, cap: 15000}
+    {name: "مميز", min: 100, cap: 7000},
+    {name: "محترف", min: 200, cap: 15000}
   ],
   RATING: {MIN_COUNT: 10, MIN_AVG: 4, WINDOW: 50},
   TOPUP: {MIN: 20, MAX: 20000, MAX_PENDING: 3},
@@ -2784,11 +2785,9 @@ function courierRatingsLog(data) {
 }
 
 function levelFor_(delivered, rating) {
-  const ratingOk = rating.count >= APP.RATING.MIN_COUNT && rating.avg >= APP.RATING.MIN_AVG;
   let current = APP.LEVELS[0];
   APP.LEVELS.forEach(l => {
-    if (l.min === 0) return;
-    if (delivered >= l.min && ratingOk) current = l;
+    if (delivered >= l.min) current = l;
   });
   const idx = APP.LEVELS.indexOf(current);
   const next = APP.LEVELS[idx + 1] || null;
@@ -2796,7 +2795,7 @@ function levelFor_(delivered, rating) {
     name: current.name,
     cap: current.cap,
     next: next ? {name: next.name, min: next.min, cap: next.cap} : null,
-    ratingBlocked: !!(next && delivered >= next.min && !ratingOk)
+    ratingBlocked: false
   };
 }
 
@@ -3799,6 +3798,7 @@ function merchantPublicOrder_(o, couriers, trips) {
     DeliveredAt: o.DeliveredAt,
     CourierName: courier ? courier.Name : "",
     CourierID: o.CourierID || "",
+    CourierVerified: courierVerified_(courier),
     CourierPhoto: courier ? String(courier.PhotoURL || "") : "",
     CourierChange: courierChangeView_(o, couriers),
     CourierChangeAllowed: courierChangeAllowed_(o),
@@ -4802,7 +4802,7 @@ function merchantGetCourierLocation(data) {
   const trip = readTable_(APP.SHEETS.TRIPS).find(t => String(t.TripID) === trackTripID) || {};
   const result = {
     success: true, status: st, tripName: trip.TripName || "",
-    courierID: String(trackCourierID), courierName: courier ? courier.Name : "",
+    courierID: String(trackCourierID), courierVerified: courierVerified_(courier), courierName: courier ? courier.Name : "",
     // Shown on the merchant's tracking card above the tracking link: the order receipt code while the order is on its way
     // to the customer, or the return receipt code while a return is heading back to the merchant.
     deliveryCode: "",
@@ -4932,6 +4932,7 @@ function publicTrackGetStatus(data) {
     doorWaitSeconds: st === "PickedUp" && order.DoorArrivedAt ? doorWaitSeconds_(order) : null,
     orderID: String(order.OrderID || ""),
     storeName: merchant.StoreName || merchant.Name || "",
+    courierVerified: !!courier && courierVerified_(courier),
     courierName: courier && (st === "Assigned" || st === "PickedUp" || st === "Delivered" || isRet) ? String(courier.Name || "").trim().split(/\s+/)[0] : "",
     scheduledDate: !!order.ScheduledFor && !isDue_(order) ? schedParts_(order).date : "",
     scheduledTime: !!order.ScheduledFor && !isDue_(order) ? schedParts_(order).time : "",
@@ -5330,6 +5331,7 @@ function courierDashboardInner_(user) {
     referredCount: Object.keys(users).filter(id => String(users[id].ReferredBy || "") === String(user.UserID)).length,
     referredSeen: refSeenRead_(user, Object.keys(users).filter(id => String(users[id].ReferredBy || "") === String(user.UserID)).length, Object.keys(users).map(id => users[id])),
     reputation: reputationFor_(reputations,user.UserID),
+    verified: courierVerified_(user),
     available: bool_(user.Available),
     level: {
       name: summary.level.name, no: APP.LEVELS.findIndex(function(l){return l.name===summary.level.name})+1, cap: summary.level.cap, next: summary.level.next,
@@ -8133,12 +8135,12 @@ function chatPeerInfo(data) {
 }
 function chatView_(rows, user, order) {
   const peer = chatSide_(user, order) === "merchant" ? "المندوب" : "صاحب الأوردر";
-  let peerName = "", peerStore = "", peerRole = "", peerReadAt = "", peerReceivedAt = "", peerSeenAt = "", peerPhone = "";
+  let peerName = "", peerStore = "", peerRole = "", peerReadAt = "", peerReceivedAt = "", peerSeenAt = "", peerPhone = "", peerVerified = false;
   try {
     const pid = chatSide_(user, order) === "merchant" ? order.CourierID : order.MerchantID;
     const pu = pid ? (og58User_(String(pid)) || authFindUserByID_(String(pid))) : null;
     if (pu) {
-      peerName = String(pu.Name || ""); peerRole = String(pu.Role || "");
+      peerName = String(pu.Name || ""); peerRole = String(pu.Role || ""); peerVerified = pu.Papers === true || courierVerified_(pu);
       if (peerRole !== "courier") peerStore = String(pu.StoreName || "");
       peerReadAt = chatPeerReadAt_(pu.UserID, order.OrderID); peerReceivedAt = chatPeerReceivedAt_(pu.UserID, order.OrderID);
       peerSeenAt = ogSeenAt_(pu.UserID);
@@ -8158,7 +8160,7 @@ function chatView_(rows, user, order) {
     success: true,
     open: chatIsOpen_(order),
     peer: peer,
-    peerName: peerName, peerStore: peerStore, peerRole: peerRole, peerReadAt: peerReadAt, peerReceivedAt: peerReceivedAt, peerSeenAt: peerSeenAt, peerPhone: peerPhone, serverNow: new Date().toISOString(),
+    peerVerified: peerVerified, peerName: peerName, peerStore: peerStore, peerRole: peerRole, peerReadAt: peerReadAt, peerReceivedAt: peerReceivedAt, peerSeenAt: peerSeenAt, peerPhone: peerPhone, serverNow: new Date().toISOString(),
     messages: rows.filter(r => ["customer", "courier-cust", "merchant-cust"].indexOf(String(r.SenderRole || "")) < 0).slice(-100).map(r => ({
       id: String(r.MessageID), mine: String(r.SenderID) === String(user.UserID), role: String(r.SenderRole || ""),
       text: String(r.Body || "").trim(), at: String(r.CreatedAt || "")
@@ -8174,7 +8176,7 @@ function og58User_(id) {
   if (u && u.Phone !== undefined) return u;
   const r = authFindUserByID_(id);
   if (!r) return null;
-  u = {UserID: r.UserID, Role: r.Role, Name: r.Name, StoreName: r.StoreName, AccountStatus: r.AccountStatus, Verified: r.Verified, Phone: r.Phone};
+  u = {UserID: r.UserID, Role: r.Role, Name: r.Name, StoreName: r.StoreName, AccountStatus: r.AccountStatus, Verified: r.Verified, Phone: r.Phone, Papers: courierVerified_(r)};
   og58Put_("og58u:" + id, u, 300);
   return u;
 }
@@ -8600,6 +8602,8 @@ function courierRecordStatus_(u,now) {
   const slots=[7,14,21,23,25,27,29,30],due=slots.filter(x=>elapsed>=x).pop();
   return {required:!submitted,pendingReview:uploaded&&!submitted,blocked:!submitted&&now>=at+30*86400000,daysRemaining:left,deadline:new Date(at+30*86400000).toISOString(),warningKey:!submitted&&due!=null&&Number(d.lastWarningDay==null?-1:d.lastWarningDay)<due?String(due):''};
 }
+// The blue badge: every required paper of this courier was approved by the admin, the criminal record included. It goes away if one is replaced or rejected.
+function courierVerified_(u){try{if(!u||String(u.Role)!=='courier')return false;const d=courierDossierRead_(u.UserID);if(!d||d.recordApproved!==true)return false;const ok=d.docsOk||{},L=courierDocList_(u);return L.length>0&&L.every(function(x){return x.state==='done'&&ok[x.key]===true});}catch(e){return false}}
 function courierRequireDocsApproved_(u){const d=courierDossierRead_(u.UserID);if(!d||d.docsModel!==2)return;const L=courierDocList_(authFindUserByID_(u.UserID)||u);if(L.some(function(x){return x.state==='missing'}))throw new Error('ارفع مستنداتك من حسابي عشان تقدر تقبل الرحلات.');if(L.some(function(x){return x.state==='review'}))throw new Error('مستنداتك قيد مراجعة الإدارة. هتقدر تقبل الرحلات أول ما توافق.');}
 function courierRequireDocuments_(u){if(courierRecordStatus_(u).blocked)throw new Error('مهلة الفيش انتهت. ارفع الفيش من حسابي وانتظر موافقة الإدارة لظهور الرحلات الجديدة. التسويات والطلبات الحالية متاحة.');}
 function courierAcknowledgeDocumentWarning(data){const u=authRequireSession_((data||{}).token,'courier');return withLock_(()=>{const s=courierRecordStatus_(u),d=courierDossierRead_(u.UserID);if(d&&s.warningKey&&String((data||{}).warningKey)===s.warningKey){d.lastWarningDay=Number(s.warningKey);PropertiesService.getScriptProperties().setProperty(courierDossierKey_(u.UserID),JSON.stringify(d));}return {success:true};});}
@@ -9493,6 +9497,29 @@ function courierMarkArrived(data) {
   return res;
 }
 
+/* Where the work is now: every waiting order in the app, counted per pickup area. No order, name, phone or address leaves the server,
+   and the point is rounded to about a kilometre, so an area with one order does not show its shop. */
+function workArea_(o){
+  const bad=/\d|[٠-٩]|^(شارع|ش\.?|عمارة|عماره|مخزن|محل|برج|مول|شقة|شقه|الدور|دور|أمام|امام|بجوار|جنب|خلف|مصر)(\s|$)/;
+  const a=String(o.PickupArea||'').split(/[،,\-\/]/).map(s=>s.trim().replace(/^(محافظة|حي|منطقة|منطقه)\s+/,'')).filter(s=>s.length>1&&s.length<=24&&!bad.test(s));
+  return a[0]||'';
+}
+function courierWorkMap(data){
+  const user=authRequireSession_((data||{}).token,'courier'),demo=bool_(user.IsDemo),c=CacheService.getScriptCache(),k='WORKMAP1_'+(demo?1:0);
+  try{const v=c.get(k);if(v)return JSON.parse(v);}catch(e){}
+  const z={};let total=0;
+  readTable_(APP.SHEETS.ORDERS).forEach(o=>{
+    if(String(o.Status)!=='New'||o.CourierID||bool_(o.IsHeavy)||bool_(o.IsDemo)!==demo||!isDue_(o))return;
+    const p=dispatchPickup_(o),name=workArea_(o);if(!p||!name)return;
+    const key=name.replace(/^ال/,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')+'|'+Math.round(p.lat*5)+'|'+Math.round(p.lng*5);
+    const r=z[key]=z[key]||{name:name,n:0,lat:0,lng:0};r.n++;r.lat+=Number(p.lat);r.lng+=Number(p.lng);total++;
+  });
+  const areas=Object.keys(z).map(x=>{const r=z[x];return {name:r.name,n:r.n,lat:Math.round(r.lat/r.n*100)/100,lng:Math.round(r.lng/r.n*100)/100};}).sort((a,b)=>b.n-a.n).slice(0,40);
+  const out={success:true,total:total,areas:areas};
+  try{c.put(k,JSON.stringify(out),45);}catch(e){}
+  return out;
+}
+
 // DEMO ONLY (remove before launch): demo courier gets a one-line reason why offers are empty, shown in the empty trips state.
 function courierGetAvailableOrders(data) {
   const r = courierGetAvailableOrdersCore_(data);
@@ -9817,7 +9844,7 @@ function heavyOrderView_(o) {
 }
 function heavyOfferView_(f, users, rep) {
   const c = users[String(f.courierID)] || {}, r = reputationFor_(rep, f.courierID);
-  return {id: f.id, cid: String(f.courierID || ""), courierName: String(c.Name || "مندوب"), stars: r.stars || 0, hasRatings: !!r.hasRatings, trips: r.orderCount || 0,
+  return {id: f.id, cid: String(f.courierID || ""), courierName: String(c.Name || "مندوب"), verified: courierVerified_(c), stars: r.stars || 0, hasRatings: !!r.hasRatings, trips: r.orderCount || 0,
     price: Number(f.price), kind: f.kind, status: f.status, vehicle: (function () { try { return String(((courierDossierRead_(f.courierID) || {}).vehicle || {}).type || ""); } catch (e) { return ""; } })(), at: f.at};
 }
 
@@ -10926,6 +10953,7 @@ function sn234CourierPush_(courierID, stage, orderID, at, text, eventID){
     rating_received:['تقييم جديد','حد قيّمك. افتح تقييماتك تشوف التقييم.'],
     admin_broadcast:['إعلان من الإدارة','']
   }[String(stage)] || ['تحديث',''];
+  if(String(stage)==='doc_review'){ var dp=String(text||'').split('\n'); T=[dp[0],dp.slice(1).join(' ')]; }
   var body=String(stage)==='admin_broadcast' ? String(text||'') : T[1];
   if(String(stage)==='wallet_moved' && text) body=T[1]+' ('+String(text)+')';
   var key='n234:'+String(stage)+':'+String(eventID);
