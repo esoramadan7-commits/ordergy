@@ -5843,6 +5843,10 @@ function courierGetTripsFor_(user) {
       };
     })
     .filter(t => t.orderCount > 0);
+  // Self-heal: every order is closed but the trip row was left open, so it kept showing as running.
+  trips.filter(t => String(t.status) === "Active" && t.orders.every(o => ["Delivered", "Returned", "Cancelled"].indexOf(String(o.Status)) >= 0)).forEach(t => {
+    try { withLock_(() => refreshTripStatus_(t.tripID)); const r = readTable_(APP.SHEETS.TRIPS).find(x => String(x.TripID) === String(t.tripID)); if (r) t.status = r.Status; } catch (e) {}
+  });
   let _cn={items:[],unread:0};
   try { _cn = courierNotifSync_(user, trips); } catch (e) { _cn = {items:[],unread:0}; }
   return {
