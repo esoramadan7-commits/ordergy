@@ -107,7 +107,7 @@
 | 552 | script | ogCrRateJs | 19713 | 0 | 0 | 0 | T, esc, dash, unrated, when, dayLbl, merchantName, copyBtn, tmOnly, card, key, saved, trip |
 | 606 | style | ogn-pro26 | 2526 | 0 | 0 | 1 |  |
 | 626 | style | ogn-css | 2238 | 0 | 0 | 5 |  |
-| 626 | script | ogCrPro26 | 21245 | 4 | 0 | 0 | esc, call, ico, when, dayName, skel, empty, close, sheet, store, load, avOn, avPaint, avCl |
+| 626 | script | ogCrPro26 | 21264 | 4 | 0 | 0 | esc, call, ico, when, dayName, skel, empty, close, sheet, store, load, avOn, avPaint, avCl |
 | 708 | script | ogHdrAddr26js | 1945 | 1 | 0 | 0 | paint |
 | 715 | script | ogDs26 | 22541 | 1 | 0 | 215 | tiles, bot, cnt, htabs, zk, pill |
 | 778 | style | ogFx26css | 1916 | 0 | 0 | 31 |  |

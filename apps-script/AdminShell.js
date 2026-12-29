@@ -349,7 +349,7 @@ function adminPanelGetJoiners(data) {
 /** Several dashboard reads in one server call: every sheet is read once, so all the sections arrive together. Reads only. */
 var ADM_READS_ = {adminPanelGetNav: 1, adminPanelGetReports: 1, adminPanelGetCouriers: 1, adminPanelGetMerchants: 1, adminPanelGetComplaints: 1, adminPanelGetContests: 1, adminPanelGetRecharges: 1, adminPanelGetJoiners: 1,
   adminPanelGetDocReviews: 1, adminPanelGetWaitlist: 1, adminPanelBonusList: 1, adminPanelGetSiteData: 1, adminPanelGetSpeed: 1, adminPanelGetReferrals: 1, adminPanelGetRatingComments: 1, adminPanelGetOrders: 1,
-  adminPanelGetActionRequired: 1, adminPanelGetGroupLinks: 1, adminPanelAiKeyStatus: 1, adminReferralFeed8: 1};
+  adminPanelGetActionRequired: 1, adminPanelGetGroupLinks: 1, adminPanelAiKeyStatus: 1, adminPanelMailKeyStatus: 1, adminReferralFeed8: 1};
 function adminPanelGetMany(data) {
   data = data || {};
   authRequireSession_(data.token, "admin");
